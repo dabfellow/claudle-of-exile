@@ -1,8 +1,10 @@
 # Roadmap and decisions
 
-Last updated 2026-11-26. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
+Last updated 2026-11-28. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
 
 ## Next steps
+
+The phone home-screen app is ready for release. It needs a connection to launch. Safari guest saves can be moved to a game account before installing.
 
 **0.6.15, The Exile's Bazaar**, went live on 2026-11-26. The Town page has painted stalls and keepers, a purse tray, a rarity-glow counter, attribute-tinted gem cards and the Appraisal Ledger. All 2,051 tests passed; deploy confirmed the live version and login.
 
@@ -747,6 +749,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Other open items
 
+- [ ] Check home-screen installation, signing in, and idle progress after a screen lock on physical iPhone and Android devices. Chrome reported no installability errors, and a guest character reopened and earned combat rewards for time away in an emulated phone viewport.
+
 - [x] Station overhaul, round two: Woodcrafting, Sawmilling, Smelting and Astrology brought up to Alchemy/Cartography quality — done 2026-11-26, live in 0.6.13.
   - Woodcrafting: Carver's Workshop banner and dock, carving-bench stage, socketed inputs, brass draw-weight slider.
   - Sawmilling: warmer lantern-lit banner, wood-species row accents, metal buzzsaw carriage with log → plank sockets.
@@ -1104,6 +1108,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
   - The other salvage commits are superseded (old trash-monster damage tuning, the gem shelf already on main) or are early-November playtest notes.
 
 ## Done
+
+- [x] Add home-screen app metadata and icons for iPhone and Android — done 2026-11-28.
 
 - [x] Landing screens unified — done 2026-11-26, live in 0.6.16. Login, account and character select share one two-column shell (ornate panel 420–520px beside a 420px News panel, same height on all three), News restyled as dark translucent slate with a bronze border and thin scrollbar, dark autofill fields, a bronze Log in button, the storage/privacy notes moved to a footer caption, a Continue card for the last-played exile on the account screen, and character cards with class-coloured stripes, square gold-rimmed pixel portraits, SSF/Hardcore/Classic badges, an idle-status line (new `activity` on save summaries; older saves show "Resting" until next saved) and a corner delete button. Build passes; looked at in the browser with sample characters. Styles in `src/ui/landing.css`.
 - [x] Town page as The Exile's Bazaar — done 2026-11-26, live in 0.6.15. A painted stall banner per shop (Brueghel curio cabinet, Brueghel armour heap, Christus goldsmith, Massys moneylender; credits in `public/assets/town/CREDITS.md`) with pixel keeper portraits (the striped awning was removed at the owner's request), gold/new-stock/restock docked in a brass purse tray, a 4-column counter (plain dark; the oak planks were dropped at the owner's request) of rarity-glowing pedestals with category badges and mod summaries, attribute-tinted gem cards with a NEW badge, and the Sell tab as inventory plus a sticky Appraisal Ledger (one Sell Items button for picked gear and flasks). Build passes; desktop and phone checked in game with a demo character, including a buy and a sell. Styles in `src/ui/pages/bazaar.css`.

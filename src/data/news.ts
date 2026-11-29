@@ -10,7 +10,9 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [];
+export const UPCOMING: string[] = [
+  'Add Path of Idle to your home screen on iPhone or Android. If you play as a guest on iPhone, move your character to an account in Safari first, then use that account in the app.',
+];
 
 export const NEWS: NewsEntry[] = [
   {
