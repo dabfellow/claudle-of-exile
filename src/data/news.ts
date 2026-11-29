@@ -10,11 +10,17 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [
-  'New tutorials replace the intro quest. Choose a quick guided tour, short tips the first time you open a page, or none at all. You can change it or replay them in Settings. The orbs and gold it paid now come from your first boss kill.',
-];
+export const UPCOMING: string[] = [];
 
 export const NEWS: NewsEntry[] = [
+  {
+    version: '0.6.19',
+    date: '29 Nov 2026',
+    title: 'Page tutorials',
+    items: [
+      'New tutorials replace the intro quest. Choose a quick guided tour, short tips the first time you open a page, or none at all. You can change it or replay them in Settings. The orbs and gold it paid now come from your first boss kill.',
+    ],
+  },
   {
     version: '0.6.18',
     date: '28 Nov 2026',
