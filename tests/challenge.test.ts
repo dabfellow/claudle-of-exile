@@ -13,8 +13,7 @@ import { simulateOffline } from '../src/engine/offline';
 import { seeded } from '../src/engine/rng';
 import { startSkillAction } from '../src/engine/skills';
 import { newGame, tick } from '../src/engine/state';
-import { currentStep, tutorialPage } from '../src/engine/tutorial';
-import { TUTORIAL_STEPS } from '../src/data/tutorial';
+import { tutorialEvent } from '../src/engine/tutorial';
 import type { ChallengeFlags, GameEvent, GameState } from '../src/engine/types';
 import { LocalSaveStore, MemorySaveStore, moveCharacters, summarize } from '../src/platform/saves';
 
@@ -151,13 +150,13 @@ describe('Classic', () => {
     expect(s.account.hideout.bench).toBe(2);
   });
 
-  it('plays the combat-only tutorial without skipping a step', () => {
+  it('gets the first boss reward once', () => {
     const s = classic();
-    const ctx = ctxFor();
-    for (const step of TUTORIAL_STEPS) {
-      s.tutorial.step = TUTORIAL_STEPS.indexOf(step);
-      tutorialPage(s, ctx, 'nowhere');
-      expect(currentStep(s)?.id).toBe(step.id);
-    }
+    const gold = s.storage.bank.gold ?? 0;
+    tutorialEvent(s, ctxFor(), { t: 'kill', name: 'Bloated Gorger', boss: true });
+    const paid = s.storage.bank.gold - gold;
+    expect(paid).toBeGreaterThanOrEqual(250);
+    tutorialEvent(s, ctxFor(), { t: 'kill', name: 'Bloated Gorger', boss: true });
+    expect(s.storage.bank.gold - gold).toBe(paid);
   });
 });

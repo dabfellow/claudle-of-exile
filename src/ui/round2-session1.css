@@ -148,41 +148,6 @@ html .currency-slot.pinned {
   }
 }
 
-/* ============ tutorial quest ============ */
-/* without the right-hand feed, the quest sits at the top of the page in the flow: it can't cover what it points at */
-@media (max-width: 1280px) {
-  html .quest.floating {
-    display: flex;
-    position: static;
-    width: auto;
-    max-width: 1280px;
-    margin: 0 auto var(--s-4);
-    box-shadow: none;
-    z-index: auto;
-  }
-}
-
-@media (max-width: 860px) {
-  html .quest.floating {
-    padding: 10px;
-    gap: 6px;
-  }
-  html .quest.floating .quest-portrait {
-    width: 34px;
-    height: 34px;
-  }
-}
-
-html .quest-objective {
-  align-items: center;
-}
-
-html .quest-show {
-  flex: none;
-  min-height: 0;
-  padding: 2px 10px;
-}
-
 /* ============ combat ============ */
 /* even value columns: long modifier text wraps inside them instead of stretching one */
 html .matchup {

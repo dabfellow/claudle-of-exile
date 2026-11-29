@@ -628,6 +628,16 @@ const MIGRATIONS: Record<number, Migration> = {
     grandfatherForgeUnlocks(raw as unknown as GameState);
   },
   69: splitWoodcrafting,
+  70: (raw) => {
+    // The intro quest became short tutorials on each page. Characters who finished or skipped it start with them off;
+    // one still on it is asked. `step` stays, so the first boss pays only the rewards they hadn't reached.
+    const tut = raw.tutorial as { done?: boolean; progress?: number; skipped?: boolean; mode?: string | null; seen?: string[] } | undefined;
+    if (!tut) return;
+    tut.mode = tut.done ? 'off' : null;
+    tut.seen = [];
+    delete tut.progress;
+    delete tut.skipped;
+  },
 };
 
 /**

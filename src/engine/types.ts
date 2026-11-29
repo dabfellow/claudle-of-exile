@@ -3,6 +3,7 @@ import type { Derived } from './stats';
 import type { SkillNumbers, CombinedMods } from './gems';
 import type { AscendancyId } from '../data/ascendancies';
 import type { ClassId } from '../data/classes';
+import type { TutorialMode } from '../data/tutorial';
 import type { CultureId } from '../data/expedition';
 import type { ScriptId } from '../data/deciphering';
 import type { RuleUnlock, SkillPriority, TacticRule } from '../data/gems';
@@ -1019,11 +1020,14 @@ export interface ChallengeFlags {
 }
 
 export interface TutorialState {
-  /** index into TUTORIAL_STEPS */
+  /** null until the player has chosen */
+  mode: TutorialMode | null;
+  /** pages whose tutorial is finished or skipped */
+  seen: string[];
+  /** how many of the old intro quest's rewards were already paid (index into FIRST_BOSS_REWARDS) */
   step: number;
-  progress: number;
+  /** the first boss reward is settled */
   done: boolean;
-  skipped: boolean;
 }
 
 /** Explicit main-story interactions; combat evidence remains in bossesDefeated. */
@@ -1503,7 +1507,7 @@ export type GameEvent =
   | { t: 'equip'; uid: number }
   | { t: 'allocate'; nodeId: string }
   | { t: 'combatStart'; zoneId: string }
-  | { t: 'tutorialStep'; step: number; done: boolean }
+  | { t: 'firstBoss'; rewards: Record<string, number> }
   | { t: 'achievement'; id: string }
   | { t: 'flask'; slot: number; flaskId: string; auto: boolean }
   | { t: 'bossCast'; name: string; kind: 'slam' | 'nova' | 'channel'; skill: string }

@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { TUTORIAL_MODES } from '../../data/tutorial';
 import { exportSave, importSave } from '../../engine/save';
 import { newGame } from '../../engine/state';
+import { replayTutorials, setTutorialMode } from '../../engine/tutorial';
 import { game, useGame } from '../../game';
 import { isCloudAccount } from '../../platform/accounts';
 import { cloudConfigured } from '../../platform/supabase';
@@ -156,6 +158,27 @@ function GameTab() {
           </p>
         </div>
       )}
+      <div className="card">
+        <div className="card-title">Tutorials</div>
+        <div className="tut-choice-row">
+          {TUTORIAL_MODES.map((m) => (
+            <button key={m.id} type="button" className="tut-choice-option" aria-pressed={s.tutorial.mode === m.id} onClick={() => game.act((st) => setTutorialMode(st, m.id))}>
+              <b>{m.label}</b>
+              <span>{m.desc}</span>
+            </button>
+          ))}
+        </div>
+        <button
+          className="btn sm"
+          disabled={!s.tutorial.seen.length}
+          onClick={() => {
+            game.act((st) => replayTutorials(st));
+            game.pushToast('Tutorials will show again', 'good');
+          }}
+        >
+          Show them all again
+        </button>
+      </div>
       <div className="card">
         <div className="card-title">Lifetime</div>
         <div className="row wrap" style={{ gap: 18 }}>

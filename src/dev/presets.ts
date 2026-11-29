@@ -23,7 +23,7 @@ export interface Setup {
   zone?: string;
   /** go straight to the area's boss */
   boss?: boolean;
-  /** keep the tutorial running */
+  /** ask which tutorials they want, as a new character is */
   tutorial?: boolean;
   challenge?: ChallengeFlags;
   /** anything else the scenario needs, after gearing up */
@@ -33,7 +33,7 @@ export interface Setup {
 const actBoss = (act: number): ZoneDef => ZONES.find((z) => z.act === act && z.actBoss)!;
 
 export const PRESETS: Record<string, Setup> = {
-  /** a brand new character, tutorial and all */
+  /** a brand new character, tutorial choice and all */
   fresh: { tutorial: true },
   midAct1: { classId: 'ranger', zone: 'ashwood' },
   act1Boss: { classId: 'warrior', zone: actBoss(1).id, boss: true },
@@ -90,7 +90,7 @@ export const setupLevel = (setup: Setup) => setup.level ?? setupZone(setup)?.lev
 export function applySetup(s: GameState, ctx: Ctx, setup: Setup) {
   const zone = setupZone(setup);
   const level = setupLevel(setup);
-  if (!setup.tutorial) s.tutorial = { ...s.tutorial, done: true, skipped: true };
+  if (!setup.tutorial) s.tutorial = { ...s.tutorial, mode: 'off', done: true };
   s.skills.combat = charXpForLevel(level);
   if (zone) {
     const index = ZONES.indexOf(zone);

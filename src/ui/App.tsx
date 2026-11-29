@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { game, useGame } from '../game';
 import { PinDock } from './components/common';
 import { ItemMenuHost } from './components/ItemMenu';
-import { QuestTracker } from './components/QuestTracker';
+import { TutorialChoice, TutorialCoach } from './components/TutorialCoach';
 import { CampaignJournal } from './components/CampaignJournal';
 import { PinnedCurrencies } from './components/CurrencyPins';
 import { Feed, OfflineModal, Sidebar, Toasts, useFlaskHotkeys, usePage, XpBar, type Page } from './Layout';
@@ -23,7 +23,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { MarketPage } from './pages/MarketPage';
 import { TraderPage } from './pages/TraderPage';
 import { TreePage } from './pages/TreePage';
-import { AccountModal, AccountScreen, CharacterCreate, CharacterSelect, DemoBanner, EventBanner, FallenScreen, IntroModal, NewPasswordModal, TitleScreen } from './screens/Screens';
+import { AccountModal, AccountScreen, CharacterCreate, CharacterSelect, DemoBanner, EventBanner, FallenScreen, NewPasswordModal, TitleScreen } from './screens/Screens';
 import { AdminMailNotice } from './components/AdminInbox';
 import { FellingCards } from './components/FellingCards';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
@@ -114,17 +114,13 @@ function GameScreen() {
     mainRef.current?.closest('.app')?.scrollTo({ top: 0 });
     mainRef.current?.parentElement?.scrollTo({ top: 0 });
     mainRef.current?.scrollTo({ top: 0 });
-    game.visitPage(page);
   }, [page]);
-  // a quest can ask for the page you're already on
-  useEffect(() => game.visitPage(page), [s.tutorial.step]);
   return (
     <div className={`app ${page === 'hideout' ? 'hideout-app' : ''} ${s.settings.reducedMotion ? 'reduced-motion' : ''}`}>
       <Sidebar page={page} go={go} />
       <div className="game-content">
         <PinnedCurrencies s={s} />
         <main className="main" ref={mainRef}>
-          <QuestTracker floating />
           <DemoBanner />
           <EventBanner />
           {page !== 'settings' && <AdminMailNotice open={() => go('settings')} />}
@@ -141,7 +137,8 @@ function GameScreen() {
       <ItemMenuHost />
       <OfflineModal onOpenDesk={() => setPage('archaeology')} />
       <FellingCards />
-      <IntroModal />
+      <TutorialCoach page={page} go={go} />
+      <TutorialChoice />
       <AccountModal />
     </div>
   );

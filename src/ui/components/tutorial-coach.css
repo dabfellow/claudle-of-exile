@@ -1,0 +1,99 @@
+/* the page tutorials: a ring around what to press and a small card beside it */
+.coach-ring {
+  position: fixed;
+  z-index: 151;
+  pointer-events: none;
+  border: 2px solid var(--accent-2);
+  border-radius: 8px;
+  animation: coach-pulse 1.4s ease-in-out infinite;
+}
+
+.coach {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 152;
+  width: min(280px, calc(100vw - 20px));
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-radius: var(--r);
+  background: var(--panel-2);
+  box-shadow: var(--shadow);
+}
+
+.coach-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--accent-2);
+}
+
+.coach p {
+  margin: 4px 0 10px;
+  line-height: 1.4;
+}
+
+.coach-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tut-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 420px;
+}
+
+.tut-choice h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+.tut-choice p {
+  margin: 0;
+  text-align: center;
+}
+
+.tut-choice-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--panel-2);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tut-choice-option span {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.tut-choice-option:hover,
+.tut-choice-option:focus-visible,
+.tut-choice-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tut-choice-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.reduced-motion .coach-ring {
+  animation: none;
+}
+
+@keyframes coach-pulse {
+  50% { box-shadow: 0 0 18px 2px color-mix(in srgb, var(--accent-2) 55%, transparent); }
+}

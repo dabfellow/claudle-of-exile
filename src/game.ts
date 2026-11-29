@@ -16,10 +16,10 @@ import { characterLevel } from './engine/character';
 import { mergeOffline, MIN_OFFLINE_MS, startOffline, type OfflineRun, type OfflineSummary } from './engine/offline';
 import { mathRng } from './engine/rng';
 import type { ClassId } from './data/classes';
-import { rewardText, TUTORIAL_STEPS } from './data/tutorial';
 import { NewerSaveError, serializeBundle } from './engine/save';
 import { newCharacterId, newGame, tick } from './engine/state';
-import { tutorialCheck, tutorialPage, withTutorial } from './engine/tutorial';
+import { materialDef } from './data/materials';
+import { withTutorial } from './engine/tutorial';
 import { AppAccounts, isCloudAccount, type Account, type AuthProviderId } from './platform/accounts';
 import { reportError, setErrorUser } from './platform/errors';
 import { MAPS_PREVIEW } from './engine/maps';
@@ -135,7 +135,6 @@ class GameStore {
   isAdmin = false;
   characters: CharacterSummary[] = [];
   /** true right after creating a character, until the intro is dismissed */
-  showIntro = false;
   rev = 0;
   feed: FeedEntry[] = [];
   /** right-sidebar tabs: what happened in fights, and what dropped */
@@ -564,7 +563,6 @@ class GameStore {
     await this.switchRealm(realmFor(challenge, id));
     const s = newGame(Date.now(), { id, name: name.trim(), classId, startNode, challenge }, this.realm);
     await this.saves?.save(s);
-    this.showIntro = true;
     this.begin(s);
   }
 
@@ -705,11 +703,6 @@ class GameStore {
     this.pushToast('This character was opened in another tab', 'warn');
     void this.switchRealm(STANDARD_REALM).then(() => this.refreshCharacters());
     return true;
-  }
-
-  dismissIntro() {
-    this.showIntro = false;
-    this.notify();
   }
 
   // ---------- the loop ----------
@@ -1037,11 +1030,6 @@ class GameStore {
     return (recent.reduce((a, x) => a + x.amount, 0) / span) * 3600_000;
   }
 
-  /** Tell the tutorial which page the player opened. */
-  visitPage(page: string) {
-    if (this.screen === 'game') this.act((s, ctx) => tutorialPage(s, ctx, page));
-  }
-
   subscribe = (fn: () => void) => {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
@@ -1063,8 +1051,6 @@ class GameStore {
     // nothing changes mid catch-up (hotkeys, say), or the result would differ from one unbroken run
     if (this.catchUp || this.guildMovePending) return undefined as T;
     const result = fn(this.state, this.ctx);
-    // some tutorial steps are finished by a change rather than an event (a skill given a rule)
-    if (this.screen === 'game') tutorialCheck(this.state, this.ctx);
     if (typeof result === 'string' && result) this.pushToast(result, 'warn');
     // the stash and the bag have to be written together, or a crash could lose or copy an item
     if (this.screen === 'game' && this.shelvesJson() !== this.savedShelves) this.save();
@@ -1241,10 +1227,11 @@ class GameStore {
         this.pushToast(text, 'good');
         break;
       }
-      case 'tutorialStep': {
-        const step = TUTORIAL_STEPS[e.step];
-        this.addFeed(`Quest complete: ${step.title}${step.rewardText ? ` — ${rewardText(this.state, step)}` : ''}`, 'good');
-        this.pushToast(e.done ? 'Tutorial complete! Follow the coast — the Drowned Storehouse waits at its end.' : `Quest complete: ${step.title}`, 'good');
+      case 'firstBoss': {
+        const spoils = Object.entries(e.rewards).map(([id, n]) => `${n} ${materialDef(id).name}`).join(', ');
+        if (!spoils) break;
+        this.addFeed(`First boss beaten: ${spoils}`, 'good');
+        this.pushToast('First boss beaten! You found some orbs and gold.', 'good');
         break;
       }
       case 'achievement': {

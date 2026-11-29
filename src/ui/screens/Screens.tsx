@@ -5,7 +5,6 @@ import { baseDef } from '../../data/bases';
 import { activeGemDef } from '../../data/gems';
 import { NEWS, type NewsEntry } from '../../data/news';
 import { EXILE_START } from '../../data/passiveTree';
-import { GUIDE_NAME } from '../../data/tutorial';
 import { zoneDef } from '../../data/zones';
 import { challengeName } from '../../engine/challenge';
 import type { ChallengeFlags } from '../../engine/types';
@@ -900,29 +899,5 @@ export function CharacterCreate() {
         </button>
       </div>
     </ScreenShell>
-  );
-}
-
-export function IntroModal() {
-  const s = useGame();
-  if (!game.showIntro) return null;
-  const cls = classDef(s.character.classId);
-  return (
-    <div className="modal-backdrop">
-      <div className="card modal intro" style={{ ['--class' as string]: cls.color }}>
-        <Crest classId={cls.id} size={72} />
-        <h2 style={{ fontSize: 24 }}>{s.character.name}</h2>
-        <p className="muted" style={{ margin: 0 }}>
-          Cast out from the empire with nothing but a {baseDef(cls.kit.weapon!).name.toLowerCase()}, you wake on the cold sand of the Mud Flats. A hunched figure
-          is waiting by a fire in the cliffs above.
-        </p>
-        <p style={{ margin: 0, fontStyle: 'italic', color: 'var(--accent-2)' }}>
-          "Another one. Come up out of the tide, {cls.name.toLowerCase()}, before the drowned find you. Name's {GUIDE_NAME}. I'll show you how to survive here."
-        </p>
-        <button className="btn primary lg" onClick={() => game.dismissIntro()}>
-          Follow {GUIDE_NAME}
-        </button>
-      </div>
-    </div>
   );
 }

@@ -1,8 +1,10 @@
 # Roadmap and decisions
 
-Last updated 2026-11-28. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
+Last updated 2026-11-29. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
 
 ## Next steps
+
+**Page tutorials (2026-11-29, unreleased).** The intro quest is gone. New characters choose a guided tour, tips the first time each page opens, or none (changeable in Settings). 26 pages have a tutorial of up to four short steps with Next and Skip. Tests and build pass; every tutorial was clicked through at desktop width and eight at phone width.
 
 **0.6.18, Play from your home screen**, went live on 2026-11-28. Players can add Path of Idle to their iPhone or Android home screen. It needs a connection to launch. Safari guest saves can be moved to a game account before installing. All 2,051 tests passed. The live version, login configuration, installation metadata, and three icons were verified.
 
@@ -76,8 +78,6 @@ Previous release: **0.5.9, Personal Supplies and the Guild Stash**, deployed 202
 
 Skilling overhaul Phases 00–14 are live in 0.4.39 (2026-11-15).
 
-Intro tutorial reworked to combat basics only (2026-11-19, unreleased). Tests and typecheck pass. Open question for the owner: the old Hideout step gave the materials to build the Crafting Bench (1,500 gold, 200 Ash Logs, 200 Copper Ore), and that gift is gone for now.
-
 1. Finish the remaining Launch Guide Round 2 builds. Per-task mastery, mini-games, events and layered loot filters are released; the other Build items remain below.
 2. Pre-1.0 cleanup (2026-11-08, three parallel sessions). Part 1 fixed both known save-rollback paths (unreleased) and tidied this file. Owner service checks are confirmed done.
 3. Finish the Maps skill batch: all support effects now run (2026-11-08, unreleased); boss, offline and whole-build checks remain (see that section).
@@ -130,6 +130,7 @@ Ashen Codex world-map illustration and general campaign route integrated 2026-11
 
 ## Decisions
 
+- Page tutorials (2026-11-29, owner's call). Tutorials must be readable in about 15 seconds a page: at most four steps and 45 words (a test checks). Pages that explain themselves (Settings, Achievements, Coming soon) have none. Existing characters who finished or skipped the old quest start with tutorials off. The old quest's rewards (250 gold, 2 Transmutation, 2 Augmentation, 1 Regret, 1 Regal) are paid together on the first boss kill, less anything already paid. Scripts are in `src/data/tutorial.ts`.
 - Illustrated Cartography station (2026-11-25). The Atlas keeps all existing entries and milestones. Eighteen pedestals fit on each full folio, with the remaining entries on a second folio.
 
 - Masterworks reset (2026-11-25, owner's call). Masterworks get their own page under a new **Mastery** sidebar heading, sealed until five life skills reach level 25. Every old profession project (tools, chart, unique and flask projects) is retired, and ten new masterworks replace them: each needs three or more level 60+ gathering finds from different skills, a production good and a rare drop, and makes gear on a masterwork base where every modifier is Tier 1, through any reroll. Ranks add a Void Slot, Doom Implicit or Doom Tier. See [MASTERWORKS.md](MASTERWORKS.md).
@@ -1109,6 +1110,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Done
 
+- [x] Short tutorials on every complex page, replacing the intro quest — done 2026-11-29, unreleased.
 - [x] Add home-screen app metadata and icons for iPhone and Android — done 2026-11-28, live in 0.6.18.
 
 - [x] Landing screens unified — done 2026-11-26, live in 0.6.16. Login, account and character select share one two-column shell (ornate panel 420–520px beside a 420px News panel, same height on all three), News restyled as dark translucent slate with a bronze border and thin scrollbar, dark autofill fields, a bronze Log in button, the storage/privacy notes moved to a footer caption, a Continue card for the last-played exile on the account screen, and character cards with class-coloured stripes, square gold-rimmed pixel portraits, SSF/Hardcore/Classic badges, an idle-status line (new `activity` on save summaries; older saves show "Resting" until next saved) and a corner delete button. Build passes; looked at in the browser with sample characters. Styles in `src/ui/landing.css`.

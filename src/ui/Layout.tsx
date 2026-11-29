@@ -26,17 +26,14 @@ import { SeedPackets } from './components/ForagingBench';
 import { AwayVials } from './components/AlchemyBench';
 import { AwayMaps } from './components/CartographyBoard';
 import { clearArrivals } from '../engine/deciphering';
-import { QuestTracker } from './components/QuestTracker';
 import { ChallengeTag, Crest } from './screens/Screens';
 import { APP_VERSION } from '../platform/errors';
 import { isClassic } from '../engine/challenge';
 import { MARKET_OPEN } from '../platform/market';
 import { marketInNav } from './marketWindDown';
-import { skillLock } from './skillLock';
+import { pageLock } from './pageLock';
 import { fishingOpen } from '../engine/fishing';
-import { stationLockReason } from '../engine/hideout';
-import { greenhousePlotCount } from '../engine/foraging';
-import { masteryLockReason, masteryUnlocked, professionProgressLabel } from '../engine/professions';
+import { professionProgressLabel } from '../engine/professions';
 import { ReportButton } from './components/ReportButton';
 
 export type Page =
@@ -173,14 +170,7 @@ export function Sidebar({ page, go }: { page: Page; go: (p: Page) => void }) {
           {g.label && <div className="nav-label">{g.label}</div>}
           {g.items.filter((it) => it.page !== 'market' || marketInNav(s)).map((it) => {
             const lvl = it.skill ? levelOf(it.skill, s.skills[it.skill]) : null;
-            const skillRequirement = it.skill && it.skill !== 'combat' ? skillLock(s, it.skill) : null;
-            const lockReason = it.page === 'maps'
-              ? stationLockReason(s, 'map_device')
-              : it.page === 'greenhouse'
-                ? greenhousePlotCount(s) === 0 && 'Unlocks at Foraging level 5'
-                : it.page === 'mastery'
-                  ? !masteryUnlocked(s) && masteryLockReason(s)
-                  : skillRequirement && `Unlocks at ${skillRequirement}`;
+            const lockReason = pageLock(s, it.page);
             const isActive = (it.skill && it.skill === active) || (it.page === 'mastery' && masterworkRunning);
             const color = it.skill ? SKILLS[it.skill].color : 'var(--muted)';
             return (
@@ -384,7 +374,6 @@ export function Feed() {
   const now = Date.now();
   return (
     <aside className="feed">
-      <QuestTracker />
       <div className="feed-tabs">
         {(['activity', 'combat', 'loot'] as FeedTab[]).map((t) => (
           <button key={t} className={`feed-tab ${tab === t ? 'active' : ''}`} onClick={() => pick(t)}>

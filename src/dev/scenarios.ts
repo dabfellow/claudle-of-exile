@@ -293,7 +293,6 @@ async function load(setup: Setup) {
   if (game.screen === 'game') await game.exit();
   if (!game.account) await game.signIn('demo');
   await game.create('Playtest', setup.classId ?? 'warrior', undefined, setup.challenge);
-  game.dismissIntro();
 
   game.act((s, ctx) => applySetup(s, ctx, setup));
   game.notify();

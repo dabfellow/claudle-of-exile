@@ -4309,15 +4309,6 @@ input[type='checkbox'] {
   flex-wrap: wrap;
 }
 
-.intro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 14px;
-  padding: 28px;
-}
-
 .char-foot {
   display: flex;
   align-items: center;
@@ -4415,122 +4406,8 @@ input[type='checkbox'] {
   color: var(--text);
 }
 
-/* ============ tutorial ============ */
-.quest {
-  margin: 10px;
-  padding: 12px;
-  border-radius: var(--r);
-  border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line));
-  background: linear-gradient(180deg, var(--accent-soft), transparent), var(--panel-2);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  animation: quest-in 0.45s var(--ease);
-}
-
-.quest.floating {
-  display: none;
-}
-
-.quest-portrait {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--bg-2);
-  border: 1px solid var(--accent);
-  flex: none;
-}
-
-.quest-step {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-
-.quest-title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  color: var(--accent-2);
-}
-
-.quest-npc {
-  margin: 0;
-  font-size: var(--fs-sm);
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.quest-npc b {
-  color: var(--text);
-}
-
-.quest-objective {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-weight: 600;
-  font-size: var(--fs-sm);
-}
-
-.quest-objective::before {
-  content: '◆';
-  color: var(--accent);
-  margin-right: -2px;
-}
-
-.quest-objective span:first-child {
-  flex: 1;
-}
-
-.quest-reward {
-  font-size: var(--fs-xs);
-  color: var(--currency);
-}
-
-.tut-hint {
-  position: relative;
-  animation: tut-pulse 1.4s ease-in-out infinite !important;
-  border-color: var(--accent) !important;
-}
-
-.nav-item.tut-hint {
-  background: var(--accent-soft);
-  color: var(--text);
-}
-
-g.tut-hint circle.body {
-  stroke: var(--accent-2) !important;
-  stroke-width: 4;
-}
-
-@keyframes tut-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-2) 55%, transparent); }
-  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent-2) 0%, transparent), 0 0 22px color-mix(in srgb, var(--accent-2) 45%, transparent); }
-}
-
-@keyframes quest-in {
-  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-}
-
 @keyframes glow-class {
   50% { box-shadow: 0 0 34px color-mix(in srgb, var(--class) 55%, transparent); }
-}
-
-@media (max-width: 1200px) {
-  .quest.floating {
-    display: flex;
-    position: fixed;
-    right: 12px;
-    bottom: 52px; /* clear the xp bar */
-    width: min(320px, calc(100vw - 24px));
-    margin: 0;
-    z-index: 60;
-    box-shadow: var(--shadow);
-  }
 }
 
 /* ============ always-on xp bar ============ */
@@ -6526,8 +6403,7 @@ img.art.crisp {
 }
 /* frames smaller than the sprite shrink it; smooth scaling keeps detail there */
 .portrait img.art.crisp,
-.crest img.art.crisp,
-.quest-portrait img.art.crisp {
+.crest img.art.crisp {
   image-rendering: auto;
 }
 /* Kibyra pixel art, only ever at whole-number scales */
@@ -6552,8 +6428,7 @@ img.art.mat-art {
 }
 .portrait,
 .crest,
-.station-icon,
-.quest-portrait {
+.station-icon {
   overflow: hidden;
 }
 .arena2.has-art {
@@ -8151,10 +8026,6 @@ img.art.mat-art {
   .stash-tab {
     padding: 6px 10px;
   }
-  /* the floating quest keeps its title and objective; the dialogue line would cover the page */
-  .quest.floating .quest-npc {
-    display: none;
-  }
 }
 
 /* ============ passive trees (v2 & 5x overhaul) ============ */
@@ -8817,8 +8688,7 @@ img.art.mat-art {
 
 /* portrait art: keep faces in frame when cropped into small shapes */
 .crest img.art,
-.portrait img.art,
-.quest-portrait img.art {
+.portrait img.art {
   object-position: 50% 22%;
 }
 .class-card img.class-art {

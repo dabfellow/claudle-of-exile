@@ -1,17 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { CLASSES } from '../src/data/classes';
-import { TUTORIAL_STEPS } from '../src/data/tutorial';
+import { FIRST_BOSS_REWARDS, GUIDED_TOUR, PAGE_TUTORIALS } from '../src/data/tutorial';
 import { makeCtx } from '../src/engine/context';
-import { equip } from '../src/engine/equipment';
-import { setRule } from '../src/engine/gems';
-import { pickUp } from '../src/engine/storage';
-import { createItem } from '../src/engine/items';
 import { allocate, allocateReason } from '../src/engine/passives';
 import { seeded } from '../src/engine/rng';
 import { deserialize, SAVE_KEY, serialize } from '../src/engine/save';
 import { newGame } from '../src/engine/state';
 import { deriveStats } from '../src/engine/stats';
-import { currentStep, skipTutorial, tutorialCheck, tutorialPage, withTutorial } from '../src/engine/tutorial';
+import { nextOnTour, replayTutorials, setTutorialMode, tutorialPending, tutorialSeen, withTutorial } from '../src/engine/tutorial';
 import type { GameEvent, GameState } from '../src/engine/types';
 import { LocalAccounts } from '../src/platform/accounts';
 import { LocalSaveStore } from '../src/platform/saves';
@@ -62,127 +58,85 @@ describe('tutorial', () => {
     return base.events;
   };
 
-  it('advances only on matching events and grants rewards once', () => {
+  it('asks first, then shows each page once, or nothing at all', () => {
     const s = newGame(1);
-    const c = withTutorial(makeCtx(seeded(1)), () => s);
-    run(s, [{ t: 'kill', name: 'x', boss: false }]);
-    expect(s.tutorial.step).toBe(0);
-    tutorialPage(s, c, 'mining');
-    expect(s.tutorial.step).toBe(0);
-    tutorialPage(s, c, 'campaign');
-    expect(s.tutorial.step).toBe(1);
-    run(s, [{ t: 'combatStart', zoneId: 'mudflats' }]);
-    expect(currentStep(s)?.id).toBe('slay');
+    expect(s.tutorial.mode).toBeNull();
+    expect(tutorialPending(s, 'mining')).toBe(false);
+    setTutorialMode(s, 'popups');
+    expect(tutorialPending(s, 'mining')).toBe(true);
+    expect(tutorialPending(s, 'settings')).toBe(false);
+    tutorialSeen(s, 'mining');
+    expect(tutorialPending(s, 'mining')).toBe(false);
+    expect(tutorialPending(s, 'smelting')).toBe(true);
+    setTutorialMode(s, 'off');
+    expect(tutorialPending(s, 'smelting')).toBe(false);
+    setTutorialMode(s, 'popups');
+    replayTutorials(s);
+    expect(tutorialPending(s, 'mining')).toBe(true);
+  });
+
+  it('the tour goes in order and passes over closed pages', () => {
+    const s = newGame(1);
+    setTutorialMode(s, 'guided');
+    expect(nextOnTour(s, () => false)).toBe('hideout');
+    tutorialSeen(s, 'hideout');
+    expect(nextOnTour(s, () => false)).toBe('campaign');
+    expect(nextOnTour(s, (p) => p === 'campaign')).toBe('combat');
+    GUIDED_TOUR.forEach((p) => tutorialSeen(s, p));
+    expect(nextOnTour(s, () => false)).toBeNull();
+  });
+
+  it('every page reads in about 15 seconds', () => {
+    for (const page of GUIDED_TOUR) expect(PAGE_TUTORIALS[page], page).toBeDefined();
+    for (const [page, tut] of Object.entries(PAGE_TUTORIALS)) {
+      const words = tut.steps.flatMap((x) => x.text.split(/\s+/)).length;
+      expect(tut.steps.length, page).toBeLessThanOrEqual(4);
+      expect(words, page).toBeLessThanOrEqual(45);
+    }
+  });
+
+  it('points only at things the interface has', () => {
+    const files = import.meta.glob<string>('../src/ui/**/*.{ts,tsx}', { eager: true, query: '?raw', import: 'default' });
+    const source = Object.entries(files).filter(([path]) => !path.includes('TutorialCoach')).map(([, text]) => text).join(' ');
+    const tabs = new Set(Object.keys(PAGE_TUTORIALS).map((p) => `nav-${p}`));
+    for (const [page, tut] of Object.entries(PAGE_TUTORIALS)) {
+      for (const selector of [...tut.steps, ...(tut.waiting ? [tut.waiting] : [])].flatMap((x) => x.at)) {
+        for (const [, cls] of selector.matchAll(/\.([a-z][\w-]*)/g)) expect(source, `${page}: .${cls}`).toMatch(new RegExp(`\\b${cls}\\b`));
+        for (const [, id] of selector.matchAll(/data-tut="([^"]+)"/g)) {
+          if (id.startsWith('nav-')) expect(tabs.has(id), id).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('the first boss pays the starting orbs once, and only what the old quest had not', () => {
+    const s = newGame(1);
     const gold = s.storage.bank.gold;
-    run(s, [
-      { t: 'kill', name: 'a', boss: false },
-      { t: 'kill', name: 'b', boss: false },
-    ]);
-    expect(s.tutorial.progress).toBe(2);
-    expect(s.storage.bank.gold).toBe(gold);
     const evs = run(s, [
-      { t: 'kill', name: 'c', boss: false },
-      { t: 'kill', name: 'd', boss: false },
+      { t: 'kill', name: 'a', boss: false },
+      { t: 'kill', name: 'Bloated Gorger', boss: true },
+      { t: 'kill', name: 'Bloated Gorger', boss: true },
     ]);
-    expect(s.storage.bank.gold).toBe(gold + 20);
-    expect(currentStep(s)?.id).toBe('use_skill');
-    expect(evs.filter((e) => e.t === 'tutorialStep')).toHaveLength(1);
-    // the Default Attack isn't a skill from the bar
-    run(s, [{ t: 'skill', slot: -1, gemId: 'default', manual: false }]);
-    expect(currentStep(s)?.id).toBe('use_skill');
-    run(s, [{ t: 'skill', slot: 0, gemId: 'heavy_strike', manual: true }]);
-    expect(currentStep(s)?.id).toBe('flask');
-    // auto-used flasks don't count
-    run(s, [{ t: 'flask', slot: 0, flaskId: 'life_small', auto: true }]);
-    expect(currentStep(s)?.id).toBe('flask');
+    expect(s.storage.bank.gold).toBe(gold + 250);
+    const start = newGame(1).storage.bank;
+    for (const [id, n] of Object.entries({ transmute: 2, augment: 2, regret: 1, regal: 1 })) expect(s.storage.bank[id] - (start[id] ?? 0), id).toBe(n);
+    expect(evs.filter((e) => e.t === 'firstBoss')).toHaveLength(1);
+
+    const partway = newGame(1);
+    partway.tutorial.step = FIRST_BOSS_REWARDS.length - 1;
+    const before = partway.storage.bank.gold;
+    run(partway, [{ t: 'kill', name: 'Bloated Gorger', boss: true }]);
+    expect(partway.storage.bank.gold).toBe(before + 150);
+    expect(partway.storage.bank.augment).toBe(newGame(1).storage.bank.augment);
   });
 
-  it('teaches combat only: no skilling, crafting or Hideout steps', () => {
-    expect(TUTORIAL_STEPS.map((x) => x.id)).toEqual(['visit_combat', 'enter_zone', 'slay', 'use_skill', 'flask', 'mana_flask', 'automate', 'pickup', 'equip', 'passive', 'boss']);
-    for (const step of TUTORIAL_STEPS) expect(step.visitPage ?? 'campaign').toBe('campaign');
-  });
-
-  it('finishes after the boss', () => {
-    const s = newGame(1);
-    s.tutorial.step = TUTORIAL_STEPS.length - 1;
-    run(s, [{ t: 'kill', name: 'Bloated Gorger', boss: true }]);
-    expect(s.tutorial.done).toBe(true);
-    expect(s.storage.bank.regal).toBe(1);
-  });
-
-  it('giving a skill a rule finishes the Automate step, paid', () => {
-    const s = newGame(1, { name: 'T', classId: 'warrior' });
-    s.tutorial.step = TUTORIAL_STEPS.findIndex((x) => x.id === 'automate');
-    const ctx = withTutorial(makeCtx(seeded(1)), () => s);
-    const augs = s.storage.bank.augment ?? 0;
-    tutorialCheck(s, ctx);
-    expect(currentStep(s)?.id).toBe('automate'); // every skill still waits for a click
-    expect(setRule(s, 0, 0, { when: 'always' })).toBeNull();
-    tutorialCheck(s, ctx);
-    expect(currentStep(s)?.id).toBe('pickup');
-    expect(s.storage.bank.augment).toBe(augs + 2);
-  });
-
-  it('picking loot up off the ground finishes the Pick Up step', () => {
-    const s = newGame(1, { name: 'T', classId: 'warrior' });
-    s.tutorial.step = TUTORIAL_STEPS.findIndex((x) => x.id === 'pickup');
-    const ctx = withTutorial(makeCtx(seeded(1)), () => s);
-    const boots = createItem(s, 'leather_boots', 1, 'normal', seeded(2));
-    s.ground.push(boots);
-    tutorialCheck(s, ctx);
-    expect(currentStep(s)?.id).toBe('pickup'); // still on the ground
-    expect(pickUp(s, ctx, 'ground', [boots.uid])).toBe(1);
-    tutorialCheck(s, ctx);
-    expect(currentStep(s)?.id).toBe('equip');
-  });
-
-  it('equipping anything found finishes the gear step', () => {
-    const s = newGame(1, { name: 'T', classId: 'warrior' });
-    s.tutorial.step = TUTORIAL_STEPS.findIndex((x) => x.id === 'equip');
-    const boots = createItem(s, 'leather_boots', 1, 'normal', seeded(2));
-    s.inventory.push(boots);
-    const gold = s.storage.bank.gold ?? 0;
-    equip(s, withTutorial(makeCtx(seeded(1)), () => s), boots.uid);
-    expect(currentStep(s)?.id).toBe('passive');
-    expect(s.storage.bank.gold).toBe(gold + 50);
-  });
-
-  it('life flask, then mana flask: each step wants its own kind', () => {
-    const s = newGame(1);
-    s.tutorial.step = TUTORIAL_STEPS.findIndex((x) => x.id === 'flask');
-    run(s, [{ t: 'flask', slot: 1, flaskId: 'mana_small', auto: false }]);
-    expect(currentStep(s)?.id).toBe('flask');
-    run(s, [{ t: 'flask', slot: 0, flaskId: 'life_small', auto: false }]);
-    expect(currentStep(s)?.id).toBe('mana_flask');
-    run(s, [{ t: 'flask', slot: 0, flaskId: 'life_small', auto: false }]);
-    expect(currentStep(s)?.id).toBe('mana_flask');
-    run(s, [{ t: 'flask', slot: 1, flaskId: 'mana_small', auto: false }]);
-    expect(currentStep(s)?.id).toBe('automate');
-  });
-
-  it('saves mid-tutorial move to the combat step covering the same ground', () => {
+  it('old saves: finished or skipped starts off, partway through is asked', () => {
     const old = JSON.parse(serialize(newGame(1)));
-    old.version = 49;
-    // the old order: 0 World Map, 1 Mud Flats, 2 Slay, 3 Life Flask, 4 Mana Flask, 5 Mine, 6 Smith, 7 Transmute,
-    // 8 Equip, 9 Hideout, 10 Bench, 11 Salvage, 12 Passive, 13 Boss
-    const expected = ['visit_combat', 'enter_zone', 'slay', 'flask', 'mana_flask', 'automate', 'automate', 'automate', 'equip', 'passive', 'passive', 'passive', 'passive', 'boss'];
-    // (old Equip lands on Equip: those players already had a weapon in the bag)
-    expected.forEach((id, oldStep) => {
-      old.tutorial.step = oldStep;
-      old.tutorial.progress = 7;
-      const s = deserialize(JSON.stringify(old));
-      expect(currentStep(s)?.id).toBe(id);
-      if (oldStep >= 3) expect(s.tutorial.progress).toBe(0);
-    });
-    old.tutorial.step = 2;
-    expect(deserialize(JSON.stringify(old)).tutorial.progress).toBe(7); // Slay keeps its kills
-  });
-
-  it('can be skipped', () => {
-    const s = newGame(1);
-    skipTutorial(s);
-    expect(currentStep(s)).toBeNull();
-    expect(s.tutorial.skipped).toBe(true);
+    old.version = 70;
+    old.tutorial = { step: 4, progress: 2, done: true, skipped: true };
+    expect(deserialize(JSON.stringify(old)).tutorial).toEqual({ step: 4, done: true, mode: 'off', seen: [] });
+    old.tutorial = { step: 4, progress: 2, done: false, skipped: false };
+    expect(deserialize(JSON.stringify(old)).tutorial).toEqual({ step: 4, done: false, mode: null, seen: [] });
   });
 });
 

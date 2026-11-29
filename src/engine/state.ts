@@ -40,7 +40,7 @@ export { enterZone } from './combat';
 export { challengeName };
 import type { AccountState, ChallengeFlags, EquipSlot, GameState } from './types';
 
-export const SAVE_VERSION = 70;
+export const SAVE_VERSION = 71;
 export const STEP_MS = 50;
 /** out of combat, life refills this fraction of max per second */
 export const TOWN_REGEN = 0.25;
@@ -73,7 +73,7 @@ export function newGame(seed = Date.now(), who: NewCharacter = { name: 'Exile', 
       ...(who.challenge && challengeName(who.challenge) && { challenge: who.challenge }),
       createdAt: Date.now(),
     },
-    tutorial: { step: 0, progress: 0, done: false, skipped: false },
+    tutorial: { mode: null, seen: [], step: 0, done: false },
     campaignQuests: newCampaignQuestState(),
     nextUid: 1,
     skills: { combat: 0, mining: 0, woodcutting: 0, harvesting: 0, thieving: 0, agility: 0, archaeology: 0, smelting: 0, smithing: 0, woodcrafting: 0, tailoring: 0, sawmilling: 0, alchemy: 0, gemcutting: 0, runecarving: 0, cooking: 0, cartography: 0, astrology: 0, fishing: 0 },

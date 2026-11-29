@@ -1,160 +1,259 @@
-import { isClassic } from '../engine/challenge';
-import type { GameEvent, GameState } from '../engine/types';
-import { flaskDef } from './flasks';
+import type { GameState } from '../engine/types';
 
-const drank = (e: GameEvent, kind: 'life' | 'mana') => (e.t === 'flask' && !e.auto && flaskDef(e.flaskId).kind === kind ? 1 : 0);
-/** a skill on the bar that fires by a rule rather than waiting for a click */
-const automated = (s: GameState) => s.skillBar.some((g) => g && g.rules[0] && g.rules[0].when !== 'manual');
+/** How much hand-holding the player asked for. */
+export type TutorialMode = 'guided' | 'popups' | 'off';
+
+export const TUTORIAL_MODES: { id: TutorialMode; label: string; desc: string }[] = [
+  { id: 'guided', label: 'Walk me through it', desc: 'A quick tour of the basics, page by page.' },
+  { id: 'popups', label: 'Explain pages as I open them', desc: 'A few quick tips the first time you open a page.' },
+  { id: 'off', label: 'No tutorials', desc: "I'm a GigaChad. I'll figure it out." },
+];
 
 export interface TutorialStep {
-  id: string;
-  title: string;
-  /** what the guide says */
-  npc: string;
-  /** said instead to a Classic character, where that character's game differs */
-  classicNpc?: string;
-  objective: string;
-  target: number;
-  /** page that satisfies a "visit" step */
-  visitPage?: string;
-  /** data-tut ids to pulse while this step is active */
-  highlight: string[];
-  /** how much progress an event is worth (0 = ignore) */
-  match?: (e: GameEvent, s: GameState) => number;
-  /** already settled, so the step passes by unpaid */
-  done?: (s: GameState) => boolean;
-  /** finished by how things stand rather than by an event (a skill given a rule, say): paid as usual */
-  met?: (s: GameState) => boolean;
-  reward: Record<string, number>;
-  rewardText: string;
-  /** the same, where a Classic character is paid in gold instead */
-  classicRewardText?: string;
+  /** a handful of words: the whole page has to be read in about 15 seconds */
+  text: string;
+  /** what to point at: the first of these selectors that's on screen */
+  at: string[];
+  /** pressing what it points at moves on, as Next does */
+  click?: boolean;
+  /** Next presses it too, where the following steps need what it opens */
+  press?: boolean;
 }
 
-export const rewardText = (s: GameState, step: TutorialStep): string => (isClassic(s) && step.classicRewardText) || step.rewardText;
+export interface PageTutorial {
+  title: string;
+  steps: TutorialStep[];
+  /** holds the tutorial back until there's something to point at */
+  when?: (s: GameState) => boolean;
+  /** said in its place on the guided tour while it's held back */
+  waiting?: TutorialStep;
+}
 
-export const GUIDE_NAME = 'Old Brannoc';
+const tab = (n: number) => `.page [role="tablist"] > [role="tab"]:nth-child(${n})`;
 
-export const TUTORIAL_STEPS: TutorialStep[] = [
-  {
-    id: 'visit_combat',
-    title: 'Washed Ashore',
-    npc: "Still breathing? Good. The tide spits out more corpses than exiles. Let's see if you can swing that thing — open the World Map.",
-    objective: 'Open the World Map tab',
-    target: 1,
-    visitPage: 'campaign',
-    highlight: ['nav-campaign'],
-    reward: {},
-    rewardText: '',
+/** Every page with a lot going on. Settings, Achievements and Coming soon explain themselves. */
+export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
+  hideout: {
+    title: 'Hideout',
+    steps: [
+      { text: 'Your base. Jump to any skill from here.', at: ['.hl-skills'] },
+      { text: 'Spend gold and materials on stations for permanent bonuses.', at: ['[data-tut^="upgrade-"]'] },
+    ],
   },
-  {
-    id: 'enter_zone',
-    title: 'Into the Shallows',
-    npc: 'Brinewick Shore is crawling with drowned things. Weak ones. Mostly. Open Act 1 on the map and travel there.',
-    objective: 'Enter Brinewick Shore',
-    target: 1,
-    highlight: ['zone-mudflats', 'act-1'],
-    match: (e) => (e.t === 'combatStart' && e.zoneId === 'mudflats' ? 1 : 0),
-    reward: {},
-    rewardText: '',
+  campaign: {
+    title: 'World Map',
+    steps: [
+      { text: 'Click your act.', at: ['.veyrath-ribbon.is-current', '[data-tut="act-1"]'], click: true, press: true },
+      { text: 'Zones unlock as you go. Pick an open one.', at: ['.cmap-node.selected', '.cmap-node.current', '.cmap-node.open'], click: true },
+      { text: 'Travel there to start fighting.', at: ['[data-tut^="zone-"]'], click: true },
+    ],
   },
-  {
-    id: 'slay',
-    title: 'Blood in the Water',
-    npc: "See that? Your Default Attack swings by itself, so you can stand there and let it work. Kill a few.",
-    objective: 'Slay monsters',
-    target: 3,
-    highlight: [],
-    match: (e) => (e.t === 'kill' ? 1 : 0),
-    reward: { gold: 20 },
-    rewardText: '20 gold',
+  combat: {
+    title: 'Combat',
+    when: (s) => !!s.combat,
+    waiting: { text: 'Pick a zone to start a fight.', at: ['[data-tut="open-campaign"]'] },
+    steps: [
+      { text: 'You attack on your own. Click a skill or press Q to use it.', at: ['[data-tut="skill-0"]'], click: true },
+      { text: 'Red flask heals, blue restores Mana. Kills refill them.', at: ['[data-tut="flask-0"]'], click: true },
+      { text: 'Loot lands here. Pick it up.', at: ['[data-tut="pick-up"]'], click: true },
+      { text: 'Get enough kills, then challenge the boss.', at: ['[data-tut="challenge-boss"]'], click: true },
+    ],
   },
-  {
-    id: 'use_skill',
-    title: 'Steel and Sorcery',
-    npc: "Your skills don't fire on their own yet. They sit on the bar under the fight, waiting for you. Click one, or press Q.",
-    objective: 'Use a skill from your skill bar',
-    target: 1,
-    highlight: ['skill-0', 'nav-combat'],
-    match: (e) => (e.t === 'skill' && e.slot >= 0 ? 1 : 0),
-    reward: { transmute: 1 },
-    rewardText: 'Orb of Transmutation',
+  quests: {
+    title: 'Quests',
+    steps: [
+      { text: 'Your current story step and its reward.', at: ['.campaign-journal', '.page'] },
+      { text: 'Finish steps here as you clear zones.', at: ['.campaign-journal .btn.primary', '.campaign-journal'] },
+    ],
   },
-  {
-    id: 'flask',
-    title: 'Drink Up',
-    npc: 'Hurt? The red flask on your belt is Life, and it refills as you kill. Click it — or press 1 — before you need it, not after.',
-    objective: 'Drink your Life Flask during combat',
-    target: 1,
-    highlight: ['flask-0', 'nav-combat'],
-    match: (e) => drank(e, 'life'),
-    reward: { transmute: 1 },
-    rewardText: 'Orb of Transmutation',
+  maps: {
+    title: 'Map Device',
+    steps: [
+      { text: 'Pick a map.', at: ['.md-card:not(.empty)', '.md-card'], click: true },
+      { text: 'Open the portal to run it. Monsters drop more maps.', at: ['.md-open', '.md-stage'], click: true },
+      { text: 'Slot Sextants here for extra rewards.', at: ['.md-orb'] },
+    ],
   },
-  {
-    id: 'mana_flask',
-    title: 'Mind the Well',
-    npc: "Nobody gets mana back in a fight. Your skills drink it, and the blue flask pours it back. Use a skill, then drink — or press 2.",
-    objective: 'Drink your Mana Flask during combat',
-    target: 1,
-    highlight: ['flask-1', 'nav-combat'],
-    match: (e) => drank(e, 'mana'),
-    reward: { gold: 30 },
-    rewardText: '30 gold',
+  vendor: {
+    title: 'Town',
+    steps: [
+      { text: 'Pick a shop. Stock changes every few minutes.', at: [tab(1)] },
+      { text: 'Sell spare gear for gold here.', at: [tab(4)] },
+    ],
   },
-  {
-    id: 'automate',
-    title: 'Let It Fight',
-    npc: "Clicking every swing gets old. On the Skills page, click a skill and give it a rule, and it fires by itself whenever the rule says. The suggested rule is a fine start.",
-    objective: 'Give a skill an automatic rule',
-    target: 1,
-    highlight: ['nav-skills', 'suggested-rule'],
-    met: automated,
-    reward: { augment: 2 },
-    rewardText: '2 Orbs of Augmentation',
+  equipment: {
+    title: 'Inventory',
+    steps: [
+      { text: 'What you wear. Click a slot to change it.', at: ['.doll-card'] },
+      { text: 'Click an item in your bag to equip, craft or salvage it.', at: ['.page [role="tablist"]'] },
+      { text: 'Orbs are under Currency. Use them to improve gear.', at: [tab(3)] },
+    ],
   },
-  {
-    id: 'pickup',
-    title: 'Spoils of the Shore',
-    npc: "The drowned drop what they carried, and it lies on the ground under the fight until you pick it up. Die once and it's at risk; die again and the tide takes it.",
-    objective: 'Pick up an item from the ground',
-    target: 1,
-    highlight: ['nav-combat', 'pick-up'],
-    met: (s) => s.inventory.length > 0,
-    reward: {},
-    rewardText: '',
+  'guild-stash': {
+    title: 'Guild Stash',
+    steps: [
+      { text: 'Shared by all your characters.', at: ['.page [role="tablist"]'] },
+      { text: 'Send items from Inventory. Click one here to withdraw it.', at: ['.gv-search'] },
+    ],
   },
-  {
-    id: 'equip',
-    title: 'Dress for the Grave',
-    npc: "Now wear it. Open the Equipment page, click the item in your bag and choose Equip. Hover over it first to compare it with what you have on.",
-    objective: 'Equip an item you found',
-    target: 1,
-    highlight: ['nav-equipment'],
-    match: (e) => (e.t === 'equip' ? 1 : 0),
-    reward: { gold: 50 },
-    rewardText: '50 gold',
+  skills: {
+    title: 'Skills',
+    steps: [
+      { text: 'Your skill bar. Click a skill.', at: ['.skill-btn.setup'], click: true, press: true },
+      { text: 'Give it a rule and it fires by itself. Then close this.', at: ['[data-tut="suggested-rule"]', '.wt-inspector'] },
+      { text: 'New gems land here. Put skills on the bar and supports on skills.', at: ['.wt-bag'] },
+    ],
   },
-  {
-    id: 'passive',
-    title: 'Grow Stronger',
-    npc: 'Every fight teaches you something. Spend what you learned on the passive tree — start next to your class.',
-    objective: 'Allocate a passive point',
-    target: 1,
-    highlight: ['nav-tree', 'tree-start'],
-    match: (e) => (e.t === 'allocate' ? 1 : 0),
-    reward: { regret: 1 },
-    rewardText: 'Orb of Regret',
+  tree: {
+    title: 'Passive Tree',
+    steps: [
+      { text: 'Levels give points. Click a node, then confirm.', at: ['[data-tut="tree-start"]'], click: true },
+      { text: 'Skilling has its own tree.', at: [tab(2)] },
+    ],
   },
-  {
-    id: 'boss',
-    title: 'The Bloated Gorger',
-    npc: "Something big lurks on the shore. Kill enough of its brood, then challenge it from the top of the Combat page. When it winds up, your guard skill should answer — or drink.",
-    objective: 'Defeat the Bloated Gorger',
-    target: 1,
-    highlight: ['nav-campaign', 'zone-mudflats'],
-    match: (e) => (e.t === 'kill' && e.boss ? 1 : 0),
-    reward: { regal: 1, gold: 150 },
-    rewardText: 'Regal Orb + 150 gold',
+
+  mining: {
+    title: 'Mining',
+    steps: [
+      { text: 'Click to mine. You get ore and Rubble.', at: ['.delve-work-button'], click: true },
+      { text: 'Spend Rubble to dig deeper for better ore.', at: ['.delve-push-button'], click: true },
+      { text: 'Press the fix that matches each warning to mine faster.', at: ['.delve-brace'] },
+      { text: 'Upgrade your pick and shaft here.', at: ['.delve-view [role="tab"]:nth-child(2)'] },
+    ],
   },
+  woodcutting: {
+    title: 'Woodcutting',
+    steps: [
+      { text: 'Click to start chopping.', at: ['.forest-scene .btn.primary'], click: true },
+      { text: 'Pick a part to cut. Cut through the Trunk and the tree falls.', at: ['.giant-pin.trunk'], click: true },
+      { text: 'Split logs evenly to chop faster.', at: ['.forest-side > :first-child'] },
+      { text: 'Spend wood on upgrades here.', at: ['[data-tut="skill-tab-lodge"]'] },
+    ],
+  },
+  harvesting: {
+    title: 'Foraging',
+    steps: [
+      { text: 'Click to forage. Herbs go to Alchemy, flax to Tailoring.', at: ['.foraging-field-stage .btn.primary', '.foraging-field-stage'], click: true },
+      { text: 'Tap lit sprouts to forage faster.', at: ['.foraging-focus-stage'] },
+      { text: 'Plant the seeds you find in the Greenhouse from level 5.', at: ['[data-tut="nav-greenhouse"]'] },
+    ],
+  },
+  thieving: {
+    title: 'Thieving',
+    steps: [
+      { text: 'Pick a mark.', at: ['.thief-target.selected', '.thief-target'], click: true },
+      { text: 'Pickpocket for gold and Heist prep.', at: ['.thief-pickpocket'], click: true },
+      { text: 'Tap while their back is turned to go faster.', at: ['.thief-alley-stage'] },
+      { text: 'Spend prep on Heists. Recruits join your crew.', at: ['[data-tut="skill-tab-heists"]'] },
+    ],
+  },
+  archaeology: {
+    title: 'Archaeology',
+    steps: [
+      { text: 'Click to dig for Artifacts and inscriptions.', at: ['.page .btn.primary'], click: true },
+      { text: 'Inscriptions land on the Desk. Match glyphs to pictures, then Read.', at: ['[data-tut="skill-tab-desk"]'] },
+      { text: 'Restore relics here, and trade Artifacts at Merchants.', at: ['[data-tut="skill-tab-relics"]'] },
+    ],
+  },
+  astrology: {
+    title: 'Astrology',
+    steps: [
+      { text: 'Research earns Stardust and finds stars.', at: ['.star-region .btn', '[data-tut="skill-tab-research"]'], click: true },
+      { text: 'Watch stars to rank them up.', at: ['[data-tut="skill-tab-watch"]'] },
+      { text: 'Place them on your Chart for bonuses.', at: ['[data-tut="skill-tab-chart"]'] },
+    ],
+  },
+
+  greenhouse: {
+    title: 'Greenhouse',
+    steps: [
+      { text: 'Pick a bed and sow a seed. Seeds come from Foraging.', at: ['.gh-bed'] },
+      { text: 'It grows while you do other things. Harvest when ready.', at: ['.gh-beds'] },
+      { text: 'Press new strains in the Herbarium for permanent perks.', at: [tab(3)] },
+    ],
+  },
+  smelting: {
+    title: 'Smelting',
+    steps: [
+      { text: 'Pick an ore and smelt it into bars.', at: ['.smelt-ore-select'] },
+      { text: 'Pump to keep the heat in the band and smelt faster.', at: ['.smelt-crucible'] },
+      { text: 'Fuel and Flux make purer bars.', at: [tab(3)] },
+      { text: 'Bars go to Forging.', at: ['[data-tut="nav-smithing"]'] },
+    ],
+  },
+  smithing: {
+    title: 'Forging',
+    steps: [
+      { text: 'Pick what to make.', at: ['.forge-picker summary'], click: true },
+      { text: 'Bars come from Smelting, planks from Sawmilling.', at: ['.forge-materials'] },
+      { text: 'Forge it. Hit the mark on the beat to go faster.', at: ['.forge-start', '.forge-scene-status'], click: true },
+    ],
+  },
+  sawmilling: {
+    title: 'Sawmilling',
+    steps: [
+      { text: 'Pick a cut. Logs come from Woodcutting.', at: ['.sawmill-row'], click: true },
+      { text: 'Saw it. Trace the cut to go faster.', at: ['.sawmill-saw-button'], click: true },
+      { text: 'Planks and parts go to Woodcrafting and Forging.', at: ['[data-tut="nav-woodcrafting"]'] },
+    ],
+  },
+  woodcrafting: {
+    title: 'Woodcrafting',
+    steps: [
+      { text: 'Pick a recipe.', at: ['.wood-bench-item'], click: true },
+      { text: 'Slide the dials to trade one stat for another.', at: ['.woodcraft-order'] },
+      { text: 'Carve it. Planks and parts come from Sawmilling.', at: ['.wood-bench .btn.primary'], click: true },
+    ],
+  },
+  tailoring: {
+    title: 'Tailoring',
+    steps: [
+      { text: 'Make cloth and leather here first.', at: [tab(2)], click: true, press: true },
+      { text: 'Come back to Sew and pick a pattern.', at: [tab(1)], click: true, press: true },
+      { text: 'Set the dials, then sew it.', at: ['.tailor-fit'] },
+    ],
+  },
+  alchemy: {
+    title: 'Alchemy',
+    steps: [
+      { text: 'Pick a recipe and brew it. Herbs come from Foraging.', at: ['.alch-book'] },
+      { text: 'Your brew shows here.', at: ['.alch-scene'] },
+      { text: 'Pour infusions into your flasks for permanent upgrades.', at: ['.alch-belt'] },
+    ],
+  },
+  gemcutting: {
+    title: 'Gemcutting',
+    steps: [
+      { text: 'Pick a gem and a Rough Gem. Mining drops them.', at: ['.lapidary-wheel'] },
+      { text: 'Add facets to change what it does.', at: ['.lapidary-modifiers'] },
+      { text: 'Cut it. New gems go to your Skills page.', at: ['.lapidary-operation .btn.primary', '.lapidary .btn.primary'], click: true },
+    ],
+  },
+  cartography: {
+    title: 'Cartography',
+    steps: [
+      { text: 'Turn spare maps into higher tiers here.', at: [tab(2)], click: true, press: true },
+      { text: 'Draw special maps here from scraps.', at: [tab(1)], click: true, press: true },
+      { text: 'Run them at the Map Device.', at: ['[data-tut="nav-maps"]'] },
+    ],
+  },
+  mastery: {
+    title: 'Masterworks',
+    steps: [
+      { text: 'Pick a masterwork.', at: ['.mw-vitrine'], click: true },
+      { text: 'Gather what it needs. Click a material to see where.', at: ['.mw-mat-source', '.mw-bench'] },
+      { text: 'Begin when stocked. It makes top-tier gear.', at: ['.mw-bench .btn.primary', '.mw-bench'] },
+    ],
+  },
+};
+
+/** The guided tour, in order. Every other page explains itself when it's first opened. */
+export const GUIDED_TOUR: string[] = ['hideout', 'campaign', 'combat', 'equipment', 'skills', 'tree', 'mining', 'smelting', 'woodcutting', 'sawmilling', 'smithing'];
+
+/**
+ * Orbs and gold for a new character, paid on their first boss kill. The old intro quest handed them out step by step
+ * (one entry each), so a character who was partway through it gets only what they hadn't yet been paid.
+ */
+export const FIRST_BOSS_REWARDS: Record<string, number>[] = [
+  {}, {}, { gold: 20 }, { transmute: 1 }, { transmute: 1 }, { gold: 30 }, { augment: 2 }, {}, { gold: 50 }, { regret: 1 }, { regal: 1, gold: 150 },
 ];
