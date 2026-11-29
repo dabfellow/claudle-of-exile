@@ -4,7 +4,7 @@ Last updated 2026-11-29. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
-**Page tutorials (2026-11-29, unreleased).** The intro quest is gone. New characters choose a guided tour, tips the first time each page opens, or none (changeable in Settings). 26 pages have a tutorial of up to four short steps with Next and Skip. Tests and build pass; every tutorial was clicked through at desktop width and eight at phone width.
+**0.6.19, Page tutorials**, went live on 2026-11-29. The intro quest is gone. New characters choose a guided tour, tips the first time each page opens, or none (changeable in Settings). 26 pages have a tutorial of up to four short steps with Next and Skip. Tests and build pass; every tutorial was clicked through at desktop width and eight at phone width.
 
 **0.6.18, Play from your home screen**, went live on 2026-11-28. Players can add Path of Idle to their iPhone or Android home screen. It needs a connection to launch. Safari guest saves can be moved to a game account before installing. All 2,051 tests passed. The live version, login configuration, installation metadata, and three icons were verified.
 
@@ -1110,7 +1110,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Done
 
-- [x] Short tutorials on every complex page, replacing the intro quest — done 2026-11-29, unreleased.
+- [x] Short tutorials on every complex page, replacing the intro quest — done 2026-11-29, live in 0.6.19.
 - [x] Add home-screen app metadata and icons for iPhone and Android — done 2026-11-28, live in 0.6.18.
 
 - [x] Landing screens unified — done 2026-11-26, live in 0.6.16. Login, account and character select share one two-column shell (ornate panel 420–520px beside a 420px News panel, same height on all three), News restyled as dark translucent slate with a bronze border and thin scrollbar, dark autofill fields, a bronze Log in button, the storage/privacy notes moved to a footer caption, a Continue card for the last-played exile on the account screen, and character cards with class-coloured stripes, square gold-rimmed pixel portraits, SSF/Hardcore/Classic badges, an idle-status line (new `activity` on save summaries; older saves show "Resting" until next saved) and a corner delete button. Build passes; looked at in the browser with sample characters. Styles in `src/ui/landing.css`.
