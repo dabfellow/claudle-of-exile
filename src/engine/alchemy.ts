@@ -319,7 +319,7 @@ export function settleAlchemy(s: GameState): void {
   s.alchemy ??= freshAlchemy();
   for (const f of s.flaskSlots) if (f) f.infusions ??= [];
   for (const f of s.storage.flaskStash) f.infusions ??= [];
-  // saves from before 0.6.20 stored an echo as if it were a flask, which made the save crash on load
+  // saves from before 0.6.21 stored an echo as if it were a flask, which made the save crash on load
   for (const b of s.combat?.buffs ?? []) if (b.source === 'flask' && b.id.startsWith('echo_')) b.source = 'echo';
 }
 
