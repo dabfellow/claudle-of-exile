@@ -57,7 +57,7 @@ describe('Phase 16 Rune-carved Uniques: Hands of the Forgotten Choir & Hollow Ci
       expect(choir).toBeDefined();
       expect(choir.name).toBe('Hands of the Forgotten Choir');
       expect(worldDropUniques(85).some((u) => u.id === 'hands_forgotten_choir')).toBe(false);
-      expect(uniqueDropsIn(choir)).toEqual(['Retired masterwork, no longer made']);
+      expect(uniqueDropsIn(choir)).toEqual([expect.stringMatching(/^Mother Vael.*bonus drop/)]);
     });
 
     it('hollow_circuit is excluded from global drops and maps', () => {
@@ -65,7 +65,7 @@ describe('Phase 16 Rune-carved Uniques: Hands of the Forgotten Choir & Hollow Ci
       expect(circuit).toBeDefined();
       expect(circuit.name).toBe('Hollow Circuit');
       expect(worldDropUniques(85).some((u) => u.id === 'hollow_circuit')).toBe(false);
-      expect(uniqueDropsIn(circuit)).toEqual(['Retired masterwork, no longer made']);
+      expect(uniqueDropsIn(circuit)).toEqual(['The Architect of Ruin (bonus drop)']);
     });
   });
 

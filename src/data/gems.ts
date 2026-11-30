@@ -154,7 +154,7 @@ export interface SkillEffect {
   /** Mark skill: applies a Mark of this kind to the target; burst fires when stacks reach maxStacks */
   markKind?: string;
   /** Parameters for the Mark's burst when stacks fill */
-  markBurst?: { damage: [number, number]; type: DamageType; radius?: number; extraEffect?: string };
+  markBurst?: { damage: [number, number]; type: DamageType; radius?: number; extraEffect?: string; weaponPct?: number };
   /** Maximum stacks before this mark bursts (default 5) */
   markMaxStacks?: number;
   /** This skill adds Doom to its targets (each hit increments doom by doomPerHit) */
@@ -177,6 +177,10 @@ export interface SkillEffect {
   warcry?: boolean;
   /** Per-enemy bonus for warcry scaling, capped at maxEnemies */
   warcryScaling?: { perEnemy?: Partial<Record<StatKey, number>>; moreDamagePerEnemy?: number; maxEnemies: number };
+  /** Death Rattle: the next kill's corpse bursts for this % of its Life, times the warcry's count */
+  deathBurstPct?: number;
+  /** Dark Howl: % chance per warcry count for a spell's hit to turn to chaos */
+  spellChaosChance?: number;
   /** Base chance to poison on hit for chaos skills (0–1) */
   poisonChance?: number;
 }
@@ -1116,7 +1120,7 @@ export const ACTIVE_GEMS: ActiveGemDef[] = [
   A({
     id: 'sunder_mark', name: 'Sunder Mark', attr: 'str', role: 'main', tags: ['attack', 'melee', 'hit', 'mark', 'duration'],
     manaCost: 16, cooldownMs: 0, timeMs: 3600, color: '#c08a4a',
-    effect: { weaponPct: 160, targets: 'single', markKind: 'sunder_mark', markBurst: { damage: [0, 0], type: 'phys', radius: 1, extraEffect: 'armourBreak' } }, weapons: STRIKE_WEAPONS,
+    effect: { weaponPct: 160, targets: 'single', markKind: 'sunder_mark', markBurst: { damage: [0, 0], weaponPct: 200, type: 'phys', radius: 1, extraEffect: 'armourBreak' } }, weapons: STRIKE_WEAPONS,
     desc: 'Strike for 160% weapon damage and apply Sunder Mark. At 5 stacks it bursts for 200% to all neighbours and breaks their armour.',
     defaultRule: { when: 'always' },
   }),
@@ -1130,7 +1134,7 @@ export const ACTIVE_GEMS: ActiveGemDef[] = [
   A({
     id: 'fracture_mark', name: 'Fracture', attr: 'dex', role: 'main', tags: ['attack', 'melee', 'hit', 'mark', 'duration'],
     manaCost: 8, cooldownMs: 0, timeMs: 2400, color: '#5a9a5a',
-    effect: { weaponPct: 100, targets: 'single', markKind: 'fracture_mark', markBurst: { damage: [0, 0], type: 'phys', radius: 1, extraEffect: 'stun' } }, weapons: STRIKE_WEAPONS,
+    effect: { weaponPct: 100, targets: 'single', markKind: 'fracture_mark', markBurst: { damage: [0, 0], weaponPct: 80, type: 'phys', radius: 1, extraEffect: 'stun' } }, weapons: STRIKE_WEAPONS,
     desc: 'Strike for 100% weapon damage and apply Fracture Mark. At 5 stacks it bursts for 80% to all in a small radius and stuns them.',
     defaultRule: { when: 'always' },
   }),
@@ -1196,15 +1200,15 @@ export const ACTIVE_GEMS: ActiveGemDef[] = [
   A({
     id: 'dark_howl', name: 'Dark Howl', attr: 'int', role: 'buff', tags: ['buff', 'warcry', 'duration'],
     manaCost: 0, cooldownMs: 8000, timeMs: 1500, color: '#7a3a9a',
-    effect: { warcry: true, buff: { durationMs: 6000, moreDamage: 15 }, warcryScaling: { moreDamagePerEnemy: 15, maxEnemies: 5 }, poisonChance: 0.15 },
-    desc: 'For 6s: spells have a chance per nearby enemy (up to 75%) to deal their damage as chaos (bypasses ES). Can poison.',
+    effect: { warcry: true, buff: { durationMs: 6000, moreDamage: 15 }, spellChaosChance: 15, warcryScaling: { moreDamagePerEnemy: 15, maxEnemies: 5 }, poisonChance: 0.15 },
+    desc: 'For 6s: 15% more damage and a 15% chance for spells to deal all their damage as chaos (bypasses ES), per nearby enemy (up to 5).',
     defaultRule: { when: 'notActive' },
   }),
   A({
     id: 'death_rattle', name: 'Death Rattle', attr: 'dex', role: 'area', tags: ['buff', 'warcry', 'duration'],
     manaCost: 0, cooldownMs: 6000, timeMs: 1500, color: '#7a9a3a',
-    effect: { warcry: true, buff: { durationMs: 4000, moreDamage: 20 }, warcryScaling: { moreDamagePerEnemy: 20, maxEnemies: 5 } },
-    desc: 'For 4s: your next kill causes the corpse to explode for 20% of its max life as physical to all, scaling with enemies nearby.',
+    effect: { warcry: true, buff: { durationMs: 4000, moreDamage: 20 }, deathBurstPct: 20, warcryScaling: { moreDamagePerEnemy: 20, maxEnemies: 5 } },
+    desc: 'For 4s: 20% more damage per nearby enemy (up to 5), and your next kill explodes for 20% of its maximum Life per nearby enemy, as physical damage to all.',
     defaultRule: { when: 'always' },
   }),
   A({
@@ -1269,7 +1273,7 @@ export const ACTIVE_GEMS: ActiveGemDef[] = [
     id: 'void_totem', name: 'Void Totem', attr: 'int', role: 'summon', tags: ['spell', 'hit', 'totem', 'duration'],
     manaCost: 22, cooldownMs: 12000, timeMs: 1500, color: '#5a1a7a',
     effect: { totem: true, base: [15, 25], type: 'chaos', totemAttackMs: 2000, totemDurationMs: 20000, poisonChance: 0.3 },
-    desc: 'Place a Void Totem for 20s. It fires 15–25 chaos every 2s with 30% poison chance. Each attack has a 20% chance to drain 5% life from the target as chaos.',
+    desc: 'Place a Void Totem for 20s. It fires 15–25 chaos every 2s with 30% poison chance. Each attack has a 20% chance to drain 5% of its target’s remaining Life as chaos (1% from bosses).',
     defaultRule: { when: 'notActive' },
   }),
 
@@ -1489,6 +1493,8 @@ const GEM_LEVELS: Record<string, number> = {
   squall: 52, thunderhead: 52, whirlpool: 52, undertow_grip: 52, lamprey_hook: 52, barnacle_shell: 52, spray_screen: 52, tide_barrier: 52, drowning_bolt: 52,
   barnacle_brute: 54, drowned_bell: 54,
   leviathan: 56,
+  // the first of each Maps kind comes in the campaign, so nobody waits until 66 to try one
+  battle_cry: 24, ice_totem: 28, gut_punch: 30, sunder_mark: 36, rend: 36, doom_bolt: 40, void_surge: 44, brand_of_ruin: 54,
   worldbreaker: 58, gale_of_knives: 58, eye_of_the_storm: 58, siege_shot: 58, siege_totem: 58,
   last_legion: 60, death_warrant: 60, spoils_of_war: 60, tax_collector: 60, imperial_tribute: 60, shieldwall: 60, shadow_court: 60, executioners_stroke: 60,
   royal_decree: 62,
@@ -1511,13 +1517,16 @@ const GEM_LEVELS: Record<string, number> = {
   goaded: 58, funeral_rites: 58, crowned_storm: 58,
   eternal_ward: 60, reprisal: 60, tribute_of_iron: 60, blood_tax: 60, imperial_vintage: 60,
   succession: 62, imperial_reach: 62,
+  // supports for the builds that had few (docs/BUILD_SUPPORT_PLAN.md)
+  thin_ward: 16, wide_arc: 20, weight_of_strength: 30, weight_of_dexterity: 30, weight_of_intelligence: 30, bristling: 34, afterimage: 36,
+  riposte_form: 46, falcons_share: 46, answering_choir: 48, draught: 46, headhunter: 50,
   // Maps gems: level 66–78 (char level)
-  brand_of_ruin: 66, sunder_mark: 66, fracture_mark: 66, doom_bolt: 66, entropy: 66, gut_punch: 66,
-  battle_cry: 66, hunters_call: 66,
-  scorched_brand: 68, marked_for_death: 68, doom_strike: 68, cursed_arrow: 68, quickdraw: 68, rend: 68,
-  rallying_cry: 68, ice_totem: 68,
+  fracture_mark: 66, entropy: 66,
+  hunters_call: 66,
+  scorched_brand: 68, marked_for_death: 68, doom_strike: 68, cursed_arrow: 68, quickdraw: 68,
+  rallying_cry: 68,
   void_brand: 70, shadow_mark: 70, intimidate: 70, dark_howl: 70, storm_totem: 70, shadow_totem: 70,
-  charged_strike: 70, void_surge: 70, void_blast: 70,
+  charged_strike: 70, void_blast: 70,
   ancestral_call: 72, void_wave: 72, deathblow: 72, shadow_pact: 72,
   martyrdom_brand: 74, chaos_totem: 74, soul_rip: 74, void_pact: 74,
   death_rattle: 74, primal_roar: 74,
@@ -1576,11 +1585,11 @@ const GEM_ACTS: Record<string, number> = {
   goaded: 6, funeral_rites: 6, crowned_storm: 6, eternal_ward: 6, reprisal: 6, succession: 6, imperial_reach: 6,
   tribute_of_iron: 6, blood_tax: 6, imperial_vintage: 6,
   // Maps — all 40 skills + signatures + 40 group/general supports
-  brand_of_ruin: 7, scorched_brand: 7, sunder_mark: 7, void_brand: 7, fracture_mark: 7, marked_for_death: 7, shadow_mark: 7, martyrdom_brand: 7,
-  battle_cry: 7, rallying_cry: 7, hunters_call: 7, intimidate: 7, ancestral_call: 7, dark_howl: 7, death_rattle: 7, primal_roar: 7,
-  ice_totem: 7, storm_totem: 7, shadow_totem: 7, chaos_totem: 7, void_totem: 7,
-  doom_bolt: 7, void_blast: 7, doom_strike: 7, entropy: 7, doomsday: 7, cursed_arrow: 7, shadow_pact: 7, void_pact: 7,
-  gut_punch: 7, quickdraw: 7, charged_strike: 7, void_surge: 7, rend: 7, void_wave: 7, soul_rip: 7, deathblow: 7,
+  scorched_brand: 7, void_brand: 7, fracture_mark: 7, marked_for_death: 7, shadow_mark: 7, martyrdom_brand: 7,
+  rallying_cry: 7, hunters_call: 7, intimidate: 7, ancestral_call: 7, dark_howl: 7, death_rattle: 7, primal_roar: 7,
+  storm_totem: 7, shadow_totem: 7, chaos_totem: 7, void_totem: 7,
+  void_blast: 7, doom_strike: 7, entropy: 7, doomsday: 7, cursed_arrow: 7, shadow_pact: 7, void_pact: 7,
+  quickdraw: 7, charged_strike: 7, void_wave: 7, soul_rip: 7, deathblow: 7,
   // signatures (all act 7)
   corrosion: 7, flash_point: 7, exposed: 7, nihil: 7, shatter_burst: 7, execute_mark: 7, venom_brand: 7, payback: 7,
   war_drum: 7, second_wind: 7, pack_rush: 7, dread_shout: 7, forebears: 7, void_voice: 7, carnage: 7, primal_force: 7,
@@ -1771,6 +1780,20 @@ export const SUPPORT_GEMS: SupportGemDef[] = [
   S({ id: 'eternal_ward', name: 'Eternal Ward', attr: 'int', fits: ['shield'], mods: { special: 'eternal', shieldMore: -20, manaMult: 1.3 }, desc: 'The shield has no time limit: it stays until it breaks, even between packs; 20% less shield.' }),
   S({ id: 'funeral_rites', name: 'Funeral Rites', attr: 'str', fits: ['minion'], mods: { special: 'funeral', manaMult: 1.3 }, desc: 'A minion that falls strikes everything next to it for 3 times its hit.' }),
   S({ id: 'crowned_storm', name: 'Crowned Storm', attr: 'int', fits: ['storm'], mods: { special: 'crowned', manaMult: 1.2 }, desc: 'The storm stays around you, over at least 2 rings, instead of on the target.' }),
+
+  // ---------- for the builds that had few (docs/BUILD_SUPPORT_PLAN.md) ----------
+  S({ id: 'thin_ward', name: 'Thin Ward', attr: 'int', fits: ['attack', 'spell', 'buff', 'guard'], not: ['shield'], mods: { special: 'thin_ward', manaMult: 1.1 }, desc: 'Using the skill raises a small absorb Shield of 4% of your Life.' }),
+  S({ id: 'wide_arc', name: 'Wide Arc', attr: 'str', fits: ['melee'], needs: ['hit'], not: ['area', 'totem'], mods: { special: 'wide_arc', manaMult: 1.2 }, desc: 'Also hits the enemy nearest its target, for 50% of the damage.' }),
+  S({ id: 'weight_of_strength', name: 'Weight of Strength', attr: 'str', fits: ['hit'], mods: { special: 'weight_str', manaMult: 1.2 }, desc: '4% more damage per 50 Strength, up to 40%.' }),
+  S({ id: 'weight_of_dexterity', name: 'Weight of Dexterity', attr: 'dex', fits: ['hit'], mods: { special: 'weight_dex', manaMult: 1.2 }, desc: '4% more damage per 50 Dexterity, up to 40%.' }),
+  S({ id: 'weight_of_intelligence', name: 'Weight of Intelligence', attr: 'int', fits: ['hit'], mods: { special: 'weight_int', manaMult: 1.2 }, desc: '4% more damage per 50 Intelligence, up to 40%.' }),
+  S({ id: 'bristling', name: 'Bristling', attr: 'str', fits: ['guard'], mods: { special: 'bristling', manaMult: 1.2 }, desc: 'For 5s after use, reflects 40% of incoming Physical Damage.' }),
+  S({ id: 'afterimage', name: 'Afterimage', attr: 'dex', fits: ['attack'], needs: ['hit'], mods: { special: 'afterimage', manaMult: 1.2 }, desc: 'After a critical strike you evade the next hit, at most once every 4s.' }),
+  S({ id: 'riposte_form', name: 'Riposte Form', attr: 'dex', fits: ['melee'], needs: ['attack', 'hit'], not: ['heavy', 'totem', 'minion'], mods: { special: 'riposte_form', manaMult: 1.2 }, desc: 'Your Ripostes also strike with this skill, for 50% of its damage.' }),
+  S({ id: 'falcons_share', name: "Falcon's Share", attr: 'dex', fits: ['projectile'], needs: ['attack', 'hit'], not: ['heavy'], mods: { special: 'falcons_share', manaMult: 1.2 }, desc: 'Falconer: each swoop of your hawk also strikes with this skill, for 40% of its damage.' }),
+  S({ id: 'answering_choir', name: 'Answering Choir', attr: 'int', fits: ['hit'], not: ['heavy', 'minion', 'storm', 'totem'], mods: { special: 'choir', manaMult: 1.3 }, desc: 'Your holy novas also use this skill, taking none of your time. It can do so once a second.' }),
+  S({ id: 'draught', name: 'Draught', attr: 'int', fits: ['spell'], needs: ['hit'], not: ['heavy', 'minion', 'storm', 'totem'], mods: { special: 'draught', manaMult: 1.2 }, desc: 'Drinking a Flask also casts this spell, taking none of your time. It can do so once a second.' }),
+  S({ id: 'headhunter', name: 'Headhunter', attr: 'dex', fits: ['attack'], needs: ['hit'], not: ['totem'], mods: { special: 'headhunter', manaMult: 1.2 }, desc: 'A Coup de Grâce that kills also strikes the nearest other enemy.' }),
 
   // ---------- Maps signatures ----------
   // Mark signatures

@@ -264,7 +264,7 @@ describe('wind-ups', () => {
   it('gives Rage for the weight of the hit', () => {
     const { s, ctx, dummy } = arena('titans_blow');
     run(s, ctx, 9000, () => lost(dummy) > 0);
-    expect(s.combat!.mech).toBe(4);
+    expect(s.combat!.mech).toBe(6); // 4 for the weight, 2 for the stun
   });
 });
 

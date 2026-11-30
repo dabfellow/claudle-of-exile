@@ -80,7 +80,7 @@ function actQuestPoints(s: Pick<GameState, 'bossesDefeated' | 'achievements'>): 
 
 /** Credit level and Act-boss awards. Missing checkpoints identify a pre-economy save. */
 export function settlePassivePoints(s: GameState): void {
-  if ((s as any).characterTreeOverhaul !== 2) {
+  if ((s as any).characterTreeOverhaul !== 3) {
     s.passives = [];
     s.masteries = {};
     s.passivePointLevel = null;
@@ -91,7 +91,7 @@ export function settlePassivePoints(s: GameState): void {
         p.masteries = {};
       }
     }
-    (s as any).characterTreeOverhaul = 2;
+    (s as any).characterTreeOverhaul = 3;
   }
   const level = characterLevel(s);
   const quests = actQuestPoints(s);

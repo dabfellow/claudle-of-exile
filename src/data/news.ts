@@ -10,7 +10,22 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [];
+export const UPCOMING: string[] = [
+  'The passive tree has been rebuilt. Roads of attributes lead past themed groups of nodes, with stronger notables behind longer chains. Every tree and loadout has been refunded.',
+  'Over 80 new passive effects, including support for totems, Marks, Doom, thorns, Life-cost skills, curses and stacking attributes, Life, Mana, Energy Shield, Evasion or resistances.',
+  'Twelve new class keystones, and three near-identical ones replaced.',
+  'The passive tree has a keyword search, and bigger tap targets on phones.',
+  'Totems, Marks, Doom bursts, holy novas and reflected damage now grow with your gear, and each Curse on an enemy raises your hit damage to it.',
+  'Using the same Mark skill again now builds its stacks instead of starting over.',
+  'Every class meter fills in a second way: Warcries and stuns for Rage, bleeding deaths and Exerted skills for Riposte, Mark bursts for Momentum, Doom and Storms for Mana is Power, elemental hits for Fervor, Curses and poison for Malice.',
+  'Nineteen ascendancy notables do something more, so more builds can use each ascendancy.',
+  'Twenty-four new uniques, four of them built round stacking attributes and strongest on their own class.',
+  'Eleven retired masterworks return as bonus drops from Hard and Uber Bosses.',
+  'Eighteen new gear modifiers for Warcries, Exertion, Marks, Doom, totems, Curses, Storms, novas, thorns and more. Belts can roll Dexterity and Intelligence.',
+  'Twelve new support gems, and three new kinds of offhand: war horns, grave idols and reliquaries.',
+  'Eight skills that waited for Maps now unlock during the campaign.',
+  'The ascendancy uniques, Crown of the Void Sovereign, Mirror’s Edge, Leviathan Hide, Doomsday, Death Rattle, Dark Howl, Void Totem, Sunder Mark, Fracture and Martyrdom Brand now do what they say. Abyssal Pact, Defiance and Runic Conductor changed too.',
+];
 
 export const NEWS: NewsEntry[] = [
   {

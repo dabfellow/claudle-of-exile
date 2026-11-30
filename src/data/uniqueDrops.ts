@@ -15,7 +15,7 @@ const EXCLUSIVE_UNIQUE_IDS = new Set([
 ]);
 
 export function uniqueDropLevel(unique: UniqueDef): number {
-  return baseDef(unique.baseId).reqLevel;
+  return unique.dropLevel ?? baseDef(unique.baseId).reqLevel;
 }
 
 export function isWorldDropUnique(unique: UniqueDef): boolean {

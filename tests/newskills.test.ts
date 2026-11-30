@@ -86,7 +86,9 @@ describe('new skill gems', () => {
     const { s, ctx } = arena('pummel', { cls: 'warrior' });
     run(s, ctx, 10_000, () => ctx.events.some((e) => e.t === 'skill'));
     const landed = monsterHits(ctx.events).filter((e) => !e.evaded).length;
-    expect(s.combat!.mech).toBe(landed);
+    // once per hit, and 2 for each stun
+    expect((s.combat!.mech - landed) % 2).toBe(0);
+    expect(s.combat!.mech - landed).toBeLessThanOrEqual(2 * landed);
   });
 
   it('Rain of Arrows gives Momentum for every enemy struck', () => {

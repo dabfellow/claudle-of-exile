@@ -1,6 +1,6 @@
 # Roadmap and decisions
 
-Last updated 2026-11-29. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
+Last updated 2026-11-30. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
 
 ## Next steps
 
@@ -130,6 +130,9 @@ Ashen Codex world-map illustration and general campaign route integrated 2026-11
 
 ## Decisions
 
+- Build support (2026-11-30, owner's call). Retired uniques return as bonus drops on top of a boss's own. Ascendancies are widened and each class gets a third. Attribute stacking is strongest on uniques, with some class favoritism (the attribute's own class gains 50% more, its neighbours 25%).
+
+- Passive tree overhaul (2026-11-29, owner's call). Roads and pockets replace chained clusters; every specialised notable also does something general. Road attributes are fixed by area with small overlaps giving 5 of each (picking per node was tried before and tapping was awful on phones). Pockets are themed silhouettes, with stronger notables behind longer chains. Keyword search, not a filter by whole builds. Every tree and loadout is refunded once. Details: [Passive tree](PASSIVE_TREE.md). The older tree decisions below describe the tree it replaced.
 - Page tutorials (2026-11-29, owner's call). Tutorials must be readable in about 15 seconds a page: at most four steps and 45 words (a test checks). Pages that explain themselves (Settings, Achievements, Coming soon) have none. Existing characters who finished or skipped the old quest start with tutorials off. The old quest's rewards (250 gold, 2 Transmutation, 2 Augmentation, 1 Regret, 1 Regal) are paid together on the first boss kill, less anything already paid. Scripts are in `src/data/tutorial.ts`.
 - Illustrated Cartography station (2026-11-25). The Atlas keeps all existing entries and milestones. Eighteen pedestals fit on each full folio, with the remaining entries on a second folio.
 
@@ -750,6 +753,12 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Other open items
 
+- [ ] Passive tree overhaul ([Passive tree](PASSIVE_TREE.md), owner asked 2026-11-29).
+  - Built and tested locally on `claude/viable-builds-comps-b288ab`, 2026-11-30: 2,447 nodes, 90 pocket shapes, about 85 new effects, keyword search. Not live. Owner to look at it. A few shapes don't match their pocket (Living Fortress, Toxicologist, Thorned Halo, Footwork, Coiled Draw, Word and Hammer).
+- [ ] Expand build variety. Audit of what players can run, what is missing and two ideas per gap: [Builds](BUILDS.md) (2026-11-29).
+  - Built and tested locally on `claude/viable-builds-comps-b288ab`, 2026-11-30, not live and not played: batches 1, 2, 4, 5 and 7, the meters and widened ascendancies from 3, and what the tree left of 6 ([Build support plan](BUILD_SUPPORT_PLAN.md), with the differences listed there).
+  - Third ascendancies: not built. Owner to pick from two ideas a class ([Third ascendancies](THIRD_ASCENDANCIES.md)).
+
 - [ ] Check home-screen installation, signing in, and idle progress after a screen lock on physical iPhone and Android devices. Chrome reported no installability errors, and a guest character reopened and earned combat rewards for time away in an emulated phone viewport.
 
 - [x] Station overhaul, round two: Woodcrafting, Sawmilling, Smelting and Astrology brought up to Alchemy/Cartography quality — done 2026-11-26, live in 0.6.13.
@@ -1061,6 +1070,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Ideas / later
 
+- More text that doesn't match the game, not in the plan so left alone (from the code, 2026-11-30): Marked for Death (physical only), Intimidate, Shadow Totem, Last Confession, Corposant, Slack Tide, Royal March and Sanctum Thorns uniques, and supports Momentum Surge, Deep Reserves, War-Scarred, Siege Breaker, Chaos Mastery, Vile Efficiency, Elemental Confluence, Void Ward.
+- Flask Echo infusion crash, Twin Hexes growing without limit and attack totems doubling increased Physical Damage: fixed on branch `claude/kind-colden-3133b0`, not merged (2026-11-30). A separate crash with the Slaughter support is confirmed and unfixed.
 - The title-screen news list logs a React duplicate-key warning for version 0.2.4 (two entries share it). Harmless, but noisy in the console. Noticed 2026-11-26.
 - Dead styles left behind by the station round two: `furnace-quick*` in `furnace.css` (shared with Forging) and `.star-card-head` in `star-chart.css`. Noticed 2026-11-26.
 - Oak-tier gear starts at level 10 but oak planks and parts need Sawmilling 15, so levels 10–14 can't make their tier yet (was the same with Woodcrafting before the split). Noticed 2026-11-24.

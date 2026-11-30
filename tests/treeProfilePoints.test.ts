@@ -13,7 +13,7 @@ function fresh(): GameState {
   s.campaign = { act: 5 };
   s.combat = null;
   s.action = null;
-  s.characterTreeOverhaul = 2 as never;
+  s.characterTreeOverhaul = 3 as never;
   settlePassivePoints(s);
   s.passivePoints = 100;
   return s;

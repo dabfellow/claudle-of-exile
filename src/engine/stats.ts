@@ -14,9 +14,11 @@ import { STAT_KEYS, type Buff, type DamageType, type GameState, type Item, type 
 import { ascendancyOf, unwrittenNodeOf } from './ascendancy';
 import { characterLevel } from './character';
 import { hasFishingPrize } from './fishing';
-import { MEGA_CRIT_MULTI, mechanicOf, mechanicStats } from './mechanics';
+import { MEGA_CRIT_MULTI, mechanicStats } from './mechanics';
 import { forgeImplicits } from '../data/forging';
 import { woodImplicits } from './woodcrafting';
+import { attackPhys, generalIncreased, kindIncreased, spellLight, VEIL_ELEM, weaponIncreased, type TreeIncreased } from './treeRules/stacking';
+import { applyClassFavor } from './uniqueRules';
 
 // built once: deriveStats runs every tick, and rebuilding this took most of a sim run
 let zeroStats: Stats | null = null;
@@ -102,7 +104,7 @@ export function passiveStats(ids: string[], masteries: Record<string, number> = 
     const n = PASSIVE_BY_ID[id];
     if (!n) continue;
     addStats(st, n.stats);
-    if (n.kind === 'mastery') {
+    if (n.options) {
       const opt = n.options?.[masteries[id] ?? -1];
       if (opt) addStats(st, opt.stats);
     }
@@ -119,7 +121,7 @@ let passiveCache: { key: string; stats: Readonly<Partial<Record<StatKey, number>
 
 function passiveTotals(ids: string[], masteries: Record<string, number> = {}): Readonly<Partial<Record<StatKey, number>>> {
   let key = ids.join(',');
-  for (const id of ids) if (PASSIVE_BY_ID[id]?.kind === 'mastery') key += `|${id}=${masteries[id] ?? -1}`;
+  for (const id of ids) if (PASSIVE_BY_ID[id]?.options) key += `|${id}=${masteries[id] ?? -1}`;
   if (passiveCache?.key === key) return passiveCache.stats;
   const out: Partial<Record<StatKey, number>> = {};
   const add = (from: Partial<Record<StatKey, number>>) => {
@@ -129,7 +131,7 @@ function passiveTotals(ids: string[], masteries: Record<string, number> = {}): R
     const n = PASSIVE_BY_ID[id];
     if (!n) continue;
     add(n.stats);
-    if (n.kind === 'mastery') {
+    if (n.options) {
       const opt = n.options?.[masteries[id] ?? -1];
       if (opt) add(opt.stats);
     }
@@ -161,8 +163,19 @@ export interface Derived {
   armour: number;
   evasion: number;
   hit: Record<DamageType, [number, number]>;
-  /** flat elemental damage added to spells only (full effectiveness) */
-  spellHit: Record<'fire' | 'cold' | 'light', [number, number]>;
+  /** `hit` as spells see it: without the flat damage only attacks gain */
+  hitForSpells: Record<DamageType, [number, number]>;
+  /** flat elemental and chaos damage added to spells only (full effectiveness) */
+  spellHit: Record<'fire' | 'cold' | 'light' | 'chaos', [number, number]>;
+  /** flat physical damage wind-up and slam skills gain from Life, increases included */
+  slamFlat: number;
+  /** increased Damage for attacks or spells only, from other stats */
+  treeInc: TreeIncreased;
+  /** the % increased Damage of every kind that typeMult already holds */
+  generalInc: number;
+  /** increased Damage over Time, and the multiplier crit gives it */
+  dotInc: number;
+  dotMore: number;
   /** increased-damage multipliers, for spells and skills that don't use weapon hits */
   physMult: number;
   elemMult: number;
@@ -178,6 +191,8 @@ export interface Derived {
   ranged: boolean;
   /** the main hand's weapon family (skills can need one), or null bare-handed */
   weaponFamily: WeaponFamily | null;
+  /** the other hand's, when dual wielding */
+  offhandFamily: WeaponFamily | null;
   dualWield: boolean;
   /** the main hand takes both hands (bows, staves) */
   twoHanded: boolean;
@@ -231,6 +246,7 @@ export function rawStats(s: GameState, buffs: Buff[] = s.combat?.buffs ?? []): S
       // counted in the weapon's own damage (weaponPhys)
       for (const k of LOCAL_WEAPON_KEYS) delete mods[k];
     }
+    applyClassFavor(s, item.uniqueId, mods);
     addStats(st, mods);
   }
   addStats(st, passiveTotals(s.passives, s.masteries));
@@ -248,9 +264,6 @@ export function rawStats(s: GameState, buffs: Buff[] = s.combat?.buffs ?? []): S
   if (st.critGoldScale > 0) {
     const bankGold = s.storage.bank.gold ?? 0;
     st.critMulti += Math.min(50, Math.floor(bankGold / 10000)) * st.critGoldScale;
-  }
-  if (st.leviathanMend > 0 && mechanicOf(s) === 'rage' && (s.combat?.mech ?? 0) >= 10 + st.rageMax) {
-    st.lifeRegenPct += 3;
   }
   addStats(st, perkTotals(s.achievements).stats);
   addStats(st, astrologyStats(s));
@@ -293,8 +306,9 @@ export function rawStats(s: GameState, buffs: Buff[] = s.combat?.buffs ?? []): S
     s.buriedGrudgeCharge = 0;
   }
   if (st.runicConductor > 0) {
-    const runeCount = Object.values(s.equipment).filter((item) => item?.rune).length;
-    st.elemPct += 2 * runeCount;
+    // each element your gear or tree adds to hits or spells
+    const elements = [st.fireMax + st.spellFireMax, st.coldMax + st.spellColdMax, st.lightMax + st.spellLightMax].filter((x) => x > 0).length;
+    st.elemPct += 8 * elements;
   }
   if (st.heavyArmorer > 0 && s.equipment.body) {
     const bodyDef = itemDefences(s.equipment.body);
@@ -381,7 +395,7 @@ export function deriveStats(s: GameState, buffs?: Buff[]): Derived {
   const maxLife = raw.knifesEdge || raw.chaosInoculation ? 1 : Math.max(
     1,
     Math.round(
-      (60 + 12 * (combatLevel - 1) + raw.life + attributes.str * A.str.lifePer) * (1 + raw.lifePct / 100) * (1 + raw.lifeMore / 100) * bloodTollMult,
+      (60 + 12 * (combatLevel - 1) + raw.life + (raw.strNoLife > 0 ? 0 : attributes.str * A.str.lifePer)) * (1 + raw.lifePct / 100) * (1 + raw.lifeMore / 100) * bloodTollMult,
     ),
   );
   if (raw.bloodGodsFrenzy > 0) {
@@ -404,12 +418,12 @@ export function deriveStats(s: GameState, buffs?: Buff[]): Derived {
   // Blood Pact: no mana at all
   const maxMana = raw.bloodPact
     ? 0
-    : Math.max(0, Math.round((30 + 6 * (combatLevel - 1) + raw.mana + attributes.int * A.int.manaPer) * (1 + raw.manaPct / 100)));
+    : Math.max(0, Math.round((30 + 6 * (combatLevel - 1) + raw.mana + (raw.intNoMana > 0 ? 0 : attributes.int * A.int.manaPer)) * (1 + raw.manaPct / 100)));
   // mana gained as extra energy shield isn't scaled by increased energy shield; Chaos Inoculation grants +100% More ES
   const ciEsMult = raw.chaosInoculation > 0 ? 2 : 1;
   let maxEs = Math.round((raw.energyShield * (1 + (raw.energyShieldPct + attributes.int * A.int.esPctPer) / 100) + (maxMana * raw.manaAsEs) / 100) * ciEsMult);
   let armour = Math.round(raw.armour * (1 + raw.armourPct / 100) * (1 + raw.armourMore / 100));
-  let evasion = Math.round(raw.evasion * (1 + (raw.evasionPct + attributes.dex * A.dex.evasionPctPer) / 100));
+  let evasion = Math.round(raw.evasion * (1 + (raw.evasionPct + (raw.dexNoEvasion > 0 ? 0 : attributes.dex * A.dex.evasionPctPer)) / 100));
   if (raw.bastion) {
     armour += evasion;
     evasion = 0;
@@ -420,6 +434,9 @@ export function deriveStats(s: GameState, buffs?: Buff[]): Derived {
   }
   if (raw.cannotEvade > 0) {
     evasion = 0;
+  }
+  if (raw.noArmour > 0) {
+    armour = 0;
   }
   if (raw.doomedGlassVeil > 0) {
     armour = 0;
@@ -441,49 +458,66 @@ export function deriveStats(s: GameState, buffs?: Buff[]): Derived {
   const mainPhys = weaponItem ? weaponPhys(weaponItem) : null;
   const offPhys = offItem ? weaponPhys(offItem) : null;
   const wPhys: [number, number] = mainPhys ? (offPhys ? [(mainPhys[0] + offPhys[0]) / 2, (mainPhys[1] + offPhys[1]) / 2] : mainPhys) : [2, 5];
-  const physMult = 1 + (raw.physPct + attributes.str * A.str.physPctPer) / 100;
-  const elemBase = raw.elemPct + attributes.int * A.int.elemPctPer;
-  const elemMult = raw.noElemDamage > 0 ? 0 : 1 + elemBase / 100;
-  const typeMult: Record<DamageType, number> = {
-    phys: physMult,
-    fire: raw.noElemDamage > 0 ? 0 : 1 + (elemBase + raw.firePct) / 100,
-    cold: raw.noElemDamage > 0 ? 0 : 1 + (elemBase + raw.coldPct) / 100,
-    light: raw.noElemDamage > 0 ? 0 : 1 + (elemBase + raw.lightPct) / 100,
-    chaos: 1 + raw.chaosPct / 100,
-  };
-  const hit: Record<DamageType, [number, number]> = {
-    phys: [Math.round((wPhys[0] + raw.physMin) * physMult), Math.round((wPhys[1] + raw.physMax) * physMult)],
-    fire: [Math.round(raw.fireMin * typeMult.fire), Math.round(raw.fireMax * typeMult.fire)],
-    cold: [Math.round(raw.coldMin * typeMult.cold), Math.round(raw.coldMax * typeMult.cold)],
-    light: [Math.round(raw.lightMin * typeMult.light), Math.round(raw.lightMax * typeMult.light)],
-    chaos: [Math.round(raw.chaosMin * typeMult.chaos), Math.round(raw.chaosMax * typeMult.chaos)],
-  };
-  // "Adds X to Y Damage to Spells": spells only, at full effectiveness
-  const spellHit: Record<'fire' | 'cold' | 'light', [number, number]> = {
-    fire: [Math.round(raw.spellFireMin * typeMult.fire), Math.round(raw.spellFireMax * typeMult.fire)],
-    cold: [Math.round(raw.spellColdMin * typeMult.cold), Math.round(raw.spellColdMax * typeMult.cold)],
-    light: [Math.round(raw.spellLightMin * typeMult.light), Math.round(raw.spellLightMax * typeMult.light)],
-  };
-  // dual wielding swings at the main hand's speed
-  const attackSpeed = (1 + (weapon?.speed ?? 0) / 100) * (1 + (raw.attackSpeedPct + (dualWield ? raw.dualWieldSpeed : 0)) / 100) * (1 + raw.attackSpeedMore / 100);
-  const castSpeed = 1 + raw.castSpeedPct / 100;
-  const attackMs = BASE_ATTACK_MS / attackSpeed;
-  // Steady Hand: always hit, never crit
-  const critChance = raw.steadyHand || raw.woundmaker ? 0 : Math.min(95, both((w) => w.crit ?? 5, (a, b) => (a + b) / 2, 5) * (1 + raw.critChancePct / 100));
-  const critMulti = 150 + raw.critMulti;
   // the cap can be raised; Beyond the Veil raises it 1% for every 5% over it, up to 5%
   const cap = (v: number) => {
     const total = v + raw.allRes;
     const max = RES_CAP + raw.maxElemRes;
     return Math.min(max + (raw.resOvercap ? Math.min(5, Math.floor(Math.max(0, total - max) / 5)) : 0), total);
   };
+  const res = { fire: cap(raw.fireRes), cold: cap(raw.coldRes), light: cap(raw.lightRes) };
+  // the tree's increases that other stats feed: general ones join every damage type's own, resistance past the cap the elements'
+  const general = generalIncreased(raw, attributes, buffs ?? s.combat?.buffs ?? []);
+  const resOver = raw.resOverDamage ? raw.resOverDamage * (raw.fireRes + raw.coldRes + raw.lightRes + 3 * raw.allRes - res.fire - res.cold - res.light) : 0;
+  const veil = raw.resOvercap ? Math.max(0, Math.max(res.fire, res.cold, res.light) - RES_CAP) * VEIL_ELEM : 0;
+  const treeInc = kindIncreased(raw, attributes.str * A.str.physPctPer, accuracy);
+  const physMult = 1 + (raw.physPct + attributes.str * A.str.physPctPer + general) / 100;
+  const elemBase = raw.elemPct + attributes.int * A.int.elemPctPer + general + resOver + veil;
+  const elemMult = raw.noElemDamage > 0 ? 0 : 1 + elemBase / 100;
+  const typeMult: Record<DamageType, number> = {
+    phys: physMult,
+    fire: raw.noElemDamage > 0 ? 0 : 1 + (elemBase + raw.firePct) / 100,
+    cold: raw.noElemDamage > 0 ? 0 : 1 + (elemBase + raw.coldPct) / 100,
+    light: raw.noElemDamage > 0 ? 0 : 1 + (elemBase + raw.lightPct) / 100,
+    chaos: 1 + (raw.chaosPct + general) / 100,
+  };
+  const [treePhysMin, treePhysMax] = attackPhys(raw, attributes, evasion, armour);
+  const hit: Record<DamageType, [number, number]> = {
+    phys: [Math.round((wPhys[0] + raw.physMin + treePhysMin) * physMult), Math.round((wPhys[1] + raw.physMax + treePhysMax) * physMult)],
+    fire: [Math.round(raw.fireMin * typeMult.fire), Math.round(raw.fireMax * typeMult.fire)],
+    cold: [Math.round(raw.coldMin * typeMult.cold), Math.round(raw.coldMax * typeMult.cold)],
+    light: [Math.round(raw.lightMin * typeMult.light), Math.round(raw.lightMax * typeMult.light)],
+    chaos: [Math.round(raw.chaosMin * typeMult.chaos), Math.round(raw.chaosMax * typeMult.chaos)],
+  };
+  // Mana as Cold is for attacks only, where other flat elemental damage reaches spells too
+  let hitForSpells = hit;
+  if (raw.manaAttack > 0) {
+    hitForSpells = { ...hit };
+    const flat = (raw.manaAttack * maxMana) / 100;
+    hit.cold = [Math.round((raw.coldMin + flat) * typeMult.cold), Math.round((raw.coldMax + flat) * typeMult.cold)];
+  }
+  // "Adds X to Y Damage to Spells": spells only, at full effectiveness
+  const [treeLightMin, treeLightMax] = spellLight(raw, attributes, maxEs);
+  const spellHit: Derived['spellHit'] = {
+    fire: [Math.round(raw.spellFireMin * typeMult.fire), Math.round(raw.spellFireMax * typeMult.fire)],
+    cold: [Math.round(raw.spellColdMin * typeMult.cold), Math.round(raw.spellColdMax * typeMult.cold)],
+    light: [Math.round((raw.spellLightMin + treeLightMin) * typeMult.light), Math.round((raw.spellLightMax + treeLightMax) * typeMult.light)],
+    chaos: [Math.round(raw.spellChaosMin * typeMult.chaos), Math.round(raw.spellChaosMax * typeMult.chaos)],
+  };
+  // dual wielding swings at the main hand's speed
+  const moveSpeed = raw.moveToSpeed ? (raw.moveToSpeed * Math.max(0, raw.moveSpeedPct)) / 10 : 0;
+  const attackSpeed = (1 + (weapon?.speed ?? 0) / 100) * (1 + (raw.attackSpeedPct + moveSpeed + (dualWield ? raw.dualWieldSpeed : 0)) / 100) * (1 + raw.attackSpeedMore / 100);
+  const castSpeed = 1 + (raw.castSpeedPct + moveSpeed) / 100;
+  const attackMs = BASE_ATTACK_MS / attackSpeed;
+  // Steady Hand: always hit, never crit
+  const critChance = raw.steadyHand || raw.woundmaker || raw.noCrit > 0 ? 0 : Math.min(95, both((w) => w.crit ?? 5, (a, b) => (a + b) / 2, 5) * (1 + raw.critChancePct / 100));
+  const critMulti = 150 + raw.critMulti + (raw.dexCrit ? (raw.dexCrit * Math.max(0, attributes.dex)) / 10 : 0);
   const avgHit = Object.values(hit).reduce((a, [lo, hi]) => a + (lo + hi) / 2, 0);
   // Knife's Edge: every hit is a Mega Crit
-  const critFactor = raw.knifesEdge && !raw.woundmaker ? MEGA_CRIT_MULTI : 1 + (critChance / 100) * (critMulti / 100 - 1);
+  const critFactor = raw.knifesEdge && !raw.woundmaker && raw.noCrit <= 0 ? MEGA_CRIT_MULTI : 1 + (critChance / 100) * (critMulti / 100 - 1);
 
   // as in PoE, increased regeneration rate scales every regeneration source
   const wouldBeManaRegen = maxMana ? raw.manaRegenFlat * (1 + raw.manaRegenPct / 100) : 0;
-  const esRecovery = raw.hollowCircuit && maxEs > 0 ? Math.max(0, wouldBeManaRegen) : 0;
+  const esRecovery = (raw.hollowCircuit && maxEs > 0 ? Math.max(0, wouldBeManaRegen) : 0) + (maxEs * raw.esRegenPct) / 100;
   const manaRegen = raw.hollowCircuit ? Math.min(0, wouldBeManaRegen) : wouldBeManaRegen;
   const esRecharge = raw.hollowCircuit ? 0 : ((maxEs * ES_RECHARGE_PCT) / 100) * (1 + raw.esRechargePct / 100);
 
@@ -502,7 +536,13 @@ export function deriveStats(s: GameState, buffs?: Buff[]): Derived {
     armour,
     evasion,
     hit,
+    hitForSpells,
     spellHit,
+    slamFlat: ((raw.lifeSlam * maxLife) / 100) * physMult,
+    treeInc,
+    generalInc: general,
+    dotInc: raw.dotPct,
+    dotMore: 1 + (raw.critToDot * Math.max(0, critMulti - 150)) / 10000,
     physMult,
     elemMult,
     typeMult,
@@ -511,15 +551,14 @@ export function deriveStats(s: GameState, buffs?: Buff[]): Derived {
     attackMs,
     ranged: weapon?.family === 'bow',
     weaponFamily: weapon?.family ?? null,
+    offhandFamily: (dualWield && offWeapon?.family) || null,
     dualWield,
     twoHanded: !!weapon?.twoHanded,
     holdingShield: !!s.equipment.offhand && baseDef(s.equipment.offhand.baseId).slot !== 'weapon',
     critChance,
     critMulti,
     res: {
-      fire: cap(raw.fireRes),
-      cold: cap(raw.coldRes),
-      light: cap(raw.lightRes),
+      ...res,
       chaos: raw.chaosInoculation > 0 ? 100 : Math.min(RES_CAP + (raw.divineFlesh > 0 ? 10 : 0), raw.chaosRes),
     },
     leechPct: raw.lifeLeech,
@@ -532,7 +571,7 @@ export function deriveStats(s: GameState, buffs?: Buff[]): Derived {
     flaskEffect: raw.flaskEffect,
     flaskCharges: raw.flaskCharges,
     avgHit,
-    dps: ((avgHit * 1000) / attackMs) * critFactor * (raw.woundmaker ? .4 : 1) * (raw.handsForgottenChoir ? 0 : 1) * (raw.steadyHand || raw.knifesEdge ? 1 : hitChance(accuracy, combatLevel)) * (1 + raw.sumOfAllMore / 100),
+    dps: ((avgHit * 1000) / attackMs) * critFactor * (raw.woundmaker ? .4 : 1) * (raw.handsForgottenChoir ? 0 : 1) * (raw.steadyHand || raw.knifesEdge ? 1 : hitChance(accuracy, combatLevel)) * (1 + raw.sumOfAllMore / 100) * (1 + (treeInc.attack + weaponIncreased(raw, weapon?.family, offWeapon?.family)) / 100),
   };
 }
 

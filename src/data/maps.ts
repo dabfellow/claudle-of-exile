@@ -1049,6 +1049,22 @@ export const HARD_BOSS_ZONES: ZoneDef[] = [
   },
 ];
 
+/**
+ * The retired masterworks, back as a bonus on top of what a Hard or Uber Boss already drops. A flask's id starts with
+ * u_flask_. Worldheart and The Sum of All Things stay retired.
+ */
+export const BONUS_UNIQUES: Record<string, string[]> = {
+  hard_ossuar: ['the_buried_grudge'],
+  hard_mother_vael: ['hands_forgotten_choir'],
+  hard_undertow: ['winters_pyre'],
+  hard_twin_regents: ['borrowed_tomorrow'],
+  hard_crownless: ['woundmaker'],
+  uber_first_exile: ['the_homecoming', 'the_second_heresy'],
+  uber_architect_ruin: ['debt_of_stone', 'hollow_circuit'],
+  uber_void_sovereign: ['u_flask_witchglass', 'u_flask_still_heart'],
+};
+export const BONUS_UNIQUE_CHANCE = { hard: 0.06, uber: 0.1 };
+
 export interface UberBossDef {
   tier: 1 | 2 | 3;
   zoneId: string;

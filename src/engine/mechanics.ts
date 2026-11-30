@@ -165,7 +165,7 @@ export function hawkInterval(s: GameState, d: Derived): number {
 /** Longshot: % more attack damage against an enemy on this ring */
 export function longshotMore(s: GameState, d: Derived, ring: number): number {
   if (ascendancyOf(s) !== 'longshot') return 0;
-  return (s.combat?.mech ?? 0) * LONGSHOT_MORE_PER_STACK * (1 + d.raw.momentumEffect / 100) * (ring >= 3 ? 2 : 1);
+  return (s.combat?.mech ?? 0) * LONGSHOT_MORE_PER_STACK * (1 + d.raw.momentumEffect / 100) * (ring >= 3 || d.raw.longshotSnipe > 0 ? 2 : 1);
 }
 
 /** add to the meter, clamped to its cap */
@@ -228,6 +228,11 @@ export function flaskCapacity(s: GameState, f: FlaskInstance): number {
   return hasAscNode(s, 'alchemist_deep_cellar') ? Math.round(max * DEEP_CELLAR_CHARGES) : max;
 }
 
+/** Lightkeeper: how many novas you can hold (Diadem of the Unbroken Dawn: one more) */
+export function novaStore(d: Derived): number {
+  return NOVA_STORE + (d.raw.lightkeeperPrism > 0 ? 1 : 0);
+}
+
 /** Martyr: how much incoming damage (before mitigation) fills Fervor */
 export function fervorThreshold(d: Derived): number {
   const r = d.raw;
@@ -236,7 +241,7 @@ export function fervorThreshold(d: Derived): number {
 
 /** Malice: the Coup de Grâce multiplier (a Mega Crit) */
 export function coupMulti(d: Derived): number {
-  return (d.raw.thousandCuts ? 2 : 4) * (1 + d.raw.coupPct / 100) * (1 + (d.raw.headsmanGuillotine ?? 0) / 100);
+  return (d.raw.thousandCuts ? 2 : 4) * (1 + d.raw.coupPct / 100);
 }
 
 /** Mega Crits deal a flat 400%, ignoring critical strike multiplier. */
@@ -258,7 +263,7 @@ export function meterLabel(s: GameState, d: Derived): string {
     case 'malice':
       return stacks >= max ? 'Malice full · next hit is a Coup de Grâce' : `Malice ${stacks}/${max}`;
     case 'martyr':
-      return ascendancyOf(s) === 'lightkeeper' ? `Fervor ${stacks}% · ${c?.asc.novas ?? 0}/${NOVA_STORE} novas stored` : `Fervor ${stacks}%`;
+      return ascendancyOf(s) === 'lightkeeper' ? `Fervor ${stacks}% · ${c?.asc.novas ?? 0}/${novaStore(d)} novas stored` : `Fervor ${stacks}%`;
     case 'manaPower':
       if (ascendancyOf(s) === 'wellspring') return surgeReady(s, d) ? 'Overflow full · next spell Surges' : `Overflow ${Math.floor(((c?.mech ?? 0) / Math.max(1, overflowMax(d))) * 100)}%`;
       return `Mana is Power · ${manaPowerMore(s, d, manaFraction(s, d)).toFixed(0)}% more spell damage from recent spending`;

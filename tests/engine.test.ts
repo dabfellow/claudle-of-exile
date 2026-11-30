@@ -404,10 +404,10 @@ describe('passive tree', () => {
     const s = newGame(1);
     s.skills.combat = charXpForLevel(5);
     const before = deriveStats(s);
-    allocate(s, ctx(), 'str_hub'); // +4 Strength
+    allocate(s, ctx(), 'str_hub'); // a road: +8 Strength
     const after = deriveStats(s);
-    expect(after.attributes.str).toBe(before.attributes.str + 4);
-    expect(after.maxLife).toBe(before.maxLife + 2); // 2 Strength = 1 life
+    expect(after.attributes.str).toBe(before.attributes.str + 8);
+    expect(after.maxLife).toBe(before.maxLife + 4); // 2 Strength = 1 life
   });
 });
 

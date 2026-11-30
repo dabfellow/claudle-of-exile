@@ -23,6 +23,7 @@ import type { Ctx } from './context';
 import { accountUid } from './items';
 import { deriveStats, hitChance, type Attributes, type Derived } from './stats';
 import type { GameState, SkillGemInstance, SupportGemInstance } from './types';
+import { skillIncreased, slamPhys, standingIncreased } from './treeRules/stacking';
 import { countFacet, facetedSupportMods, facetLevels, gemXpMultiplier, manaFacets } from './facetEffects';
 
 // ---------- levels ----------
@@ -440,6 +441,10 @@ export function skillNumbers(d: Derived, gem: SkillGemInstance | null): SkillNum
   if (isAttack) mods.moreDamage += count('edge') * 8;
   if (def.tags.includes('spell')) mods.moreDamage += count('brilliance') * 8;
   mods.moreDamage += countFacet(gem, 'heartfire') * 15;
+  // Weight of Strength, Dexterity and Intelligence
+  for (const a of ['str', 'dex', 'int'] as const) {
+    if (mods.specials.has(`weight_${a}`)) mods.moreDamage += Math.min(WEIGHT_MAX, Math.floor(Math.max(0, d.attributes[a]) / 50) * WEIGHT_PER_50);
+  }
   mods.attackSpeed += count('swift') * 5;
   mods.castSpeed += countFacet(gem, 'quickcast') * 8;
   mods.minionLife += count('kinship') * 10;
@@ -452,10 +457,11 @@ export function skillNumbers(d: Derived, gem: SkillGemInstance | null): SkillNum
   const projectile = def.tags.includes('projectile') || (isAttack && d.ranged && !def.tags.includes('melee'));
   const projectileSpeed = projectile ? Math.max(0.1, 1 + (d.raw.woodProjectileSpeed + count('pierce') * 10) / 100) : 1;
   // instant skills take no time; Overclock cuts cooldowns to the minimum, so there they take half a second instead
-  const actionMs = def.timeMs ? (def.timeMs / speed / projectileSpeed) * (1 + mods.windupPct / 100) : d.raw.overclock ? OVERCLOCK_INSTANT_MS : 0;
+  const windup = (1 + mods.windupPct / 100) / (def.tags.includes('heavy') ? 1 + d.raw.windupSpeed / 100 : 1);
+  const actionMs = def.timeMs ? (def.timeMs / speed / projectileSpeed) * windup : d.raw.overclock ? OVERCLOCK_INSTANT_MS : 0;
   // mana cost grows a little with gem level, like PoE
   const r = d.raw;
-  // passive tree archetype stats (docs/PASSIVE_NOTABLES.md) join the supports' modifiers for skills with that tag
+  // passive tree archetype stats (docs/PASSIVE_TREE.md) join the supports' modifiers for skills with that tag
   const tags = def.tags;
   if (tags.includes('curse')) mods.curseEffect += r.curseEffect;
   if (tags.includes('storm')) {
@@ -536,6 +542,10 @@ export function weaponPctAt(def: ActiveGemDef, level: number): number {
   return (def.effect.weaponPct ?? 100) * (1 + (ATTACK_PCT_PER_LEVEL / 100) * (level - 1));
 }
 
+/** Weight of an attribute: % more damage per 50 of it, and the most it gives. */
+const WEIGHT_PER_50 = 4;
+const WEIGHT_MAX = 40;
+
 /** Spells also deal your flat added elemental damage (gear, wand implicits) at this effectiveness. */
 export const SPELL_ADDED_EFFECTIVENESS = 0.7;
 
@@ -575,7 +585,8 @@ export function ailmentNumbers(d: Derived, nums: SkillNumbers, a: { kind: Ailmen
   const flatDur = a.kind === 'bleed' ? r.bleedDurationFlat : a.kind === 'poison' ? r.poisonDurationFlat : 0;
   const bleedMore = a.kind === 'bleed' ? 1 + nums.mods.moreBleed / 100 : 1;
   return {
-    pctPerSec: a.pctPerSec * (1 + (kindPct + r.ailmentPct) / 100) * bleedMore,
+    // (arrows in flight in older saves carry stats without the tree's damage over time)
+    pctPerSec: a.pctPerSec * (1 + (kindPct + r.ailmentPct + (d.dotInc ?? 0)) / 100) * (d.dotMore ?? 1) * bleedMore,
     durationMs: a.durationMs * nums.durationMult * (1 + (r.ailmentDuration + kindDur) / 100) + flatDur,
   };
 }
@@ -599,7 +610,7 @@ export function skillSummary(d: Derived, gem: SkillGemInstance | null): { perUse
   let chaos = 0;
   if (isAttack) {
     const pct = weaponPctAt(def, level) / 100;
-    phys = ((d.hit.phys[0] + d.hit.phys[1]) / 2) * pct;
+    phys = ((d.hit.phys[0] + d.hit.phys[1]) / 2 + slamPhys(d, def)) * pct;
     elem = (['fire', 'cold', 'light', 'chaos'] as const).reduce((a, t) => a + ((d.hit[t][0] + d.hit[t][1]) / 2) * pct, 0);
     fire = ((d.hit.fire[0] + d.hit.fire[1]) / 2) * pct;
     cold = ((d.hit.cold[0] + d.hit.cold[1]) / 2) * pct;
@@ -614,20 +625,25 @@ export function skillSummary(d: Derived, gem: SkillGemInstance | null): { perUse
     }
   } else {
     const [lo, hi] = spellBaseAt(def, level);
-    elem = ((lo + hi) / 2 + (nums.lifeCost * (e.lifeToDamage ?? 0)) / 100) * d.typeMult[e.type ?? 'fire'];
+    elem = ((lo + hi) / 2 + (nums.lifeCost * ((e.lifeToDamage ?? 0) + r.lifeCostSpell)) / 100) * d.typeMult[e.type ?? 'fire'];
     if (e.type === 'cold') cold = elem;
     if (e.type === 'chaos') chaos = elem;
     for (const t of ['fire', 'cold', 'light'] as const) {
-      elem += (((d.hit[t][0] + d.hit[t][1]) / 2) * SPELL_ADDED_EFFECTIVENESS + (d.spellHit[t][0] + d.spellHit[t][1]) / 2) * (e.addedShare ?? 1);
-      if (t === 'cold') cold += (((d.hit[t][0] + d.hit[t][1]) / 2) * SPELL_ADDED_EFFECTIVENESS + (d.spellHit[t][0] + d.spellHit[t][1]) / 2) * (e.addedShare ?? 1);
+      const added = (((d.hitForSpells[t][0] + d.hitForSpells[t][1]) / 2) * SPELL_ADDED_EFFECTIVENESS + (d.spellHit[t][0] + d.spellHit[t][1]) / 2) * (e.addedShare ?? 1);
+      elem += added;
+      if (t === 'cold') cold += added;
     }
     if (e.type === 'fire') fire = elem;
+    const addedChaos = ((d.spellHit.chaos[0] + d.spellHit.chaos[1]) / 2) * (e.addedShare ?? 1);
+    elem += addedChaos;
+    chaos += addedChaos;
+    phys = slamPhys(d, def) * (e.addedShare ?? 1);
   }
   if (r.wintersPyre) { elem = cold + chaos; fire = cold; }
   const fireShare = phys + elem > 0 ? fire / (phys + elem) : 0;
   const ranged = isAttack && d.ranged;
   if (def.tags.includes('melee') && !ranged) phys *= 1 + r.meleePct / 100;
-  const inc = 1 + ((def.tags.includes('projectile') || ranged ? r.projectilePct : 0) + (isSpell ? r.spellPct : 0)) / 100;
+  const inc = 1 + ((def.tags.includes('projectile') || ranged ? r.projectilePct : 0) + (isSpell ? r.spellPct : 0) + skillIncreased(d, def) + standingIncreased(d, nums)) / 100;
   phys *= inc;
   elem *= inc;
   if (mods.noElemental) elem = 0;
@@ -642,7 +658,7 @@ export function skillSummary(d: Derived, gem: SkillGemInstance | null): { perUse
     ? d.critChance * (1 + mods.critChance / 100)
     : (e.crit ?? 5) * (1 + (r.critChancePct + r.spellCritPct + (e.type === 'light' ? r.lightCrit : 0) + mods.critChance) / 100);
   const critMulti = d.critMulti + mods.critMulti + (isAttack ? 0 : r.spellCritMulti);
-  hit *= 1 + ((r.steadyHand || r.woundmaker ? 0 : Math.min(95, critChance)) / 100) * (critMulti / 100 - 1);
+  hit *= 1 + ((r.steadyHand || r.woundmaker || r.noCrit > 0 ? 0 : Math.min(95, critChance)) / 100) * (critMulti / 100 - 1);
   if (isAttack && !r.steadyHand && !r.knifesEdge) hit *= hitChance(d.accuracy, d.combatLevel);
   const extraHits = (def.id === 'pummel' ? r.pummelHits : 0) + (def.id === 'barrage' ? r.barrageArrows + (mods.specials.has('volley') ? 1 : 0) : 0);
   const hits = r.homecoming && isAttack && d.ranged ? 2 : ((e.hits ?? 1) + extraHits) * (1 + (mods.repeats * mods.repeatDamage) / 100);
