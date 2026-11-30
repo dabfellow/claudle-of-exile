@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ClassId } from '../src/data/classes';
-import { PASSIVE_NODES } from '../src/data/passiveTree';
+import { PASSIVE_BY_ID, PASSIVE_NODES } from '../src/data/passiveTree';
 import { zoneDef } from '../src/data/zones';
 import { combatStep, makeMonster, startCombat } from '../src/engine/combat';
 import { makeCtx } from '../src/engine/context';
@@ -74,7 +74,9 @@ describe('rule-changing notables', () => {
     const s = newGame(1);
     expect(deriveStats(s, [gear({ fireRes: 85 })]).res.fire).toBe(75);
     s.passives.push(nodeWith('resOvercap'));
-    expect(deriveStats(s, [gear({ fireRes: 85 })]).res.fire).toBe(77);
+    // the notable also grants resistances of its own
+    const own = PASSIVE_BY_ID[nodeWith('resOvercap')].stats.allRes ?? 0;
+    expect(deriveStats(s, [gear({ fireRes: 85 - own })]).res.fire).toBe(77);
     expect(deriveStats(s, [gear({ fireRes: 200 })]).res.fire).toBe(80);
   });
 

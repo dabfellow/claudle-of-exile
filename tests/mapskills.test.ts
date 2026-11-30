@@ -57,15 +57,15 @@ function run(s: GameState, ctx: ReturnType<typeof makeCtx>, ms: number, until?: 
 describe('Maps gems metadata', () => {
   it('endgame maps skill gems have act 7', () => {
     const skillIds = [
-      'brand_of_ruin', 'scorched_brand', 'sunder_mark', 'void_brand', 'fracture_mark',
+      'scorched_brand', 'void_brand', 'fracture_mark',
       'marked_for_death', 'shadow_mark', 'martyrdom_brand',
-      'battle_cry', 'rallying_cry', 'hunters_call', 'intimidate', 'ancestral_call',
+      'rallying_cry', 'hunters_call', 'intimidate', 'ancestral_call',
       'dark_howl', 'death_rattle', 'primal_roar',
-      'ice_totem', 'storm_totem', 'shadow_totem',
+      'storm_totem', 'shadow_totem',
       'chaos_totem', 'void_totem',
-      'doom_bolt', 'void_blast', 'doom_strike', 'entropy', 'doomsday', 'cursed_arrow',
+      'void_blast', 'doom_strike', 'entropy', 'doomsday', 'cursed_arrow',
       'shadow_pact', 'void_pact',
-      'gut_punch', 'quickdraw', 'charged_strike', 'void_surge', 'rend', 'void_wave',
+      'quickdraw', 'charged_strike', 'void_wave',
       'soul_rip', 'deathblow',
     ];
     for (const id of skillIds) {
@@ -413,7 +413,7 @@ describe('Maps gems availability', () => {
     s.account.campaignDone = false;
     s.bossesDefeated = s.bossesDefeated.filter((id) => id !== 'shatteredthrone');
     expect(gemShopOffers(s).some((o) => gemAct((o.gemId ?? o.supportId)!) === MAPS_GEM_ACT)).toBe(false);
-    expect(buyGem(s, makeCtx(seeded(1)), 'doom_bolt')).toBe('Not on sale');
+    expect(buyGem(s, makeCtx(seeded(1)), 'entropy')).toBe('Not on sale');
   });
 
   it('unlocks Maps gems from a recorded final-boss kill and keeps signature supports behind Town Market 2', () => {
@@ -421,7 +421,7 @@ describe('Maps gems availability', () => {
     s.account.campaignDone = false;
     s.account.hideout.vendor = 1;
     const ids = gemShopOffers(s).map((o) => o.gemId ?? o.supportId);
-    expect(ids).toContain('doom_bolt');
+    expect(ids).toContain('entropy');
     expect(ids).toContain('chaos_mastery');
     expect(ids).not.toContain('accelerant');
   });
@@ -435,9 +435,9 @@ describe('Maps gems availability', () => {
   });
 
   it('maps gems use a shelf distinct from campaign Act 7', () => {
-    expect(gemAct('doom_bolt')).toBe(MAPS_GEM_ACT);
-    expect(gemAct('ice_totem')).toBe(MAPS_GEM_ACT);
-    expect(gemAct('battle_cry')).toBe(MAPS_GEM_ACT);
+    expect(gemAct('entropy')).toBe(MAPS_GEM_ACT);
+    expect(gemAct('storm_totem')).toBe(MAPS_GEM_ACT);
+    expect(gemAct('hunters_call')).toBe(MAPS_GEM_ACT);
   });
 
   it('maps supports use a shelf distinct from campaign Act 7', () => {

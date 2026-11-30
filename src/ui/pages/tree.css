@@ -1,0 +1,343 @@
+/* The character tree's search, roads, dimming and pocket names. The rest of the tree's styles are in styles.css. */
+
+/* --- links: roads stand out from the links inside pockets, and both get wider as the view moves out --- */
+.tree-link.road {
+  stroke: #66708a;
+  stroke-width: 6;
+}
+
+.tree-link.pocket {
+  stroke: color-mix(in srgb, var(--region, #5b657c) 34%, #4d566a);
+}
+
+.tree-link.in-str { --region: #d0574a; }
+.tree-link.in-duelist { --region: #d39a4a; }
+.tree-link.in-dex { --region: #5fbf6a; }
+.tree-link.in-shadow { --region: #5fb8b0; }
+.tree-link.in-int { --region: #5f8de0; }
+.tree-link.in-templar { --region: #c98fd6; }
+
+.zoom-far .tree-link.road {
+  stroke: #7f8aa6;
+  stroke-width: 13;
+}
+
+.zoom-far .tree-link.pocket {
+  stroke: color-mix(in srgb, var(--region, #5b657c) 40%, #525c72);
+  stroke-width: 9;
+}
+
+.zoom-far .tree-link.on,
+.zoom-far .tree-link.pending {
+  stroke-width: 16;
+}
+
+.zoom-far .tree-link.can {
+  stroke-width: 11;
+}
+
+.zoom-far .tree-node .body {
+  stroke-width: 6px !important;
+}
+
+/* --- dimming: one class on the whole picture, so panning a searched tree costs nothing extra --- */
+.is-filtered .tree-node:not(.match) {
+  fill-opacity: 0.4;
+  stroke-opacity: 0.4;
+}
+
+.is-filtered .tree-node.on:not(.match),
+.is-filtered .tree-node.pending:not(.match) {
+  fill-opacity: 0.7;
+  stroke-opacity: 0.7;
+}
+
+.is-filtered .tree-link:not(.on):not(.pending) {
+  stroke-opacity: 0.6;
+}
+
+/* a glow on hundreds of nodes is slow to draw, so a big result only gets the ring */
+.many .tree-node.match {
+  filter: none !important;
+}
+
+/* from far out a ring is too thin to see, so a match is filled in */
+.is-filtered:not(.zoom-mid) .tree-node.match .body {
+  fill: #ffe066 !important;
+  stroke-width: 12px !important;
+}
+
+.tree-go-ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5px;
+  pointer-events: none;
+}
+
+/* --- class names: big from far out, a watermark close up --- */
+.tree-class-name {
+  opacity: 0.75;
+}
+
+.zoom-mid .tree-class-name {
+  opacity: 0.16;
+}
+
+/* --- pocket names --- */
+.tree-areas {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.zoom-mid .tree-areas {
+  opacity: 0.85;
+  visibility: visible;
+}
+
+.is-filtered.zoom-mid .tree-areas {
+  opacity: 0.45;
+}
+
+.tree-area-name {
+  font-family: Cinzel, serif;
+  paint-order: stroke;
+  stroke: #060606;
+  stroke-width: 5px;
+}
+
+.tree-plan-target {
+  margin-top: 4px;
+}
+
+/* --- search --- */
+.tree-overlay {
+  user-select: text;
+  cursor: default;
+  touch-action: pan-x pan-y;
+}
+
+.tree-search-block {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tree-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.tree-search-field {
+  position: relative;
+  flex: 0 1 340px;
+  min-width: 0;
+}
+
+.tree-search-field .tree-search {
+  width: 100%;
+  min-width: 0;
+  padding-right: 34px;
+}
+
+.tree-search-clear {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.tree-search-clear:hover {
+  color: var(--text);
+}
+
+.tree-suggest {
+  position: absolute;
+  z-index: 40;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  padding: 4px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.tree-suggest > div {
+  padding: 7px 8px;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.tree-suggest > div:hover,
+.tree-suggest > div.on {
+  background: var(--bg-2);
+  color: var(--text);
+}
+
+.tree-search-result {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.tree-search-at {
+  min-width: 48px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tree-chips-toggle {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.tree-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  /* one row of keywords until it's opened */
+  max-height: 27px;
+  overflow: hidden;
+}
+
+.tree-chips.is-open {
+  max-height: none;
+}
+
+.tree-chip {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tree-chip:hover {
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+.tree-chip.on {
+  border-color: #b8a24a;
+  background: color-mix(in srgb, #ffe066 12%, var(--bg-2));
+  color: #ffe9a0;
+}
+
+/* fullscreen hides the page's own bar, so the search sits over the tree */
+.tree-search-float {
+  position: absolute;
+  z-index: 25;
+  left: 12px;
+  top: 12px;
+  width: min(560px, calc(100% - 500px));
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+}
+
+@media (max-width: 860px) {
+  .tree-search-float {
+    top: 56px;
+    right: 12px;
+    width: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .tree-controls {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    left: 12px;
+  }
+
+  .tree-search-field {
+    flex: 1 1 calc(100% - 100px);
+  }
+
+  .tree-chips-toggle {
+    order: 1;
+    align-self: flex-start;
+    min-height: 36px;
+  }
+
+  .tree-search-result {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  .tree-wide-only {
+    display: none;
+  }
+
+  .tree-chips {
+    max-height: none;
+  }
+
+  .tree-chips:not(.is-open) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .tree-chip {
+    padding: 8px 11px;
+  }
+
+  /* a list would cover the tree and the step buttons, so suggestions take the keywords' row */
+  .tree-suggest {
+    position: static;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    gap: 4px;
+  }
+
+  .tree-suggest > div {
+    flex: none;
+    padding: 8px 11px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-sm);
+    font-size: var(--fs-xs);
+  }
+
+  .tree-search-block:has(.tree-suggest) .tree-chips {
+    display: none;
+  }
+
+  .tree-search-clear {
+    bottom: auto;
+    height: 38px;
+  }
+
+  .tree-search-result .btn {
+    min-width: 40px;
+    min-height: 36px;
+  }
+}

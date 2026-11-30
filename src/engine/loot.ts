@@ -16,7 +16,7 @@ import { createItem, createUnique, droppableBases, salvageValue } from './items'
 import { evaluateLootFilter } from './lootFilter';
 import { autoSalvages } from './lootRouting';
 import { dropItem } from './storage';
-import { HARD_BOSSES, UBER_BOSSES, uniqueMapDef } from '../data/maps';
+import { BONUS_UNIQUE_CHANCE, BONUS_UNIQUES, HARD_BOSSES, UBER_BOSSES, uniqueMapDef } from '../data/maps';
 import { encounterWorldDropUniques } from '../data/uniqueDrops';
 import { addMaps, runModifiers } from './maps';
 import { astrologyCurrency } from './astrology';
@@ -226,6 +226,13 @@ function rollDrops(s: GameState, ctx: Ctx, mon: MonsterInstance, zone: ZoneDef, 
     const campaignFlask = firstKill ? CAMPAIGN_UNIQUE_FLASK.first : CAMPAIGN_UNIQUE_FLASK.repeat;
     if (zone.act >= 4 && chance(rng, hardBoss || uberBoss ? 0.15 : campaignBoss ? campaignFlask : 0.05)) {
       dropUniqueFlask(s, ctx, ilvl);
+    }
+    // a retired masterwork, on top of everything else
+    const bonus = BONUS_UNIQUES[zone.id];
+    if (bonus && chance(rng, uberBoss ? BONUS_UNIQUE_CHANCE.uber : BONUS_UNIQUE_CHANCE.hard)) {
+      const id = pick(rng, bonus);
+      if (id.startsWith('u_flask_')) dropUniqueFlask(s, ctx, ilvl, id);
+      else placeItem(s, ctx, createUnique(s, id, ilvl, rng));
     }
     return;
   }

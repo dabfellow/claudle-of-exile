@@ -4,7 +4,7 @@
  */
 import { ACHIEVEMENT_BY_ID } from './achievements';
 import { baseDef, UNIQUES, type UniqueDef } from './bases';
-import { HARD_BOSSES, UBER_BOSSES, UNIQUE_MAPS } from './maps';
+import { BONUS_UNIQUES, HARD_BOSSES, UBER_BOSSES, UNIQUE_MAPS } from './maps';
 import { isWorldDropUnique, uniqueDropLevel } from './uniqueDrops';
 import { describeUniqueModDef } from '../engine/items';
 
@@ -19,7 +19,13 @@ export function uniqueDropsIn(u: UniqueDef): string[] {
   const hard = HARD_BOSSES.filter((b) => b.uniqueId === u.id).map((b) => `${b.name} (Hard Boss)`);
   const uber = UBER_BOSSES.filter((b) => b.uniques.includes(u.id)).map((b) => `${b.name} (Uber Boss)`);
   const uniqueMaps = UNIQUE_MAPS.filter((m) => m.uniques.includes(u.id)).map((m) => `${m.name} (Unique Map)`);
-  return [...world, ...hard, ...uber, ...uniqueMaps, ...achievementSources(u), ...(u.projectSource ? [u.projectSource] : [])];
+  const bonus = bonusSources(u);
+  return [...world, ...hard, ...uber, ...uniqueMaps, ...achievementSources(u), ...(bonus.length ? bonus : u.projectSource ? [u.projectSource] : [])];
+}
+
+/** Bosses that drop this retired masterwork as a bonus. */
+function bonusSources(u: UniqueDef): string[] {
+  return [...HARD_BOSSES, ...UBER_BOSSES].filter((b) => BONUS_UNIQUES[b.zoneId]?.includes(u.id)).map((b) => `${b.name} (bonus drop)`);
 }
 
 /** Achievements that hand this unique over. */
@@ -44,7 +50,8 @@ export function uniqueSections(): [string, UniqueDef[]][] {
   const fromBoss = (u: UniqueDef) => HARD_BOSSES.some((b) => b.uniqueId === u.id) || UBER_BOSSES.some((b) => b.uniques.includes(u.id));
   return [
     ['World drops', sorted.filter(isWorldDropUnique)],
-    ['Retired masterworks', sorted.filter((u) => !!u.projectSource)],
+    ['Bonus boss drops', sorted.filter((u) => bonusSources(u).length)],
+    ['Retired masterworks', sorted.filter((u) => !!u.projectSource && !bonusSources(u).length)],
     ['Boss trophies', sorted.filter(fromBoss)],
     ['Achievement rewards', sorted.filter((u) => !fromBoss(u) && achievementSources(u).length)],
     ['No drop source yet', sorted.filter((u) => !u.projectSource && !isWorldDropUnique(u) && !fromBoss(u) && !achievementSources(u).length)],

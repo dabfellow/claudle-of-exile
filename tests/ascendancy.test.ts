@@ -22,6 +22,7 @@ import {
   switchReason,
 } from '../src/engine/ascendancy';
 import { unlockEverything } from '../src/engine/automation';
+import { novaAdded, novaMore } from '../src/engine/treeRules/hits';
 import { areaCells, cellRing, CELLS } from '../src/engine/battlefield';
 import { combatStep, enterZone, hawkTarget, makeMonster, releaseNovas, startCombat, useFlask } from '../src/engine/combat';
 import { makeCtx, type Ctx } from '../src/engine/context';
@@ -811,7 +812,7 @@ describe('sealed notables and capstones', () => {
     expect(dummy.stunMs).toBeGreaterThan(0);
     expect(dummy.vulnMs).toBeGreaterThan(0);
     expect(c.shield).toBeGreaterThan(0);
-    expect(dealt(events, dummy.uid)).toBe(Math.round(1000 * 0.55 * 1.4));
+    expect(dealt(events, dummy.uid)).toBe(Math.round(1000 * 0.55 * 1.4 * novaMore(deriveStats(s)) + 3 * novaAdded(deriveStats(s))));
     expect(c.asc.dawn).toBe(true);
     const boss = makeMonster(zoneDef('mudflats').boss, true, 50);
     boss.life = boss.maxLife = 1e7;

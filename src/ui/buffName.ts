@@ -8,6 +8,8 @@ export const EXTRA_BUFFS: Record<string, string> = {
   evade_speed: 'Evasive',
   stand_fast: 'Stand Fast',
   ecstasy: 'Ecstasy',
+  bristling: 'Bristling',
+  candle: 'Candle',
   slaughter: 'Slaughter',
   clarity: 'Clarity',
   clinging_hull: 'Clinging Hull',

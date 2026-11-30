@@ -67,7 +67,7 @@ describe('Phase 15 Defence Uniques', () => {
       const worldDrops = worldDropUniques(100);
       for (const id of DEFENCE_EQUIPMENT) {
         expect(worldDrops.some((u) => u.id === id)).toBe(false);
-        expect(uniqueDropsIn(uniqueDef(id)).join(' ')).toMatch(/Retired masterwork/);
+        expect(uniqueDropsIn(uniqueDef(id)).join(' ')).toMatch(/bonus drop/);
       }
       expect(UNIQUE_FLASKS.some((f) => f.id === 'u_flask_witchglass')).toBe(false);
       expect(UNIQUE_FLASKS.some((f) => f.id === 'u_flask_still_heart')).toBe(false);

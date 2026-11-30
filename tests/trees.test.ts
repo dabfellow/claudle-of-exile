@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { EXILE_START, FORBIDDEN, PASSIVE_BY_ID, PASSIVE_NODES, RIM_RADIUS } from '../src/data/passiveTree';
+import { EXILE_START, FORBIDDEN, PASSIVE_BY_ID, PASSIVE_NODES, RIM_RADIUS, type PassiveNode } from '../src/data/passiveTree';
 import { SKILL_TREE_NODES, SKILLING_RING } from '../src/data/skillTree';
+import { POCKETS } from '../src/data/passiveTreeLayout';
+import { POCKET_SHAPES, SHAPES, slotDepths } from '../src/data/passiveTreeShapes';
+import { REGION_ORDER, SLOT_NOTABLES, SLOTS } from '../src/data/tree/schema';
 import { zoneDef } from '../src/data/zones';
 import { combatStep, makeMonster, mitigate, startCombat, useFlask } from '../src/engine/combat';
 import { makeCtx } from '../src/engine/context';
@@ -46,6 +49,42 @@ function route(start: string, target: string): string[] {
   return out;
 }
 
+/** A link as drawn, in short straight pieces. */
+function drawn(a: PassiveNode, b: PassiveNode): [number, number][] {
+  const c = a.curves?.[b.id];
+  if (!c) return [[a.x, a.y], [b.x, b.y]];
+  return Array.from({ length: 9 }, (_, i): [number, number] => {
+    const t = i / 8;
+    const u = 1 - t;
+    const w = [u ** 3, 3 * u * u * t, 3 * u * t * t, t ** 3];
+    return [w[0] * a.x + w[1] * c[0] + w[2] * c[2] + w[3] * b.x, w[0] * a.y + w[1] * c[1] + w[2] * c[3] + w[3] * b.y];
+  });
+}
+
+function toSegment(x: number, y: number, [x1, y1]: [number, number], [x2, y2]: [number, number]): number {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - x1 - t * dx, y - y1 - t * dy);
+}
+
+const STARTS: Record<string, string> = { str: 'class_str', duelist: 'class_strdex', dex: 'class_dex', shadow: 'class_dexint', int: 'class_int', templar: 'class_strint' };
+
+/** Steps from a start to everywhere, through nothing a route wouldn't walk through. */
+function stepsFrom(start: string): Map<string, number> {
+  const d = new Map([[start, 0]]);
+  for (const q = [start]; q.length;) {
+    const cur = q.shift()!;
+    for (const l of PASSIVE_BY_ID[cur].links) {
+      const k = PASSIVE_BY_ID[l].kind;
+      if (d.has(l) || k === 'start') continue;
+      d.set(l, d.get(cur)! + 1);
+      if (k !== 'keystone' && k !== 'mastery') q.push(l);
+    }
+  }
+  return d;
+}
+
 describe('character tree shape', () => {
   it('spreads major damage themes across the tree instead of stacking them in one class wedge', () => {
     const families: Record<string, string[]> = {
@@ -69,6 +108,7 @@ describe('character tree shape', () => {
         counts[region] = (counts[region] ?? 0) + 1;
         return counts;
       }, {});
+      // agreed with the owner: every theme is in at least four regions, and none holds over 60% of it
       expect(Object.keys(regionCounts).length, `${family} region spread`).toBeGreaterThanOrEqual(4);
       expect(Math.max(...Object.values(regionCounts)) / clusters.size, `${family} concentration`).toBeLessThanOrEqual(0.6);
     }
@@ -77,62 +117,146 @@ describe('character tree shape', () => {
   it('matches the agreed layout', () => {
     const count = (k: string) => PASSIVE_NODES.filter((n) => n.kind === k).length;
     expect(count('start')).toBe(7); // six classes and the Exile's centre
-    expect(count('keystone')).toBe(30);
+    expect(count('keystone')).toBe(42); // five a class, twelve Forbidden
     expect(count('notable')).toBe(582);
-    expect(count('mastery')).toBe(96); // only the big three-notable clusters carry one
-    expect(count('small')).toBe(828);
-    // clusters chain straight into each other: the only travel nodes are round the centre
-    expect(count('travel')).toBe(18);
-    expect(count('highway')).toBe(0);
+    expect(count('mastery')).toBe(72); // only three-notable pockets carry one
     expect(count('doomed')).toBe(6);
     expect(count('gateway')).toBe(6);
-    expect(PASSIVE_NODES).toHaveLength(1573);
+    expect(count('travel')).toBeGreaterThanOrEqual(350);
+    expect(count('travel')).toBeLessThanOrEqual(450);
+    expect(count('small')).toBeGreaterThan(1100);
+    expect(PASSIVE_NODES.length).toBeLessThanOrEqual(2500);
+    expect(count('highway') + count('large')).toBe(0);
 
-    // every class reaches all of its own notables, none more than 50 nodes out
-    const starts = ['class_str', 'class_strdex', 'class_dex', 'class_dexint', 'class_int', 'class_strint'];
-    for (const st of starts) {
-      const reg = PASSIVE_BY_ID[st].region;
-      const sectorNotables = PASSIVE_NODES.filter((n) => n.kind === 'notable' && n.region === reg);
-      const maxD = Math.max(...sectorNotables.map((n) => route(st, n.id).length));
-      expect(maxD).toBeLessThanOrEqual(50);
+    // every pocket holds what its slot promises
+    for (const region of REGION_ORDER) for (const [slot, notables] of Object.entries(SLOT_NOTABLES)) {
+      const pocket = PASSIVE_NODES.filter((n) => n.cluster === `${region}_${slot}`);
+      const of = (k: string) => pocket.filter((n) => n.kind === k).length;
+      expect(of('notable'), `${region}_${slot}`).toBe(notables);
+      expect(of('mastery'), `${region}_${slot}`).toBe(notables === 3 ? 1 : 0);
+      expect(of('small'), `${region}_${slot}`).toBeGreaterThanOrEqual(2);
+      expect(new Set(pocket.map((n) => n.pocket)).size).toBe(1);
     }
     for (const n of PASSIVE_NODES.filter((x) => x.kind === 'mastery')) {
       expect(n.options).toHaveLength(3);
       expect(n.links).toHaveLength(1);
       expect(PASSIVE_BY_ID[n.links[0]].kind).toBe('notable');
     }
-    // nothing sits on top of anything else
-    let closest = Infinity;
-    for (const a of PASSIVE_NODES) for (const b of PASSIVE_NODES) if (a !== b) closest = Math.min(closest, Math.hypot(a.x - b.x, a.y - b.y));
-    expect(closest).toBeGreaterThan(30);
   });
 
-  it('keeps class mechanics out of the character tree and offers build-neutral rim choices', () => {
-    expect(PASSIVE_NODES.some((n) => 'mechanic' in n)).toBe(false);
-    for (const id of ['heavy_arms_n1', 'weapon_dance_n1', 'deadeye_n1', 'fatal_design_n1', 'high_sorcery_n1', 'consecrated_path_n1']) {
-      expect(Math.hypot(PASSIVE_BY_ID[id].x, PASSIVE_BY_ID[id].y)).toBeGreaterThan(RIM_RADIUS - 150);
+  it('hangs every pocket off the roads: nobody has to walk through one to get past it', () => {
+    for (const region of REGION_ORDER) for (const slot of SLOTS) {
+      const id = `${region}_${slot}`;
+      const pocket = PASSIVE_NODES.filter((n) => n.cluster === id);
+      const doors = pocket.flatMap((n) => n.links.filter((l) => PASSIVE_BY_ID[l].cluster !== id).map((l) => [n.id, l]));
+      expect(doors.length, id).toBeGreaterThanOrEqual(1);
+      expect(doors.length, id).toBeLessThanOrEqual(2);
+      for (const [, outside] of doors) expect(PASSIVE_BY_ID[outside].kind, id).toBe(slot[0] === 'D' ? 'doomed' : 'travel');
+      // each node knows how far in it is
+      const depth = new Map(doors.map(([n]) => [n, 1]));
+      for (const q = [...depth.keys()]; q.length;) {
+        const cur = q.shift()!;
+        for (const l of PASSIVE_BY_ID[cur].links) if (PASSIVE_BY_ID[l].cluster === id && !depth.has(l)) { depth.set(l, depth.get(cur)! + 1); q.push(l); }
+      }
+      for (const n of pocket) if (n.kind !== 'mastery') expect(n.depth, n.id).toBe(depth.get(n.id));
     }
+    // with every pocket and class start taken away, each region's roads still join up with all the others
+    const seen = new Set(['str_hub']);
+    for (const q = ['str_hub']; q.length;) for (const l of PASSIVE_BY_ID[q.pop()!].links) if (PASSIVE_BY_ID[l].kind === 'travel' && !seen.has(l)) { seen.add(l); q.push(l); }
+    expect(PASSIVE_NODES.filter((n) => n.kind === 'travel' && n.region !== 'center' && !seen.has(n.id)).map((n) => n.id)).toEqual([]);
+    // keystones, gateways and Forbidden keystones each hang off one road node
+    for (const n of PASSIVE_NODES.filter((x) => x.kind === 'keystone' || x.kind === 'gateway')) {
+      expect(n.links, n.id).toHaveLength(1);
+      expect(PASSIVE_BY_ID[n.links[0]].kind, n.id).toBe('travel');
+    }
+  });
+
+  it('keeps travel short', () => {
+    for (const [region, start] of Object.entries(STARTS)) {
+      const d = stepsFrom(start);
+      const mine = PASSIVE_NODES.filter((n) => n.region === region && n.kind === 'notable');
+      expect(Math.max(...mine.map((n) => d.get(n.id) ?? Infinity)), region).toBeLessThanOrEqual(40);
+      // plenty to choose from straight away
+      const near = new Set(PASSIVE_NODES.filter((n) => n.cluster && n.kind === 'small' && (d.get(n.id) ?? Infinity) <= 8).map((n) => n.cluster));
+      expect(near.size, region).toBeGreaterThanOrEqual(8);
+      const door = (from: Map<string, number>, id: string) => Math.min(...PASSIVE_NODES.filter((n) => n.cluster === id).map((n) => from.get(n.id) ?? Infinity));
+      for (const slot of ['S1', 'S2', 'S3', 'S4']) expect(door(d, `${region}_${slot}`), `${region}_${slot}`).toBeLessThanOrEqual(7);
+      // border pockets are about as near to the neighbour
+      const next = REGION_ORDER[(REGION_ORDER.indexOf(region as never) + 1) % 6];
+      const other = stepsFrom(STARTS[next]);
+      for (const slot of ['R1', 'R2', 'R3', 'R4']) {
+        expect(Math.abs(door(d, `${region}_${slot}`) - door(other, `${region}_${slot}`)), `${region}_${slot}`).toBeLessThanOrEqual(8);
+      }
+    }
+    // a Doomed Gate is the only way to its wheels
+    for (const region of REGION_ORDER) for (const slot of ['D1', 'D2']) {
+      expect(route(STARTS[region], `${region}_${slot}_n1`).some((id) => PASSIVE_BY_ID[id].kind === 'doomed')).toBe(true);
+    }
+  });
+
+  it('draws clear of itself: nothing overlaps, no link runs under a node, and no two links cross', () => {
+    const size: Record<string, number> = { keystone: 31, notable: 17, mastery: 17, start: 24, gateway: 32, doomed: 32, travel: 8 };
+    const radius = (n: PassiveNode) => (n.region === 'forbidden' ? 42 : (size[n.kind] ?? 11));
+    const N = PASSIVE_NODES;
+    const tight: string[] = [];
+    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+      if (Math.abs(N[i].x - N[j].x) > 120) continue;
+      const d = Math.hypot(N[i].x - N[j].x, N[i].y - N[j].y);
+      if (d < Math.max(34, radius(N[i]) + radius(N[j]) + 8)) tight.push(`${N[i].id} ${N[j].id} ${Math.round(d)}`);
+    }
+    expect(tight).toEqual([]);
+
+    const links = N.flatMap((a) => a.links.filter((l) => a.id < l).map((l) => {
+      const pts = drawn(a, PASSIVE_BY_ID[l]);
+      const xs = pts.map((p) => p[0]);
+      const ys = pts.map((p) => p[1]);
+      return { a: a.id, b: l, pts, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+    }));
+    const under: string[] = [];
+    for (const l of links) for (const n of N) {
+      if (n.id === l.a || n.id === l.b || n.x < l.box[0] - 60 || n.x > l.box[2] + 60 || n.y < l.box[1] - 60 || n.y > l.box[3] + 60) continue;
+      const near = Math.min(...l.pts.slice(1).map((p, i) => toSegment(n.x, n.y, l.pts[i], p)));
+      if (near < Math.max(22, radius(n) + 4)) under.push(`${l.a}-${l.b} ${n.id} ${Math.round(near)}`);
+    }
+    expect(under).toEqual([]);
+
+    const side = (p: [number, number], q: [number, number], r: [number, number]) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    const crossing: string[] = [];
+    for (let i = 0; i < links.length; i++) for (let j = i + 1; j < links.length; j++) {
+      const [k, l] = [links[i], links[j]];
+      if (k.a === l.a || k.a === l.b || k.b === l.a || k.b === l.b) continue;
+      if (k.box[2] < l.box[0] || l.box[2] < k.box[0] || k.box[3] < l.box[1] || l.box[3] < k.box[1]) continue;
+      const hit = k.pts.slice(1).some((p, x) => l.pts.slice(1).some((q, y) =>
+        side(k.pts[x], p, l.pts[y]) * side(k.pts[x], p, q) < 0 && side(l.pts[y], q, k.pts[x]) * side(l.pts[y], q, p) < 0));
+      if (hit) crossing.push(`${k.a}-${k.b} x ${l.a}-${l.b}`);
+    }
+    expect(crossing).toEqual([]);
+  });
+
+  it("lets any class walk to another region's rule-changers", () => {
+    expect(PASSIVE_NODES.some((n) => 'mechanic' in n)).toBe(false);
+    const unbroken = PASSIVE_NODES.find((n) => (n.stats.armourVsDot ?? 0) > 0)!;
+    expect(unbroken.region).toBe('str');
     const ranger = newGame(1, { name: 'r', classId: 'ranger' });
-    take(ranger, route('class_dex', 'heavy_arms_n1'));
-    expect(ranger.passives).toContain('heavy_arms_n1');
-    // the Warrior's deep wheel holds Unbroken, a rule-changer any class can walk to
+    take(ranger, route('class_dex', unbroken.id));
+    expect(ranger.passives).toContain(unbroken.id);
     expect(deriveStats(ranger, []).raw.armourVsDot).toBeGreaterThan(0);
   });
 
   it('plans a route to a far node that can be bought in order, extending from an earlier plan', () => {
     const s = newGame(1);
     s.skills.combat = charXpForLevel(80);
-    const first = passiveRoute(s, 'iron_skin_n')!;
-    expect(first.at(-1)).toBe('iron_skin_n');
-    expect(first.length).toBe(route('class_str', 'iron_skin_n').length);
+    const first = passiveRoute(s, 'str_H10_n1')!;
+    expect(first.at(-1)).toBe('str_H10_n1');
+    expect(first.length).toBe(route('class_str', 'str_H10_n1').length);
     // a second click extends from the planned nodes rather than starting over
-    const target = PASSIVE_BY_ID.iron_skin_n.links.find((l) => !first.includes(l) && PASSIVE_BY_ID[l].kind === 'small');
+    const target = PASSIVE_BY_ID.str_H10_n1.links.find((l) => !first.includes(l) && PASSIVE_BY_ID[l].kind === 'small');
     if (target) expect(passiveRoute(s, target, first)).toEqual([target]);
     // never walks through a keystone, mastery or Doomed Gate on the way
     for (const id of first.slice(0, -1)) expect(['keystone', 'mastery', 'doomed']).not.toContain(PASSIVE_BY_ID[id].kind);
     take(s, first);
-    expect(s.passives).toContain('iron_skin_n');
-    expect(passiveRoute(s, 'iron_skin_n')).toBeNull();
+    expect(s.passives).toContain('str_H10_n1');
+    expect(passiveRoute(s, 'str_H10_n1')).toBeNull();
   });
 
   it('refunds the old graph when compact clusters remove or repurpose nodes', () => {
@@ -146,9 +270,35 @@ describe('character tree shape', () => {
     expect(loaded.masteries).toEqual({});
   });
 
+  it('refunds a tree and every loadout from before roads and pockets, once, points and all', () => {
+    const s = newGame(1);
+    s.skills.combat = charXpForLevel(60);
+    const raw = JSON.parse(serialize(s));
+    // as a 0.6.19 save had it: some of its ids still exist on this tree, some don't
+    raw.characterTreeOverhaul = 2;
+    raw.passives = ['str_hub', 'warpath_s1', 'warpath_n1', 'brute_force_m', 'str_ks1'];
+    raw.masteries = { brute_force_m: 0 };
+    raw.passivePoints = 116;
+    raw.masteryPoints = 11;
+    raw.passivePointLevel = 60;
+    raw.passiveQuestPoints = 0;
+    raw.passiveProfiles = [
+      { id: 'profile_1', name: 'Boss', passives: raw.passives, masteries: raw.masteries },
+      { id: 'profile_2', name: 'Maps', passives: ['str_hub'], masteries: {} },
+    ];
+    const loaded = deserialize(JSON.stringify(raw));
+    expect(loaded.passives).toEqual([]);
+    expect(loaded.masteries).toEqual({});
+    expect(loaded.passiveProfiles.map((p) => [p.name, p.passives, p.masteries])).toEqual([['Boss', [], {}], ['Maps', [], {}]]);
+    expect([loaded.passivePoints, loaded.masteryPoints]).toEqual([120, 12]);
+    // and only once: what's taken afterwards stays through the next load
+    take(loaded, ['str_hub']);
+    expect(deserialize(serialize(loaded)).passives).toEqual(['str_hub']);
+  });
+
   it('keeps an allocation that still connects and refunds one whose roads moved', () => {
     const s = newGame(1);
-    take(s, route('class_str', 'iron_skin_n'));
+    take(s, route('class_str', 'str_S1_n1'));
     const kept = [...s.passives];
     const raw = JSON.parse(serialize(s));
     expect(deserialize(JSON.stringify(raw)).passives).toEqual(kept);
@@ -161,51 +311,27 @@ describe('character tree shape', () => {
     expect(loaded.passivePoints).toBe(160);
   });
 
-  it('neighbouring classes link cluster to cluster across their border, well away from the centre', () => {
-    // Warrior walks out to the Duelist's inner edge cluster over the border, without touching the crossing ring
-    const path = route('class_str', 'duelist_A1_n1');
-    expect(path.some((id) => id.startsWith('crossing'))).toBe(false);
-    // somewhere a Warrior cluster node links straight into a Duelist cluster node
-    const full = ['class_str', ...path];
-    expect(full.some((id, i) => i > 0 && PASSIVE_BY_ID[id].region === 'duelist' && PASSIVE_BY_ID[full[i - 1]].region === 'str' && !!PASSIVE_BY_ID[id].cluster)).toBe(true);
-  });
-
-  it('neighbouring classes can path into each other and everyone reaches the centre quickly', () => {
+  it('joins neighbouring classes by ring roads, well away from the centre', () => {
+    for (const [from, to] of [['str', 'duelist_L1_n1'], ['dex', 'duelist_R2_n1'], ['int', 'shadow_R4_n1']]) {
+      const path = route(STARTS[from], to);
+      expect(path.some((id) => id.startsWith('crossing'))).toBe(false);
+      expect(path.some((id) => id.startsWith('border_'))).toBe(true);
+    }
     const w = newGame(1, { name: 'w', classId: 'warrior' });
-    take(w, route('class_str', 'duelists_edge_n'));
+    take(w, route('class_str', 'duelist_L1_n1'));
     const r = newGame(1, { name: 'r', classId: 'ranger' });
-    take(r, route('class_dex', 'duelists_edge_n'));
-    expect(w.passives).toContain('duelists_edge_n');
-    expect(r.passives).toContain('duelists_edge_n');
+    take(r, route('class_dex', 'duelist_R1_n1'));
+    expect(w.passives).toContain('duelist_L1_n1');
+    expect(r.passives).toContain('duelist_R1_n1');
     expect(route('class_int', 'crossing_n0').length).toBeLessThanOrEqual(8);
   });
 
   it('gives every class its own broad starting buffs and puts Mana first for the Mage', () => {
-    expect([
-      PASSIVE_BY_ID.warpath_n1.name,
-      PASSIVE_BY_ID.footwork_n1.name,
-      PASSIVE_BY_ID.fletching_n1.name,
-      PASSIVE_BY_ID.killing_intent_n1.name,
-      PASSIVE_BY_ID.arcana_n1.name,
-      PASSIVE_BY_ID.devotion_n1.name,
-    ]).toEqual(['Hardy Constitution', 'Conditioning', 'Survivalist', 'Dark Vitality', 'Deep Thoughts', 'Devout Constitution']);
-
-    const mageDistances = new Map<string, number>([['class_int', 0]]);
-    const queue = ['class_int'];
-    while (queue.length) {
-      const id = queue.shift()!;
-      for (const next of PASSIVE_BY_ID[id].links) {
-        if (mageDistances.has(next) || PASSIVE_BY_ID[next].kind === 'start') continue;
-        mageDistances.set(next, mageDistances.get(id)! + 1);
-        queue.push(next);
-      }
-    }
-    const nearest = (stat: 'manaRegenPct' | 'lifeRegenPct') => Math.min(
-      ...PASSIVE_NODES.filter((n) => (n.stats[stat] ?? 0) > 0).map((n) => mageDistances.get(n.id) ?? Infinity),
-    );
-    expect(PASSIVE_BY_ID.arcana_n1.stats.manaRegenPct).toBeGreaterThan(0);
-    expect(PASSIVE_BY_ID.arcana_m.options?.some((o) => (o.stats.manaRegenPct ?? 0) > 0)).toBe(true);
-    expect(PASSIVE_BY_ID.arcana_m.options?.some((o) => (o.stats.lifeRegenPct ?? 0) > 0)).toBe(false);
+    expect(new Set(REGION_ORDER.map((r) => PASSIVE_BY_ID[`${r}_S1_n1`].name)).size).toBe(6);
+    const d = stepsFrom('class_int');
+    const nearest = (stat: 'manaRegenPct' | 'lifeRegenPct') =>
+      Math.min(...PASSIVE_NODES.filter((n) => (n.stats[stat] ?? 0) > 0).map((n) => d.get(n.id) ?? Infinity));
+    expect(PASSIVE_BY_ID.int_S1_n1.stats.manaRegenPct).toBeGreaterThan(0);
     expect(nearest('manaRegenPct')).toBeLessThan(nearest('lifeRegenPct'));
   });
 
@@ -228,25 +354,106 @@ describe('character tree shape', () => {
   });
 });
 
+describe('roads', () => {
+  const roads = PASSIVE_NODES.filter((n) => n.kind === 'travel');
+
+  it('give the attribute of the land they run through, with nothing to pick', () => {
+    const s = newGame(1);
+    const before = deriveStats(s, []).attributes;
+    take(s, ['str_hub']);
+    expect(PASSIVE_BY_ID.str_hub).toMatchObject({ name: 'Strength', stats: { str: 8 } });
+    expect(deriveStats(s, []).attributes).toMatchObject({ str: before.str + 8, dex: before.dex, int: before.int });
+    expect(s.masteries).toEqual({});
+    for (const n of roads) expect(n.options, n.id).toBeUndefined();
+  });
+
+  it('cover three lands, with small bands between them round the hybrid classes', () => {
+    const kinds = (region: string) => [...new Set(roads.filter((n) => n.region === region).map((n) => n.name))].sort();
+    expect(kinds('str')).toEqual(['Strength']);
+    expect(kinds('dex')).toEqual(['Dexterity']);
+    expect(kinds('int')).toEqual(['Intelligence']);
+    expect(kinds('duelist')).toEqual(['Dexterity', 'Strength', 'Strength and Dexterity']);
+    expect(kinds('shadow')).toEqual(['Dexterity', 'Dexterity and Intelligence', 'Intelligence']);
+    expect(kinds('templar')).toEqual(['Intelligence', 'Intelligence and Strength', 'Strength']);
+    // a hybrid's own start roads are its band, and bands are well under a third of all roads
+    expect(PASSIVE_BY_ID.duelist_hub).toMatchObject({ name: 'Strength and Dexterity', stats: { str: 5, dex: 5 } });
+    expect(PASSIVE_BY_ID.shadow_hub.stats).toEqual({ dex: 5, int: 5 });
+    expect(PASSIVE_BY_ID.templar_hub.stats).toEqual({ int: 5, str: 5 });
+    const band = roads.filter((n) => n.name.includes(' and ')).length;
+    expect(band).toBeGreaterThan(20);
+    expect(band / roads.length).toBeLessThan(0.25);
+    expect(PASSIVE_BY_ID.crossing_str).toMatchObject({ name: 'All Attributes', stats: { allAttr: 5 } });
+  });
+});
+
+describe('pocket shapes', () => {
+  const pockets = REGION_ORDER.flatMap((region) => SLOTS.map((slot) => ({ region, slot, shape: POCKET_SHAPES[region][slot] })));
+
+  it('are many and varied, and hardly ever a ring', () => {
+    const used = new Map<string, number>();
+    for (const { shape } of pockets) used.set(shape, (used.get(shape) ?? 0) + 1);
+    expect(used.size).toBeGreaterThanOrEqual(40);
+    expect(Math.max(...used.values())).toBeLessThanOrEqual(14);
+    for (const region of REGION_ORDER) {
+      const mine = new Map<string, number>();
+      for (const p of pockets.filter((x) => x.region === region)) mine.set(p.shape, (mine.get(p.shape) ?? 0) + 1);
+      expect(Math.max(...mine.values()), region).toBeLessThanOrEqual(3);
+    }
+    const rings = pockets.filter((p) => 'ring' in SHAPES[p.shape]).length;
+    expect(rings / pockets.length).toBeLessThan(0.1);
+    // what's drawn is what the table says
+    for (const { region, slot, shape } of pockets) expect(POCKETS[region][slot][0], `${region} ${slot}`).toBe(shape);
+    // nowhere do two of the same picture sit side by side
+    const spot = pockets.map((p) => ({ ...p, x: POCKETS[p.region][p.slot][1], y: POCKETS[p.region][p.slot][2] }));
+    const twins: string[] = [];
+    spot.forEach((a, i) => spot.slice(i + 1).forEach((b) => { if (a.shape === b.shape && Math.hypot(a.x - b.x, a.y - b.y) < 330) twins.push(`${a.region} ${a.slot} ${b.region} ${b.slot} ${a.shape}`); }));
+    expect(twins).toEqual([]);
+  });
+
+  it('cost what their place promises: cheap by the start, long and gated further out', () => {
+    for (const { region, slot } of pockets) {
+      const id = `${region}_${slot}`;
+      const big = PASSIVE_NODES.filter((n) => n.cluster === id && n.kind === 'notable');
+      const depths = big.map((n) => n.depth!);
+      const [min, max, least] = slotDepths(slot);
+      expect(Math.min(...depths), id).toBeGreaterThanOrEqual(min);
+      expect(Math.max(...depths), id).toBeLessThanOrEqual(max);
+      expect(Math.max(...depths), id).toBeGreaterThanOrEqual(least);
+      // n1 is the nearest, the last the deepest
+      expect(depths, id).toEqual([...depths].sort((a, b) => a - b));
+      const smalls = PASSIVE_NODES.filter((n) => n.cluster === id && n.kind === 'small').length;
+      const [few, many] = [[2, 5], [3, 7], [4, 12]][big.length - 1];
+      expect(smalls, id).toBeGreaterThanOrEqual(few);
+      expect(smalls, id).toBeLessThanOrEqual(many);
+    }
+    // some offer a second way in
+    const open = pockets.filter(({ region, slot }) => POCKETS[region][slot].length > 8).length;
+    expect(open).toBeGreaterThanOrEqual(12);
+  });
+});
+
 describe('masteries', () => {
   it('need the notable and a choice, apply the chosen bonus, and cost regret to change', () => {
     const s = newGame(1);
     s.skills.combat = charXpForLevel(80);
-    // the Warrior's armour wheel (only three-notable clusters carry a mastery)
-    expect(allocateReason(s, 'brute_force_m')).toMatch(/connect/);
-    take(s, route('class_str', 'brute_force_n3'));
-    expect(allocate(s, ctx(), 'brute_force_m')).toMatch(/Choose/);
-    const before = deriveStats(s, []).raw.armourPct;
-    expect(allocate(s, ctx(), 'brute_force_m', 0)).toBeNull();
+    // a Warrior armour wheel (only three-notable pockets carry a mastery)
+    const wheel = PASSIVE_BY_ID.str_H17_m;
+    expect(wheel.options?.[0].stats).toEqual({ armourPct: 15 });
+    const notable = wheel.links[0];
+    expect(allocateReason(s, wheel.id)).toMatch(/connect/);
+    take(s, route('class_str', notable));
+    expect(allocate(s, ctx(), wheel.id)).toMatch(/Choose/);
+    const { armourPct: before, slamReduction } = deriveStats(s, []).raw;
+    expect(allocate(s, ctx(), wheel.id, 0)).toBeNull();
     expect(deriveStats(s, []).raw.armourPct).toBe(before + 15);
-    expect(changeMastery(s, ctx(), 'brute_force_m', 2)).toMatch(/Regret/);
+    expect(changeMastery(s, ctx(), wheel.id, 2)).toMatch(/Regret/);
     s.storage.bank.regret = 2;
-    expect(changeMastery(s, ctx(), 'brute_force_m', 2)).toBeNull();
-    expect(deriveStats(s, []).raw.slamReduction).toBe(10);
+    expect(changeMastery(s, ctx(), wheel.id, 2)).toBeNull();
+    expect(deriveStats(s, []).raw.slamReduction).toBe(slamReduction + 10);
     // the notable can't be refunded while its mastery depends on it
-    expect(refundReason(s, 'brute_force_n3')).toMatch(/disconnect/);
-    // smaller clusters have no mastery
-    expect(PASSIVE_BY_ID.iron_skin_m).toBeUndefined();
+    expect(refundReason(s, notable)).toMatch(/disconnect/);
+    // smaller pockets have no mastery
+    expect(PASSIVE_BY_ID.str_H3_m).toBeUndefined();
   });
 });
 
@@ -260,15 +467,15 @@ describe('character tree point economy', () => {
     expect([s.passivePoints, s.masteryPoints]).toEqual([200, 20]);
     // every ordinary node costs one Passive Point
     expect(passiveNodeCost(PASSIVE_BY_ID.str_hub)).toEqual({ pool: 'passivePoints', cost: 1 });
-    expect(passiveNodeCost(PASSIVE_BY_ID.iron_skin_s1)).toEqual({ pool: 'passivePoints', cost: 1 });
-    expect(passiveNodeCost(PASSIVE_BY_ID.iron_skin_n)).toEqual({ pool: 'passivePoints', cost: 1 });
+    expect(passiveNodeCost(PASSIVE_BY_ID.str_S1_s1)).toEqual({ pool: 'passivePoints', cost: 1 });
+    expect(passiveNodeCost(PASSIVE_BY_ID.str_S1_n1)).toEqual({ pool: 'passivePoints', cost: 1 });
     for (const n of PASSIVE_NODES.filter((n) => ['travel', 'highway', 'small', 'large', 'notable'].includes(n.kind))) {
       expect(passiveNodeCost(n), n.id).toEqual({ pool: 'passivePoints', cost: 1 });
     }
     // the expensive ones keep their price
     expect(passiveNodeCost(PASSIVE_BY_ID.doomed_blood_toll)).toEqual({ pool: 'passivePoints', cost: 5 });
     expect(passiveNodeCost(PASSIVE_BY_ID.forbidden_overclock)).toEqual({ pool: 'passivePoints', cost: 15 });
-    expect(passiveNodeCost(PASSIVE_BY_ID.brute_force_m)).toEqual({ pool: 'masteryPoints', cost: 1 });
+    expect(passiveNodeCost(PASSIVE_BY_ID.str_H17_m)).toEqual({ pool: 'masteryPoints', cost: 1 });
   });
 
   it('spends and refunds the exact pool cost and credits Act quest bosses once', () => {
@@ -302,15 +509,15 @@ describe('character tree point economy', () => {
 });
 
 describe('forbidden keystones', () => {
-  it('sit out past the rim clusters, each hanging straight off a cluster, and can be reached', () => {
+  it('sit out past the rim, each hanging straight off the rim road, and can be reached', () => {
     for (const f of FORBIDDEN) {
       const n = PASSIVE_BY_ID[f.id];
       const r = Math.hypot(n.x, n.y);
-      expect(r).toBeGreaterThan(RIM_RADIUS + 500);
-      expect(r).toBeLessThan(RIM_RADIUS + 1300);
-      // no long spokes: one link, straight onto a cluster's small node
+      expect(r).toBeGreaterThan(RIM_RADIUS + 250);
+      expect(r).toBeLessThan(RIM_RADIUS + 600);
+      // one link, straight onto the rim road
       expect(n.links).toHaveLength(1);
-      expect(PASSIVE_BY_ID[n.links[0]].kind).toBe('small');
+      expect(PASSIVE_BY_ID[n.links[0]].kind).toBe('travel');
     }
     const s = newGame(1, { name: 'r', classId: 'ranger' });
     take(s, route('class_dex', 'forbidden_overclock'));
@@ -381,7 +588,7 @@ describe('doomed gates', () => {
   });
 
   it('makes all twelve reward wheels substantially stronger', () => {
-    const rewardNotables = PASSIVE_NODES.filter((n) => n.kind === 'notable' && /_DG[12]$/.test(n.cluster ?? ''));
+    const rewardNotables = PASSIVE_NODES.filter((n) => n.kind === 'notable' && /_D[12]$/.test(n.cluster ?? ''));
     const moreNotables = rewardNotables.filter((n) => Object.keys(n.stats).some((key) => /^more[A-Z]/.test(key) || /More$/.test(key)));
     expect(rewardNotables).toHaveLength(36);
     expect(moreNotables).toHaveLength(12);

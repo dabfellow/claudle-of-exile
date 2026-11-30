@@ -85,7 +85,9 @@ function specialty(ranges: [number, number][]): AffixTier[] {
 const CONDITIONAL_DAMAGE = specialty([[1, 2], [3, 4], [5, 6], [7, 9], [10, 13]]);
 const CLASS_EFFECT = specialty([[2, 4], [5, 7], [8, 11], [12, 16], [17, 22]]);
 
-const SPECIALTY_AFFIXES: AffixDef[] = [
+const BUILD_DAMAGE = specialty([[12, 18], [19, 27], [28, 38], [39, 54], [55, 75]]);
+
+const SPECIALTY_AFFIXES:AffixDef[] = [
   // ---------- build-specific prefixes ----------
   {
     id: 'maximum_rage', kind: 'prefix', group: 'maximum_rage', label: 'Furious', text: '+{0} to maximum Rage',
@@ -134,6 +136,75 @@ const SPECIALTY_AFFIXES: AffixDef[] = [
     id: 'poison_weaken', kind: 'suffix', group: 'poison_weaken', label: 'of Debilitation', text: 'Poisoned enemies deal {0}% less Damage with Hits',
     stats: ['poisonWeaken'], weights: { gloves: 55, belt: 50, ring: 50, amulet: 50 },
     tiers: specialty([[1, 1], [1, 2], [2, 3], [3, 4], [4, 6]]),
+  },
+  // ---------- one way of fighting each (docs/BUILD_SUPPORT_PLAN.md) ----------
+  {
+    id: 'warcry_effect', kind: 'prefix', group: 'warcry_effect', label: 'Bellowing', text: '{0}% increased Warcry Effect',
+    stats: ['warcryEffect'], weights: { helmet: 50, belt: 50, amulet: 45 }, tiers: CLASS_EFFECT,
+  },
+  {
+    id: 'warcry_cooldown', kind: 'suffix', group: 'warcry_cooldown', label: 'of the Second Breath', text: '{0}% faster Warcry Cooldown Recovery',
+    stats: ['warcryCooldown'], weights: { helmet: 50, belt: 55 }, tiers: CLASS_EFFECT,
+  },
+  {
+    id: 'exerted_damage', kind: 'prefix', group: 'exerted_damage', label: 'Straining', text: '{0}% increased Damage with Exerted skills',
+    stats: ['exertedPct'], weights: { attack_weapon: 35, gloves: 50, amulet: 45 }, tiers: BUILD_DAMAGE,
+  },
+  {
+    id: 'exertion_gain', kind: 'suffix', group: 'exertion_gain', label: 'of Effort', text: '{0}% increased Exertion gained',
+    stats: ['exertionRate'], weights: { gloves: 50, belt: 50, ring: 45 }, tiers: CLASS_EFFECT,
+  },
+  {
+    id: 'mark_damage', kind: 'prefix', group: 'mark_damage', label: 'Branding', text: '{0}% increased Mark burst Damage',
+    stats: ['markPct'], weights: { weapon: 30, gloves: 45, ring: 45 }, tiers: BUILD_DAMAGE,
+  },
+  {
+    id: 'doom_built', kind: 'suffix', group: 'doom_built', label: 'of Dread', text: '{0}% increased Doom inflicted',
+    stats: ['doomRate'], weights: { caster_weapon: 45, amulet: 45 }, tiers: CLASS_EFFECT,
+  },
+  {
+    id: 'doom_damage', kind: 'prefix', group: 'doom_damage', label: 'Doombringing', text: '{0}% increased Doom burst Damage',
+    stats: ['doomPct'], weights: { caster_weapon: 40, helmet: 45, amulet: 45 }, tiers: BUILD_DAMAGE,
+  },
+  {
+    id: 'totem_damage', kind: 'prefix', group: 'totem_damage', label: 'Carved', text: '{0}% increased Totem Damage',
+    stats: ['totemPct'], weights: { caster_weapon: 40, shield: 50, amulet: 45 }, tiers: BUILD_DAMAGE,
+  },
+  {
+    id: 'totem_speed', kind: 'suffix', group: 'totem_speed', label: 'of the Chorus', text: '{0}% increased Totem Attack and Cast Speed',
+    stats: ['totemSpeedPct'], weights: { gloves: 50, shield: 50 }, tiers: CLASS_EFFECT,
+  },
+  {
+    id: 'curse_effect', kind: 'suffix', group: 'curse_effect', label: 'of Malediction', text: '{0}% increased effect of your Curses',
+    stats: ['curseEffect'], weights: { helmet: 45, gloves: 45, amulet: 45 }, tiers: CLASS_EFFECT,
+  },
+  {
+    id: 'storm_damage', kind: 'prefix', group: 'storm_damage', label: 'Tempestuous', text: '{0}% increased Storm Damage',
+    stats: ['stormPct'], weights: { caster_weapon: 40, amulet: 45 }, tiers: BUILD_DAMAGE,
+  },
+  {
+    id: 'area_damage', kind: 'prefix', group: 'area_damage', label: 'Sweeping', text: '{0}% increased Area Damage',
+    stats: ['areaPct'], weights: { weapon: 35, gloves: 45, amulet: 45 }, tiers: BUILD_DAMAGE,
+  },
+  {
+    id: 'nova_damage', kind: 'prefix', group: 'nova_damage', label: 'Hallowed', text: '{0}% increased holy nova damage',
+    stats: ['novaPct'], weights: { caster_weapon: 35, shield: 50, amulet: 45 }, tiers: BUILD_DAMAGE,
+  },
+  {
+    id: 'absorb_shield', kind: 'prefix', group: 'absorb_shield', label: 'Warding', text: '{0}% stronger absorb Shields',
+    stats: ['shieldEffect'], weights: { shield: 55, body: 45 }, tiers: CLASS_EFFECT,
+  },
+  {
+    id: 'low_life_damage', kind: 'prefix', group: 'low_life_damage', label: 'Desperate', text: '{0}% increased Damage while at or below half Life',
+    stats: ['lowLifePct'], weights: { attack_weapon: 35, gloves: 45, belt: 45 }, tiers: BUILD_DAMAGE,
+  },
+  {
+    id: 'reflected_damage', kind: 'suffix', group: 'reflected_damage', label: 'of Brambles', text: '{0}% increased Damage you deal to attackers when hit',
+    stats: ['thornsPct'], weights: { shield: 50, body: 45, belt: 45 }, tiers: BUILD_DAMAGE,
+  },
+  {
+    id: 'after_guard_damage', kind: 'prefix', group: 'after_guard_damage', label: 'Answering', text: 'Your first hit after a Guard skill deals {0}% more Damage',
+    stats: ['afterGuardDamage'], weights: { shield: 50, gloves: 45 }, tiers: CLASS_EFFECT,
   },
 ];
 
@@ -218,6 +289,11 @@ export const AFFIXES: AffixDef[] = [
     id: 'spell_light', kind: 'prefix', group: 'spell_light', label: 'Crackling', text: 'Adds {0} to {1} Lightning Damage to Spells',
     stats: ['spellLightMin', 'spellLightMax'], weights: { caster_weapon: 80, ring: 40, amulet: 40 },
     tiers: flat([[1, 1, 3, 5], [1, 2, 7, 10], [2, 3, 12, 18], [2, 4, 20, 29], [3, 5, 30, 43], [4, 6, 37, 52], [4, 6, 43, 61], [5, 7, 48, 67], [5, 8, 56, 78]]),
+  },
+  {
+    id: 'spell_chaos', kind: 'prefix', group: 'spell_chaos', label: 'Festering', text: 'Adds {0} to {1} Chaos Damage to Spells',
+    stats: ['spellChaosMin', 'spellChaosMax'], weights: { caster_weapon: 60, ring: 30, amulet: 35 },
+    tiers: flat([[1, 2, 2, 3], [2, 3, 5, 7], [4, 6, 8, 12], [6, 9, 13, 20], [9, 13, 21, 29], [11, 15, 26, 36], [13, 18, 30, 42], [14, 20, 34, 46], [16, 22, 40, 53]]),
   },
   {
     id: 'added_chaos', kind: 'prefix', group: 'added_chaos', label: 'Tainted', text: 'Adds {0} to {1} Chaos Damage to Attacks',
@@ -555,11 +631,11 @@ export const AFFIXES: AffixDef[] = [
   },
   {
     id: 'dexterity', kind: 'suffix', group: 'dexterity', label: 'of the Fox', text: '+{0} to Dexterity',
-    stats: ['dex'], weights: { dex_armour: 25, dex_weapon: 25, amulet: 80, ring: 80 }, tiers: single(ATTR),
+    stats: ['dex'], weights: { dex_armour: 25, dex_weapon: 25, belt: 100, amulet: 80, ring: 80 }, tiers: single(ATTR),
   },
   {
     id: 'intelligence', kind: 'suffix', group: 'intelligence', label: 'of the Prodigy', text: '+{0} to Intelligence',
-    stats: ['int'], weights: { int_armour: 25, int_weapon: 25, amulet: 80, ring: 80 }, tiers: single(ATTR),
+    stats: ['int'], weights: { int_armour: 25, int_weapon: 25, belt: 100, amulet: 80, ring: 80 }, tiers: single(ATTR),
   },
   {
     id: 'all_attributes', kind: 'suffix', group: 'all_attributes', label: 'of the Sky', text: '+{0} to all Attributes',
@@ -689,33 +765,69 @@ export const AFFIXES: AffixDef[] = [
   U('u_ailment_pct', 'prefix', '{0}% increased Ailment Damage', 'ailmentPct'),
   U('u_ailment_dur', 'suffix', '{0}% increased Ailment Duration', 'ailmentDuration'),
 
+  // build uniques (docs/BUILD_SUPPORT_PLAN.md)
+  U('u_warcry_effect', 'prefix', '{0}% increased Warcry Effect', 'warcryEffect'),
+  U('u_warcry_boss', 'suffix', 'Bosses count as 5 more enemies for Warcries, past their limit', 'warcryBoss'),
+  U('u_exerted_pct', 'prefix', '{0}% increased Damage with Exerted skills', 'exertedPct'),
+  U('u_exertion_floor', 'suffix', 'Exertion never drops below {0}', 'exertionFloor'),
+  U('u_exerted_bleeds', 'suffix', 'Exerted attacks always cause Bleeding', 'exertedBleeds'),
+  U('u_quickdraw_first', 'suffix', 'Your first Quickdraw on each enemy is Exerted, and uses no Exertion', 'quickdrawFirst'),
+  U('u_mark_pct', 'prefix', '{0}% increased Mark burst Damage', 'markPct'),
+  U('u_mark_change', 'suffix', 'Mark bursts leave a different Mark behind', 'markChange'),
+  U('u_doom_pct', 'prefix', '{0}% increased Doom burst Damage', 'doomPct'),
+  U('u_doom_rate', 'suffix', '{0}% increased Doom inflicted', 'doomRate'),
+  U('u_doom_ring', 'suffix', 'Doom bursts also strike every enemy in the same ring for {0}% of their damage', 'doomRing'),
+  U('u_life_cost_spell', 'suffix', 'Spells gain {0}% of the Life they cost as Damage', 'lifeCostSpell'),
+  U('u_shield_effect', 'prefix', '{0}% stronger absorb Shields', 'shieldEffect'),
+  U('u_glass_rampart', 'suffix', 'An absorb Shield that runs out unbroken strikes every enemy for {0}% of what it had left', 'glassRampart'),
+  U('u_minion_pct', 'prefix', '{0}% increased Minion Damage', 'minionPct'),
+  U('u_minion_kinds', 'suffix', 'Minions deal {0}% more Damage for each other kind of Minion you have', 'minionKinds'),
+  U('u_mutual_curse', 'suffix', 'Your Curses have {0}% increased effect. You take 10% more Damage from hits while an enemy is under one', 'mutualCurse'),
+  U('u_thorns_pct', 'prefix', '{0}% increased Damage you deal to attackers when hit', 'thornsPct'),
+  U('u_shared_grief', 'suffix', 'Damage you deal to attackers when hit gains {0}% of the Damage you took in the last 4s', 'sharedGrief'),
+  U('u_candle_kills', 'suffix', 'While at 1 Life, each kill grants {0}% increased Evasion and Energy Shield for 8s, up to 10 times', 'candleKills'),
+  U('u_cold_engine', 'suffix', 'Overheating releases {0}% of the Damage your hits dealt since the last time, as Cold Damage to every enemy', 'coldEngine'),
+  U('u_hunger_boss', 'suffix', 'Hitting a Boss feeds your Hunger', 'hungerBoss'),
+  U('u_opened_door', 'suffix', "Death's Door no longer reduces your Damage against enemies above 70% Life", 'openedDoor'),
+  U('u_loaded_dice', 'suffix', 'Elemental Cataclysms strike with the element each enemy resists least, for up to {0}% more the less it resists', 'loadedDice'),
+  U('u_str_damage', 'suffix', 'Attacks gain at least {0} Physical Damage per 10 Strength (Warriors gain 50% more from this, Duelists and Templars 25%)', 'strDamage'),
+  U('u_dex_crit', 'suffix', '+{0}% to Critical Strike Multiplier per 10 Dexterity (Rangers gain 50% more from this, Duelists and Shadows 25%)', 'dexCrit'),
+  U('u_int_spell', 'suffix', 'Spells gain at least {0} Lightning Damage per 10 Intelligence (Mages gain 50% more from this, Shadows and Templars 25%)', 'intSpell'),
+  U('u_lowest_attr', 'suffix', '{0}% increased Damage per 10 of your lowest Attribute (Exiles gain 50% more from this, Duelists, Shadows and Templars 25%)', 'lowestAttrPct'),
+  U('u_storm_pct', 'prefix', '{0}% increased Storm Damage', 'stormPct'),
+  U('u_storm_linger', 'suffix', 'Your Storms do not run out while any enemy stands', 'stormLinger'),
+  U('u_decree_elements', 'suffix', "Royal Decree's spells deal {0}% more Damage for each damage type among the spells on your bar", 'decreeElements'),
+  U('u_accuracy_crit', 'suffix', 'Every 100 Accuracy grants {0}% increased Critical Strike Chance once you can no longer miss', 'accuracyCrit'),
+  U('u_second_hawk', 'suffix', 'Falconer: a second hawk strikes the next enemy for half the Damage', 'secondHawk'),
+  U('u_rarity_damage', 'suffix', '{0}% increased Damage per 10% increased Item Rarity', 'rarityDamage'),
+
   // 12 Ascendancy BIS unique modifiers
   U('u_ravager_frenzy', 'suffix', 'Ravager: During a Rampage, melee hits deal {0}% more Damage and restore 2% of Life', 'ravagerFrenzy'),
   U('u_anvil_retaliate', 'suffix', "Anvil: Armour retaliation deals {0}% more Damage and Crushes enemies (+20% Physical Damage taken)", 'anvilRetaliate'),
   U('u_longshot_snipe', 'suffix', "Longshot: Range bonus applies at all rings, and Last Arrow refunds {0}% of Momentum", 'longshotSnipe'),
   U('u_falconer_twin', 'suffix', 'Falconer: Your hawk strikes twice on every swoop and deals {0}% more Damage', 'falconerTwin'),
-  U('u_wellspring_cascade', 'suffix', 'Wellspring: Surges consume only half of Overflow and grant {0}% more Spell Damage', 'wellspringCascade'),
-  U('u_alchemist_volatile', 'suffix', 'Alchemist: Flask bursts deal {0}% more Damage and have a 50% chance to not consume Charges', 'alchemistVolatile'),
-  U('u_matador_grace', 'suffix', 'Matador: Evades grant +2 Streak instead of +1, and Ripostes deal +{0}% more Damage per Streak', 'matadorGrace'),
+  U('u_wellspring_cascade', 'suffix', 'Wellspring: Surges consume only half of Overflow and deal {0}% more Damage', 'wellspringCascade'),
+  U('u_alchemist_volatile', 'suffix', 'Alchemist: Flask bursts deal {0}% more Damage, and drinking has a 50% chance to not consume Charges', 'alchemistVolatile'),
+  U('u_matador_grace', 'suffix', 'Matador: Ripostes grant +2 Streak instead of +1, and deal +{0}% more Damage per Streak', 'matadorGrace'),
   U('u_vanguard_phalanx', 'suffix', 'Vanguard: Block Ripostes deal {0}% more Damage and restore 3% of Life and Energy Shield', 'vanguardPhalanx'),
-  U('u_flagellant_martyr', 'suffix', 'Flagellant: Self-damage cannot reduce you below 35% Life; deal {0}% more Damage while below 60% Life', 'flagellantMartyr'),
+  U('u_flagellant_martyr', 'suffix', 'Flagellant: Self-harm cannot reduce you below 35% Life; deal {0}% more Damage while below 60% Life. Self-harm and hits you take lash enemies next to you for {0}% of your maximum Life', 'flagellantMartyr'),
   U('u_lightkeeper_prism', 'suffix', 'Lightkeeper: Store +1 additional Holy Nova, and each stored Nova grants {0}% more Elemental Damage', 'lightkeeperPrism'),
-  U('u_headsman_guillotine', 'suffix', "Headsman: Coup de Grâce refunds 50% of Malice against Bosses and executes enemies below {0}% Life", 'headsmanGuillotine'),
-  U('u_plaguewright_fester', 'suffix', "Plaguewright: Coup de Grâce ailment burst deals {0}% more Damage and re-applies burst ailments at 50% duration", 'plaguewrightFester'),
+  U('u_headsman_guillotine', 'suffix', "Headsman: Coup de Grâce refunds 50% of Malice against Bosses and executes enemies below {0}% Life (Bosses below 15%)", 'headsmanGuillotine'),
+  U('u_plaguewright_fester', 'suffix', "Plaguewright: Coup de Grâce ailment burst deals {0}% more Damage and re-applies burst ailments at 50% duration. Poisons deal {0}% more Damage and spread on death", 'plaguewrightFester'),
 
   // Ascendancy BIS unique modifier aliases
   U('u_asc_ravager', 'suffix', 'Ravager: During a Rampage, melee hits deal {0}% more Damage and restore 2% of Life', 'ravagerFrenzy'),
   U('u_asc_anvil', 'suffix', "Anvil: Armour retaliation deals {0}% more Damage and Crushes enemies (+20% Physical Damage taken)", 'anvilRetaliate'),
   U('u_asc_longshot', 'suffix', "Longshot: Range bonus applies at all rings, and Last Arrow refunds {0}% of Momentum", 'longshotSnipe'),
   U('u_asc_falconer', 'suffix', 'Falconer: Your hawk strikes twice on every swoop and deals {0}% more Damage', 'falconerTwin'),
-  U('u_asc_wellspring', 'suffix', 'Wellspring: Surges consume only half of Overflow and grant {0}% more Spell Damage', 'wellspringCascade'),
-  U('u_asc_alchemist', 'suffix', 'Alchemist: Flask bursts deal {0}% more Damage and have a 50% chance to not consume Charges', 'alchemistVolatile'),
-  U('u_asc_matador', 'suffix', 'Matador: Evades grant +2 Streak instead of +1, and Ripostes deal +{0}% more Damage per Streak', 'matadorGrace'),
+  U('u_asc_wellspring', 'suffix', 'Wellspring: Surges consume only half of Overflow and deal {0}% more Damage', 'wellspringCascade'),
+  U('u_asc_alchemist', 'suffix', 'Alchemist: Flask bursts deal {0}% more Damage, and drinking has a 50% chance to not consume Charges', 'alchemistVolatile'),
+  U('u_asc_matador', 'suffix', 'Matador: Ripostes grant +2 Streak instead of +1, and deal +{0}% more Damage per Streak', 'matadorGrace'),
   U('u_asc_vanguard', 'suffix', 'Vanguard: Block Ripostes deal {0}% more Damage and restore 3% of Life and Energy Shield', 'vanguardPhalanx'),
-  U('u_asc_flagellant', 'suffix', 'Flagellant: Self-damage cannot reduce you below 35% Life; deal {0}% more Damage while below 60% Life', 'flagellantMartyr'),
+  U('u_asc_flagellant', 'suffix', 'Flagellant: Self-harm cannot reduce you below 35% Life; deal {0}% more Damage while below 60% Life. Self-harm and hits you take lash enemies next to you for {0}% of your maximum Life', 'flagellantMartyr'),
   U('u_asc_lightkeeper', 'suffix', 'Lightkeeper: Store +1 additional Holy Nova, and each stored Nova grants {0}% more Elemental Damage', 'lightkeeperPrism'),
-  U('u_asc_headsman', 'suffix', "Headsman: Coup de Grâce refunds 50% of Malice against Bosses and executes enemies below {0}% Life", 'headsmanGuillotine'),
-  U('u_asc_plaguewright', 'suffix', "Plaguewright: Coup de Grâce ailment burst deals {0}% more Damage and re-applies burst ailments at 50% duration", 'plaguewrightFester'),
+  U('u_asc_headsman', 'suffix', "Headsman: Coup de Grâce refunds 50% of Malice against Bosses and executes enemies below {0}% Life (Bosses below 15%)", 'headsmanGuillotine'),
+  U('u_asc_plaguewright', 'suffix', "Plaguewright: Coup de Grâce ailment burst deals {0}% more Damage and re-applies burst ailments at 50% duration. Poisons deal {0}% more Damage and spread on death", 'plaguewrightFester'),
 
   // Life skill unique modifiers
   U('u_input_save', 'suffix', '{0}% chance to preserve Crafting Inputs', 'inputSave'),

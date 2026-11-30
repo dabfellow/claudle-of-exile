@@ -149,6 +149,7 @@ import {
   MORTIFY_MORE,
   NO_MERCY_HOLD_MS,
   NOVA_STORE,
+  novaStore,
   OVERCLOCK_HEAT_MS,
   OVERHEAT_MS,
   PHALANX_MULT,
@@ -183,6 +184,10 @@ import { autoChallengeUnlocked, autoFleeUnlocked, autoNextZoneUnlocked, gemsArri
 import { openReachedZones } from './progress';
 import type { CombatRuntime, DamageType, Dot, FlaskInstance, GameState, Ground, GroundKind, InstillCondition, Minion, MonsterInstance, Movement, SkillGemInstance, Storm, TargetPriority, Targeting } from './types';
 import { sumOfAllMultiplier, WORLDHEART_TAKEN } from './pinnacles';
+import { CANDLE_MAX, CANDLE_MS, GRIEF_MS, MUTUAL_TAKEN, SECOND_HAWK } from './uniqueRules';
+import { deathBursts, doomBurst, doublePoisons, markEcho, markGain, markSplash, novaAdded, novaMore, noteTaken, oneSkillMore, ringMoved, ringSpots, rotate, storeDoom, stunSplash, takenAsDamage, tickTreeHits, totemHit, treeIncreased, treeMore, treeOnHit } from './treeRules/hits';
+import { avoidsAilments, dotScale, dotTaken, isSlamSkill, killRecovery, skillIncreased, slamPhys, treePen } from './treeRules/stacking';
+import { blockWard, deathWard, exertionFloor, rampartAdded, rampartEnd, rampartSoak, spellIsFree, storeBlade, thornsAnswer, thornsHit, thornsPhys, throwBlades, tickTreeEvents, treeCrit, treeKill, treeMinionDeath, treePaid, warcryExtra, warDrumCount } from './treeRules/events';
 
 export const SPAWN_DELAY_MS = 900;
 /** closing in on a monster out of reach takes this long, shortened by movement speed */
@@ -236,6 +241,65 @@ const REAPING_MS = 1000;
 const EYEWALL_SHARE = 0.02;
 /** Funeral Rites: the fallen minion's last strike, as a multiple of its hit */
 const FUNERAL_MULT = 3;
+/** supports: Thin Ward's shield, Bristling, Wide Arc, Afterimage, Riposte Form and Falcon's Share */
+const THIN_WARD = 0.04;
+const BRISTLING_MS = 5000;
+const BRISTLING_PCT = 40;
+const WIDE_ARC = 0.5;
+const AFTERIMAGE_MS = 4000;
+const RIPOSTE_FORM = 0.5;
+const FALCONS_SHARE = 0.4;
+/** Malice from a Curse that runs out or jumps, and each second something is poisoned */
+export const CURSE_MALICE = 2;
+export const POISON_MALICE_PER_S = 1;
+/** Rage from stunning, and Momentum from a Mark's burst and from a crit on an unhurt enemy */
+export const STUN_RAGE = 2;
+export const MARK_MOMENTUM = 3;
+export const FIRST_BLOOD_MOMENTUM = 2;
+/** Mana is Power: how much of maximum Mana a Doom burst and a storm's strike count as spending */
+export const DOOM_MANA = 0.05;
+export const STORM_MANA = 0.01;
+/** Fervor each hit of yours or a totem's with elemental damage fills, as a share of the meter */
+export const ELEMENT_FERVOR = 0.005;
+/** Crowd's Roar: Accuracy for each 1% of Riposte damage, and the wait between crits that count */
+const CROWD_ACCURACY = 50;
+const CROWD_CRIT_MS = 1000;
+/** Bloodlust: bleeds during a Rampage */
+const BLOODLUST_BLEED = 1.4;
+/** Next: minions' Coups */
+const NEXT_MINION_COUP = 1.3;
+/** Reserve: elemental attack damage per stored nova */
+const RESERVE_ATTACK = 0.1;
+/** Wake: Doom a Surge adds */
+const WAKE_DOOM = 5;
+/** Absolution: what a nova gives totems and minions back */
+const ABSOLUTION_HEAL = 0.3;
+/** your hits: % increased damage for each of your Curses on the enemy */
+export const CURSE_HIT_INC = 8;
+/** Ghost Dance: the % of Evasion attacks gain as physical damage at full Energy Shield */
+export const GHOST_DANCE_SHARE = 2;
+/** Cord of the Seven Scourges: self-harm stops at this share of Life, and its damage bonus starts below the other */
+const MARTYR_FLOOR = 0.35;
+const MARTYR_LOW_LIFE = 0.6;
+/** Bloodiron Carapace: Life each Rampage hit gives back, as a share of maximum */
+const RAMPAGE_LEECH = 0.02;
+/** Bastion of the Unmoved: physical damage crushed enemies take, and for how long */
+const CRUSH_MORE = 1.2;
+const CRUSH_MS = 4000;
+/** Standard of the Iron Phalanx: what a block's Riposte gives back */
+const PHALANX_HEAL = 0.03;
+/** The Executioner's Hood: bosses fall only below this, and keep this share of the meter full */
+const HOOD_BOSS_AT = 0.15;
+const HOOD_REFUND = 0.5;
+/** Patient Zero: how much of its time a burst ailment comes back with */
+const FESTER_TIME = 0.5;
+/** Void Totem: how often it drains, and the share of remaining Life it takes (a boss's, a fifth of that) */
+const VOID_DRAIN_CHANCE = 0.2;
+const VOID_DRAIN = 0.05;
+/** Martyrdom Brand: the share of what the shield absorbed that comes back */
+export const BRAND_RETALIATION = 3;
+/** Doomsday: how much stronger its burst is per 5 Doom on the target */
+export const DOOMSDAY_PER_5 = 0.5;
 /** Crowned Storm: the fewest rings a storm around you covers */
 const CROWNED_RINGS = 2;
 
@@ -296,7 +360,9 @@ export function startCombat(s: GameState, ctx: Ctx, zoneId: string): string | nu
 export function enterZone(s: GameState, ctx: Ctx, zoneId: string): void {
   keepMalice(s);
   s.action = { kind: 'combat', zoneId };
+  const deathWardMs = s.combat?.deathWardMs;
   s.combat = newRuntime(zoneId);
+  if (deathWardMs) s.combat.deathWardMs = deathWardMs;
   s.combat.mech = s.ascendancy.carry;
   s.ascendancy.carry = 0;
   // gates start part-way through their timers, so they don't all open together
@@ -876,7 +942,8 @@ export function useFlask(s: GameState, ctx: Ctx, slot: number, auto = false): st
   if (d.raw.doomedWitheredVeins > 0) return 'Flasks are disabled by Withered Veins';
   const kind = st.def.kind;
   if (kind === 'life' && d.raw.bloodGodsFrenzy > 0) return 'Life flasks are disabled';
-  f.charges -= st.chargesPerUse;
+  // Crucible's Cord: an Alchemist's drink is sometimes free
+  if (!(d.raw.alchemistVolatile > 0 && ascendancyOf(s) === 'alchemist' && chance(ctx.rng, 0.5))) f.charges -= st.chargesPerUse;
   const effect = flaskPotency(d, f);
   const duration = st.durationMs * (kind === 'utility' ? 1 + d.raw.utilityFlaskDuration / 100 : 1);
   const c = s.combat;
@@ -936,20 +1003,25 @@ export function useFlask(s: GameState, ctx: Ctx, slot: number, auto = false): st
     }
   }
   if (kind === 'utility' && d.raw.flaskReel > 0) {
+    const rings = d.raw.ringMove ? ringSpots(c.monsters) : undefined;
     for (const m of aliveMonsters(c)) {
       if (!m.isBoss && !m.martyr && !m.weakPoint) {
         while (cellRing(m.cell) > 1 && pullCloser(c.monsters, m, army(c)));
       }
       if (!d.raw.wintersPyre) m.chillMs = Math.max(m.chillMs, 2000);
     }
+    if (rings) ringMoved(s, ctx, d, rings);
   }
   if (kind === 'utility' && st.def.buff?.lionsRoarMoreMelee) {
+    const rings = d.raw.ringMove ? ringSpots(c.monsters) : undefined;
     knockBack(c.monsters, army(c));
+    if (rings) ringMoved(s, ctx, d, rings);
   }
   s.lifetime.flasksDrunk += 1;
   c.frostbite = 0;
   c.frozenMs = 0;
   ctx.emit({ t: 'flask', slot, flaskId: f.flaskId, auto });
+  if (aliveMonsters(c).length) fireTriggered(s, ctx, d, 'draught');
   if (ascendancyOf(s) === 'alchemist') {
     recordManaSpent(s, st.chargesPerUse * CHARGE_MANA);
     alchemistDrink(s, ctx, d, st.effectMult);
@@ -961,16 +1033,18 @@ export function useFlask(s: GameState, ctx: Ctx, slot: number, auto = false): st
 function alchemistDrink(s: GameState, ctx: Ctx, d: Derived, effectMult: number): void {
   const c = s.combat!;
   if (hasAscNode(s, 'alchemist_tonic')) s.mana = Math.min(d.maxMana, s.mana + d.maxMana * TONIC_MANA);
-  if (d.raw.wintersPyre) return;
+  // Tonic: the brew takes after your strongest element
+  const type = hasAscNode(s, 'alchemist_tonic') ? (['fire', 'cold', 'light'] as const).reduce((a, t) => (d.typeMult[t] > d.typeMult[a] ? t : a)) : 'fire';
+  if (d.raw.wintersPyre && type !== 'cold') return;
   const target = focusTarget(s);
   if (!target) return;
-  const burst = FLASK_BURST_PER_LEVEL * d.combatLevel * (1 + d.flaskEffect / 100) * effectMult * d.typeMult.fire * (1 + manaPowerMore(s, d, manaFraction(s, d)) / 100);
+  const burst = FLASK_BURST_PER_LEVEL * d.combatLevel * (1 + d.flaskEffect / 100) * effectMult * d.typeMult[type] * (1 + manaPowerMore(s, d, manaFraction(s, d)) / 100) * (1 + d.raw.alchemistVolatile / 100);
   const near = hasAscNode(s, 'alchemist_volatile_mix') ? new Set(neighbors(target.cell)) : new Set<number>();
   for (const m of aliveMonsters(c)) {
     if (m !== target && !near.has(m.cell)) continue;
-    const amount = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(m, burst, 'fire'))));
+    const amount = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(m, burst, type, treePen(d, type)))));
     damageMonster(s, m, amount);
-    ctx.emit({ t: 'hit', target: 'monster', amount, dmgType: 'fire', monsterUid: m.uid });
+    ctx.emit({ t: 'hit', target: 'monster', amount, dmgType: type, monsterUid: m.uid });
   }
 }
 
@@ -1013,7 +1087,7 @@ const KILL_FLASK_CHARGES = {
   unique: [15, 20],
 } as const satisfies Record<MonsterInstance['rarity'], readonly [number, number]>;
 
-function gainCharges(s: GameState, amount: number, d: Derived): void {
+export function gainCharges(s: GameState, amount: number, d: Derived): void {
   for (const f of s.flaskSlots) {
     if (!f) continue;
     const st = flaskStats(f);
@@ -1288,6 +1362,7 @@ export function queueSkill(s: GameState, slot: number): string | null {
 function skillCost(s: GameState, d: Derived, nums: SkillNumbers): number {
   if (d.raw.laviangaZeroMana > 0) return 0;
   if (nums.def.tags.includes('spell') && d.raw.blueprintRuin > 0 && ((s.combat?.spellCount ?? 0) + 1) % 4 === 0) return 0;
+  if (d.raw.spellRepeatFree && spellIsFree(s, d, nums)) return 0;
   if (surgeWaiting(s, d, nums)) return 0;
   if (s.life < d.maxLife / 2 && hasAscNode(s, 'flagellant_ecstasy')) return 0;
   return nums.manaCost;
@@ -1296,7 +1371,7 @@ function skillCost(s: GameState, d: Derived, nums: SkillNumbers): number {
 /** Wellspring: a full Overflow goes to the next spell that deals damage, not to a ward or a summon. */
 function surgeWaiting(s: GameState, d: Derived, nums: SkillNumbers): boolean {
   const e = nums.def.effect;
-  return nums.def.tags.includes('spell') && !!e.base && !e.minion && !e.storm && surgeReady(s, d);
+  return nums.def.tags.includes('spell') && !!e.base && !e.minion && (!e.storm || hasAscNode(s, 'wellspring_wake')) && surgeReady(s, d);
 }
 
 /**
@@ -1440,12 +1515,19 @@ function fireSkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: Skill
 }
 
 /** Reprisal and Succession: every skill waiting on this moment goes off, as far as it's ready and can be paid for. */
-function fireTriggered(s: GameState, ctx: Ctx, d: Derived, special: 'reprisal' | 'succession'): void {
+function fireTriggered(s: GameState, ctx: Ctx, d: Derived, special: 'reprisal' | 'succession' | 'choir' | 'draught'): void {
   const c = s.combat!;
   s.skillBar.forEach((gem, slot) => {
     if (!gem || skillBlockedReason(d, gem)) return;
     const nums = skillNumbers(d, gem);
-    if (!nums.mods.specials.has(special) || !ready(s, d, slot, nums)) return;
+    if (!nums.mods.specials.has(special)) return;
+    if (special === 'choir' || special === 'draught') {
+      // these come on top of the skill's own uses: free, off its cooldown, on a wait of their own
+      if ((c.extraMs?.[special] ?? 0) > 0) return;
+      if (fireSkill(s, ctx, d, slot, nums, true)) (c.extraMs ??= {})[special] = TRIGGER_COOLDOWN_MS;
+      return;
+    }
+    if (!ready(s, d, slot, nums)) return;
     if (fireSkill(s, ctx, d, slot, nums, false)) c.cooldowns[slot] = Math.max(c.cooldowns[slot], TRIGGER_COOLDOWN_MS);
   });
 }
@@ -1572,7 +1654,7 @@ function warcryActive(c: CombatRuntime): boolean {
 }
 
 /**
- * The passive tree's conditional "increased damage" (docs/PASSIVE_NOTABLES.md): against bosses, Cursed, Marked,
+ * The passive tree's conditional "increased damage" (docs/PASSIVE_TREE.md): against bosses, Cursed, Marked,
  * Chilled or Shocked enemies, by weapon, area, Exertion, and while a Warcry, Totem or Storm is up.
  */
 function situationalInc(s: GameState, d: Derived, def: ActiveGemDef, mon: MonsterInstance, isAttack: boolean): number {
@@ -1580,7 +1662,7 @@ function situationalInc(s: GameState, d: Derived, def: ActiveGemDef, mon: Monste
   const c = s.combat!;
   let inc = 0;
   if (mon.isBoss || mon.rarity === 'rare') inc += r.bossDamagePct;
-  if (mon.curse) inc += r.cursedDamagePct;
+  if (mon.curse) inc += r.cursedDamagePct + CURSE_HIT_INC * (mon.curse.count ?? 1);
   if (mon.mark) inc += r.markedDamagePct;
   if (mon.chillMs > 0 || mon.frozenMs > 0) inc += r.chilledDamagePct;
   if ((mon.shockMs ?? 0) > 0) inc += r.shockedDamagePct;
@@ -1618,12 +1700,17 @@ function rollHit(
   if (isAttack && !sure && !c.ambush && !r.steadyHand && !r.knifesEdge && !chance(ctx.rng, hitChance(d.accuracy, mon.level, mon.evasion))) return null;
 
   const byType: ByType = { phys: 0, fire: 0, cold: 0, light: 0, chaos: 0 };
+  // taken before Battering Ram spends its shield, so that shield's share waits for the hit after
+  const rampart = rampartAdded(c, d);
   if (isAttack) {
     const pct = weaponPctAt(def, level) / 100;
     for (const t of DAMAGE_TYPES) {
       const [lo, hi] = d.hit[t];
       if (hi > 0) byType[t] += rInt(ctx.rng, lo, hi) * pct;
     }
+    byType.phys += slamPhys(d, def) * pct;
+    // Ghost Dance: while Energy Shield is full, Evasion is damage
+    if (r.ghostDance > 0 && d.maxEs > 0 && s.es >= d.maxEs) byType.phys += ((d.evasion * GHOST_DANCE_SHARE) / 100) * d.physMult * pct;
     // conversion: the moved damage scales with its new type's increases instead of physical ones
     const conv = def.effect.convert;
     if (conv) {
@@ -1636,24 +1723,32 @@ function rollHit(
       // Battering Ram spends the shield for all of it
       const ram = mods.specials.has('ram');
       byType.phys += ram ? c.shield : (c.shield * def.effect.shieldToDamage) / 100;
-      if (ram) c.shield = 0;
+      if (ram) {
+        rampartEnd(c, d);
+        c.shield = 0;
+      }
     }
     if (def.effect.storedToDamage) byType.phys += ((c.storedDamage ?? 0) * def.effect.storedToDamage) / 100;
   } else {
     const [lo, hi] = spellBaseAt(def, level);
     const type = def.effect.type ?? 'fire';
     const fromShield = (c.shield * (def.effect.shieldToDamage ?? 0)) / 100;
-    byType[type] += (rInt(ctx.rng, lo, hi) + (nums.lifeCost * (def.effect.lifeToDamage ?? 0)) / 100 + fromShield) * d.typeMult[type];
+    byType[type] += (rInt(ctx.rng, lo, hi) + (nums.lifeCost * ((def.effect.lifeToDamage ?? 0) + r.lifeCostSpell)) / 100 + fromShield) * d.typeMult[type];
     // a spell that hits several times takes only its share of flat added damage on each hit (Frost Needle: a third)
     const share = def.effect.addedShare ?? 1;
     for (const t of ['fire', 'cold', 'light'] as const) {
-      const [alo, ahi] = d.hit[t];
+      const [alo, ahi] = d.hitForSpells[t];
       if (ahi > 0) byType[t] += rInt(ctx.rng, alo, ahi) * SPELL_ADDED_EFFECTIVENESS * share;
       // "Adds X to Y Damage to Spells" counts in full
       const [slo, shi] = d.spellHit[t];
       if (shi > 0) byType[t] += rInt(ctx.rng, slo, shi) * share;
     }
+    if (d.spellHit.chaos[1] > 0) byType.chaos += rInt(ctx.rng, d.spellHit.chaos[0], d.spellHit.chaos[1]) * share;
+    byType.phys += slamPhys(d, def) * share;
   }
+  const taken = takenAsDamage(s, d, nums);
+  if (taken) byType[isAttack ? 'phys' : (def.effect.type ?? 'fire')] += taken;
+  if (c.guardEcho) markEcho(c, byType);
 
   // a bow turns every non-melee attack into a ranged projectile
   const projectile = def.tags.includes('projectile') || (isAttack && d.ranged && !def.tags.includes('melee'));
@@ -1663,12 +1758,17 @@ function rollHit(
   let inc = projectile ? r.projectilePct : 0;
   if (def.tags.includes('spell')) inc += r.spellPct;
   inc += situationalInc(s, d, def, mon, isAttack);
+  inc += treeIncreased(s, d, nums, mon);
+  inc += skillIncreased(d, def);
+  if (c.minionDeathMs) inc += r.minionDeathPct || 0;
   if (inc) for (const t of DAMAGE_TYPES) byType[t] *= 1 + inc / 100;
   if (isAttack && r.elemAttackPct) for (const t of ['fire', 'cold', 'light'] as const) byType[t] *= 1 + r.elemAttackPct / 100;
+  if (isAttack && c.asc.novas && hasAscNode(s, 'lightkeeper_reserve')) for (const t of ['fire', 'cold', 'light'] as const) byType[t] *= 1 + RESERVE_ATTACK * c.asc.novas;
   if (isAttack && r.holyRetort && c.retort) {
     byType.fire += c.retort * d.typeMult.fire;
     c.retort = 0;
   }
+  if (rampart) byType.phys += rampart;
   if (mods.noElemental || r.noElemDamage) byType.fire = byType.cold = byType.light = 0;
   const total = DAMAGE_TYPES.reduce((a, t) => a + byType[t], 0);
   for (const x of mods.extras) byType[x.type] += (total * x.pct) / 100;
@@ -1684,10 +1784,13 @@ function rollHit(
     byType.cold += movedFire;
   }
   if (r.abyssalPact > 0) {
-    byType.chaos += (byType.phys + byType.fire + byType.cold + byType.light) * 0.3;
+    // what it turns keeps its own increases and gains chaos ones too
+    byType.chaos += (byType.fire + byType.cold + byType.light) * (1 + r.chaosPct / 100);
+    byType.fire = byType.cold = byType.light = 0;
   }
-  // Void Touch: a spell cast above 80% Mana turns wholly to chaos. Chaos Infusion: 40% of the hit does
-  const toChaos = mods.specials.has('void_touch') && def.tags.includes('spell') && s.mana > d.maxMana * 0.8 ? 1 : mods.specials.has('chaos_infusion') ? 0.4 : 0;
+  // Void Touch: a spell cast above 80% Mana turns wholly to chaos. Chaos Infusion: 40% of the hit does. Dark Howl: any spell might
+  const howl = def.tags.includes('spell') ? c.buffs.reduce((a, b) => Math.max(a, b.spellChaos ?? 0), 0) : 0;
+  const toChaos = (mods.specials.has('void_touch') && def.tags.includes('spell') && s.mana > d.maxMana * 0.8) || (howl && chance(ctx.rng, howl / 100)) ? 1 : mods.specials.has('chaos_infusion') ? 0.4 : 0;
   if (toChaos) {
     for (const t of ['phys', 'fire', 'cold', 'light'] as const) {
       const moved = byType[t] * toChaos;
@@ -1698,17 +1801,21 @@ function rollHit(
   if (r.voidTouch > 0 && hasAilment(mon)) {
     byType.chaos += ((byType.phys + byType.fire + byType.cold + byType.light) * r.voidTouch) / 100;
   }
-  if (r.alchemistVolatile > 0 && !r.noElemDamage && c.buffs.some((b) => b.source === 'flask')) {
-    const elemTotal = byType.fire + byType.cold + byType.light;
-    byType.fire += (elemTotal * r.alchemistVolatile) / 100;
-  }
   byType.phys *= 1 + mods.morePhys / 100;
-  if (r.voidGaze > 0) byType.chaos *= 1 + r.voidGaze / 100;
+  // Diadem of the Unbroken Dawn: every nova you hold back lights your hits
+  if (r.lightkeeperPrism > 0 && c.asc.novas > 0) for (const t of ['fire', 'cold', 'light'] as const) byType[t] *= 1 + (r.lightkeeperPrism * c.asc.novas) / 100;
   const highLife = s.life > d.maxLife * 0.8 ? r.highLifeElem : 0;
   for (const t of ['fire', 'cold', 'light'] as const) byType[t] *= (1 + mods.moreElem / 100) * (1 + highLife / 100);
   let more = (1 + mods.moreDamage / 100) * (1 + moreDamageFromBuffs(c) / 100);
   if (r.buffMore && c.buffs.some((b) => b.source === 'skill')) more *= 1 + r.buffMore / 100;
-  if (c.decreeMult) more *= c.decreeMult;
+  if (c.decreeMult) {
+    more *= c.decreeMult;
+    // Writ of Succession: a court of many elements
+    if (r.decreeElements > 0) {
+      const kinds = new Set(s.skillBar.flatMap((g) => (g && activeGemDef(g.gemId).tags.includes('spell') && activeGemDef(g.gemId).effect.base ? [activeGemDef(g.gemId).effect.type ?? 'fire'] : [])));
+      more *= 1 + (r.decreeElements * kinds.size) / 100;
+    }
+  }
   if (c.empowered) {
     more *= 1 + r.afterGuardDamage / 100;
     c.empowered = false;
@@ -1728,17 +1835,9 @@ function rollHit(
   }
   if (isAttack) {
     more *= (1 + rageMore(s, d) / 100) * (1 + longshotMore(s, d, cellRing(mon.cell)) / 100);
-    if (r.ravagerFrenzy > 0) {
-      const missingFrac = Math.max(0, 1 - s.life / d.maxLife);
-      more *= 1 + (r.ravagerFrenzy * missingFrac) / 100;
-    }
-    if (r.mirrorTwin > 0 && (c.skillCount ?? 0) % 3 === 0) {
-      more *= 1 + r.mirrorTwin / 100;
-    }
+    if (r.ravagerFrenzy > 0 && rampaging(s) && !d.ranged) more *= 1 + r.ravagerFrenzy / 100;
   }
-  if (projectile && r.longshotSnipe > 0 && cellRing(mon.cell) > 1) {
-    more *= 1 + r.longshotSnipe / 100;
-  }
+  if (r.flagellantMartyr > 0 && s.life < d.maxLife * MARTYR_LOW_LIFE && ascendancyOf(s) === 'flagellant') more *= 1 + r.flagellantMartyr / 100;
   if (!projectile && r.dyingSunProj > 0) {
     more *= 1 + (r.dyingSunProj * 15) / 100;
   }
@@ -1747,9 +1846,10 @@ function rollHit(
   if (def.tags.includes('melee')) more *= 1 + r.moreMelee / 100;
   if (projectile) more *= 1 + r.moreProjectile / 100;
   if (def.tags.includes('storm')) more *= 1 + r.moreStorm / 100;
+  if (r.oneSkill || r.rotation) more *= treeMore(s, d, nums);
   if (r.moreWarcry && warcryActive(c)) more *= 1 + r.moreWarcry / 100;
   byType.cold *= 1 + r.moreCold / 100;
-  if (surge) more *= 1 + SURGE_MORE / 100;
+  if (surge) more *= (1 + SURGE_MORE / 100) * (1 + r.wellspringCascade / 100);
   if (s.life < d.maxLife / 2 && hasAscNode(s, 'flagellant_mortify')) more *= 1 + MORTIFY_MORE / 100;
   if (hasAscNode(s, 'alchemist_philosophers_draught')) more *= 1 + (DRAUGHT_MORE * c.buffs.filter((b) => b.source === 'flask').length) / 100;
   for (const t of DAMAGE_TYPES) byType[t] *= more;
@@ -1769,9 +1869,9 @@ function rollHit(
     ? (d.critChance + bottledBase) * (1 + (mods.critChance + hypoBonus) / 100)
     : ((def.effect.crit ?? 5) + bottledBase) * (1 + (r.critChancePct + r.spellCritPct + (spellType === 'light' ? r.lightCrit : 0) + mods.critChance + hypoBonus) / 100);
   // Perfect Rhythm: once an attack can't miss, 1% increased crit chance per 100 Accuracy
-  if (isAttack && r.accuracyCrit && hitChance(d.accuracy, mon.level, mon.evasion) >= 0.95) critChance *= 1 + d.accuracy / 10000;
-  if (c.riposting) critChance = r.matadorGrace > 0 ? 100 : critChance * (1 + r.riposteCrit / 100);
-  critChance = r.steadyHand ? 0 : Math.min(r.matadorGrace > 0 && c.riposting ? 100 : 95, critChance);
+  if (isAttack && r.accuracyCrit && hitChance(d.accuracy, mon.level, mon.evasion) >= 0.95) critChance *= 1 + (r.accuracyCrit * d.accuracy) / 10000;
+  if (c.riposting) critChance *= 1 + r.riposteCrit / 100;
+  critChance = r.steadyHand || r.noCrit > 0 ? 0 : Math.min(95, critChance);
 
   // Mega Crits: a flat 400% that ignores crit multiplier, only from Knife's Edge, Ambush and Coup de Grâce
   const malice = mechanicOf(s) === 'malice';
@@ -1780,25 +1880,26 @@ function rollHit(
     megaMulti = Math.max(megaMulti, MEGA_CRIT_MULTI);
     c.ambush = false;
   }
-  const coup = malice && meterFull(s, d);
+  const coup = malice && !r.noCrit && meterFull(s, d);
   if (coup) {
-    megaMulti = Math.max(megaMulti, coupMulti(d) * (1 + r.voidGaze / 100));
+    megaMulti = Math.max(megaMulti, coupMulti(d) * (c.proxying && hasAscNode(s, 'headsman_next') ? NEXT_MINION_COUP : 1));
     c.mech = 0;
     ctx.emit({ t: 'info', text: 'Coup de Grâce!', tone: 'good' });
   }
-  if (megaMulti && !r.woundmaker) {
+  if (megaMulti && !r.woundmaker && !r.noCrit) {
     for (const t of DAMAGE_TYPES) byType[t] *= megaMulti;
     return { byType, crit: true, mega: true, coup };
   }
-  const crit = !r.woundmaker && (sureCrit || chance(ctx.rng, critChance / 100));
+  const crit = !r.woundmaker && !r.noCrit && (sureCrit || chance(ctx.rng, critChance / 100));
   if (malice) {
     // a normal crit empties the meter (unless a passive says otherwise); every other hit fills it
     if (!crit || r.thousandCuts) gainMeter(s, d, 1 + (r.maliceOnHit ?? 0));
-    else c.mech = Math.min(c.mech, r.maliceCritKeep);
+    // (Sharp Axe: not one on an unhurt enemy)
+    else if (!(mon.life >= mon.maxLife && hasAscNode(s, 'headsman_sharp_axe'))) c.mech = Math.min(c.mech, r.maliceCritKeep);
   }
   if (crit) {
     const hypoMulti = r.hypothermicCrit > 0 && (mon.chillMs > 0 || mon.frozenMs > 0) ? 30 : 0;
-    let multi = (d.critMulti + mods.critMulti + hypoMulti + (isAttack ? 0 : r.spellCritMulti) + (c.riposting ? r.matadorGrace : 0)) / 100;
+    let multi = (d.critMulti + mods.critMulti + hypoMulti + (isAttack ? 0 : r.spellCritMulti)) / 100;
     if (mon.life >= mon.maxLife) multi *= 1 + r.critFullLife / 100;
     for (const t of DAMAGE_TYPES) byType[t] *= multi;
   }
@@ -1809,10 +1910,7 @@ function mainType(byType: ByType): DamageType {
   return DAMAGE_TYPES.reduce((best, t) => (byType[t] > byType[best] ? t : best), 'phys' as DamageType);
 }
 
-const SLAM_SKILLS = new Set(['ground_slam', 'avalanche', 'titans_blow', 'worldbreaker', 'deathblow']);
-export function isSlamSkill(gemId: string): boolean {
-  return SLAM_SKILLS.has(gemId);
-}
+export { isSlamSkill };
 
 /** A skill hit counts as a projectile: projectile skills, and non-melee attacks from a bow. */
 function isProjectileHit(d: Derived, def: ActiveGemDef): boolean {
@@ -1850,7 +1948,7 @@ function applyDot(mon: Pick<MonsterInstance, 'dots'>, dot: Dot, cap = 1): void {
 }
 
 /** A chained boss takes nothing; a weak point takes nothing but a blow aimed at it, so ailments, ground and novas pass it by. Martyrs take everything. */
-function shielded(mon: MonsterInstance): boolean {
+export function shielded(mon: MonsterInstance): boolean {
   return !!mon.chained || !!mon.weakPoint || (mon.immuneMs ?? 0) > 0;
 }
 
@@ -1892,7 +1990,7 @@ function tickDpsMeter(c: CombatRuntime, dt: number): void {
 }
 
 /** Auxiliary hits share Woundmaker's delivery penalty; ongoing ailments keep their seed. */
-function secondaryHitDamage(d: Derived, amount: number): number {
+export function secondaryHitDamage(d: Derived, amount: number): number {
   return d.raw.woundmaker ? amount * 0.4 : amount;
 }
 
@@ -1983,6 +2081,8 @@ const COUP_POISON = { kind: 'poison', pctPerSec: 30, durationMs: 4000 } as const
 const COUP_IGNITE = { kind: 'ignite', pctPerSec: 40, durationMs: 3000 } as const;
 /** "Hits have X% chance to Poison" from gear */
 export const GEAR_POISON = { kind: 'poison', pctPerSec: 20, durationMs: 4000 } as const;
+/** the bleed the tree's critical strikes cause */
+const GEAR_BLEED = { kind: 'bleed', pctPerSec: 20, durationMs: 4000 } as const;
 
 /** Burn, chill and shock fill up against this % of a target's life, so big enemies take much longer. */
 export const AILMENT_THRESHOLD_PCT = 40;
@@ -2073,8 +2173,16 @@ function hitMonster(
     ctx.emit({ t: 'hit', target: 'monster', amount: 0, dmgType: 'phys', blocked: true, monsterUid: mon.uid });
     return 0;
   }
+  const poisons = crit && d.raw.poisonCrit ? new Set(mon.dots) : undefined;
   const dealt = landHit(s, ctx, d, nums, mon, byType, crit, factor, mega, coup, wake);
   if (dealt > 0) afterSupportHit(s, ctx, d, nums, mon, crit, dealt);
+  // Headhunter: a killing Coup carries on (as a plain blow, so it can't carry on again)
+  if (coup && mon.life <= 0 && nums.mods.specials.has('headhunter')) {
+    const next = chainFrom(mon, [mon, ...aliveMonsters(s.combat!).filter((m) => m !== mon && !shielded(m))], 1)[1];
+    if (next) hitMonster(s, ctx, d, nums, next, byType, crit, factor, mega);
+  }
+  if (poisons) doublePoisons(mon, poisons);
+  if (dealt > 0 && crit) treeCrit(s, ctx, d);
   const c = s.combat!;
   // Steel Tempest: this 5th attack also hits every other enemy in its reach
   if (!c.returningArrow && tempestGem === nums.def.id) {
@@ -2108,6 +2216,10 @@ function afterSupportHit(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers,
     // Follow-Through: Exerted kills give Exertion back
     if (c.exerting && d.raw.exertedRefund) c.exertion = Math.min(5, (c.exertion ?? 0) + d.raw.exertedRefund);
   }
+  if (crit && mods.specials.has('afterimage') && (c.extraMs?.afterimage ?? 0) <= 0) {
+    c.evadeNext = true;
+    (c.extraMs ??= {}).afterimage = AFTERIMAGE_MS;
+  }
   // Hair Trigger: a crit refills Exertion (at most once a second, so Exerted crits can't chain forever)
   if (crit && (c.hairTriggerMs ?? 0) <= 0 && barHas(s, d, 'hair_trigger')) {
     c.exertion = 5;
@@ -2115,7 +2227,7 @@ function afterSupportHit(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers,
   }
   if (mon.life <= 0) return;
   if (mods.specials.has('primal_force') && mon.stunMs > 0) mon.weakenMs = Math.max(mon.weakenMs ?? 0, mon.stunMs);
-  if (mods.specials.has('chain_doom') && c.exerting) addDoom(s, ctx, d, mon, 2, mods.specials);
+  if (mods.specials.has('chain_doom') && c.exerting) addDoom(s, ctx, d, mon, 2, mods.specials, true, dealt);
   // Void Touch: a chaos spell sometimes poisons. Void Voice: so does any hit while Dark Howl's echo lasts
   const buffPoison = c.buffs.reduce((a, b) => Math.max(a, b.poisonChance ?? 0), 0);
   const touch = mods.specials.has('void_touch') && def.tags.includes('spell') ? 15 : 0;
@@ -2156,9 +2268,9 @@ function landHit(
   const glance = spreads(d, nums) ? (mon.hulking ? HULKING.areaTaken : 1) * (mon.areaTaken ?? 1) : 1;
   for (const t of DAMAGE_TYPES) {
     let amt = byType[t] * factor * glance;
-    const penetration = t === 'fire' || t === 'cold' || t === 'light' ? nums.facets?.penetration ?? 0 : 0;
+    const penetration = treePen(d, t) + (t === 'fire' || t === 'cold' || t === 'light' ? nums.facets?.penetration ?? 0 : 0);
     amt = monsterMitigation(mon, amt, t, t === 'phys' ? 0 : (mon.curse?.resPen ?? 0) + penetration);
-    if (t === 'phys') amt *= 1 + ((mon.curse?.physTaken ?? 0) + (mon.rend ? mon.rend.stacks * mon.rend.pctPerStack : 0)) / 100;
+    if (t === 'phys') amt *= (1 + ((mon.curse?.physTaken ?? 0) + (mon.rend ? mon.rend.stacks * mon.rend.pctPerStack : 0)) / 100) * ((mon.crushMs ?? 0) > 0 ? CRUSH_MORE : 1);
     dealtBy[t] = amt;
     dealt += amt;
     if (t === 'phys') physPart = amt;
@@ -2189,7 +2301,7 @@ function landHit(
   if (mon.voidShielded && (mon.voidVulnMs ?? 0) <= 0) dealt *= 0.4;
   if ((mon.voidVulnMs ?? 0) > 0) dealt *= 1.35;
   // Death's Door: when target is above 70% Life, monster takes 35% less damage
-  if (r.deathsDoor > 0 && mon.life > mon.maxLife * 0.7) dealt *= 0.65;
+  if (r.deathsDoor > 0 && r.openedDoor <= 0 && mon.life > mon.maxLife * 0.7) dealt *= 0.65;
   const wasChilledOrFrozen = mon.chillMs > 0 || mon.frozenMs > 0;
   const coldIgniteScale = beforeMore > 0 ? dealt / beforeMore : 0;
   const bleedSeed = r.woundmaker ? physPart * (beforeMore > 0 ? dealt / beforeMore : 0) : dealt;
@@ -2203,7 +2315,11 @@ function landHit(
     if (b.dmgPct > 0) dealt *= 1 + b.dmgPct / 100;
   }
   dealt = Math.max(1, Math.round(dealt));
+  const wasUnhurt = mon.life >= mon.maxLife;
   damageMonster(s, mon, dealt, true, beforeMore > 0 ? dealtBy.chaos / beforeMore : 0);
+  if (r.coldEngine > 0 && r.overclock) c.engineDealt = (c.engineDealt ?? 0) + dealt;
+  // Last Morsel: a boss is a meal too
+  if (r.hungerBoss > 0 && mon.isBoss) c.hungerMs = HUNGER_MS;
   // Death's Door: instant cull on any monster/boss below 30% Life
   if (r.deathsDoor > 0 && mon.life > 0 && mon.life <= mon.maxLife * 0.3) {
     c.dealt[c.dealt.length - 1] += Math.max(0, mon.life);
@@ -2230,9 +2346,16 @@ function landHit(
     s.life = Math.min(d.maxLife, s.life + d.maxLife * 0.1);
     s.es = Math.min(d.maxEs, s.es + d.maxEs * 0.1);
   }
-  if (coup && r.headsmanGuillotine > 0 && mon.life > 0 && mon.life <= mon.maxLife * 0.15) {
+  if (coup && r.headsmanGuillotine > 0 && mon.life > 0 && mon.life <= mon.maxLife * (mon.isBoss ? Math.min(HOOD_BOSS_AT, r.headsmanGuillotine / 100) : r.headsmanGuillotine / 100)) {
     c.dealt[c.dealt.length - 1] += Math.max(0, mon.life);
     setMonsterLife(s, mon, 0);
+  }
+  if (coup && r.headsmanGuillotine > 0 && mon.isBoss) c.mech = Math.max(c.mech, meterMax('malice', r) * HOOD_REFUND);
+  if (r.ravagerFrenzy > 0 && rampaging(s) && !d.ranged && def.tags.includes('attack') && s.life > 0) s.life = Math.min(d.maxLife, s.life + d.maxLife * RAMPAGE_LEECH);
+  // Abyssal Pact: chaos damage Withers
+  if (r.abyssalPact > 0 && dealtBy.chaos > 0) {
+    mon.wither = Math.min(10, ((mon.witherMs ?? 0) > 0 ? (mon.wither ?? 0) : 0) + 1);
+    mon.witherMs = Math.max(mon.witherMs ?? 0, 4000);
   }
   if (r.witchglassActive <= 0 && !r.wintersPyre && crit && def.tags.includes('spell') && r.unblinkingFlare > 0 && mon.life > 0 && mon.dots.some((x) => x.kind === 'ignite' || x.kind === 'burn')) {
     const flare = Math.max(1, Math.round((dealt * r.unblinkingFlare) / 100));
@@ -2246,8 +2369,11 @@ function landHit(
     const cataclysmDmg = secondaryHitDamage(d, Math.max(1, Math.round(dealt * 5)));
     for (const m of cataclysmTargets) {
       if (m.life > 0) {
-        damageMonster(s, m, cataclysmDmg);
-        ctx.emit({ t: 'hit', target: 'monster', amount: cataclysmDmg, crit: !r.woundmaker, dmgType: 'fire', monsterUid: m.uid });
+        // Loaded Dice: the blast takes whichever element the target resists least, and its resistance counts for nothing
+        const weakest = r.loadedDice > 0 ? (['fire', 'cold', 'light'] as const).reduce((a, t) => (m.res[t] < m.res[a] ? t : a)) : 'fire';
+        const blast = r.loadedDice > 0 ? Math.round(cataclysmDmg * (1 + Math.max(0, r.loadedDice - m.res[weakest]) / 100)) : cataclysmDmg;
+        damageMonster(s, m, blast);
+        ctx.emit({ t: 'hit', target: 'monster', amount: blast, crit: !r.woundmaker, dmgType: weakest, monsterUid: m.uid });
       }
       if (!d.raw.wintersPyre) m.chillMs = Math.max(m.chillMs, CHILL_MS);
       m.frozenMs = Math.max(m.frozenMs, m.isBoss ? BOSS_FREEZE_MS : FREEZE_MS);
@@ -2284,29 +2410,55 @@ function landHit(
     if (r.witchglassActive <= 0 && !r.wintersPyre && mon.chillMs > 0) mon.chillMs = Math.max(mon.chillMs, 3000);
   }
   ctx.emit({ t: 'hit', target: 'monster', amount: Math.round(dealt * sumOfAllMultiplier(s)), crit, mega: mega || undefined, riposte: c.riposting || undefined, dmgType: mainType(byType), monsterUid: mon.uid });
+  treeOnHit(s, ctx, d, mon, byType, factor * glance, dealt, crit);
   // Rage and Momentum count every hit dealt, so multi-hit and area skills fill them fastest
   if (mechanicOf(s) === 'rage' && ascendancyOf(s) !== 'anvil') gainMeter(s, d, def.tags.includes('heavy') ? HEAVY_RAGE : 1);
   if (mechanicOf(s) === 'momentum' && def.tags.includes('attack') && (!c.asc.hawking || hasAscNode(s, 'falconer_bond'))) gainMeter(s, d, 1);
   if (cellRing(mon.cell) > 1 && hasAscNode(s, 'longshot_pin')) mon.stepMs = Math.min(mon.moveMs * 2, mon.stepMs + mon.moveMs / 2);
 
+  if (mechanicOf(s) === 'momentum' && crit && wasUnhurt && !c.asc.hawking) gainMeter(s, d, FIRST_BLOOD_MOMENTUM);
+  // a Templar's elemental hits keep the light fed
+  if (mechanicOf(s) === 'martyr' && dealtBy.fire + dealtBy.cold + dealtBy.light > 0) martyrFill(s, ctx, d, fervorThreshold(d) * ELEMENT_FERVOR * Math.min(1, factor));
+  // Crowd's Roar: the crowd loves a clean cut
+  if (crit && !c.riposting && ascendancyOf(s) === 'matador' && def.tags.includes('attack') && (c.asc.crowdMs ?? 0) <= 0 && hasAscNode(s, 'matador_crowds_roar')) {
+    c.asc.crowdMs = CROWD_CRIT_MS;
+    c.asc.streak = Math.min(streakCap(s), c.asc.streak + 1);
+  }
+  // Pin: what you slow walking in is chilled, and its Mark deepens. Talons: so does what the hawk strikes
+  if (cellRing(mon.cell) > 1 && hasAscNode(s, 'longshot_pin')) {
+    if (!r.wintersPyre && r.witchglassActive <= 0) mon.chillMs = Math.max(mon.chillMs, CHILL_MS);
+    if (mon.mark) mon.mark.stacks += 1;
+  }
+  if (c.asc.hawking && mon.mark && hasAscNode(s, 'falconer_talons')) mon.mark.stacks += 1;
+  if (wake) addDoom(s, ctx, d, mon, WAKE_DOOM, mods.specials, true, dealt, nums.level);
+
   // Maps mechanics — Doom, Marks, Exertion
   // Exertion builds on every player hit (not minion/hawk hits)
-  if (!c.asc.hawking) c.exertion = Math.min(5, (c.exertion ?? 0) + ((e.exertionPerHit ?? 1) + (mods.specials.has('hasty_exertion') ? 1 : 0)) * (1 + r.exertionRate / 100));
+  if (!c.asc.hawking) c.exertion = Math.min(5, (c.exertion ?? 0) + ((e.exertionPerHit ?? 1) + (mods.specials.has('hasty_exertion') ? 1 : 0)) * (1 + r.exertionRate / 100) * (r.exertTwice ? 0.5 : 1));
   // Doom: only doom-tagged skills add doom. Doom Accelerant adds one more; Cursed Blow's physical half adds one too
-  if (e.addsDoom) addDoom(s, ctx, d, mon, (e.doomPerHit ?? 1) + (mods.specials.has('doom_accelerant') ? 1 : 0) + (mods.specials.has('cursed_blow') && physPart > 0 ? 1 : 0), mods.specials);
+  if (def.id === 'doomsday') {
+    if (mon.life > 0 && !shielded(mon)) {
+      storeDoom(mon, dealt);
+      burstDoom(s, ctx, d, mon, mods.specials, true, 1 + DOOMSDAY_PER_5 * Math.floor((mon.doom ?? 0) / 5), nums.level);
+    }
+  } else if (e.addsDoom) addDoom(s, ctx, d, mon, (e.doomPerHit ?? 1) + (mods.specials.has('doom_accelerant') ? 1 : 0) + (mods.specials.has('cursed_blow') && physPart > 0 ? 1 : 0), mods.specials, true, dealt, nums.level);
   // Marks: any hit on a marked monster increments its stacks. Execute bursts a cursed target's mark at 3
   const mark = mon.mark;
   if (mark && mon.life > 0) {
     mark.stacks++;
     mark.remainingMs = markMs(d);
-    const need = mark.specials?.includes('execute_mark') && mon.curse ? Math.min(3, mark.maxStacks) : mark.maxStacks;
+    mark.dealt = (mark.dealt ?? 0) + dealt;
+    // Marked for Death: its victims' Marks need one hit fewer
+    const most = mon.curse?.gemId === 'marked_for_death' ? Math.min(4, mark.maxStacks) : mark.maxStacks;
+    const need = mark.specials?.includes('execute_mark') && mon.curse ? Math.min(3, most) : most;
     if (mark.stacks >= need) {
+      if (mechanicOf(s) === 'momentum') gainMeter(s, d, MARK_MOMENTUM);
       fireMarkBurst(s, ctx, d, mon);
-      mon.mark = undefined;
+      mon.mark = r.markChange > 0 && mon.life > 0 ? nextMark(d, mark) : undefined;
       // Spreading Brand, Hunter's Brand: the nearest unmarked enemy picks the mark up with two stacks
       if (mark.specials?.includes('spreading_brand') || r.markPersist) {
         const next = chainFrom(mon, [mon, ...aliveMonsters(c).filter((m) => m !== mon && !m.mark && !shielded(m))], 1)[1];
-        if (next) next.mark = { ...mark, stacks: 2, remainingMs: markMs(d) };
+        if (next) next.mark = { ...mark, stacks: 2, remainingMs: markMs(d), dealt: undefined };
       }
     }
   }
@@ -2342,6 +2494,8 @@ function landHit(
     mon.stunMs = Math.max(mon.stunMs, (mon.isBoss ? 400 : (e.stunMs ?? 1000)) * (1 + longer) * (mods.specials.has('buried') ? 2 : 1));
     // a repeat of the hit counts for what it deals, so Multistrike adds no more than its share
     if (mon.isBoss) addStagger(ctx, d, mon, (e.stagger ?? STAGGER_PER_STUN) * (1 + mods.stagger / 100) * (mods.specials.has('sunder') ? 1.5 : 1) * Math.min(1, factor), c);
+    if (mechanicOf(s) === 'rage' && ascendancyOf(s) !== 'anvil') gainMeter(s, d, STUN_RAGE);
+    if (r.stunSplash) stunSplash(s, ctx, d, mon, byType, factor * glance);
     // Rupture: the stun tears its Bleeds open, dealing what they had left at once
     if (r.rupture) {
       const bleeds = mon.dots.filter((x) => x.kind === 'bleed');
@@ -2354,6 +2508,7 @@ function landHit(
     }
   }
   if (mods.specials.has('shatter') || mods.specials.has('flay') || mods.specials.has('sunder')) mon.vulnMs = 4000;
+  if (r.stunSplash && mods.specials.has('rundown') && mon.stunMs < (mon.isBoss ? 400 : 1000)) stunSplash(s, ctx, d, mon, byType, factor * glance);
   if (mods.specials.has('rundown')) mon.stunMs = Math.max(mon.stunMs, mon.isBoss ? 400 : 1000);
   // Rend: one more stack per use (a repeat adds none), and every stack's duration starts over
   if (e.rend && !mega && factor >= 1) {
@@ -2377,26 +2532,30 @@ function landHit(
       const near = new Set(neighbors(mon.cell));
       for (const other of aliveMonsters(c)) if (other !== mon && near.has(other.cell)) applyDot(other, { ...dot });
     }
+  } else if (crit && r.critBleed && def.tags.includes('attack')) {
+    // the tree's critical strikes bleed below, whatever the skill itself causes
   } else if ((c.riposting && r.riposteBleed) || (c.asc.hawking && hasAscNode(s, 'falconer_talons')) || mods.specials.has('serrated') || mon.curse?.weeping || (r.bleedOnHit && def.tags.includes('attack') && chance(ctx.rng, r.bleedOnHit / 100))) {
     // axes, Serrated Edge and Weeping Wounds: a hit can open a wound (20% of the hit per second for 4s)
     const duration = 4000 * (1 + (r.ailmentDuration + r.bleedDuration) / 100) + r.bleedDurationFlat;
     applyDot(mon, {
       kind: 'bleed',
-      dps: ((bleedSeed * 20) / 100) * (1 + (r.bleedPct + r.ailmentPct) / 100) * (1 + mods.moreBleed / 100) * (mon.isBoss ? 1 + r.bleedBossMore / 100 : 1),
+      dps: ((bleedSeed * 20) / 100) * (1 + (r.bleedPct + r.ailmentPct + (d.dotInc ?? 0)) / 100) * (d.dotMore ?? 1) * (1 + mods.moreBleed / 100) * (mon.isBoss ? 1 + r.bleedBossMore / 100 : 1),
       remainingMs: duration,
       durationMs: duration,
       dealt: 0,
       gemId: def.id,
     }, r.woundmaker ? 8 : r.bleedStacks ? 2 : 1);
   }
+  if (c.exerting && r.exertedBleeds > 0 && def.tags.includes('attack') && e.ailment?.kind !== 'bleed') applyDot(mon, makeAilment(d, nums, mon, bleedSeed, GEAR_BLEED), r.woundmaker ? 8 : r.bleedStacks ? 2 : 1);
+  if (crit && r.critBleed && def.tags.includes('attack') && e.ailment?.kind !== 'bleed') applyDot(mon, makeAilment(d, nums, mon, bleedSeed, GEAR_BLEED), r.woundmaker ? 8 : r.bleedStacks ? 2 : 1);
   // Venom Volley: projectiles always poison
   if (r.venomVolley && isProjectileHit(d, def)) applyDot(mon, makeAilment(d, nums, mon, dealt, GEAR_POISON));
   // gear: a chance for any hit to poison. Wake: a Surge's chaos always does
-  if ((wake && dealtBy.chaos > 0) || (r.poisonOnHit && chance(ctx.rng, r.poisonOnHit / 100))) applyDot(mon, makeAilment(d, nums, mon, dealt, GEAR_POISON));
+  if ((wake && dealtBy.chaos > 0) || (c.asc.hawking && hasAscNode(s, 'falconer_talons')) || (r.poisonOnHit && chance(ctx.rng, r.poisonOnHit / 100))) applyDot(mon, makeAilment(d, nums, mon, dealt, GEAR_POISON));
   // chaos skills innate poison chance
   if (e.poisonChance && chance(ctx.rng, e.poisonChance)) applyDot(mon, makeAilment(d, nums, mon, dealt, GEAR_POISON));
   const scale = beforeMore > 0 ? dealt / beforeMore : 0;
-  const coldIgnite = (r.wintersPyre && r.witchglassActive <= 0) ? monsterMitigation(mon, byType.cold * factor * glance, 'fire', mon.curse?.resPen ?? 0) * coldIgniteScale : 0;
+  const coldIgnite = (r.wintersPyre && r.witchglassActive <= 0) ? monsterMitigation(mon, byType.cold * factor * glance, 'fire', (mon.curse?.resPen ?? 0) + treePen(d, 'fire')) * coldIgniteScale : 0;
   if (r.witchglassActive <= 0) {
     applyElementAilments(c, ctx, d, nums, mon, { phys: dealtBy.phys * scale, fire: dealtBy.fire * scale, cold: dealtBy.cold * scale, light: dealtBy.light * scale, chaos: 0 }, !!r.chillOnHit, wake, coldIgnite);
   }
@@ -2406,7 +2565,7 @@ function landHit(
     const shatterTargets = [mon, ...aliveMonsters(c).filter((m) => m !== mon && !shielded(m) && shatterCells.has(m.cell))];
     for (const m of shatterTargets) {
       if (m.life <= 0) continue;
-      const shatterDmg = Math.max(1, Math.round(monsterMitigation(m, mon.maxLife * 0.2, 'cold')));
+      const shatterDmg = Math.max(1, Math.round(monsterMitigation(m, mon.maxLife * 0.2, 'cold', treePen(d, 'cold'))));
       damageMonster(s, m, shatterDmg);
       ctx.emit({ t: 'hit', target: 'monster', amount: shatterDmg, crit: true, dmgType: 'cold', monsterUid: m.uid });
       if (r.deathsDoor > 0 && m.life > 0 && m.life <= m.maxLife * 0.3) {
@@ -2450,6 +2609,14 @@ function markMs(d: Derived): number {
   return 6000 * (1 + d.raw.markDuration / 100);
 }
 
+/** Sevenfold Brand: the Marks a burst can leave behind, in turn. */
+const MARK_GEMS = ACTIVE_GEMS.filter((g) => g.effect.markBurst && (g.effect.markBurst.damage[1] > 0 || g.effect.markBurst.weaponPct));
+function nextMark(d: Derived, mark: NonNullable<MonsterInstance['mark']>): NonNullable<MonsterInstance['mark']> {
+  const at = MARK_GEMS.findIndex((g) => g.effect.markKind === mark.kind);
+  const gem = MARK_GEMS[(at + 1) % MARK_GEMS.length];
+  return { ...mark, kind: gem.effect.markKind!, stacks: 1, maxStacks: gem.effect.markMaxStacks ?? 5, remainingMs: markMs(d), burst: gem.effect.markBurst!, dealt: undefined };
+}
+
 function fireMarkBurst(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance): void {
   const c = s.combat!;
   const mark = mon.mark!;
@@ -2457,22 +2624,33 @@ function fireMarkBurst(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance)
   const { damage, type, extraEffect } = mark.burst;
   const radius = sp.has('shatter_burst') ? Math.max(2, mark.burst.radius ?? 0) : mark.burst.radius;
   const [lo, hi] = damage;
-  const baseDmg = rInt(ctx.rng, lo, hi) * (1 + d.raw.markPct / 100) * (1 + d.raw.moreMark / 100);
+  const scale = (1 + d.raw.markPct / 100) * (1 + d.raw.moreMark / 100);
+  // a weapon's Mark bursts for a share of a weapon hit; that already carries its increases
+  const weapon = mark.burst.weaponPct ? DAMAGE_TYPES.reduce((a, t) => a + (d.hit[t][0] + d.hit[t][1]) / 2, 0) * (mark.burst.weaponPct / 100) : 0;
+  // what the hits that built it dealt joins any burst that deals damage of its own
+  const built = hi > 0 || weapon > 0 ? ((mark.dealt ?? 0) * MARK_HIT_SHARE) / 100 : 0;
+  const baseDmg = rInt(ctx.rng, lo, hi) * (mark.power ?? 1) * scale;
   const typM = type === 'phys' ? d.typeMult.phys : (d.typeMult[type as 'fire' | 'cold' | 'light' | 'chaos'] ?? 1);
   const cells = radius ? new Set(areaCells('splash', mon.cell, radius)) : null;
   const targets = cells ? [mon, ...aliveMonsters(c).filter((m) => m !== mon && cells.has(m.cell))] : [mon];
+  const burst = baseDmg * typM + (weapon * (mark.power ?? 1) + built) * scale + markGain(d, mark);
+  if (mark.kind === 'martyrdom_brand' && c.brandAbsorbed && mon.life > 0 && !shielded(mon) && d.raw.handsForgottenChoir <= 0) {
+    thornsHit(s, ctx, d, mon, c.brandAbsorbed * BRAND_RETALIATION * scale);
+    c.brandAbsorbed = 0;
+  }
   for (const t of targets) {
-    if (shielded(t) || baseDmg <= 0 || (d.raw.wintersPyre && (type === 'fire' || type === 'light'))) continue;
-    const resisted = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(t, baseDmg * typM, type))));
+    if (shielded(t) || (baseDmg <= 0 && burst <= 0) || (d.raw.wintersPyre && (type === 'fire' || type === 'light'))) continue;
+    const resisted = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(t, burst, type, treePen(d, type)))));
     damageMonster(s, t, resisted, false, type === 'chaos' ? 1 : 0);
     ctx.emit({ t: 'hit', target: 'monster', amount: resisted, dmgType: type, monsterUid: t.uid });
   }
+  if (d.raw.markBurstSplash && burst > 0) markSplash(s, ctx, d, mon, burst, type);
   if (extraEffect === 'armourBreak') for (const t of targets) t.vulnMs = 4000;
   if (extraEffect === 'stun' || sp.has('shatter_burst')) for (const t of targets) t.stunMs = Math.max(t.stunMs, sp.has('shatter_burst') && !t.isBoss ? 2000 : 1000);
   if (!d.raw.wintersPyre && (extraEffect === 'ignite' || sp.has('flashpoint'))) {
-    for (const t of targets) applyDot(t, { kind: 'ignite', dps: (baseDmg * typM * 10) / 100, remainingMs: 5000, durationMs: 5000, dealt: 0, gemId: mark.kind });
+    for (const t of targets) applyDot(t, { kind: 'ignite', dps: ((baseDmg * typM * 10) / 100) * dotScale(d), remainingMs: 5000, durationMs: 5000, dealt: 0, gemId: mark.kind });
   }
-  if (extraEffect === 'poison') for (const t of targets) applyDot(t, { kind: 'poison', dps: (baseDmg * 20) / 100, remainingMs: 4000, durationMs: 4000, dealt: 0, gemId: mark.kind });
+  if (extraEffect === 'poison') for (const t of targets) applyDot(t, { kind: 'poison', dps: ((baseDmg * 20) / 100) * dotScale(d), remainingMs: 4000, durationMs: 4000, dealt: 0, gemId: mark.kind });
   if (extraEffect === 'chaos_res_strip') for (const t of targets) t.res.chaos = Math.max(t.res.chaos - 20, -100);
   if (sp.has('corrosion')) for (const t of targets) shredChaos(t, 20, 4000);
   if (sp.has('nihil')) for (const t of targets) shredChaos(t, 15, 6000);
@@ -2502,6 +2680,42 @@ function fireMarkBurst(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance)
   }
 }
 
+/** A blow on every enemy that isn't one of your hits, through their defences. */
+function strikeAll(s: GameState, ctx: Ctx, d: Derived, raw: number, type: DamageType): void {
+  if (raw < 1 || d.raw.handsForgottenChoir > 0 || (d.raw.wintersPyre && (type === 'fire' || type === 'light'))) return;
+  for (const m of aliveMonsters(s.combat!)) {
+    if (shielded(m)) continue;
+    const amount = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(m, raw, type, treePen(d, type)))));
+    damageMonster(s, m, amount, false, type === 'chaos' ? 1 : 0);
+    ctx.emit({ t: 'hit', target: 'monster', amount, dmgType: type, monsterUid: m.uid });
+  }
+}
+
+/** Martyrdom Brand: what its shield soaks brands the attacker, and the fifth brand pays it back. */
+function brandSoak(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, absorbed: number): void {
+  const c = s.combat!;
+  if (absorbed <= 0 || mon.life <= 0 || !c.buffs.some((b) => b.id === 'martyrdom_brand')) return;
+  c.brandAbsorbed = (c.brandAbsorbed ?? 0) + absorbed;
+  if (mon.mark) {
+    mon.mark.stacks += 1;
+    mon.mark.remainingMs = markMs(d);
+  } else {
+    const brand = s.skillBar.find((g) => g?.gemId === 'martyrdom_brand');
+    const nums = brand && skillNumbers(d, brand);
+    mon.mark = {
+      kind: 'martyrdom_brand',
+      stacks: 1,
+      maxStacks: nums?.def.effect.markMaxStacks ?? 5,
+      remainingMs: markMs(d),
+      burst: { damage: [0, 0], type: 'phys' },
+      specials: nums?.mods.specials.size ? [...nums.mods.specials] : undefined,
+    };
+  }
+  if (mon.mark.stacks < mon.mark.maxStacks) return;
+  fireMarkBurst(s, ctx, d, mon);
+  mon.mark = undefined;
+}
+
 // ---------- Maps support effects: the `special` of a support gem in src/data/gems.ts ----------
 
 /** Execute: a non-boss at or under this share of Life dies to the burst; anything else loses this share of its missing Life. */
@@ -2512,6 +2726,10 @@ export const PAYBACK_SHARE = 0.5;
 /** Endless Dread: Doom reaches this high, and each point past the usual 20 makes the burst this much stronger */
 export const ENDLESS_DOOM_MAX = 30;
 export const ENDLESS_DOOM_PER_POINT = 0.5;
+/** a Mark's burst gains this % of what your hits dealt to the enemy while it was Marked */
+export const MARK_HIT_SHARE = 20;
+/** a Doom burst deals this % more per gem level of the skill that set it off */
+export const DOOM_PER_LEVEL = 6;
 /** Hair Trigger can refill Exertion from a crit at most this often */
 export const HAIR_TRIGGER_MS = 1000;
 
@@ -2528,24 +2746,47 @@ function barHas(s: GameState, d: Derived, special: string): boolean {
 }
 
 /** Doom: add to an enemy's meter. Full, it bursts for chaos damage. `specials` are the supports of the skill adding it. */
-function addDoom(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, amount: number, specials: Set<string>, spread = true): void {
+function addDoom(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, amount: number, specials: Set<string>, spread = true, hitDealt = 0, level = 1): void {
   if (mon.life <= 0 || amount <= 0 || shielded(mon)) return;
-  const c = s.combat!;
-  const max = specials.has('endless_dread') ? ENDLESS_DOOM_MAX : 20;
+  const max = doomMax(specials);
   mon.doomDecayMs = 0;
+  storeDoom(mon, hitDealt);
   mon.doom = Math.min(max, (mon.doom ?? 0) + amount * (1 + d.raw.doomRate / 100));
-  if (mon.doom < max) return;
-  const burstDmg = Math.round((50 + mon.level * 3) * (1 + ENDLESS_DOOM_PER_POINT * (max - 20)) * (1 + d.raw.doomPct / 100));
-  const dealt = secondaryHitDamage(d, monsterMitigation(mon, burstDmg, 'chaos'));
+  if (mon.doom >= max) burstDoom(s, ctx, d, mon, specials, spread, 1 + ENDLESS_DOOM_PER_POINT * (max - 20), level);
+}
+
+function doomMax(specials: Set<string>): number {
+  return specials.has('endless_dread') ? ENDLESS_DOOM_MAX : 20;
+}
+
+/** The Doom on an enemy bursts, whatever its meter holds. `level` is the gem's that set it off. */
+function burstDoom(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, specials: Set<string>, spread: boolean, power: number, level: number): void {
+  const c = s.combat!;
+  recordManaSpent(s, d.maxMana * DOOM_MANA);
+  const max = doomMax(specials);
+  const burstDmg = doomBurst(d, mon, (50 + mon.level * 3) * (1 + (DOOM_PER_LEVEL / 100) * (level - 1)) * power * (1 + d.raw.doomPct / 100), 1 + d.raw.doomPct / 100);
+  const dealt = secondaryHitDamage(d, monsterMitigation(mon, burstDmg, 'chaos', treePen(d, 'chaos')));
   damageMonster(s, mon, dealt, false, 1);
   ctx.emit({ t: 'hit', target: 'monster', amount: Math.round(dealt), dmgType: 'chaos', monsterUid: mon.uid });
   // Void Hunger: sometimes the meter stays all but full, so the next Doom bursts it again
   // Inevitable: the meter halves instead of emptying
-  mon.doom = specials.has('void_hunger') && chance(ctx.rng, 0.3) ? max - 1 : d.raw.doomHalf ? max / 2 : 0;
+  const held = mon.doom ?? 0;
+  mon.doom = specials.has('void_hunger') && chance(ctx.rng, 0.3) ? Math.min(max - 1, held) : d.raw.doomHalf ? held / 2 : 0;
+  // what's left of the meter keeps its share of what the hits dealt
+  if (mon.doomDealt) mon.doomDealt *= held ? mon.doom / held : 0;
+  // The Patient Bell: the whole ring hears it
+  if (d.raw.doomRing > 0) {
+    for (const m of aliveMonsters(c)) {
+      if (m === mon || shielded(m) || cellRing(m.cell) !== cellRing(mon.cell)) continue;
+      const toll = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(m, (burstDmg * d.raw.doomRing) / 100, 'chaos', treePen(d, 'chaos')))));
+      damageMonster(s, m, toll, false, 1);
+      ctx.emit({ t: 'hit', target: 'monster', amount: toll, dmgType: 'chaos', monsterUid: m.uid });
+    }
+  }
   if (specials.has('doom_echo')) {
     for (const m of aliveMonsters(c)) {
       if (m === mon || shielded(m)) continue;
-      const echo = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(m, burstDmg * 0.3, 'chaos'))));
+      const echo = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(m, burstDmg * 0.3, 'chaos', treePen(d, 'chaos')))));
       damageMonster(s, m, echo, false, 1);
       ctx.emit({ t: 'hit', target: 'monster', amount: echo, dmgType: 'chaos', monsterUid: m.uid });
     }
@@ -2597,26 +2838,36 @@ function totemStep(s: GameState, ctx: Ctx, d: Derived, dt: number): void {
     if (!nums) { totem.life = 0; continue; }
     const sp = new Set(totem.specials ?? []);
     const e = nums.def.effect;
-    const totemEff = 0.6 * (1 + d.raw.totemPct / 100) * (1 + d.raw.moreTotem / 100);
+    const totemEff = 0.6 * (1 + d.raw.totemPct / 100) * (1 + d.raw.moreTotem / 100) * oneSkillMore(s, d);
     const pct = e.weaponPct ? weaponPctAt(nums.def, nums.level) / 100 : 0;
     const [lo, hi] = e.weaponPct
       ? [Math.max(1, Math.round(d.hit.phys[0] * pct)), Math.max(1, Math.round(d.hit.phys[1] * pct))]
       : spellBaseAt(nums.def, nums.level);
     const type: DamageType = (e.type ?? (e.weaponPct ? 'phys' : 'fire')) as DamageType;
-    // an attack totem's range comes from d.hit.phys, which already counts increased physical damage
-    const typMult = e.weaponPct && type === 'phys' ? 1 : type === 'phys' ? d.typeMult.phys : (d.typeMult[type as 'fire' | 'cold' | 'light' | 'chaos'] ?? 1);
+    // (weapon damage already carries the tree's increases of every kind)
+    const typMult = type === 'phys' ? (e.weaponPct ? 1 : d.typeMult.phys) : (d.typeMult[type as 'fire' | 'cold' | 'light' | 'chaos'] ?? 1);
     // Long Siege: the shot carries on to the next enemy
     const targets = sp.has('long_siege') && alive[1] ? [target, alive[1]] : [target];
     for (const m of targets) {
       if (m.life <= 0 || shielded(m) || (d.raw.wintersPyre && (type === 'fire' || type === 'light'))) continue;
-      const tDmg = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(m, rInt(ctx.rng, lo, hi) * totemEff * typMult * resounding, type))));
-      damageMonster(s, m, tDmg, false, type === 'chaos' ? 1 : 0);
-      ctx.emit({ t: 'hit', target: 'monster', amount: tDmg, dmgType: type, monsterUid: m.uid });
+      const tBase = rInt(ctx.rng, lo, hi) * totemEff * typMult * resounding;
+      const full = totemHit(ctx, d, nums, m, tBase, type, totemEff * resounding);
+      const tDmg = secondaryHitDamage(d, Math.max(1, Math.round(full.amount)));
+      damageMonster(s, m, tDmg, false, full.chaosShare);
+      ctx.emit({ t: 'hit', target: 'monster', amount: tDmg, crit: full.crit || undefined, dmgType: type, monsterUid: m.uid });
+      if (mechanicOf(s) === 'martyr' && (type === 'fire' || type === 'cold' || type === 'light')) martyrFill(s, ctx, d, fervorThreshold(d) * ELEMENT_FERVOR);
+      // Void Totem: some hits drain the target, and feed you
+      if (totem.gemId === 'void_totem' && m.life > 0 && chance(ctx.rng, VOID_DRAIN_CHANCE)) {
+        const drain = secondaryHitDamage(d, Math.max(1, Math.round(m.life * VOID_DRAIN * (m.isBoss ? 0.2 : 1))));
+        damageMonster(s, m, drain, false, 1);
+        ctx.emit({ t: 'hit', target: 'monster', amount: drain, dmgType: 'chaos', monsterUid: m.uid });
+        s.life = Math.min(d.maxLife, s.life + Math.min(drain, d.maxLife * 0.02));
+      }
       // its gem's poison (Venom Totem: twice) and chaos poison chance
       if (e.ailment?.kind === 'poison') for (let i = 0; i < (sp.has('venom_totem') ? 2 : 1); i++) applyDot(m, makeAilment(d, nums, m, tDmg, e.ailment));
       if (e.poisonChance && chance(ctx.rng, e.poisonChance)) applyDot(m, makeAilment(d, nums, m, tDmg, GEAR_POISON));
       if (sp.has('corruptor')) shredChaos(m, 15, 4000);
-      if (!d.raw.wintersPyre && sp.has('pyre_totem')) layGround(c.ground, m.cell, 'burning', tDmg * 0.25, 3000);
+      if (!d.raw.wintersPyre && sp.has('pyre_totem')) layGround(c.ground, m.cell, 'burning', tDmg * 0.25 * dotScale(d), 3000);
       // Soul Siphon: some hits drain Life and Mana back to you
       if (sp.has('soul_siphon') && chance(ctx.rng, 0.4)) {
         s.life = Math.min(d.maxLife, s.life + d.maxLife * 0.02);
@@ -2638,7 +2889,7 @@ function totemEnds(s: GameState, ctx: Ctx, d: Derived, totem: NonNullable<Combat
     const [lo, hi] = nums.def.effect.base ?? [5, 10];
     for (const m of aliveMonsters(c)) {
       if (shielded(m)) continue;
-      const amount = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(m, rInt(ctx.rng, lo, hi) * 4 * d.typeMult.cold, 'cold'))));
+      const amount = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(m, rInt(ctx.rng, lo, hi) * 4 * d.typeMult.cold, 'cold', treePen(d, 'cold')))));
       damageMonster(s, m, amount);
       ctx.emit({ t: 'hit', target: 'monster', amount, dmgType: 'cold', monsterUid: m.uid });
       if (!d.raw.wintersPyre) m.chillMs = Math.max(m.chillMs, CHILL_MS);
@@ -2684,22 +2935,18 @@ function paySkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: SkillN
     else {
       s.mana -= cost;
       recordManaSpent(s, cost);
-      if (r.wellspringCascade > 0 && cost > 0) {
-        s.es = Math.min(d.maxEs, s.es + (cost * r.wellspringCascade) / 100);
-        c.buffs = c.buffs.filter((b) => b.id !== 'wellspring_cascade');
-        c.buffs.push({
-          id: 'wellspring_cascade',
-          source: 'skill',
-          remainingMs: 4000,
-          durationMs: 4000,
-          moreDamage: r.wellspringCascade,
-        });
-      }
     }
     if (nums.lifeCost) {
       s.life = Math.max(1, s.life - nums.lifeCost);
       if (mods.specials.has('tithe')) c.heals.push({ resource: 'life', perMs: (nums.lifeCost * TITHE_SHARE) / TITHE_MS, remainingMs: TITHE_MS });
     }
+  }
+  const lifePaid = r.overclock ? 0 : nums.lifeCost + (r.bloodPact ? cost : 0);
+  treePaid(c, d, nums, lifePaid);
+  // a Templar's Life costs fill Fervor; Scourge: as self-harm does
+  if (lifePaid > 0) {
+    const scourge = hasAscNode(s, 'flagellant_scourge');
+    martyrFill(s, ctx, d, lifePaid * (scourge ? SELF_HARM_FERVOR : 1), scourge ? SCOURGE_DAMAGE : 1);
   }
   c.manaFrac = manaFraction(s, d);
   if (slot >= 0) c.cooldowns[slot] = Math.max(MIN_COOLDOWN_MS, nums.cooldownMs);
@@ -2711,7 +2958,7 @@ function paySkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: SkillN
 /** Wellspring: Overflow is spent, and the spell paying for it Surges when it lands. */
 function startSurge(s: GameState, ctx: Ctx, d: Derived): void {
   const c = s.combat!;
-  c.mech = 0;
+  c.mech = d.raw.wellspringCascade > 0 ? c.mech / 2 : 0;
   c.asc.surging = true;
   if (hasAscNode(s, 'wellspring_springward')) s.es = Math.min(d.maxEs, s.es + d.maxMana * SPRINGWARD_ES);
   ctx.emit({ t: 'info', text: 'Surge!', tone: 'good' });
@@ -2763,25 +3010,39 @@ function performSkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: Sk
   if (e.shieldPct) {
     // one shield at a time: a new one takes over from the old, whose timer would otherwise end it
     c.buffs = c.buffs.filter((b) => !(b.source === 'skill' && SHIELD_SKILLS.includes(b.id)));
+    if (c.shield > 0) rampartEnd(c, d);
     c.shield = ((d.maxLife + (e.shieldEs ? d.maxEs : 0)) * e.shieldPct * (1 + 0.03 * (level - 1)) * (1 + r.shieldEffect / 100) * (1 + mods.shieldMore / 100)) / 100;
     c.shieldMax = c.shield;
-    c.glacial = mods.specials.has('glacial');
+    if (def.id === 'martyrdom_brand') c.brandAbsorbed = 0;
+    c.glacial =mods.specials.has('glacial');
     c.barbedWard = mods.specials.has('barbedward') ? nums.lifeCost * BARBED_WARD_RETURN : undefined;
     c.recoil = mods.specials.has('recoil') || undefined;
     c.radiance = mods.specials.has('radiance') ? c.shield * RADIANCE_SHARE : undefined;
     c.holdShield = mods.specials.has('eternal') || undefined;
   }
+  if (r.rotation) rotate(c, def.id);
+  if (mods.specials.has('thin_ward')) {
+    c.shield = Math.max(c.shield, d.maxLife * THIN_WARD * (1 + r.shieldEffect / 100));
+    c.shieldMax = Math.max(c.shieldMax, c.shield);
+  }
+  if (mods.specials.has('bristling')) {
+    c.buffs = c.buffs.filter((b) => b.id !== 'bristling');
+    c.buffs.push({ id: 'bristling', source: 'skill', remainingMs: BRISTLING_MS, durationMs: BRISTLING_MS, stats: { forgeThorns: BRISTLING_PCT } });
+  }
   if (def.role === 'guard') {
+    if (r.guardEcho) c.guardEcho = true;
     c.ground = stepOutOfGround(c.ground);
     thaw(c);
+    // Stand Fast: raising your guard counts as a block
+    if (hasAscNode(s, 'vanguard_stand_fast')) {
+      standFast(c);
+      const front = aliveMonsters(c).find((m) => !shielded(m) && cellRing(m.cell) <= 1);
+      if (front) riposte(s, ctx, d, front, 'block');
+    }
     if (r.afterGuardDamage) c.empowered = true;
     if (r.guardArmourPct) {
       c.buffs = c.buffs.filter((b) => b.id !== 'guard_armour');
       c.buffs.push({ id: 'guard_armour', source: 'skill', remainingMs: 3000, durationMs: 3000, stats: { armourPct: r.guardArmourPct } });
-    }
-    if (r.vanguardPhalanx > 0) {
-      c.buffs = c.buffs.filter((b) => b.id !== 'vanguard_phalanx');
-      c.buffs.push({ id: 'vanguard_phalanx', source: 'skill', remainingMs: 6000, durationMs: 6000, stats: { physPct: r.vanguardPhalanx, slamReduction: 15 } });
     }
   }
   if (def.id === 'war_cry' && r.warCryHeal) s.life = Math.min(d.maxLife, s.life + (d.maxLife * r.warCryHeal) / 100);
@@ -2790,17 +3051,25 @@ function performSkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: Sk
   let warcryScale = 1;
   if (e.warcry && e.warcryScaling) {
     // tougher enemies count as several, so a warcry still matters against a lone boss
-    const weight = aliveMonsters(c).reduce((sum, m) => sum + WARCRY_WEIGHT[m.isBoss ? 'unique' : m.rarity], 0);
+    // (Hold the Line: the ones next to you count twice)
+    const holdLine = hasAscNode(s, 'anvil_hold_the_line');
+    const weight = aliveMonsters(c).reduce((sum, m) => sum + WARCRY_WEIGHT[m.isBoss ? 'unique' : m.rarity] * (holdLine && cellRing(m.cell) <= 1 ? 2 : 1), 0);
     // Powerful Voice: every enemy counts twice
-    warcryScale = Math.max(1, Math.min(e.warcryScaling.maxEnemies, weight * (mods.specials.has('powerful_voice') ? 2 : 1)));
+    warcryScale = Math.max(1, Math.min(e.warcryScaling.maxEnemies, weight * (mods.specials.has('powerful_voice') ? 2 : 1))) + warcryExtra(c, d);
   }
+  // a Warrior's Warcries raise Rage by how many hear them
+  if (e.warcry && mechanicOf(s) === 'rage') gainMeter(s, d, warcryScale);
   // War Drum: Rage for every enemy within two rings
-  if (mods.specials.has('war_drum') && mechanicOf(s) === 'rage') gainMeter(s, d, 8 * aliveMonsters(c).filter((m) => cellRing(m.cell) <= 2).length);
+  if (mods.specials.has('war_drum') && mechanicOf(s) === 'rage') gainMeter(s, d, 8 * warDrumCount(c, d));
   // Exertion: when skill is exertion-tagged and exertion is full, it fires Exerted (its hits read c.exerting)
-  const exerted = !!e.exertion && (c.exertion ?? 0) >= 5;
+  // Sure Thing: the first Quickdraw on an enemy comes Exerted, and costs no Exertion
+  const sureThing = r.quickdrawFirst > 0 && def.id === 'quickdraw' && !!aimed && !aimed.quickdrawn;
+  if (sureThing) aimed!.quickdrawn = true;
+  const exerted = !!e.exertion && ((c.exertion ?? 0) >= 5 || sureThing);
   c.exerting = exerted;
   if (exerted) {
-    c.exertion = mods.specials.has('overcharge') ? 2 : 0;
+    if (!sureThing) c.exertion = Math.max(mods.specials.has('overcharge') ? 2 : 0, exertionFloor(d));
+    if (aimed && !shielded(aimed)) riposte(s, ctx, d, aimed, 'blood');
     if (mods.specials.has('exerted_momentum')) {
       if (mechanicOf(s) === 'momentum') gainMeter(s, d, 3);
       if (mechanicOf(s) === 'rage') gainMeter(s, d, 2);
@@ -2810,13 +3079,21 @@ function performSkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: Sk
   // Mark application: set the mark on the aimed target (or first alive monster)
   if (e.markKind && e.markBurst) {
     const markTarget = aimed ?? aliveMonsters(c)[0];
-    if (markTarget) {
-      markTarget.mark = {
+    // an area's Mark lands on everything in it
+    const marked = new Set(markTarget && e.area && !e.curse ? facetedAreaCells(nums, e.area, markTarget.cell, e.radius) : []);
+    for (const m of markTarget ? [markTarget, ...aliveMonsters(c).filter((x) => x !== markTarget && marked.has(x.cell))] : []) {
+      // using the skill again keeps what's built, and a curse's empty Mark leaves a real one alone
+      if (m.mark && (m.mark.kind === e.markKind || e.curse)) {
+        m.mark.remainingMs = markMs(d);
+        continue;
+      }
+      m.mark = {
         kind: e.markKind,
         stacks: 1,
         maxStacks: e.markMaxStacks ?? 5,
         remainingMs: markMs(d),
         burst: e.markBurst,
+        power: e.weaponPct ? weaponPctAt(def, level) / e.weaponPct : e.base ? spellBaseAt(def, level)[1] / e.base[1] : undefined,
         specials: mods.specials.size ? [...mods.specials] : undefined,
       };
     }
@@ -2880,6 +3157,8 @@ function performSkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: Sk
       warcry: !!e.warcry || undefined,
       poisonChance: mods.specials.has('void_voice') ? 20 : undefined,
       carnage: mods.specials.has('carnage') || undefined,
+      rattle: e.deathBurstPct ? e.deathBurstPct * warcryScale * (1 + r.warcryEffect / 100) : undefined,
+      spellChaos: e.spellChaosChance ? Math.min(e.spellChaosChance * e.warcryScaling!.maxEnemies, e.spellChaosChance * warcryScale * (1 + r.warcryEffect / 100)) : undefined,
       outpace: e.buff.outpace,
       moreDamage: e.buff.moreDamage ? (e.buff.moreDamage + (level - 1)) * (stacks ?? 1) * warcryScale * facetEffect : undefined,
       regenPct: (e.buff.regenPct ?? 0) * facetEffect + (mods.specials.has('rally') ? 2 : 0) || undefined,
@@ -2911,7 +3190,9 @@ function performSkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: Sk
     const pct = (e.warcryScaling.perEnemy.lifeRegenPct ?? 0) * warcryScale;
     s.life = Math.min(d.maxLife, s.life + (d.maxLife * pct) / 100);
   }
+  const shoved = e.knockback && r.ringMove ? ringSpots(c.monsters) : undefined;
   if (e.knockback && knockBack(c.monsters, army(c))) ctx.emit({ t: 'area', gemId: def.id, cells: areaCells('nova', 0, 1) });
+  if (shoved) ringMoved(s, ctx, d, shoved);
   if (e.interrupts) {
     for (const m of aliveMonsters(c)) {
       if (m.casting < 0) continue;
@@ -2951,12 +3232,12 @@ function performSkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: Sk
   const homecoming = !!r.homecoming && d.ranged && def.tags.includes('attack') && isProjSkill;
   const returnState = homecoming ? { ...s, combat: { ...c, asc: { ...c.asc }, buffs: structuredClone(c.buffs) } } : undefined;
   if (homecoming) c.arrowPath = [];
-  const hitsPerPass = homecoming ? 1 :
+  const hitsPerPass = (exerted && r.exertTwice ? 2 : 1) * (homecoming ? 1 :
     (e.hits ?? 1) +
     (def.id === 'twin_strike' && mods.specials.has('flurry') ? 1 : 0) +
     (def.id === 'pummel' ? r.pummelHits : 0) +
     (def.id === 'barrage' ? r.barrageArrows + (volley ? 1 : 0) : 0) +
-    (isProjSkill ? r.dyingSunProj : 0);
+    (isProjSkill ? r.dyingSunProj : 0));
   // Tenderise: each consecutive blow on the same target hits 10% harder
   let lastTarget = -1;
   let streak = 0;
@@ -2972,10 +3253,13 @@ function performSkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: Sk
   let target = aimed;
   // Rampage: melee hits sweep the rings next to you. Last Arrow: the shot runs the whole line
   const melee = def.tags.includes('attack') && skillRange(d, def) === 1;
-  const reach = melee && rampaging(s) ? (hasAscNode(s, 'ravager_trample') ? 2 : 1) : 0;
+  // Trample and Press Forward: an Exerted blow sweeps as far, Rampage or not
+  const sweeps = exerted && (hasAscNode(s, 'ravager_trample') || hasAscNode(s, 'vanguard_press_forward'));
+  const reach = melee && (rampaging(s) || sweeps) ? (sweeps || hasAscNode(s, 'ravager_trample') ? 2 : 1) : 0;
   const lastArrow = !!aimed && def.tags.includes('attack') && meterFull(s, d) && hasAscNode(s, 'longshot_last_arrow');
   if (lastArrow) {
-    c.mech = 0;
+    c.mech = (c.mech * Math.min(100, r.longshotSnipe)) / 100;
+    if (hasAscNode(s, 'longshot_steady_aim')) c.exertion = 5;
     c.asc.sureCrit = true;
     ctx.emit({ t: 'info', text: 'Last Arrow!', tone: 'good' });
   }
@@ -3042,6 +3326,10 @@ function performSkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: Sk
         if (nearest) side.push([nearest, nearestPct / 100]);
         if (mods.specials.has('violent_release')) for (const m of alive) if (!targets.includes(m) && m !== nearest) side.push([m, 0.5]);
       }
+      if (mods.specials.has('wide_arc') && !homecoming) {
+        const arcTo = chainFrom(target, [target, ...alive.filter((m) => !targets.includes(m))], 1)[1];
+        if (arcTo) side.push([arcTo, WIDE_ARC]);
+      }
       streak = target.uid === lastTarget ? streak + 1 : 0;
       lastTarget = target.uid;
       const tender = mods.specials.has('tenderise') ? 1 + 0.1 * streak : 1;
@@ -3067,10 +3355,14 @@ function performSkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: Sk
         const chainMult = chained ? chainFalloff(i) * (1 + (((mods.specials.has('overload') ? 20 : 0) + r.chainMore) / 100) * i) : 1;
         const dealt = hitMonster(s, ctx, d, nums, m, roll.byType, roll.crit, passMult * chainMult * tender * exertMult, roll.mega, roll.coup, wake);
         if (m === aim) aimDealt = dealt;
-        if (e.drag && pass === 0) dragIn(c, m, nums);
+        if (e.drag && pass === 0) {
+          const ring = r.ringMove ? ringSpots([m]) : undefined;
+          dragIn(c, m, nums);
+          if (ring) ringMoved(s, ctx, d, ring);
+        }
         if (ground && !grounded && m === aim && !(r.wintersPyre && (ground.kind === 'burning' || ground.kind === 'shocked'))) {
           grounded = true;
-          const dps = (dealt * ground.pctPerSec) / 100;
+          const dps = ((dealt * ground.pctPerSec) / 100) * dotScale(d);
           for (const cell of facetedAreaCells(nums, ground.area ?? 'target', aim.cell)) layGround(c.ground, cell, ground.kind, dps, ground.durationMs * nums.durationMult);
         }
         if (m === aim && m.life < 0 && mods.specials.has('followthrough')) carryOverkill(s, ctx, m);
@@ -3084,6 +3376,7 @@ function performSkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: Sk
           ctx.emit({ t: 'hit', target: 'monster', amount: Math.round(shockwaveDmg * sumOfAllMultiplier(s)), dmgType: 'phys', monsterUid: m.uid });
         }
       }
+      if (c.blades && def.tags.includes('attack')) throwBlades(s, ctx, d, targets);
       for (const [m, share] of side) {
         if (m.life <= 0) continue;
         hitMonster(s, ctx, d, nums, m, roll.byType, roll.crit, passMult * tender * exertMult * share, roll.mega, roll.coup, wake);
@@ -3153,7 +3446,7 @@ function curseEnemies(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers, ai
   const cells = new Set(facetedAreaCells(nums, mods.specials.has('widehex') ? 'field' : skillArea(nums), target.cell, def.effect.radius));
   ctx.emit({ t: 'area', gemId: def.id, cells: [...cells] });
   const durationMs = curse.durationMs * nums.durationMult;
-  const effect = (1 + (CURSE_PCT_PER_LEVEL / 100) * (level - 1)) * (1 + (mods.curseEffect + (nums.facets?.defence ?? 0)) / 100);
+  const effect = (1 + (CURSE_PCT_PER_LEVEL / 100) * (level - 1)) * (1 + (mods.curseEffect + (nums.facets?.defence ?? 0) + d.raw.mutualCurse) / 100);
   for (const m of aliveMonsters(c)) {
     if (!cells.has(m.cell)) continue;
     // Twin Hexes: a different curse already on it keeps its effect alongside the new one
@@ -3180,6 +3473,7 @@ function curseEnemies(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers, ai
     if (prev) {
       const cur = m.curse;
       cur.own = { ...cur };
+      cur.count = 2;
       cur.physTaken += prev.physTaken;
       cur.resPen += prev.resPen;
       cur.dealLess += prev.dealLess;
@@ -3291,6 +3585,14 @@ function onMonsterDeath(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance
   if (mon.isTwin) return;
   ctx.emit({ t: 'kill', name: mon.name, boss: mon.isBoss });
   c.hungerMs = HUNGER_MS;
+  // Candle Between Breaths: at 1 Life every kill thickens your guard
+  if (d.raw.candleKills > 0 && s.life <= 1) {
+    const stacks = Math.min(CANDLE_MAX, (c.buffs.find((b) => b.id === 'candle')?.stacks ?? 0) + 1);
+    c.buffs = c.buffs.filter((b) => b.id !== 'candle');
+    c.buffs.push({ id: 'candle', source: 'skill', remainingMs: CANDLE_MS, durationMs: CANDLE_MS, stacks, stats: { evasionPct: d.raw.candleKills * stacks, energyShieldPct: d.raw.candleKills * stacks } });
+  }
+  killRecovery(s, d);
+  treeKill(c, d);
   c.corpses = Math.min(10, (c.corpses ?? 0) + 1);
   // Carnage: while Death Rattle lasts, the fallen burst onto the nearest enemy for a tenth of their Life
   if (c.buffs.some((b) => b.carnage)) {
@@ -3299,6 +3601,18 @@ function onMonsterDeath(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance
       const amount = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(next, mon.maxLife * 0.1, 'phys'))));
       damageMonster(s, next, amount);
       ctx.emit({ t: 'hit', target: 'monster', amount, dmgType: 'phys', monsterUid: next.uid });
+    }
+  }
+  // Death Rattle: the next corpse bursts over everything
+  const rattle = c.buffs.find((b) => b.rattle);
+  if (rattle) {
+    const raw = (mon.maxLife * rattle.rattle!) / 100;
+    rattle.rattle = undefined;
+    for (const m of aliveMonsters(c)) {
+      if (m === mon || shielded(m)) continue;
+      const amount = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(m, raw, 'phys'))));
+      damageMonster(s, m, amount);
+      ctx.emit({ t: 'hit', target: 'monster', amount, dmgType: 'phys', monsterUid: m.uid });
     }
   }
   ascendancyKill(s, mon);
@@ -3356,15 +3670,24 @@ function onMonsterDeath(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance
   // Pyre: a burning corpse bursts over the pack
   if (ignite?.pyre && !d.raw.wintersPyre) {
     for (const m of aliveMonsters(c).filter((x) => !shielded(x))) {
-      const amount = Math.max(1, Math.round(monsterMitigation(m, mon.maxLife * 0.1, 'fire')));
+      const amount = Math.max(1, Math.round(monsterMitigation(m, mon.maxLife * 0.1, 'fire', treePen(d, 'fire'))));
       damageMonster(s, m, amount);
       ctx.emit({ t: 'hit', target: 'monster', amount, dmgType: 'fire', monsterUid: m.uid });
     }
   }
+  deathBursts(s, ctx, d, mon);
   // Death Warrant: a debt outlives the debtor
   collectDebt(s, ctx, mon, chainFrom(mon, aliveMonsters(c).filter((m) => !shielded(m)), 1)[1]);
   // Contagion: the curse moves on with the time it had left; Wither Will: it pays you back
-  if (mon.curse?.spreads && next && !next.curse) next.curse = { ...mon.curse };
+  if (mon.curse && (mon.curse.spreads || hasAscNode(s, 'plaguewright_contagion')) && next && !next.curse) {
+    next.curse = { ...mon.curse };
+    if (mechanicOf(s) === 'malice') gainMeter(s, d, CURSE_MALICE);
+  }
+  // a Duelist answers a bleeding enemy's death on the next one
+  if (mon.dots.some((x) => x.kind === 'bleed' && x.remainingMs > 0) && cellRing(mon.cell) <= 2) {
+    const answer = aliveMonsters(c).find((m) => m !== mon && !shielded(m) && cellRing(m.cell) <= 2);
+    if (answer) riposte(s, ctx, d, answer, 'blood');
+  }
   if (mon.curse?.withers) s.life = Math.min(d.maxLife, s.life + d.maxLife * 0.04);
   // Blood Frenzy: kills keep Berserk going
   const frenzy = c.buffs.find((b) => b.extendMaxMs && b.durationMs < b.extendMaxMs);
@@ -3423,6 +3746,7 @@ function reapDead(s: GameState, ctx: Ctx, d: Derived): void {
     if (m.life <= 0 && !m.dead) {
       if (m.revenant) {
         m.revenant = false;
+        m.burstKill = undefined;
         m.life = Math.max(1, Math.round(m.maxLife * 0.3));
         m.dots = [];
         ctx.emit({ t: 'info', text: `${m.name} rises again as a Revenant!`, tone: 'warn' });
@@ -3498,27 +3822,44 @@ function counterAttack(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance)
   if (roll) hitMonster(s, ctx, d, nums, mon, roll.byType, roll.crit, 2, roll.mega, roll.coup);
 }
 
+/** Riposte Form, Falcon's Share: one extra hit with the first usable skill that has the support. */
+function supportStrike(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, special: string, factor: number): void {
+  if (mon.life <= 0) return;
+  const gem = s.skillBar.find((g) => g && !skillBlockedReason(d, g) && skillNumbers(d, g).mods.specials.has(special));
+  if (!gem) return;
+  const nums = skillNumbers(d, gem);
+  const roll = rollHit(s, ctx, d, nums, mon);
+  if (roll) hitMonster(s, ctx, d, nums, mon, roll.byType, roll.crit, factor, roll.mega, roll.coup);
+}
+
 /** Duelist: every hit is answered with a weapon strike, at half damage if it landed. A Matador only answers evades, a Vanguard only blocks. */
-function riposte(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, how: 'block' | 'evade' | 'landed', phalanx = false): void {
+function riposte(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, how: 'block' | 'evade' | 'landed' | 'blood', phalanx = false): void {
   const c = s.combat!;
   const r = d.raw;
   const asc = ascendancyOf(s);
   if (mechanicOf(s) !== 'riposte' || mon.life <= 0 || (c.riposteMs > 0 && !r.perfectForm && !phalanx)) return;
-  if ((asc === 'matador' && how !== 'evade') || (asc === 'vanguard' && how !== 'block')) return;
+  if (how !== 'blood' && ((asc === 'matador' && how !== 'evade') || (asc === 'vanguard' && how !== 'block'))) return;
   c.riposteMs = RIPOSTE_COOLDOWN_MS / (1 + r.riposteCooldown / 100);
   const nums = skillNumbers(d, null);
   const truth = c.asc.streak >= 10 && hasAscNode(s, 'matador_moment_of_truth');
   if (truth) c.ambush = true;
-  const factor = (1 + r.ripostePct / 100) * (r.perfectForm ? 0.5 : 1) * (phalanx ? PHALANX_MULT : 1) * (how === 'landed' ? RIPOSTE_LANDED_MULT : 1) * (1 + (STREAK_MORE * c.asc.streak) / 100);
+  const factor = (1 + r.ripostePct / 100) * (r.perfectForm ? 0.5 : 1) * (phalanx ? PHALANX_MULT : 1) * (how === 'landed' || how === 'blood' ? RIPOSTE_LANDED_MULT : 1) * (c.asc.streak > 0 && hasAscNode(s, 'matador_crowds_roar') ? 1 + d.accuracy / CROWD_ACCURACY / 100 : 1) * (1 + ((STREAK_MORE + r.matadorGrace) * c.asc.streak) / 100) * (how === 'block' ? 1 + r.vanguardPhalanx / 100 : 1);
   c.riposting = true;
   const roll = rollHit(s, ctx, d, nums, mon);
+  if (how === 'block' && r.vanguardPhalanx > 0) {
+    s.life = Math.min(d.maxLife, s.life + d.maxLife * PHALANX_HEAL);
+    s.es = Math.min(d.maxEs, s.es + d.maxEs * PHALANX_HEAL);
+  }
   if (roll) {
     hitMonster(s, ctx, d, nums, mon, roll.byType, roll.crit, factor, roll.mega, roll.coup);
+    // Mirror's Edge: the Riposte strikes again
+    if (r.mirrorTwin > 0 && mon.life > 0) hitMonster(s, ctx, d, nums, mon, roll.byType, roll.crit, (factor * r.mirrorTwin) / 100, roll.mega, false);
     if (asc === 'vanguard') {
       const reach = hasAscNode(s, 'vanguard_press_forward') ? 2 : 1;
       for (const m of aliveMonsters(c)) if (m !== mon && cellRing(m.cell) <= reach) hitMonster(s, ctx, d, nums, m, roll.byType, roll.crit, factor, roll.mega, roll.coup);
     }
-    if (asc === 'matador') c.asc.streak = truth ? 0 : Math.min(streakCap(s), c.asc.streak + 1);
+    supportStrike(s, ctx, d, mon, 'riposte_form', factor * RIPOSTE_FORM);
+    if (asc === 'matador') c.asc.streak = truth ? 0 : Math.min(streakCap(s), c.asc.streak + (r.matadorGrace > 0 ? 2 : 1));
   }
   c.riposting = false;
   if (r.riposteHeal) s.life = Math.min(d.maxLife, s.life + (d.maxLife * r.riposteHeal) / 100);
@@ -3536,7 +3877,7 @@ function martyrFill(s: GameState, ctx: Ctx, d: Derived, raw: number, novaShare =
     c.mech = 0;
     c.mechDamage = 0;
     holyNova(s, ctx, d, filled, 1);
-  } else if (c.asc.novas < NOVA_STORE) {
+  } else if (c.asc.novas < novaStore(d)) {
     c.asc.novas += 1;
     c.asc.novaDamage += c.mechDamage;
     c.mech = 0;
@@ -3552,9 +3893,14 @@ function holyNova(s: GameState, ctx: Ctx, d: Derived, filled: number, count: num
     filled *
     0.55 *
     (1 + r.novaPct / 100) *
-    (1 + r.lightkeeperPrism / 100) *
-    (hasAscNode(s, 'lightkeeper_reserve') ? 1 + RESERVE_MORE * (count - 1) : 1);
+    novaMore(d) *
+    (hasAscNode(s, 'lightkeeper_reserve') ? 1 + RESERVE_MORE * (count - 1) : 1) +
+    count * novaAdded(d);
   if (!r.saintsSacrifice) s.life = Math.min(d.maxLife, s.life + count * d.maxLife * 0.22 * (1 + r.novaHeal / 100));
+  if (hasAscNode(s, 'flagellant_absolution')) {
+    for (const x of army(c)) x.life = Math.min(x.maxLife, x.life + x.maxLife * ABSOLUTION_HEAL);
+    for (const t of c.totems ?? []) t.life = Math.min(t.maxLife, t.life + t.maxLife * ABSOLUTION_HEAL);
+  }
   if (r.novaEs) s.es = Math.min(d.maxEs, s.es + (count * d.maxEs * r.novaEs) / 100);
   if (r.corposantSurge > 0) {
     c.buffs = c.buffs.filter((b) => b.id !== 'corposant_surge');
@@ -3571,7 +3917,7 @@ function holyNova(s: GameState, ctx: Ctx, d: Derived, filled: number, count: num
   const dawn = count >= NOVA_STORE && hasAscNode(s, 'lightkeeper_dawn');
   const extraPhys = r.briarThorns > 0 ? (d.armour * r.briarThorns) / 100 : 0;
   for (const m of aliveMonsters(c).filter((x) => !shielded(x))) {
-    const rawAmount = (r.wintersPyre ? 0 : monsterMitigation(m, dmg, 'light')) + (extraPhys > 0 ? monsterMitigation(m, extraPhys, 'phys') : 0);
+    const rawAmount = (r.wintersPyre ? 0 : monsterMitigation(m, dmg, 'light', treePen(d, 'light'))) + (extraPhys > 0 ? monsterMitigation(m, extraPhys, 'phys') : 0);
     if (rawAmount <= 0) continue;
     const amount = secondaryHitDamage(d, Math.max(1, Math.round(rawAmount)));
     damageMonster(s, m, amount);
@@ -3586,9 +3932,12 @@ function holyNova(s: GameState, ctx: Ctx, d: Derived, filled: number, count: num
   }
   if (dawn) c.asc.dawn = true;
   if (hasAscNode(s, 'lightkeeper_vespers')) {
-    c.shield = Math.max(c.shield, d.maxLife * VESPERS_SHIELD * (1 + r.shieldEffect / 100));
+    // grows 1% for each 1% of resistance past the cap
+    const over = Math.max(0, r.fireRes + r.coldRes + r.lightRes + 3 * r.allRes - d.res.fire - d.res.cold - d.res.light);
+    c.shield = Math.max(c.shield, d.maxLife * VESPERS_SHIELD * (1 + (r.shieldEffect + over) / 100));
     c.shieldMax = Math.max(c.shieldMax, c.shield);
   }
+  if (aliveMonsters(c).length) fireTriggered(s, ctx, d, 'choir');
 }
 
 /** Lightkeeper: let the stored novas go, with a click or when the release setting says so. */
@@ -3605,7 +3954,7 @@ export function releaseNovas(s: GameState, ctx: Ctx): void {
 /** The Lightkeeper's standing order, if its rule is earned; a setting still locked falls back to releasing at full. */
 function novasDue(s: GameState, d: Derived): boolean {
   const c = s.combat!;
-  const full = c.asc.novas >= NOVA_STORE;
+  const full = c.asc.novas >= novaStore(d);
   const alive = aliveMonsters(c);
   switch (s.ascendancy.release) {
     case 'manual':
@@ -3624,7 +3973,8 @@ function novasDue(s: GameState, d: Derived): boolean {
 /** Flagellant: every skill draws Life, which fills Fervor faster than a hit does. This can kill you. */
 function selfHarm(s: GameState, ctx: Ctx, d: Derived): void {
   const cost = (d.maxLife * SELF_HARM_PCT) / 100;
-  s.life -= cost;
+  // Cord of the Seven Scourges: self-harm goes no lower than its floor, and fills Fervor all the same
+  s.life -= d.raw.flagellantMartyr > 0 ? Math.max(0, Math.min(cost, s.life - d.maxLife * MARTYR_FLOOR)) : cost;
   if (d.raw.flagellantMartyr > 0 && s.combat) {
     const rawLash = (d.maxLife * d.raw.flagellantMartyr) / 100;
     for (const m of aliveMonsters(s.combat).filter((x) => cellRing(x.cell) <= 1 && !shielded(x))) {
@@ -3642,9 +3992,8 @@ function anvilAnswer(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance): 
   const ring1 = aliveMonsters(c).filter((m) => cellRing(m.cell) === 1).length;
   gainMeter(s, d, 1 + (hasAscNode(s, 'anvil_hold_the_line') ? HOLD_THE_LINE_RAGE * ring1 : 0));
   if (mon.life <= 0 || d.raw.handsForgottenChoir > 0) return;
-  const amount = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(mon, d.armour * (ANVIL_THORNS_PCT / 100) * (1 + ANVIL_THORNS_PER_RAGE * c.mech), 'phys'))));
-  damageMonster(s, mon, amount);
-  ctx.emit({ t: 'hit', target: 'monster', amount, dmgType: 'phys', monsterUid: mon.uid });
+  thornsHit(s, ctx, d, mon, (d.armour + (hasAscNode(s, 'anvil_temper') ? c.shield : 0)) * (ANVIL_THORNS_PCT / 100) * (1 + ANVIL_THORNS_PER_RAGE * c.mech) * (1 + d.raw.anvilRetaliate / 100));
+  if (d.raw.anvilRetaliate > 0) mon.crushMs = CRUSH_MS;
   if (meterFull(s, d) && hasAscNode(s, 'anvil_unmoved')) mon.stunMs = Math.max(mon.stunMs, mon.isBoss ? 400 : 1000);
 }
 
@@ -3664,14 +4013,15 @@ function afterCoup(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance): vo
   // a burst deals everything its ailments had left, all at once
   const kinds = new Set(mon.dots.map((x) => x.kind)).size;
   const left = mon.dots.reduce((a, x) => a + (x.dps * x.remainingMs) / 1000, 0);
-  const burst = secondaryHitDamage(d, Math.round(left * (hasAscNode(s, 'plaguewright_bloom') ? 1 + (BLOOM_MORE * kinds) / 100 : 1)));
+  const burst = secondaryHitDamage(d, Math.round(left * (hasAscNode(s, 'plaguewright_bloom') ? 1 + (BLOOM_MORE * kinds) / 100 : 1) * (1 + d.raw.plaguewrightFester / 100)));
   damageMonster(s, mon, burst);
   ctx.emit({ t: 'hit', target: 'monster', amount: burst, crit: !d.raw.woundmaker, dmgType: 'phys', monsterUid: mon.uid });
   if (hasAscNode(s, 'plaguewright_pandemic')) {
     const ring = cellRing(mon.cell);
     for (const m of aliveMonsters(c)) if (m !== mon && Math.abs(cellRing(m.cell) - ring) <= 1) for (const x of mon.dots) applyDot(m, { ...x, dealt: 0 });
   }
-  mon.dots = [];
+  // Patient Zero: what was burst comes straight back, with part of its time
+  mon.dots = d.raw.plaguewrightFester > 0 && mon.life > 0 ? mon.dots.map((x) => ({ ...x, dealt: 0, remainingMs: x.remainingMs * FESTER_TIME })) : [];
 }
 
 /** What a kill does for your ascendancy. */
@@ -3712,9 +4062,14 @@ function hawkStep(s: GameState, ctx: Ctx, d: Derived, dt: number): void {
   c.asc.hawking = true;
   const roll = rollHit(s, ctx, d, nums, mon, stoop);
   if (roll) {
-    hitMonster(s, ctx, d, nums, mon, roll.byType, roll.crit, HAWK_DAMAGE * (stoop ? STOOP_MULT : 1), roll.mega, roll.coup);
-    if (d.raw.falconerTwin > 0 && mon.life > 0) {
-      hitMonster(s, ctx, d, nums, mon, roll.byType, roll.crit, HAWK_DAMAGE * (stoop ? STOOP_MULT : 1) * (d.raw.falconerTwin / 100), roll.mega, roll.coup);
+    const swoop = HAWK_DAMAGE * (stoop ? STOOP_MULT : 1) * (1 + d.raw.falconerTwin / 100);
+    hitMonster(s, ctx, d, nums, mon, roll.byType, roll.crit, swoop, roll.mega, roll.coup);
+    if (d.raw.falconerTwin > 0 && mon.life > 0) hitMonster(s, ctx, d, nums, mon, roll.byType, roll.crit, swoop, roll.mega, roll.coup);
+    supportStrike(s, ctx, d, mon, 'falcons_share', FALCONS_SHARE);
+    // Skybound Jess: a second hawk takes the next enemy, or the same one if it's alone
+    if (d.raw.secondHawk > 0) {
+      const other = chainFrom(mon, [mon, ...aliveMonsters(c).filter((m) => m !== mon && !shielded(m))], 1)[1] ?? mon;
+      if (other.life > 0) hitMonster(s, ctx, d, nums, other, roll.byType, roll.crit, swoop * SECOND_HAWK, roll.mega, false);
     }
   }
   c.asc.hawking = false;
@@ -3731,6 +4086,7 @@ function ascendancyStep(s: GameState, ctx: Ctx, d: Derived, dt: number, fighting
   if (!asc) return;
   if (fighting && !a.fighting && hasAscNode(s, 'longshot_head_start')) c.mech = Math.max(c.mech, Math.min(HEAD_START_MOMENTUM, meterMax('momentum', d.raw)));
   a.fighting = fighting;
+  if (a.crowdMs) a.crowdMs = Math.max(0, a.crowdMs - dt);
   if (asc === 'lightkeeper' && fighting && a.novas > 0 && novasDue(s, d)) releaseNovas(s, ctx);
   if (hasAscNode(s, 'flagellant_ecstasy')) {
     c.buffs = c.buffs.filter((b) => b.id !== 'ecstasy');
@@ -3753,6 +4109,7 @@ function onEvade(s: GameState, d: Derived): void {
   const c = s.combat!;
   const r = d.raw;
   c.misdirect = true;
+  storeBlade(c, d);
   if (r.evadeHeal) s.life = Math.min(d.maxLife, s.life + (d.maxLife * r.evadeHeal) / 100);
   if (r.ghostDance > 0 && d.maxEs > 0) s.es = Math.min(d.maxEs, s.es + Math.max(1, Math.round(d.evasion * 0.03)));
   if (r.evadeSpeed) {
@@ -3777,6 +4134,8 @@ function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
   }
   if (mon.curse) raw *= 1 - mon.curse.dealLess / 100;
   if ((mon.weakenMs ?? 0) > 0) raw *= 0.8;
+  if (r.mutualCurse > 0 && c.monsters.some((m) => m.life > 0 && m.curse)) raw *= 1 + MUTUAL_TAKEN / 100;
+  if (r.voidGaze > 0 && type !== 'phys' && cellRing(mon.cell) <= 1) raw *= 1 - Math.min(75, r.voidGaze) / 100;
   // Totem Vanguard: while it taunts, the totem takes plain hits in your place
   const taunting = kind === 'hit' ? c.totems?.find((t) => (t.tauntMs ?? 0) > 0 && t.life > 0) : undefined;
   if (taunting) {
@@ -3801,7 +4160,8 @@ function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
     ctx.emit({ t: 'hit', target: 'player', amount: 0, dmgType: type, blocked: true, monsterUid: mon.uid });
     return;
   }
-  if (c.evadeMs > 0) {
+  if (c.evadeMs > 0 || (c.evadeNext && kind === 'hit')) {
+    if (c.evadeMs <= 0) c.evadeNext = undefined;
     ctx.emit({ t: 'hit', target: 'player', amount: 0, dmgType: type, evaded: true, monsterUid: mon.uid });
     onEvade(s, d);
     riposte(s, ctx, d, mon, 'evade');
@@ -3838,27 +4198,16 @@ function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
   if (asc === 'matador') c.asc.streak = hasAscNode(s, 'matador_close_call') ? Math.floor(c.asc.streak / 2) : 0;
   if (c.windup?.goaded) c.actionMs -= c.actionTotal * GOADED_CUT;
   if (asc === 'anvil') anvilAnswer(s, ctx, d, mon);
-  if (r.briarThorns > 0 && mon.life > 0 && r.handsForgottenChoir <= 0) {
-    const thorns = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(mon, d.armour * 0.1, 'phys'))));
-    damageMonster(s, mon, thorns);
-    ctx.emit({ t: 'hit', target: 'monster', amount: thorns, dmgType: 'phys', monsterUid: mon.uid });
-  }
-  const reflected = (r.ironReflexes > 0 ? raw * 0.5 : 0) + (type === 'phys' ? raw * r.forgeThorns / 100 : 0);
-  if (reflected > 0 && mon.life > 0 && r.handsForgottenChoir <= 0) {
-    const thorns = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(mon, reflected, 'phys'))));
-    damageMonster(s, mon, thorns);
-    ctx.emit({ t: 'hit', target: 'monster', amount: thorns, dmgType: 'phys', monsterUid: mon.uid });
-  }
+  thornsAnswer(s, ctx, d, mon, raw, type);
   if (r.flagellantMartyr > 0 && r.handsForgottenChoir <= 0) {
     const rawLash = (d.maxLife * r.flagellantMartyr) / 100;
-    for (const m of aliveMonsters(c).filter((x) => cellRing(x.cell) <= 1 && !shielded(x))) {
-      const amount = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(m, rawLash, 'phys'))));
-      damageMonster(s, m, amount);
-      ctx.emit({ t: 'hit', target: 'monster', amount, dmgType: 'phys', monsterUid: m.uid });
-    }
+    for (const m of aliveMonsters(c).filter((x) => cellRing(x.cell) <= 1 && !shielded(x))) thornsHit(s, ctx, d, m, rawLash);
   }
-  if (mech === 'rage') gainMeter(s, d, r.rageOnHitTaken);
-  else if (mech === 'malice') gainMeter(s, d, r.maliceOnHitTaken);
+  if (mech === 'rage') {
+    // Leviathan Hide: an angry wound closes
+    if (r.leviathanMend > 0 && c.mech >= 5) s.life = Math.min(d.maxLife, s.life + (d.maxLife * r.leviathanMend) / 100);
+    gainMeter(s, d, r.rageOnHitTaken);
+  } else if (mech === 'malice') gainMeter(s, d, r.maliceOnHitTaken);
   martyrFill(s, ctx, d, raw);
   let dmg: number;
   if (r.divineFlesh > 0 && (type === 'fire' || type === 'cold' || type === 'light')) {
@@ -3879,13 +4228,19 @@ function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
   // Worldheart: 30% less damage taken, once. Ailments below seed from this reduced hit, so their ticks aren't reduced again.
   if (r.worldheart > 0) dmg = Math.max(1, Math.round(dmg * WORLDHEART_TAKEN));
   const taken = dmg;
+  if (r.revenge) noteTaken(c, taken);
+  // Shared Grief: remembered until the next time you answer a hit
+  if (r.sharedGrief > 0) {
+    c.grief = (c.grief ?? 0) + taken;
+    c.griefMs = GRIEF_MS;
+  }
   if (r.debtOfStone > 0 && dmg > 0) {
     const deferred = dmg * 0.5;
     dmg -= deferred;
     s.debtQueue = s.debtQueue ?? [];
     s.debtQueue.push({ remainingMs: 4000, totalAmount: deferred, perMs: deferred / 4000 });
   }
-  if (kind === 'hit' && mon.archetype) monsterAilments(s, d, mon, dmg, type);
+  if (kind === 'hit' && mon.archetype && !avoidsAilments(d, ctx.rng)) monsterAilments(s, d, mon, dmg, type);
   if (mech === 'momentum' && !r.perpetualMotion && (c.momentumHitGraceMs ?? 0) <= 0) {
     const stacks = taken >= d.maxLife * 0.15 ? 4 : 2;
     // each Momentum-keeping source saves one stack, but a landed hit always costs at least one
@@ -3905,15 +4260,15 @@ function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
     absorbed = Math.min(c.shield, dmg);
     c.shield -= absorbed;
     dmg -= absorbed;
+    rampartSoak(c, d, absorbed);
+    brandSoak(s, ctx, d, mon, absorbed);
     if (c.shield <= 0 && c.glacial && !r.wintersPyre) {
       mon.frozenMs = 2000;
       c.glacial = false;
     }
     if (c.shield <= 0 && c.barbedWard) {
       if (r.handsForgottenChoir <= 0) {
-        const reflected = secondaryHitDamage(d, monsterMitigation(mon, c.barbedWard, 'phys'));
-        damageMonster(s, mon, reflected);
-        ctx.emit({ t: 'hit', target: 'monster', amount: Math.round(reflected), dmgType: 'phys', monsterUid: mon.uid });
+        thornsHit(s, ctx, d, mon, c.barbedWard);
       }
       c.barbedWard = undefined;
     }
@@ -3929,7 +4284,7 @@ function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
       if (r.handsForgottenChoir <= 0) {
         for (const m of aliveMonsters(c)) {
           if (shielded(m) || r.wintersPyre) continue;
-          const radiance = secondaryHitDamage(d, monsterMitigation(m, c.radiance, 'light'));
+          const radiance = secondaryHitDamage(d, monsterMitigation(m, c.radiance, 'light', treePen(d, 'light')));
           damageMonster(s, m, radiance);
           ctx.emit({ t: 'hit', target: 'monster', amount: Math.round(radiance), dmgType: 'light', monsterUid: m.uid });
         }
@@ -3948,22 +4303,23 @@ function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
   if (r.mindOverFlesh && s.mana > 0) {
     const fromMana = Math.min(s.mana, (dmg * r.mindOverFlesh) / 100);
     s.mana -= fromMana;
+    recordManaSpent(s, fromMana);
     dmg = Math.round(dmg - fromMana);
   }
   s.life -= dmg;
+  if (s.life <= 0) deathWard(s, ctx, d);
   mon.dealtToPlayer = (mon.dealtToPlayer ?? 0) + dmg + toEs + absorbed;
   if ((mon.leechPct ?? 0) > 0 && dmg > 0) mon.life = Math.min(mon.maxLife, mon.life + (dmg * mon.leechPct) / 100);
   ctx.emit({ t: 'hit', target: 'player', amount: dmg, dmgType: type, crit: critical || undefined, absorbed: absorbed || undefined, es: Math.round(toEs) || undefined, monsterUid: mon.uid });
   const totalTaken = dmg + Math.round(toEs) + absorbed;
   if (r.soulTether > 0 && totalTaken > 0 && mon.life > 0 && r.handsForgottenChoir <= 0) {
-    const trueDmg = Math.max(1, Math.round(totalTaken * 0.5));
-    damageMonster(s, mon, trueDmg);
-    ctx.emit({ t: 'hit', target: 'monster', amount: trueDmg, dmgType: 'chaos', monsterUid: mon.uid });
+    thornsHit(s, ctx, d, mon, totalTaken * 0.5 * thornsPhys(d), null);
   }
   if (r.recoupPct > 0 && taken > 0 && s.life > 0) {
     const totalRecoup = (taken * r.recoupPct) / 100;
     c.heals.push({ resource: 'life', perMs: totalRecoup / 4000, remainingMs: 4000 });
   }
+  if (r.manaRecoupPct > 0 && taken > 0 && s.life > 0) c.heals.push({ resource: 'mana', perMs: (taken * r.manaRecoupPct) / 100 / 4000, remainingMs: 4000 });
   if (r.anarchistsGambit > 0 && critical && s.life > 0) {
     c.playerStunMs = Math.max(c.playerStunMs ?? 0, 1000);
     c.frozenMs = Math.max(c.frozenMs ?? 0, 1000);
@@ -3972,6 +4328,11 @@ function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
   if (s.life > 0) riposte(s, ctx, d, mon, 'landed');
   if (s.life > 0) fireTriggered(s, ctx, d, 'reprisal');
   if (s.life > 0) triggerOnHit(s, ctx, d, taken, type);
+}
+
+function standFast(c: CombatRuntime): void {
+  c.buffs = c.buffs.filter((b) => b.id !== 'stand_fast');
+  c.buffs.push({ id: 'stand_fast', source: 'skill', remainingMs: 3000, durationMs: 3000, stats: { armourPct: STAND_FAST_ARMOUR } });
 }
 
 /** Any block, however it came about. */
@@ -4000,6 +4361,7 @@ function onBlock(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
 
   if (damageFraction > 0) {
     let dmg = postMitigation * damageFraction;
+    if (r.revenge) noteTaken(c, dmg);
     if (r.debtOfStone > 0 && dmg > 0) {
       const deferred = dmg * 0.5;
       dmg -= deferred;
@@ -4011,6 +4373,8 @@ function onBlock(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
       absorbed = Math.min(c.shield, dmg);
       c.shield -= absorbed;
       dmg -= absorbed;
+      rampartSoak(c, d, absorbed);
+      brandSoak(s, ctx, d, mon, absorbed);
     }
     let toEs = 0;
     if ((type !== 'chaos' || r.divineFlesh > 0) && s.es > 0 && dmg > 0) {
@@ -4021,35 +4385,26 @@ function onBlock(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
     if (r.mindOverFlesh && s.mana > 0) {
       const fromMana = Math.min(s.mana, (dmg * r.mindOverFlesh) / 100);
       s.mana -= fromMana;
+    recordManaSpent(s, fromMana);
       dmg = Math.round(dmg - fromMana);
     }
     dmg = Math.round(dmg);
     s.life -= dmg;
+    if (s.life <= 0) deathWard(s, ctx, d);
     mon.dealtToPlayer = (mon.dealtToPlayer ?? 0) + dmg + toEs + absorbed;
     blockedDmg = dmg;
     const totalTaken = dmg + Math.round(toEs) + absorbed;
     if (r.soulTether > 0 && totalTaken > 0 && mon.life > 0 && r.handsForgottenChoir <= 0) {
-      const trueDmg = Math.max(1, Math.round(totalTaken * 0.5));
-      damageMonster(s, mon, trueDmg);
-      ctx.emit({ t: 'hit', target: 'monster', amount: trueDmg, dmgType: 'chaos', monsterUid: mon.uid });
+      thornsHit(s, ctx, d, mon, totalTaken * 0.5 * thornsPhys(d), null);
     }
   }
   ctx.emit({ t: 'hit', target: 'player', amount: blockedDmg, dmgType: type, blocked: true, monsterUid: mon.uid });
   if (r.blockHeal) s.life = Math.min(d.maxLife, s.life + (d.maxLife * r.blockHeal) / 100);
   if (r.aegisWard > 0 && d.maxEs > 0) s.es = Math.min(d.maxEs, s.es + Math.max(1, Math.round(d.armour * 0.02)));
-  if (r.anvilRetaliate > 0 && r.handsForgottenChoir <= 0) {
-    const rawRet = (d.armour * r.anvilRetaliate) / 100;
-    for (const m of aliveMonsters(c).filter((x) => cellRing(x.cell) <= 1 && !shielded(x))) {
-      const amount = secondaryHitDamage(d, Math.max(1, Math.round(monsterMitigation(m, rawRet, 'phys'))));
-      damageMonster(s, m, amount);
-      ctx.emit({ t: 'hit', target: 'monster', amount, dmgType: 'phys', monsterUid: m.uid });
-    }
-  }
+  if (r.thornsBlock) thornsAnswer(s, ctx, d, mon, raw, type);
+  blockWard(c, d);
   if (hasAscNode(s, 'anvil_temper')) anvilAnswer(s, ctx, d, mon);
-  if (hasAscNode(s, 'vanguard_stand_fast')) {
-    c.buffs = c.buffs.filter((b) => b.id !== 'stand_fast');
-    c.buffs.push({ id: 'stand_fast', source: 'skill', remainingMs: 3000, durationMs: 3000, stats: { armourPct: STAND_FAST_ARMOUR } });
-  }
+  if (hasAscNode(s, 'vanguard_stand_fast')) standFast(c);
   martyrFill(s, ctx, d, raw);
   riposte(s, ctx, d, mon, 'block', isCast && mon.isBoss && hasAscNode(s, 'vanguard_phalanx'));
 }
@@ -4117,9 +4472,11 @@ function tickGround(s: GameState, ctx: Ctx, d: Derived, dt: number): void {
       let dmg = groundProof(c) ? 0 : (g.dps * t) / 1000;
       if (type !== 'phys') dmg *= (1 - d.res[type] / 100) * (1 - d.raw.elemTakenReduction / 100);
       if (d.raw.worldheart > 0) dmg *= WORLDHEART_TAKEN;
+      dmg *= dotTaken(d);
       const toEs = Math.min(s.es, dmg);
       s.es -= toEs;
       s.life -= dmg - toEs;
+      if (d.raw.revenge) noteTaken(c, dmg);
       const source = g.sourceUid === undefined ? undefined : c.monsters.find((m) => m.uid === g.sourceUid);
       if (source) source.dealtToPlayer = (source.dealtToPlayer ?? 0) + dmg;
       c.groundAcc += dmg;
@@ -4129,7 +4486,7 @@ function tickGround(s: GameState, ctx: Ctx, d: Derived, dt: number): void {
     for (const m of aliveMonsters(c)) {
       if (m.cell !== g.cell || shielded(m)) continue;
       if (d.raw.wintersPyre && (type === 'fire' || type === 'light')) continue;
-      const dmg = monsterMitigation(m, (g.dps * t) / 1000, type, 0, true);
+      const dmg = monsterMitigation(m, (g.dps * t) / 1000, type, treePen(d, type), true);
       damageMonster(s, m, dmg, false, type === 'chaos' ? 1 : 0);
       m.dotAcc += dmg;
       if (!d.raw.wintersPyre && g.kind === 'chilled') m.chillMs = Math.max(m.chillMs, 500);
@@ -4225,7 +4582,12 @@ function proxyRoll(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers, mon: 
   c.ambush = c.empowered = c.asc.sureCrit = false;
   c.counterweightMore = 0;
   c.manaFrac = manaFraction(s, d);
+  const rampart = c.rampartStored;
+  if (rampart) c.rampartStored = 0;
+  c.proxying = true;
   const roll = rollHit(s, ctx, d, nums, mon, sure);
+  c.proxying = false;
+  if (rampart) c.rampartStored = rampart;
   c.ambush = held.ambush;
   c.empowered = held.empowered;
   c.counterweightMore = held.counterweightMore;
@@ -4259,7 +4621,7 @@ function minionStrike(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers, x:
     ctx.emit({ t: 'area', gemId: nums.def.id, cells: [...cells] });
   } else if (nums.mods.chains) targets = chainFrom(target, alive, nums.mods.chains);
   const before = targets.filter((m) => m.life > 0).length;
-  proxyStrike(s, ctx, d, nums, targets, (1 + (d.raw.minionPct + (nums.facets?.minionDamage ?? 0)) / 100) * (1 + d.raw.moreMinion / 100), false);
+  proxyStrike(s, ctx, d, nums, targets, (1 + (d.raw.minionPct + (nums.facets?.minionDamage ?? 0)) / 100) * (1 + d.raw.moreMinion / 100) * (1 + (d.raw.minionKinds * Math.max(0, new Set(army(c).map((y) => y.gemId)).size - 1)) / 100), false);
   const kills = before - targets.filter((m) => m.life > 0).length;
   if (!kills) return;
   if (nums.mods.specials.has('pressgang')) for (const y of army(c)) if (y.gemId === x.gemId) y.life = Math.min(y.maxLife, y.life + y.maxLife * PRESS_GANG_HEAL * kills);
@@ -4322,6 +4684,7 @@ function minionFalls(s: GameState, ctx: Ctx, d: Derived, x: Minion): void {
   const c = s.combat!;
   const nums = callerNumbers(s, d, x.gemId);
   if (!nums) return;
+  treeMinionDeath(c, d);
   // Grave Pact: it rises again in 3s, once per pack
   if (d.raw.minionRevive && !x.risen && c.monsters.length) {
     (c.rising ??= []).push({ minion: { ...x, uid: newUid(s), life: x.maxLife, risen: true, attackMs: 0, stepMs: 0 }, ms: 3000 });
@@ -4360,7 +4723,9 @@ function raiseStorm(s: GameState, ctx: Ctx, nums: SkillNumbers, aimed?: MonsterI
   const mine = storms.filter((x) => x.gemId === def.id);
   if (mine.length >= st.max) c.storms = storms.filter((x) => !mine.slice(0, mine.length - st.max + 1).includes(x));
   const cells = stormCells(nums, center);
-  c.storms!.push({ uid: newUid(s), gemId: def.id, center, cells, max: st.max, pulseMs: 0, remainingMs: st.durationMs, durationMs: st.durationMs });
+  c.storms!.push({ uid: newUid(s), gemId: def.id, center, cells, max: st.max, pulseMs: 0, remainingMs: st.durationMs, durationMs: st.durationMs, surged: c.asc.surging || undefined });
+  // Wake: the storm took the Surge with it
+  c.asc.surging = false;
   ctx.emit({ t: 'area', gemId: def.id, cells });
 }
 
@@ -4370,10 +4735,17 @@ function stormStrike(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers, st:
   const e = nums.def.effect;
   const inside = new Set(st.cells);
   const targets = aliveMonsters(c).filter((m) => inside.has(m.cell) && !m.martyr);
-  if (targets.length) proxyStrike(s, ctx, d, nums, targets, 1, true);
+  if (targets.length) {
+    recordManaSpent(s, d.maxMana * STORM_MANA);
+    proxyStrike(s, ctx, d, nums, targets, st.surged ? 1 + (SURGE_MORE / 100) * (1 + d.raw.wellspringCascade / 100) : 1, true);
+  }
   if (nums.mods.specials.has('eyewall') && c.shield > 0) c.shield = Math.min(c.shieldMax, c.shield + c.shieldMax * EYEWALL_SHARE * targets.length);
   if (nums.mods.specials.has('reaping')) st.remainingMs += REAPING_MS * targets.filter((m) => m.life <= 0).length;
-  if (e.storm!.pull) drawIn(c.monsters, army(c), st.cells, st.center);
+  if (e.storm!.pull) {
+    const rings = d.raw.ringMove ? ringSpots(c.monsters) : undefined;
+    drawIn(c.monsters, army(c), st.cells, st.center);
+    if (rings) ringMoved(s, ctx, d, rings);
+  }
   if (e.storm!.drift && !stormAround(nums)) {
     st.center = driftCell(st.center, c.monsters);
     st.cells = stormCells(nums, st.center);
@@ -4393,8 +4765,10 @@ function stormStep(s: GameState, ctx: Ctx, d: Derived, dt: number): void {
   const c = s.combat!;
   c.exerting = false;
   if (!c.storms?.length) return;
+  // Storm's Landlord: they stay for as long as the pack does
+  const held = d.raw.stormLinger > 0 && aliveMonsters(c).length > 0;
   for (const st of c.storms) {
-    st.remainingMs -= dt;
+    if (!held) st.remainingMs -= dt;
     st.pulseMs -= dt;
     const nums = callerNumbers(s, d, st.gemId);
     if (!nums || (nums.def.effect.storm!.whileShield && c.shield <= 0)) st.remainingMs = 0;
@@ -4476,12 +4850,13 @@ function tickPlayerAilments(s: GameState, ctx: Ctx, d: Derived, dt: number): voi
   for (const dot of c.playerDots ?? []) {
     const time = Math.min(dt, dot.remainingMs);
     // Unbroken: Armour weighs against a second of the damage over time, as it would a hit that size
-    const amount = (dot.dps * time / 1000) * (d.raw.armourVsDot ? 1 - armourReduction(d.armour, dot.dps) : 1);
+    const amount = (dot.dps * time / 1000) * dotTaken(d) * (d.raw.armourVsDot ? 1 - armourReduction(d.armour, dot.dps) : 1);
     // These ailments came from an already-mitigated hit, so resistances/Armour are not applied twice.
     const type: DamageType = dot.kind === 'poison' ? 'chaos' : dot.kind === 'bleed' ? 'phys' : 'fire';
     const es = type === 'chaos' ? 0 : Math.min(s.es, amount);
     s.es -= es;
     s.life -= amount - es;
+    if (d.raw.revenge) noteTaken(c, amount);
     if (dot.sources) {
       for (const m of c.monsters) {
         const share = dot.sources[m.uid];
@@ -4504,6 +4879,9 @@ function tickPlayerAilments(s: GameState, ctx: Ctx, d: Derived, dt: number): voi
 function tickDots(s: GameState, ctx: Ctx, d: Derived, dt: number): void {
   const c = s.combat!;
   const plague = ascendancyOf(s) === 'plaguewright';
+  // (a Plaguewright's ailments already fill it)
+  if (mechanicOf(s) === 'malice' && !plague && c.monsters.some((m) => m.life > 0 && m.dots.some((x) => x.kind === 'poison'))) gainMeter(s, d, (POISON_MALICE_PER_S * dt) / 1000);
+  const bloodlust = rampaging(s) && hasAscNode(s, 'ravager_bloodlust') ? BLOODLUST_BLEED : 1;
   for (const m of aliveMonsters(c)) {
     if (plague) gainMeter(s, d, (m.dots.length * PLAGUE_MALICE_PER_S * dt) / 1000);
     // Withering Touch: your poison builds a stack of Wither every second, up to 10, and holds it for 2s
@@ -4520,7 +4898,7 @@ function tickDots(s: GameState, ctx: Ctx, d: Derived, dt: number): void {
     for (const dot of m.dots) {
       const t = Math.min(dt, dot.remainingMs);
       const prohibited = d.raw.wintersPyre && (dot.kind === 'ignite' || dot.kind === 'burn') && !dot.coldSource;
-      const dmg = shielded(m) || prohibited ? 0 : (bleedDps(m, dot) * t * (dot.kind === 'poison' ? witherTaken(m) : 1)) / 1000;
+      const dmg = shielded(m) || prohibited ? 0 : (bleedDps(m, dot) * t * (dot.kind === 'poison' ? witherTaken(m) : dot.kind === 'bleed' ? bloodlust : 1)) / 1000;
       damageMonster(s, m, dmg, false, dot.kind === 'poison' ? 1 : 0);
       m.dotAcc += dmg;
       dot.dealt += dmg;
@@ -4552,6 +4930,7 @@ function monsterTurn(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, d
   rechargeMonsterEs(mon, dt);
   if ((mon.regenPct ?? 0) > 0 && mon.life > 0) mon.life = Math.min(mon.maxLife, mon.life + (mon.maxLife * mon.regenPct * dt) / 100000);
   mon.vulnMs = Math.max(0, mon.vulnMs - dt);
+  if (mon.crushMs) mon.crushMs = Math.max(0, mon.crushMs - dt);
   mon.chillMs = Math.max(0, mon.chillMs - dt);
   if (mon.shockMs) mon.shockMs = Math.max(0, mon.shockMs - dt);
   if (mon.build) {
@@ -4567,6 +4946,7 @@ function monsterTurn(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, d
   if (mon.curse) {
     mon.curse.remainingMs -= dt;
     if (mon.curse.remainingMs <= 0) {
+      if (mechanicOf(s) === 'malice') gainMeter(s, d, CURSE_MALICE);
       collectDebt(s, ctx, mon, mon);
       mon.curse = undefined;
     }
@@ -5045,6 +5425,8 @@ export function combatStep(s: GameState, ctx: Ctx, dt: number, d: Derived): bool
     c.fightElapsedMs = (c.fightElapsedMs ?? 0) + dt;
   }
   tickDpsMeter(c, dt);
+  tickTreeEvents(c, dt);
+  tickTreeHits(c, dt);
   returnArrows(s, ctx, dt);
   tickPlayerAilments(s, ctx, d, dt);
   tickDebt(s, ctx, dt, d);
@@ -5055,7 +5437,9 @@ export function combatStep(s: GameState, ctx: Ctx, dt: number, d: Derived): bool
   for (const b of c.buffs) if (!(linger && b.warcry)) b.remainingMs -= dt;
   const expired = c.buffs.filter((b) => b.remainingMs <= 0);
   c.buffs = c.buffs.filter((b) => b.remainingMs > 0);
-  if (!c.holdShield && expired.some((b) => b.source === 'skill' && SHIELD_SKILLS.includes(b.id))) {
+  if (!c.holdShield && !d.raw.livingRampart && expired.some((b) => b.source === 'skill' && SHIELD_SKILLS.includes(b.id))) {
+    // Glass Rampart: a shield that lasts strikes for what it has left
+    if (d.raw.glassRampart > 0 && c.shield > 0) strikeAll(s, ctx, d, ((c.shield * d.raw.glassRampart) / 100) * d.typeMult.phys, 'phys');
     c.shield = 0;
     c.glacial = false;
     c.barbedWard = undefined;
@@ -5065,6 +5449,7 @@ export function combatStep(s: GameState, ctx: Ctx, dt: number, d: Derived): bool
   const cooled = underPlayer(c, 'stormwater') ? dt * STORMWATER_COOLDOWN : dt;
   for (let i = 0; i < c.cooldowns.length; i++) c.cooldowns[i] = Math.max(0, c.cooldowns[i] - cooled);
   c.evadeMs = Math.max(0, c.evadeMs - dt);
+  if (c.extraMs) for (const k of Object.keys(c.extraMs) as (keyof typeof c.extraMs)[]) c.extraMs[k] = Math.max(0, (c.extraMs[k] ?? 0) - dt);
   if (c.groundProofMs) c.groundProofMs = Math.max(0, c.groundProofMs - dt);
   if (c.frozenMs) c.frozenMs = Math.max(0, c.frozenMs - dt);
   if (c.playerStunMs) c.playerStunMs = Math.max(0, c.playerStunMs - dt);
@@ -5195,7 +5580,7 @@ export function combatStep(s: GameState, ctx: Ctx, dt: number, d: Derived): bool
     if (m.doom && m.doom > 0) {
       // Doom holds for a grace period after the last Doom hit, then fades by 1 each second
       m.doomDecayMs = (m.doomDecayMs ?? 0) + dt;
-      if (m.doomDecayMs >= DOOM_GRACE_MS * (doomSlow ? 1.5 : 1)) { m.doom = Math.max(0, m.doom - 1); m.doomDecayMs -= doomSlow ? 2000 : 1000; }
+      if (m.doomDecayMs >= DOOM_GRACE_MS * (doomSlow ? 1.5 : 1)) { if (m.doomDealt) m.doomDealt *= Math.max(0, m.doom - 1) / m.doom; m.doom = Math.max(0, m.doom - 1); m.doomDecayMs -= doomSlow ? 2000 : 1000; }
     }
     // Hunter's Brand: marks don't run out
     if (m.mark && !d.raw.markPersist) { m.mark.remainingMs -= dt; if (m.mark.remainingMs <= 0) m.mark = undefined; }
@@ -5258,12 +5643,16 @@ function classMechanicsStep(s: GameState, ctx: Ctx, d: Derived, dt: number): boo
   if (mech === 'momentum' && r.perpetualMotion) c.mech = Math.max(0, c.mech - dt / 1000);
   // Exertion decays out of combat at 1 per second
   if (!fighting && c.exertion) c.exertion = Math.max(0, c.exertion - dt / (barHas(s, d, 'hasty_exertion') ? 2000 : 1000));
+  if (r.exertionFloor && (c.exertion ?? 0) < exertionFloor(d)) c.exertion = exertionFloor(d);
 
   if (r.overclock && fighting && c.overheatMs <= 0) {
     c.heatMs += dt;
     if (c.heatMs >= OVERCLOCK_HEAT_MS) {
       c.heatMs = 0;
       c.overheatMs = OVERHEAT_MS;
+      // Cold Engine: the heat leaves as damage
+      if (r.coldEngine > 0) strikeAll(s, ctx, d, ((c.engineDealt ?? 0) * r.coldEngine) / 100, 'cold');
+      c.engineDealt = 0;
       ctx.emit({ t: 'info', text: 'Overheated! You lock up for 2s.', tone: 'warn' });
     }
   }

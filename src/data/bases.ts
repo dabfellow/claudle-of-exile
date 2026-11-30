@@ -193,6 +193,12 @@ const J = (id: string, name: string, slot: 'belt' | 'amulet' | 'ring', reqLevel:
   id, name, slot, reqLevel, tags: slot === 'belt' ? ['belt'] : [slot, 'jewellery'], implicits,
 });
 
+/** An offhand that isn't there to stop a blow: about half a shield's defence, and two built-in mods of its own. */
+const O = (id: string, name: string, reqLevel: number, type: ArmourType, value: number, implicits: [StatKey, number][]): BaseDef => ({
+  ...A(id, name, 'offhand', reqLevel, type, value),
+  implicits: implicits.map(([stat, v]) => ({ stat, value: v, text: describeStat(stat, v) })),
+});
+
 /** A masterwork base: never drops or sells, and keeps the base's own built-in mods ahead of its signature ones. */
 const MW = (b: BaseDef, signature: Implicit[]): BaseDef => ({ ...b, implicits: [...(b.implicits ?? []), ...signature], masterwork: true });
 const sig = (stat: StatKey, value: number): Implicit => ({ stat, value, text: describeStat(stat, value) });
@@ -364,6 +370,20 @@ export const BASES: BaseDef[] = [
   A('eclipse_ward', 'Eclipse Ward', 'offhand', 64, 'dex_int', 240),
   A('abyssal_shield', 'Abyssal Shield', 'offhand', 72, 'dex_int', 280),
   A('oblivion_ward', 'Oblivion Ward', 'offhand', 80, 'dex_int', 320),
+
+  // war horns, grave idols and reliquaries (docs/BUILD_SUPPORT_PLAN.md)
+  O('cracked_horn', 'Cracked War Horn', 24, 'str', 60, [['warcryEffect', 8], ['exertionRate', 8]]),
+  O('raiders_horn', "Raider's War Horn", 44, 'str', 120, [['warcryEffect', 12], ['exertionRate', 12]]),
+  O('kings_horn', "King's War Horn", 62, 'str', 190, [['warcryEffect', 16], ['exertionRate', 16]]),
+  O('godcaller_horn', 'Godcaller Horn', 78, 'str', 250, [['warcryEffect', 20], ['exertionRate', 20]]),
+  O('bone_idol', 'Bone Grave Idol', 24, 'dex_int', 36, [['minionPct', 12], ['curseEffect', 6]]),
+  O('barrow_idol', 'Barrow Grave Idol', 44, 'dex_int', 75, [['minionPct', 20], ['curseEffect', 9]]),
+  O('wraith_idol', 'Wraith Grave Idol', 62, 'dex_int', 110, [['minionPct', 28], ['curseEffect', 12], ['doomRate', 10]]),
+  O('oblivion_idol', 'Oblivion Grave Idol', 78, 'dex_int', 150, [['minionPct', 36], ['curseEffect', 15], ['doomRate', 15]]),
+  O('chapel_reliquary', 'Chapel Reliquary', 24, 'str_int', 36, [['totemPct', 12], ['novaPct', 12]]),
+  O('martyrs_reliquary', "Martyr's Reliquary", 44, 'str_int', 75, [['totemPct', 20], ['novaPct', 20]]),
+  O('saints_reliquary', "Saint's Reliquary", 62, 'str_int', 110, [['totemPct', 28], ['novaPct', 28], ['markPct', 15]]),
+  O('empyrean_reliquary', 'Empyrean Reliquary', 78, 'str_int', 150, [['totemPct', 36], ['novaPct', 36], ['markPct', 22]]),
 
   A('iron_hat', 'Iron Hat', 'helmet', 1, 'str', 10),
   A('leather_cap', 'Leather Cap', 'helmet', 1, 'dex', 10),
@@ -722,6 +742,8 @@ export interface UniqueDef {
   noTrade?: boolean;
   /** Exclusive completed profession route; excluded from every ordinary drop roll. */
   projectSource?: string;
+  /** drops from this level, not from its base's */
+  dropLevel?: number;
   weight?: number;
 }
 
@@ -1802,6 +1824,128 @@ export const UNIQUES: UniqueDef[] = [
       { affixId: 'u_asc_plaguewright', ranges: [[30, 45]] },
     ],
     weight: 100,
+  },
+
+  // ---------- build uniques: one for each way of fighting that had none (docs/BUILD_SUPPORT_PLAN.md) ----------
+  {
+    id: 'long_shout', name: 'The Long Shout', baseId: 'colossus_helm', flavour: 'One man, one mountain, and nowhere for the echo to go.',
+    mods: [{ affixId: 'flat_life', ranges: [[80, 110]] }, { affixId: 'inc_armour', ranges: [[60, 85]] }, { affixId: 'u_warcry_effect', ranges: [[20, 30]] }, { affixId: 'u_warcry_boss', values: [1] }],
+    weight: 60,
+  },
+  {
+    id: 'coiled_fist', name: 'Coiled Fist', baseId: 'warbringer_gauntlets', flavour: 'It has been waiting to be opened.',
+    mods: [{ affixId: 'attack_speed', ranges: [[10, 16]] }, { affixId: 'flat_life', ranges: [[60, 85]] }, { affixId: 'u_exerted_pct', ranges: [[40, 60]] }, { affixId: 'u_exertion_floor', values: [2] }, { affixId: 'u_exerted_bleeds', values: [1] }],
+    weight: 60,
+  },
+  {
+    id: 'sure_thing', name: 'Sure Thing', baseId: 'gryphon_longbow', flavour: 'Nobody bets against it twice.',
+    mods: [{ affixId: 'inc_phys', ranges: [[140, 185]] }, { affixId: 'attack_speed', ranges: [[12, 18]] }, { affixId: 'crit_multi', ranges: [[30, 45]] }, { affixId: 'u_quickdraw_first', values: [1] }],
+    weight: 60,
+  },
+  {
+    id: 'sevenfold_brand', dropLevel: 66, name: 'Sevenfold Brand', baseId: 'diamond_ring', flavour: 'The scar moves when you are not looking.',
+    mods: [{ affixId: 'flat_life', ranges: [[40, 60]] }, { affixId: 'all_res', ranges: [[10, 16]] }, { affixId: 'u_mark_pct', ranges: [[40, 60]] }, { affixId: 'u_mark_change', values: [1] }],
+    weight: 60,
+  },
+  {
+    id: 'patient_bell', dropLevel: 66, name: 'The Patient Bell', baseId: 'onyx_amulet', flavour: 'It rings once for each of you.',
+    mods: [{ affixId: 'spell_damage', ranges: [[25, 40]] }, { affixId: 'u_doom_pct', ranges: [[30, 50]] }, { affixId: 'u_doom_rate', ranges: [[10, 18]] }, { affixId: 'u_doom_ring', ranges: [[60, 80]] }],
+    weight: 60,
+  },
+  {
+    id: 'open_vein', name: 'Open Vein', baseId: 'oracle_wand', flavour: 'It drinks first.',
+    mods: [{ affixId: 'spell_damage', ranges: [[70, 95]] }, { affixId: 'cast_speed', ranges: [[14, 20]] }, { affixId: 'flat_life', ranges: [[40, 60]] }, { affixId: 'u_life_cost_spell', ranges: [[60, 90]] }],
+    weight: 60,
+  },
+  {
+    id: 'glass_rampart', name: 'Glass Rampart', baseId: 'sunforged_bulwark', flavour: 'It was never meant to be hit.',
+    mods: [{ affixId: 'flat_life', ranges: [[70, 100]] }, { affixId: 'block_chance', ranges: [[8, 12]] }, { affixId: 'u_shield_effect', ranges: [[25, 40]] }, { affixId: 'u_glass_rampart', ranges: [[150, 220]] }],
+    weight: 60,
+  },
+  {
+    id: 'crown_of_the_muster', name: 'Crown of the Muster', baseId: 'eclipse_hood', flavour: 'Every banner answers to it, and no banner answers alone.',
+    mods: [{ affixId: 'flat_es', ranges: [[55, 80]] }, { affixId: 'minion_life', ranges: [[40, 60]] }, { affixId: 'u_minion_pct', ranges: [[30, 45]] }, { affixId: 'u_minion_kinds', ranges: [[15, 22]] }],
+    weight: 60,
+  },
+  {
+    id: 'mutual_regard', dropLevel: 66, name: 'Mutual Regard', baseId: 'onyx_amulet', flavour: 'You know them now. They know you.',
+    mods: [{ affixId: 'flat_es', ranges: [[40, 60]] }, { affixId: 'all_res', ranges: [[12, 18]] }, { affixId: 'cast_speed', ranges: [[8, 12]] }, { affixId: 'u_mutual_curse', ranges: [[60, 80]] }],
+    weight: 60,
+  },
+  {
+    id: 'shared_grief', dropLevel: 66, name: 'Shared Grief', baseId: 'iron_ring', flavour: 'Take some of it. There is plenty.',
+    mods: [{ affixId: 'flat_life', ranges: [[50, 75]] }, { affixId: 'life_regen_pct', ranges: [[1, 1]] }, { affixId: 'u_thorns_pct', ranges: [[40, 60]] }, { affixId: 'u_shared_grief', ranges: [[60, 90]] }],
+    weight: 60,
+  },
+  {
+    id: 'candle_between_breaths', name: 'Candle Between Breaths', baseId: 'abyssal_raiment', flavour: 'It gutters. It does not go out.',
+    mods: [{ affixId: 'inc_evasion_es', ranges: [[90, 120]] }, { affixId: 'all_res', ranges: [[14, 20]] }, { affixId: 'es_recharge', ranges: [[20, 30]] }, { affixId: 'u_candle_kills', ranges: [[6, 9]] }],
+    weight: 60,
+  },
+  {
+    id: 'cold_engine', dropLevel: 66, name: 'Cold Engine', baseId: 'heavy_belt', flavour: 'Vent it somewhere you dislike.',
+    mods: [{ affixId: 'flat_life', ranges: [[60, 85]] }, { affixId: 'cold_res', ranges: [[25, 35]] }, { affixId: 'cooldown_recovery', ranges: [[8, 12]] }, { affixId: 'u_cold_engine', ranges: [[20, 30]] }],
+    weight: 60,
+  },
+  {
+    id: 'last_morsel', dropLevel: 66, name: 'Last Morsel', baseId: 'leather_belt', flavour: 'Too big to swallow. Keep chewing.',
+    mods: [{ affixId: 'flat_life', ranges: [[70, 100]] }, { affixId: 'strength', ranges: [[25, 35]] }, { affixId: 'u_life_leech', ranges: [[1, 2]] }, { affixId: 'u_hunger_boss', values: [1] }],
+    weight: 60,
+  },
+  {
+    id: 'opened_door', name: 'Opened Door', baseId: 'eclipse_gloves', flavour: 'After you.',
+    mods: [{ affixId: 'attack_speed', ranges: [[12, 18]] }, { affixId: 'cast_speed', ranges: [[12, 18]] }, { affixId: 'flat_life', ranges: [[50, 70]] }, { affixId: 'u_opened_door', values: [1] }],
+    weight: 60,
+  },
+  {
+    id: 'loaded_dice', dropLevel: 66, name: 'Loaded Dice', baseId: 'diamond_ring', flavour: 'Three elements, and a thumb on the scale.',
+    mods: [{ affixId: 'inc_elem', ranges: [[25, 35]] }, { affixId: 'all_res', ranges: [[10, 16]] }, { affixId: 'crit_multi', ranges: [[15, 22]] }, { affixId: 'u_loaded_dice', ranges: [[50, 70]] }],
+    weight: 60,
+  },
+  {
+    id: 'mountainblood', name: 'Mountainblood', baseId: 'titan_gauntlets', flavour: 'It runs slow, and it does not stop.',
+    mods: [{ affixId: 'flat_life', ranges: [[60, 85]] }, { affixId: 'strength', ranges: [[35, 50]] }, { affixId: 'u_str_damage', ranges: [[1, 2]] }],
+    weight: 60,
+  },
+  {
+    id: 'hawkweight', name: 'Hawkweight', baseId: 'stagheart_bow', flavour: 'Lighter than the arrow.',
+    mods: [{ affixId: 'inc_phys', ranges: [[140, 185]] }, { affixId: 'dexterity', ranges: [[35, 50]] }, { affixId: 'crit_chance', ranges: [[25, 35]] }, { affixId: 'u_dex_crit', ranges: [[2, 3]] }],
+    weight: 60,
+  },
+  {
+    id: 'thinking_stone', name: 'Thinking Stone', baseId: 'astral_wand', flavour: 'It had already decided.',
+    mods: [{ affixId: 'spell_damage', ranges: [[70, 95]] }, { affixId: 'intelligence', ranges: [[35, 50]] }, { affixId: 'cast_speed', ranges: [[10, 15]] }, { affixId: 'u_int_spell', ranges: [[1, 2]] }],
+    weight: 60,
+  },
+  {
+    id: 'threefold_cord', name: 'Threefold Cord', baseId: 'simplex_amulet', flavour: 'It is not quickly broken.',
+    mods: [{ affixId: 'all_attributes', ranges: [[25, 35]] }, { affixId: 'flat_life', ranges: [[40, 60]] }, { affixId: 'u_lowest_attr', ranges: [[4, 6]] }],
+    weight: 60,
+  },
+  {
+    id: 'storms_landlord', name: 'Storm’s Landlord', baseId: 'astral_staff', flavour: 'The weather pays rent here.',
+    mods: [{ affixId: 'spell_damage', ranges: [[90, 125]] }, { affixId: 'cast_speed', ranges: [[14, 20]] }, { affixId: 'u_storm_pct', ranges: [[40, 60]] }, { affixId: 'u_storm_linger', values: [1] }],
+    weight: 60,
+  },
+  {
+    id: 'writ_of_succession', name: 'Writ of Succession', baseId: 'celestial_wand', flavour: 'Signed by each of the heirs, in a different ink.',
+    mods: [{ affixId: 'spell_damage', ranges: [[80, 105]] }, { affixId: 'cooldown_recovery', ranges: [[10, 15]] }, { affixId: 'flat_mana', ranges: [[60, 90]] }, { affixId: 'u_decree_elements', ranges: [[8, 12]] }],
+    weight: 60,
+  },
+  {
+    id: 'reckoner', name: 'Reckoner', baseId: 'slayer_sabre', flavour: 'It has never had to be swung a second time.',
+    mods: [{ affixId: 'inc_phys', ranges: [[140, 185]] }, { affixId: 'attack_speed', ranges: [[14, 20]] }, { affixId: 'accuracy', ranges: [[250, 350]] }, { affixId: 'u_accuracy_crit', ranges: [[2, 3]] }],
+    weight: 60,
+  },
+  {
+    id: 'skybound_jess', name: 'Skybound Jess', baseId: 'gryphon_hood', flavour: 'Two perches. One has always been empty.',
+    mods: [{ affixId: 'flat_evasion', ranges: [[110, 150]] }, { affixId: 'flat_life', ranges: [[60, 85]] }, { affixId: 'u_momentum_effect', ranges: [[15, 25]] }, { affixId: 'u_second_hawk', values: [1] }],
+    weight: 60,
+  },
+  {
+    id: 'deep_pocket', dropLevel: 66, name: 'Deep Pocket', baseId: 'iron_ring', flavour: 'There is always a little more room.',
+    mods: [{ affixId: 'item_rarity', ranges: [[30, 45]] }, { affixId: 'flat_life', ranges: [[40, 60]] }, { affixId: 'all_res', ranges: [[8, 14]] }, { affixId: 'u_rarity_damage', ranges: [[2, 3]] }],
+    weight: 60,
   },
 
   // ---------- 2 Uniques per Life Skill (20 new + Miners Lament & Herbalists Sash = 22) ----------

@@ -1,3 +1,4 @@
+import { TREE_STAT_KEYS } from '../data/tree/stats';
 import type { StationId } from '../data/hideout';
 import type { Derived } from './stats';
 import type { SkillNumbers, CombinedMods } from './gems';
@@ -73,6 +74,9 @@ export type Tag =
 export const STAT_KEYS = [
   'woundmaker', 'wintersPyre', 'homecoming', 'borrowedTomorrow', 'theBuriedGrudge', 'debtOfStone', 'witchglassActive', 'stillHeartActive',
   'handsForgottenChoir', 'hollowCircuit', 'secondHeresy', 'worldheart', 'sumOfAllMore',
+  // build uniques (engine/uniqueRules.ts)
+  'exertedBleeds', 'quickdrawFirst', 'markChange', 'doomRing', 'lifeCostSpell', 'glassRampart', 'minionKinds', 'mutualCurse', 'sharedGrief',
+  'candleKills', 'coldEngine', 'hungerBoss', 'openedDoor', 'loadedDice', 'stormLinger', 'decreeElements', 'secondHawk',
   'life', 'lifePct', 'lifeMore', 'lifeRegen', 'lifeRegenPct', 'lifeLeech', 'manaLeech', 'physMin', 'physMax', 'physPct',
   'fireMin', 'fireMax', 'coldMin', 'coldMax', 'lightMin', 'lightMax', 'chaosMin', 'chaosMax', 'chaosPct', 'chillChance', 'shockChance', 'elemPct', 'attackSpeedPct', 'moveSpeedPct',
   'attackSpeedMore', 'critChancePct', 'critMulti', 'armour', 'armourPct', 'armourMore', 'evasion',
@@ -125,7 +129,7 @@ export const STAT_KEYS = [
   'gatewaySolar', 'gatewayLunar', 'gatewayAstral', 'gatewayVoid', 'gatewayPrimal', 'gatewayDivine',
   // minions (docs/GAME.md)
   'minionPct', 'minionLifePct', 'minionSpeedPct',
-  // passive tree archetypes (docs/PASSIVE_NOTABLES.md): conditional damage
+  // passive tree archetypes (docs/PASSIVE_TREE.md): conditional damage
   'bossDamagePct', 'cursedDamagePct', 'markedDamagePct', 'chilledDamagePct', 'shockedDamagePct', 'areaPct',
   'elemAttackPct', 'chaosDotPct', 'twoHandPct', 'oneHandPct', 'shieldDamagePct', 'dualWieldSpeed',
   'warcryActivePct', 'totemActivePct', 'exertedPct', 'physAsFire', 'damageAsChaos', 'forgeThorns', 'woodAccuracyPct', 'woodProjectileSpeed',
@@ -168,6 +172,8 @@ export const STAT_KEYS = [
   'cookingSpeed', 'secondHelping', 'slowSimmer', 'headChef',
   'gatheringSpeed', 'productionSpeed',
   'cartographySpeed', 'secondCopy', 'mapFind', 'masterCartographer',
+  // the passive tree's own stats (data/tree/stats.ts)
+  ...TREE_STAT_KEYS,
 ] as const;
 
 export type StatKey = (typeof STAT_KEYS)[number];
@@ -406,15 +412,23 @@ export interface MonsterInstance {
   doom?: number;
   /** ms accumulated since last hit, for doom decay (1 per second without a hit) */
   doomDecayMs?: number;
+  /** doomHits: what the hits that built its Doom have dealt */
+  doomDealt?: number;
+  /** killed by a coldShatter or poisonBlast burst, so it doesn't burst itself */
+  burstKill?: boolean;
   /** Mark applied by a Mark skill: stacks on every hit, bursts when full */
   mark?: {
     kind: string;
     stacks: number;
     maxStacks: number;
     remainingMs: number;
-    burst: { damage: [number, number]; type: DamageType; radius?: number; extraEffect?: string };
+    burst: { damage: [number, number]; type: DamageType; radius?: number; extraEffect?: string; weaponPct?: number };
+    /** how much its gem's level raises the burst */
+    power?: number;
     /** the special effects of the supports on the gem that laid it, read when it bursts */
     specials?: string[];
+    /** what your hits have dealt while it's on */
+    dealt?: number;
   };
   /** Corrosion, Corruptor, Nihil: chaos resistance taken away, for this long */
   chaosShred?: number;
@@ -422,6 +436,10 @@ export interface MonsterInstance {
   /** Withering Touch: each stack is 5% increased chaos damage taken (up to 10), while the timer runs */
   wither?: number;
   witherMs?: number;
+  /** Sure Thing: a Quickdraw has already hit it */
+  quickdrawn?: boolean;
+  /** crushed by an Anvil's armour: takes more physical damage */
+  crushMs?: number;
   witherAcc?: number;
   /** Primal Force: deals 20% less damage while this runs */
   weakenMs?: number;
@@ -488,6 +506,8 @@ export interface Curse {
   warrant?: number;
   owed?: number;
   collective?: boolean;
+  /** Twin Hexes: how many curses this one carries (1 when left out) */
+  count?: number;
   /** Twin Hexes: this curse before the other one's effect was added to it */
   own?: Curse;
 }
@@ -545,6 +565,8 @@ export interface Storm {
   pulseMs: number;
   remainingMs: number;
   durationMs: number;
+  /** Wake: raised with a Surge */
+  surged?: boolean;
 }
 
 export interface Buff {
@@ -568,6 +590,10 @@ export interface Buff {
   warcry?: boolean;
   /** Void Voice: hits have this % chance to poison while it lasts */
   poisonChance?: number;
+  /** Death Rattle: the next corpse bursts for this % of its Life */
+  rattle?: number;
+  /** Dark Howl: % chance for a spell's hit to turn to chaos */
+  spellChaos?: number;
   /** Carnage: kills explode onto the nearest enemy while it lasts */
   carnage?: boolean;
   /** Tailwind: hazards under you burn out as if you were running */
@@ -759,6 +785,39 @@ export interface CombatRuntime {
   exerting?: boolean;
   /** Hair Trigger: time before a crit can refill Exertion again */
   hairTriggerMs?: number;
+  // the passive tree's hit rules (engine/treeRules/hits.ts)
+  /** time left on the bonus after a kill */
+  killMs?: number;
+  /** Revenge: damage taken lately, until your next hit */
+  revenge?: { amount: number; ms: number }[];
+  /** the first hit after a guard will repeat */
+  guardEcho?: boolean;
+  /** the last skill used, and how many different ones came before it in a row */
+  rotation?: { last: string; stacks: number };
+  /** a minion's or storm's hit is being rolled */
+  proxying?: boolean;
+  // the passive tree's event rules (engine/treeRules/events.ts)
+  /** Cold Engine: damage dealt since the last overheat. Shared Grief: damage taken and waiting to be reflected */
+  engineDealt?: number;
+  grief?: number;
+  griefMs?: number;
+  /** supports that act on a wait of their own: Answering Choir, Draught, Afterimage */
+  extraMs?: { choir?: number; draught?: number; afterimage?: number };
+  /** Afterimage: the next plain hit misses */
+  evadeNext?: boolean;
+  /** Martyrdom Brand: what its shield has absorbed and not paid back */
+  brandAbsorbed?: number;
+  /** Living Rampart: what the shield up now has soaked, and what ended shields add to your next hit */
+  rampartSoaked?: number;
+  rampartStored?: number;
+  /** blades stored by evading, thrown by your next attack */
+  blades?: number;
+  /** time before a killing hit can be survived again */
+  deathWardMs?: number;
+  /** a minion died recently */
+  minionDeathMs?: number;
+  /** spells paid for, toward the next free one */
+  paidSpells?: number;
   /** Rally the Fallen: recent kills (one fades every two seconds), and the time toward the next fading */
   corpses?: number;
   corpseFadeMs?: number;
@@ -783,6 +842,8 @@ export interface AscendancyRuntime {
   hawking: boolean;
   /** Last Arrow: the next hit can't miss and is a crit */
   sureCrit: boolean;
+  /** Crowd's Roar: ms until a crit counts again */
+  crowdMs?: number;
   /** Matador: Ripostes in a row */
   streak: number;
   /** Wellspring: a Surge is paid for and waiting for its spell to land */

@@ -163,6 +163,8 @@ describe('flask infusions in a fight', () => {
 });
 
 describe('Twin Hexes', () => {
+  // the node also gives 8% increased effect of Curses
+  const NODE = 1.08;
   it('alternating two curses never stacks either one', () => {
     const { s, ctx, dummy } = fight('shadow', ['vulnerability', 'enfeeble'], 'extraCurse');
     const casts: string[] = [];
@@ -171,16 +173,16 @@ describe('Twin Hexes', () => {
       const now = dummy.curse?.gemId ?? '';
       if (now && now !== last) {
         casts.push(now);
-        expect(dummy.curse!.physTaken).toBeLessThanOrEqual(30);
-        expect(dummy.curse!.dealLess).toBeLessThanOrEqual(25);
+        expect(dummy.curse!.physTaken).toBeLessThanOrEqual(30 * NODE + 1e-9);
+        expect(dummy.curse!.dealLess).toBeLessThanOrEqual(25 * NODE + 1e-9);
       }
       last = now;
       return casts.length >= 6;
       // long enough curses that the first is still up when its cooldown ends
     }, [gear({ curseDuration: 200 })]);
     expect(casts.length).toBeGreaterThanOrEqual(6);
-    expect(dummy.curse!.physTaken).toBeCloseTo(30, 5);
-    expect(dummy.curse!.dealLess).toBeCloseTo(25, 5);
+    expect(dummy.curse!.physTaken).toBeCloseTo(30 * NODE, 5);
+    expect(dummy.curse!.dealLess).toBeCloseTo(25 * NODE, 5);
   });
 
   it('a third curse keeps only the one before it', () => {
@@ -193,8 +195,8 @@ describe('Twin Hexes', () => {
       expect(dummy.curse?.gemId, `cast ${i}`).toBe(g);
     }
     expect(dummy.curse!.physTaken).toBe(0);
-    expect(dummy.curse!.dealLess).toBeCloseTo(25, 5);
-    expect(dummy.curse!.slow).toBeCloseTo(25, 5);
+    expect(dummy.curse!.dealLess).toBeCloseTo(25 * NODE, 5);
+    expect(dummy.curse!.slow).toBeCloseTo(25 * NODE, 5);
   });
 });
 

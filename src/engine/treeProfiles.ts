@@ -54,7 +54,7 @@ export function migrateSettingsProfiles(s: GameState): void {
     delete s.settings.activePassiveProfileId;
   }
   // the 5x tree reset empties every saved allocation anyway
-  if (!legacy || (s as any).characterTreeOverhaul !== 2) return;
+  if (!legacy || (s as any).characterTreeOverhaul !== 3) return;
   s.passiveProfiles ??= [];
   const activeId = normalizeProfileId(legacyActive ?? s.activePassiveProfile ?? 'profile_1');
   for (const old of legacy) {
@@ -77,7 +77,7 @@ export function migrateSettingsProfiles(s: GameState): void {
 /** Ensure tree profile arrays and active IDs exist on GameState. */
 export function settleTreeProfiles(s: GameState): void {
   // If character tree has not been reset for the 5x overhaul, wipe all allocations on character and all loadouts
-  if ((s as any).characterTreeOverhaul !== 2) {
+  if ((s as any).characterTreeOverhaul !== 3) {
     s.passives = [];
     s.masteries = {};
     s.passivePointLevel = null;
@@ -88,7 +88,7 @@ export function settleTreeProfiles(s: GameState): void {
         p.masteries = {};
       }
     }
-    (s as any).characterTreeOverhaul = 2;
+    (s as any).characterTreeOverhaul = 3;
   }
 
   if (!s.passiveProfiles || s.passiveProfiles.length === 0) {

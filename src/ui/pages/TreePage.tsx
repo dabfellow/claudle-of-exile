@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ASCENDANCY_NODE_BY_ID,
@@ -47,14 +47,21 @@ import {
   routeCost,
   settlePassivePoints,
   startNode,
+  forbiddenTaken,
 } from '../../engine/passives';
+import { forbiddenAllowance } from '../../engine/pinnacles';
 import { allocateSkillNode, refundSkillNode, refundSkillNodeReason, skillNodeReason, skillPointsLeft, skillTreePoints } from '../../engine/skillTree';
 import { deriveStats, passiveStats, type Derived } from '../../engine/stats';
 import type { GameState, NovaRelease, SkillId, TreeProfile, TargetOrder, TargetPriority } from '../../engine/types';
 import { game, useGame } from '../../game';
 import { PageHeader, Tabs } from '../components/common';
+import { PocketShape } from '../components/tree/PocketShape';
+import { RoadShape, isRoad } from '../components/tree/RoadShape';
+import { searchStops, searchTree } from '../components/tree/search';
+import { TreeSearch } from '../components/tree/TreeSearch';
 import { boundedTreeView, type TreeBounds, type TreeView as View } from '../treeView';
 import { ORDERS, PRIORITIES } from './CombatPage';
+import './tree.css';
 
 const REGION_COLOR: Record<TreeRegion, string> = {
   str: '#d0574a',
@@ -110,9 +117,14 @@ function TreeCanvas<N extends CanvasNode>({
   version,
   focus,
   maxZoom = 2.6,
+  minZoom = 0.4,
   isOn,
   canTake,
   matches,
+  areaNames,
+  overlay,
+  goTo,
+  linkClass,
   renderNode,
   tip,
   onClick,
@@ -133,9 +145,19 @@ function TreeCanvas<N extends CanvasNode>({
   /** where the view opens and what "Home" returns to */
   focus?: View;
   maxZoom?: number;
+  minZoom?: number;
   isOn: (id: string) => boolean;
   canTake: (id: string) => boolean;
+  /** highlighted nodes; the rest dim. Keep the same set between renders, as a new one rebuilds the node layer */
   matches: Set<string> | null;
+  /** small names drawn in tree units, shown from mid zoom up */
+  areaNames?: CanvasLabel[];
+  /** drawn over the tree, outside the panning picture */
+  overlay?: (fullscreen: boolean) => ReactNode;
+  /** move the view to a node and ring it; a new `n` moves it again */
+  goTo?: { id: string; n: number } | null;
+  /** extra class for a link that isn't taken, for telling kinds of link apart */
+  linkClass?: (a: N, b: N) => string;
   renderNode: (n: N, on: boolean, can: boolean) => ReactNode;
   tip: (n: N) => ReactNode;
   onClick: (n: N) => void;
@@ -178,9 +200,31 @@ function TreeCanvas<N extends CanvasNode>({
   const rafId = useRef<number | null>(null);
   const wheelCommitTimer = useRef<number | null>(null);
 
+  const touched = useRef(false);
+  /** Nodes are small on a phone, so a tap that lands beside one counts as a tap on the nearest. */
+  const tapNearest = (e: ReactMouseEvent) => {
+    if (drag.current?.moved || (e.target as HTMLElement).closest('.tree-controls, .tree-selection-panel, .tree-overlay')) return;
+    const r = wrap.current?.getBoundingClientRect();
+    if (!r) return;
+    const u = size / Math.min(r.width, r.height);
+    const v = viewRef.current;
+    const x = ((e.clientX - r.left - r.width / 2) * u) / v.k - v.x;
+    const y = ((e.clientY - r.top - r.height / 2) * u) / v.k - v.y;
+    let best: N | null = null;
+    let bestDist = ((touched.current ? 24 : 6) * u) / v.k;
+    for (const n of nodes) {
+      const d = Math.hypot(n.x - x, n.y - y);
+      if (d < bestDist) {
+        best = n;
+        bestDist = d;
+      }
+    }
+    if (best) clickRef.current(best);
+  };
+
   const clickRef = useRef(onClick);
   clickRef.current = onClick;
-  const clamp = (k: number) => Math.min(maxZoom, Math.max(0.4, k));
+  const clamp = (k: number) => Math.min(maxZoom, Math.max(minZoom, k));
 
   // Keyboard: the canvas takes focus, arrow keys move a cursor from node to node, Enter acts like a click
   const [kbId, setKbId] = useState<string | null>(null);
@@ -395,6 +439,8 @@ function TreeCanvas<N extends CanvasNode>({
     };
 
     const onWheel = (e: WheelEvent) => {
+      // panels over the tree scroll themselves
+      if ((e.target as HTMLElement).closest('.tree-overlay, .tree-selection-panel')) return;
       e.preventDefault();
       // a trackpad pinch arrives as many small wheel events with ctrlKey set, a mouse notch as one big one,
       // so the zoom follows the size of each step instead of a fixed jump per event
@@ -430,13 +476,13 @@ function TreeCanvas<N extends CanvasNode>({
       if (wheelRaf !== null) cancelAnimationFrame(wheelRaf);
       if (wheelCommitTimer.current) clearTimeout(wheelCommitTimer.current);
     };
-  }, [size, maxZoom]);
+  }, [size, maxZoom, minZoom]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const layer = useMemo(() => {
     const links: [N, N][] = [];
     for (const n of nodes) for (const l of n.links) if (n.id < l && byId[l]) links.push([n, byId[l]]);
 
-    let inactivePath = '';
+    const quiet = new Map<string, string>();
     const activeLines: ReactNode[] = [];
 
     for (const [a, b] of links) {
@@ -450,28 +496,27 @@ function TreeCanvas<N extends CanvasNode>({
       if (on || planned || can) {
         activeLines.push(<path key={`${a.id}-${b.id}`} className={`tree-link ${on ? 'on' : planned ? 'pending' : 'can'}`} d={d} />);
       } else {
-        inactivePath += d;
+        const cls = linkClass?.(a, b) ?? '';
+        quiet.set(cls, (quiet.get(cls) ?? '') + d);
       }
     }
 
     return (
       <>
-        {inactivePath && <path className="tree-link" d={inactivePath} />}
+        {[...quiet].map(([cls, d]) => (
+          <path key={cls} className={`tree-link ${cls}`} d={d} />
+        ))}
         {activeLines}
         {nodes.map((n) => {
           const on = isOn(n.id);
           const can = canTake(n.id);
           const isMatched = matches?.has(n.id);
-          const dim = matches !== null && !isMatched;
           return (
             <g
               key={n.id}
               data-tut={tutId?.(n.id)}
               className={`tree-node ${on ? 'on' : ''} ${can ? 'can' : ''} ${isMatched ? 'match' : ''} ${selectedId === n.id ? 'selected' : ''} ${pending?.has(n.id) ? 'pending' : ''}`}
               transform={`translate(${n.x} ${n.y})`}
-              style={{
-                opacity: dim ? 0.2 : 1,
-              }}
               onMouseMove={(e) => {
                 if (drag.current?.moved) return;
                 setHover({ id: n.id, x: e.clientX, y: e.clientY });
@@ -490,6 +535,33 @@ function TreeCanvas<N extends CanvasNode>({
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` stands in for everything drawn
   }, [version, nodes, byId, matches, selectedId, pending]);
+
+  // drawn once in tree units and faded in by a class, so zooming never redoes them
+  const areaLayer = useMemo(
+    () =>
+      areaNames && (
+        <g className="tree-areas">
+          {areaNames.map((l) => (
+            <text key={`${l.text}@${l.x},${l.y}`} className="tree-area-name" x={l.x} y={l.y} textAnchor="middle" fill={l.color} fontSize={l.size ?? 22}>
+              {l.text}
+            </text>
+          ))}
+        </g>
+      ),
+    [areaNames],
+  );
+
+  useEffect(() => {
+    const n = goTo && byId[goTo.id];
+    if (!n) return;
+    // close enough to read the pocket's name, unless the player is already closer
+    const w = wrap.current;
+    const k = clamp(Math.max(viewRef.current.k, (0.5 * size) / Math.min(w?.clientWidth || 800, w?.clientHeight || 760)));
+    const next = boundView({ x: -n.x, y: -n.y, k });
+    viewRef.current = next;
+    setView(next);
+  }, [goTo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const goNode = goTo ? byId[goTo.id] : undefined;
 
   // Names show up once zoomed in to at least 1.8x, and dynamically scale to stay clear and readable
   const showNames = view.k >= 1.8;
@@ -522,6 +594,9 @@ function TreeCanvas<N extends CanvasNode>({
   );
 
   const hovered = hover && byId[hover.id];
+  // screen pixels per tree unit decide which details are big enough to read
+  const pxPerUnit = view.k / unit;
+  const detail = `${pxPerUnit >= 0.42 ? 'zoom-mid' : ''} ${pxPerUnit < 0.2 ? 'zoom-far' : ''} ${matches ? 'is-filtered' : ''} ${matches && matches.size > 24 ? 'many' : ''}`;
   return (
     <div
       className={`tree-wrap ${isFullscreen ? 'is-fullscreen' : ''} ${backdrop ? 'has-backdrop' : ''}`}
@@ -536,8 +611,10 @@ function TreeCanvas<N extends CanvasNode>({
       onBlur={(e) => {
         if (e.target === e.currentTarget) setKbActive(false);
       }}
+      onClick={tapNearest}
       onPointerDown={(e) => {
-        if ((e.target as HTMLElement).closest('.tree-controls, .tree-selection-panel')) return;
+        touched.current = e.pointerType === 'touch';
+        if ((e.target as HTMLElement).closest('.tree-controls, .tree-selection-panel, .tree-overlay')) return;
         const r = wrap.current?.getBoundingClientRect();
         if (!r) return;
         const unit = size / Math.min(r.width, r.height);
@@ -639,7 +716,7 @@ function TreeCanvas<N extends CanvasNode>({
       }}
     >
       <svg viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`} preserveAspectRatio="xMidYMid meet">
-        <g ref={contentG} transform={`scale(${view.k}) translate(${view.x} ${view.y})`}>
+        <g ref={contentG} className={detail} transform={`scale(${view.k}) translate(${view.x} ${view.y})`}>
           {backdrop && (
             <>
               {/* the square picture's edges fade out, so no straight edge shows round the circle */}
@@ -656,12 +733,14 @@ function TreeCanvas<N extends CanvasNode>({
             </>
           )}
           {labels?.map((l) => (
-            <text key={l.text} x={l.x} y={l.y} textAnchor="middle" dominantBaseline="middle" fill={l.color} opacity={0.5} fontFamily="Cinzel, serif" fontSize={l.size ?? 24} letterSpacing={5}>
+            <text key={l.text} x={l.x} y={l.y} textAnchor="middle" dominantBaseline="middle" fill={l.color} className="tree-class-name" fontFamily="Cinzel, serif" fontSize={l.size ?? 24} letterSpacing={5}>
               {l.text}
             </text>
           ))}
           {layer}
+          {areaLayer}
           {nameLayer}
+          {goNode && <circle className="tree-go-ring" cx={goNode.x} cy={goNode.y} r={48} />}
           {kbActive && kbNode && <circle className="tree-kb-focus" cx={kbNode.x} cy={kbNode.y} r={46} />}
         </g>
       </svg>
@@ -693,6 +772,7 @@ function TreeCanvas<N extends CanvasNode>({
           );
         })()}
       {selection}
+      {overlay?.(isFullscreen)}
       <div className="tree-controls">
         <button className="btn sm" onClick={() => zoomAt(1.25)} title="Zoom in">
           +
@@ -816,6 +896,12 @@ function NodeShape(props: { kind: string; color: string; on: boolean; can: boole
 }
 
 function PassiveNodeShape({ node, color, on, can, mine }: { node: PassiveNode; color: string; on: boolean; can: boolean; mine?: boolean }) {
+  if (isRoad(node)) {
+    return <RoadShape node={node} on={on} can={can} />;
+  }
+  if (node.kind === 'small' || node.kind === 'notable' || (node.kind === 'keystone' && node.region !== 'forbidden')) {
+    return <PocketShape kind={node.kind} color={color} on={on} can={can} />;
+  }
   if (isCosmicGateway(node)) {
     return <GatewayShape on={on} can={can} />;
   }
@@ -955,7 +1041,7 @@ function CharacterNodeTip({ s, n, plan = [] }: { s: GameState; n: PassiveNode; p
           <div className="doomed-warning-title">⚠ PERMANENT DEBUFF</div>
           <div className="doomed-warning-text">{debuff}</div>
         </div>
-        {n.desc && <div className="mod">{n.desc}</div>}
+        {n.desc && <div className="mod">{n.desc.startsWith(debuff) ? n.desc.slice(debuff.length).replace(/^[.\s]+/, '') : n.desc}</div>}
         <StatDeltas before={before} after={after} />
         <div className={reason ? 'warn' : allocated ? 'warn' : 'good'} style={{ marginTop: 6, fontSize: 'var(--fs-xs)' }}>
           {reason ?? (allocated ? 'Allocated · refundable for 1 Orb of Regret' : 'Ready to breach · 5 Passive Points')}
@@ -1019,9 +1105,10 @@ function CharacterNodeTip({ s, n, plan = [] }: { s: GameState; n: PassiveNode; p
       <div className="tip-title" style={{ color: n.kind === 'keystone' ? 'var(--unique)' : n.kind === 'notable' ? 'var(--accent-2)' : 'var(--text)' }}>
         {n.name}
         <span className="dim" style={{ fontWeight: 400, marginLeft: 6, fontSize: 'var(--fs-xs)' }}>
-          {n.kind} · {REGION_NAMES[n.region]}
+          {isRoad(n) ? 'road' : n.kind} · {REGION_NAMES[n.region]}
         </span>
       </div>
+      {n.pocket && n.pocket !== n.name && n.kind !== 'keystone' && <div className="dim" style={{ fontSize: 'var(--fs-xs)' }}>{n.pocket}</div>}
       {(n.desc ? [n.desc] : describeStats(n.stats)).map((l) => (
         <div key={l} className="mod">
           {l}
@@ -1110,8 +1197,16 @@ function PlannedRoutePanel({ s, plan, onConfirm, onCancel }: { s: GameState; pla
   const short = pools.filter((p) => cost[p] > s[p]);
   const before = deriveStats(s, []);
   const after = deriveStats({ ...s, passives: [...s.passives, ...plan] }, []);
-  const highlights = plan.map((id) => PASSIVE_BY_ID[id]).filter((n) => n && n.kind !== 'small' && n.kind !== 'travel' && n.kind !== 'highway');
-  const shortText = short.length ? `Not enough ${short.map((p) => POOL_LABEL[p]).join(' or ')} Points` : null;
+  const roadStats: PassiveNode['stats'] = {};
+  for (const id of plan) {
+    const n = PASSIVE_BY_ID[id];
+    if (n && isRoad(n)) for (const [k, v] of Object.entries(n.stats) as [keyof typeof n.stats, number][]) roadStats[k] = (roadStats[k] ?? 0) + v;
+  }
+  const roads = describeStats(roadStats);
+  const highlights = plan.map((id) => PASSIVE_BY_ID[id]).filter((n, i) => n && !isRoad(n) && (n.kind !== 'small' || i === plan.length - 1));
+  const target = PASSIVE_BY_ID[plan[plan.length - 1]];
+  const tooManyForbidden = forbiddenTaken([...s.passives, ...plan]) > forbiddenAllowance(s);
+  const shortText = tooManyForbidden ? `Only ${forbiddenAllowance(s) > 1 ? 'two Forbidden keystones' : 'one Forbidden keystone'} can be taken` : short.length ? `Not enough ${short.map((p) => POOL_LABEL[p]).join(' or ')} Points` : null;
   return (
     <section className="tree-selection-panel tree-plan-panel" role="dialog" aria-label="Planned route">
       <div className="tree-selection-head">
@@ -1133,8 +1228,19 @@ function PlannedRoutePanel({ s, plan, onConfirm, onCancel }: { s: GameState; pla
           ))}
         </div>
       )}
+      {target && !isRoad(target) && (
+        <div className="tree-plan-target">
+          {isDoomed(target) && <div className="bad small">Permanent: {doomedDebuffText(target)}</div>}
+          {isCosmicGateway(target) ? (
+            <div className="small">Opens a way to {PASSIVE_BY_ID[pairedGateway(target.id) ?? '']?.name ?? 'its pair'}</div>
+          ) : (
+            !isDoomed(target) && (target.desc ? [target.desc] : describeStats(target.stats)).map((l) => <div key={l} className="small">{l}</div>)
+          )}
+        </div>
+      )}
+      {roads.length > 0 && <div className="small muted" style={{ marginTop: 6 }}>Roads: {roads.join(', ')}</div>}
       <StatDeltas before={before} after={after} />
-      {shortText && <div className="warn tree-selection-mode-note">{shortText}. Cancel, or click a planned node to cut the route back.</div>}
+      {shortText &&<div className="warn tree-selection-mode-note">{shortText}. Cancel, or click a planned node to cut the route back.</div>}
       <div className="tree-selection-actions">
         <button className="btn sm ghost" onClick={onCancel}>Cancel</button>
         <button className="btn sm primary" disabled={!!shortText} title={shortText ?? ''} onClick={onConfirm}>
@@ -1375,24 +1481,86 @@ function ProfileSettingsModal({
   );
 }
 
-function searchMatches(query: string, nodes: { id: string; name: string; text: string[]; kind?: string; region?: string }[]): Set<string> | null {
-  const q = query.trim().toLowerCase();
-  if (q.length < 2) return null;
-  return new Set(
-    nodes
-      .filter(
-        (n) =>
-          n.name.toLowerCase().includes(q) ||
-          (n.kind && n.kind.toLowerCase().includes(q)) ||
-          (n.region && n.region.toLowerCase().includes(q)) ||
-          n.text.some((t) => t.toLowerCase().includes(q))
-      )
-      .map((n) => n.id)
-  );
+/** How much of the tree the canvas shows at zoom 1, worked out from where its nodes are. */
+const CHAR_TREE_SIZE = Math.ceil((2 * Math.max(...PASSIVE_NODES.map((n) => Math.max(Math.abs(n.x), Math.abs(n.y)))) + 220) / 20) * 20;
+/** Tree units across the canvas at the closest zoom, and where the page opens. */
+const CLOSEST_VIEW = 500;
+const HOME_VIEW = 2600;
+const PHONE_VIEW = 1050;
+const CHAR_TREE_ZOOM = CHAR_TREE_SIZE / CLOSEST_VIEW;
+
+/** How far out the Forbidden keystones stand: the tree's rim. */
+const FORBIDDEN_RING = (() => {
+  const forbidden = PASSIVE_NODES.filter((n) => n.region === 'forbidden');
+  return forbidden.reduce((t, n) => t + Math.hypot(n.x, n.y), 0) / forbidden.length;
+})();
+
+/** Everything drawn, as points with a radius: nodes, and steps along each link's curve. For finding clear space for names. */
+let drawnCache: { x: number; y: number; r: number }[] | null = null;
+function drawn(): { x: number; y: number; r: number }[] {
+  if (drawnCache) return drawnCache;
+  const out: { x: number; y: number; r: number }[] = [];
+  for (const n of PASSIVE_NODES) {
+    out.push({ x: n.x, y: n.y, r: n.kind === 'small' || isRoad(n) ? 12 : n.kind === 'keystone' ? 30 : 20 });
+    for (const id of n.links) {
+      const to = PASSIVE_BY_ID[id];
+      if (!to || n.id > id) continue;
+      const c = n.curves?.[id] ?? [n.x + (to.x - n.x) / 3, n.y + (to.y - n.y) / 3, n.x + ((to.x - n.x) * 2) / 3, n.y + ((to.y - n.y) * 2) / 3];
+      const steps = Math.max(3, Math.ceil(Math.hypot(to.x - n.x, to.y - n.y) / 25));
+      for (let i = 1; i < steps; i++) {
+        const f = i / steps;
+        const g = 1 - f;
+        const at = (a: number, b: number, d: number, e: number) => g * g * g * a + 3 * g * g * f * b + 3 * g * f * f * d + f * f * f * e;
+        out.push({ x: at(n.x, c[0], c[2], to.x), y: at(n.y, c[1], c[3], to.y), r: 2 });
+      }
+    }
+  }
+  return (drawnCache = out);
 }
 
-const CHAR_TREE_SIZE = 12000;
-const CHAR_TREE_ZOOM = 24;
+const AREA_NAME_SIZE = 22;
+let pocketNameCache: CanvasLabel[] | null = null;
+
+/** Each pocket's name, in the clearest spot round it: under or over its middle, its lowest or highest node, or beside it. */
+function pocketNames(): CanvasLabel[] {
+  if (pocketNameCache) return pocketNameCache;
+  const pockets = new Map<string, PassiveNode[]>();
+  for (const n of PASSIVE_NODES) if (n.pocket && n.cluster) pockets.set(n.cluster, [...(pockets.get(n.cluster) ?? []), n]);
+  const names: { x: number; y: number; half: number }[] = [];
+  pocketNameCache = [...pockets.values()].map((nodes) => {
+    const text = nodes[0].pocket!;
+    const half = text.length * AREA_NAME_SIZE * 0.33;
+    const xs = nodes.map((n) => n.x);
+    const ys = nodes.map((n) => n.y);
+    const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const midX = (left + right) / 2;
+    const lowest = nodes[ys.indexOf(bottom)].x;
+    const highest = nodes[ys.indexOf(top)].x;
+    // the middle of the text, which sits about a third of its size above the baseline
+    const spots: [number, number][] = [];
+    for (const gap of [34, 46]) {
+      for (const x of [midX, lowest, (midX + lowest) / 2]) spots.push([x, bottom + gap]);
+      for (const x of [midX, highest, (midX + highest) / 2]) spots.push([x, top - gap]);
+    }
+    for (const y of [(top + bottom) / 2, bottom, top]) spots.push([left - half - 26, y], [right + half + 26, y]);
+    const near = drawn().filter((d) => Math.abs(d.x - midX) < 500 && Math.abs(d.y - (top + bottom) / 2) < 400);
+    let best = spots[0];
+    let bestScore = Infinity;
+    spots.forEach(([x, y], i) => {
+      // earlier spots are the more natural ones
+      let score = i * 0.15;
+      for (const d of near) if (Math.abs(d.x - x) < half + d.r && Math.abs(d.y - y) < 10 + d.r) score += d.r > 5 ? 4 : 1;
+      for (const o of names) if (Math.abs(o.x - x) < half + o.half + 8 && Math.abs(o.y - y) < 26) score += 8;
+      if (score < bestScore) {
+        bestScore = score;
+        best = [x, y];
+      }
+    });
+    names.push({ x: best[0], y: best[1], half });
+    return { text, x: Math.round(best[0]), y: Math.round(best[1] + 7), color: `color-mix(in srgb, ${REGION_COLOR[nodes[0].region]} 70%, #cfc8ba)`, size: AREA_NAME_SIZE };
+  });
+  return pocketNameCache;
+}
 
 /**
  * The picture behind the character tree. Its circle's centre sits at (626, 606) in the 1254px image and its
@@ -1401,21 +1569,39 @@ const CHAR_TREE_ZOOM = 24;
  */
 const CHAR_BACKDROP = (() => {
   const IMAGE = 1254, CX = 626.2, CY = 606.0, STARS = 590.3;
-  const forbidden = PASSIVE_NODES.filter((n) => n.region === 'forbidden');
-  const ring = forbidden.reduce((t, n) => t + Math.hypot(n.x, n.y), 0) / forbidden.length;
-  const k = ring / STARS;
+  const k = FORBIDDEN_RING / STARS;
   return { href: new URL('../../assets/scenes/tree-backdrop.webp', import.meta.url).href, x: -CX * k, y: -CY * k, width: IMAGE * k, height: IMAGE * k };
 })();
 
-const CHAR_LABELS: CanvasLabel[] = [
-  ...CLASS_SECTORS.map((c) => {
-    const a = (c.angle * Math.PI) / 180;
-    return { text: c.name.toUpperCase(), x: Math.round(2120 * Math.cos(a)), y: Math.round(2120 * Math.sin(a)), color: REGION_COLOR[c.key], size: 160 };
-  }),
-  // just above the Exile's centre start, inside the ring
-  { text: 'CROSSING', x: 0, y: -110, color: REGION_COLOR.center, size: 80 },
-];
+const roadLink = (a: PassiveNode, b: PassiveNode) => (isRoad(a) && isRoad(b) ? 'road' : `pocket in-${(isRoad(a) ? b : a).region}`);
 
+let classLabelCache: CanvasLabel[] | null = null;
+
+/** Each class's name, on the clearest patch of its own region, found from where the nodes and links are. */
+function classLabels(): CanvasLabel[] {
+  if (classLabelCache) return classLabelCache;
+  const size = Math.round(FORBIDDEN_RING / 26);
+  classLabelCache = CLASS_SECTORS.map((c) => {
+    const start = PASSIVE_BY_ID[c.start];
+    const angle = Math.atan2(start.y, start.x);
+    const half = c.name.length * size * 0.48;
+    let best = { x: 0, y: 0, score: Infinity };
+    for (let turn = -11; turn <= 11; turn += 2) {
+      for (let out = 0.5; out <= 0.8; out += 0.025) {
+        const a = angle + (turn * Math.PI) / 180;
+        const x = Math.round(Math.cos(a) * out * FORBIDDEN_RING);
+        const y = Math.round(Math.sin(a) * out * FORBIDDEN_RING);
+        let score = Math.abs(turn) * 0.06;
+        for (const d of drawn()) if (Math.abs(d.x - x) < half + d.r && Math.abs(d.y - y) < size * 0.5 + d.r) score += d.r > 5 ? 1 : 0.35;
+        if (score < best.score) best = { x, y, score };
+      }
+    }
+    return { text: c.name.toUpperCase(), x: best.x, y: best.y, color: REGION_COLOR[c.key], size };
+  });
+  // just above the Exile's centre start, inside the ring
+  classLabelCache.push({ text: 'CROSSING', x: 0, y: -110, color: REGION_COLOR.center, size: 60 });
+  return classLabelCache;
+}
 
 function CharacterTree({ s }: { s: GameState }) {
   const [query, setQuery] = useState('');
@@ -1481,7 +1667,8 @@ function CharacterTree({ s }: { s: GameState }) {
       else sp.passive += price.cost;
     }
     return sp;
-  }, [s.passives]);
+    // buying a node adds to the same list, so its length is what changes
+  }, [s.passives, s.passives.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const totalPassive = s.passivePoints + spent.passive;
   const totalMastery = s.masteryPoints + spent.mastery;
@@ -1490,22 +1677,34 @@ function CharacterTree({ s }: { s: GameState }) {
   const allocated = new Set(s.passives);
   const isOn = (id: string) => id === myStart || allocated.has(id);
   const canTake = (id: string) => !isOn(id) && allocateReason(s, id) === null;
+  // open close enough to read the class's first pockets: closer on a phone, where the canvas is narrow
+  const focus = useMemo(() => {
+    const across = window.innerWidth <= 700 ? PHONE_VIEW : HOME_VIEW;
+    return { x: -PASSIVE_BY_ID[myStart].x, y: -PASSIVE_BY_ID[myStart].y, k: CHAR_TREE_SIZE / across };
+  }, [myStart]);
 
-  const searchable = useMemo(
-    () =>
-      PASSIVE_NODES.map((n) => {
-        const texts: string[] = [];
-        if (n.options) texts.push(...n.options.map((o) => o.label));
-        if (n.desc) texts.push(n.desc);
-        texts.push(...describeStats(n.stats));
-        if (isDoomed(n)) texts.push(doomedDebuffText(n), 'doomed', 'debuff');
-        if (isCosmicGateway(n)) texts.push('cosmic gateway', 'portal', 'conduit');
-        if (n.region === 'forbidden') texts.push('forbidden', 'celestial');
-        return { id: n.id, name: n.name, kind: n.kind, region: REGION_NAMES[n.region], text: texts };
-      }),
-    [],
+  const matches = useMemo(() => searchTree(query), [query]);
+  const found = useMemo(() => matches && searchStops(matches, PASSIVE_BY_ID[myStart]), [matches, myStart]);
+  const [goTo, setGoTo] = useState<{ id: string; n: number } | null>(null);
+  const at = goTo && found ? found.stops.indexOf(goTo.id) : -1;
+  const search = (
+    <TreeSearch
+      query={query}
+      onQuery={(q) => {
+        setQuery(q);
+        setGoTo(null);
+      }}
+      result={found}
+      matched={matches?.size ?? 0}
+      at={at}
+      onStep={(by) => {
+        const stops = found?.stops ?? [];
+        if (!stops.length) return;
+        const to = at < 0 ? (by > 0 ? 0 : stops.length - 1) : (at + by + stops.length) % stops.length;
+        setGoTo({ id: stops[to], n: (goTo?.n ?? 0) + 1 });
+      }}
+    />
   );
-  const matches = searchMatches(query, searchable);
   const totals = describeStats(Object.fromEntries(Object.entries(passiveStats(s.passives, s.masteries)).filter(([, v]) => v)));
   const selected = selectedId ? PASSIVE_BY_ID[selectedId] : undefined;
 
@@ -1622,22 +1821,10 @@ function CharacterTree({ s }: { s: GameState }) {
             {refundMode ? '✓ Refund Mode Active' : 'Refund'}
           </button>
 
-          <span className="spacer" />
-
-          <div className="row" style={{ gap: 4 }}>
-            <input
-              className="input tree-search"
-              placeholder="Search nodes (e.g. armour, poison, gateway)"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {query && (
-              <button className="btn sm ghost" onClick={() => setQuery('')}>
-                ×
-              </button>
-            )}
-          </div>
         </div>
+
+        {/* Row 3: search */}
+        {search}
       </div>
 
       <TreeCanvas
@@ -1645,13 +1832,17 @@ function CharacterTree({ s }: { s: GameState }) {
         byId={PASSIVE_BY_ID}
         size={CHAR_TREE_SIZE}
         maxZoom={CHAR_TREE_ZOOM}
-        version={`${myStart}|${s.passives.join(',')}|${s.passivePoints}|${s.masteryPoints}|${query}|${plan.join(',')}`}
+        version={`${myStart}|${s.passives.join(',')}|${s.passivePoints}|${s.masteryPoints}|${plan.join(',')}`}
         pending={pending}
-        focus={{ x: -PASSIVE_BY_ID[myStart].x, y: -PASSIVE_BY_ID[myStart].y, k: 3 }}
+        focus={focus}
+        areaNames={pocketNames()}
+        goTo={goTo}
+        linkClass={roadLink}
+        overlay={(fullscreen) => fullscreen && <div className="tree-overlay tree-search-float">{search}</div>}
         isOn={isOn}
         canTake={canTake}
         matches={matches}
-        labels={CHAR_LABELS}
+        labels={classLabels()}
         renderNode={(n, on, can) => <PassiveNodeShape node={n} color={REGION_COLOR[n.region]} on={on} can={can} mine={n.id === myStart} />}
         tip={(n) => <CharacterNodeTip s={s} n={n} plan={plan} />}
         onClick={click}

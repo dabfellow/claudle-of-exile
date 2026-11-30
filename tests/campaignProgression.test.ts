@@ -56,11 +56,11 @@ describe('seven-act progression compatibility', () => {
     s.account.campaignDone = false;
     expect(FINAL_ACT).toBe(7);
     expect(gemAct('siege_totem')).toBe(7);
-    expect(gemAct('doom_bolt')).toBe(MAPS_GEM_ACT);
+    expect(gemAct('entropy')).toBe(MAPS_GEM_ACT);
     expect(gemInShop(s, 'siege_totem')).toBe(true);
-    expect(gemInShop(s, 'doom_bolt')).toBe(false);
+    expect(gemInShop(s, 'entropy')).toBe(false);
     s.bossesDefeated.push('shatteredthrone');
-    expect(gemInShop(s, 'doom_bolt')).toBe(true);
+    expect(gemInShop(s, 'entropy')).toBe(true);
     expect(campaignComplete(s)).toBe(true);
   });
 
@@ -72,7 +72,7 @@ describe('seven-act progression compatibility', () => {
     // Accounts are stored and reattached separately from character saves.
     loaded.account = s.account;
     expect(campaignComplete(loaded)).toBe(true);
-    expect(gemInShop(loaded, 'doom_bolt')).toBe(true);
+    expect(gemInShop(loaded, 'entropy')).toBe(true);
   });
 
   it('does not add or double-credit a passive award for the split inland chapter', () => {

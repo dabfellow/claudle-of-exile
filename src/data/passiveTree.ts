@@ -1,17 +1,17 @@
 import type { StatKey } from '../engine/types';
-import { CLUSTER_LAYOUT, JUNCTIONS, LANDMARKS, ROADS, type LayoutSlot } from './passiveTreeLayout';
-import { regionClusters } from './passiveNotables';
+import { LANDMARKS, POCKETS, ROAD_LINKS, ROAD_NODES, SPURS } from './passiveTreeLayout';
+import { placePocket } from './passiveTreeShapes';
+import { REGIONS } from './tree';
+import { KEYSTONE_SLOTS, ROAD_ATTRIBUTE, ROAD_OVERLAP, type KeystoneSlot } from './tree/schema';
 
 /**
- * The character passive skill tree: six classes around the Exile's central crossing, 3 paired Cosmic
- * Gateways, 6 Doomed Gates unlocking god-tier clusters, 12 Forbidden keystones on the rim, and
- * PoE-style archetype Masteries.
+ * The character passive skill tree: six classes around the Exile's central crossing, joined by a web of attribute roads
+ * with pockets hanging off them, 3 paired Cosmic Gateways, 6 Doomed Gates unlocking god-tier pockets and 12 Forbidden
+ * keystones on the rim. The design is in docs/PASSIVE_TREE.md.
  *
- * This file holds what each node *is* (cluster contents, keystones, stats). Where everything sits and
- * which roads join it is fixed, hand-placed data in passiveTreeLayout.ts: two thoroughfares and a spine
- * per class, Borderland Roads along every class border with edge clusters bridging across, and the Mid
- * Concourse and Outer Rim ring roads. Cluster, notable and keystone ids don't depend on the layout; road
- * ids do, and an allocation whose roads moved is refunded on load (see settleTreeLayout).
+ * What each pocket holds is in src/data/tree. Where everything sits is baked data in passiveTreeLayout.ts, made by
+ * scripts/tree-layout.ts. Pocket, notable and keystone ids don't depend on the layout; road ids do, and an allocation
+ * whose roads moved is refunded on load (see settleTreeLayout).
  */
 
 export type PassiveKind = 'start' | 'small' | 'large' | 'travel' | 'highway' | 'notable' | 'doomed' | 'mastery' | 'gateway' | 'keystone';
@@ -31,7 +31,12 @@ export interface PassiveNode {
   name: string;
   kind: PassiveKind;
   region: TreeRegion;
+  /** shared by every node of one pocket */
   cluster?: string;
+  /** how many nodes in from the road, counting from 1, for nodes of a pocket */
+  depth?: number;
+  /** the pocket's name */
+  pocket?: string;
   x: number;
   y: number;
   stats: StatMap;
@@ -39,6 +44,7 @@ export interface PassiveNode {
   /** roads drawn as curves: linked node id -> the curve's two control points [x1, y1, x2, y2], leaving this node */
   curves?: Record<string, [number, number, number, number]>;
   desc?: string;
+  /** a mastery's bonuses; GameState.masteries holds the one picked */
   options?: MasteryOption[];
   gatewayPair?: string;
 }
@@ -234,7 +240,7 @@ export const MASTERIES: Record<string, MasteryOption[]> = {
     m('+8% to all Elemental Resistances', { allRes: 8 }),
   ],
   crafting: [
-    m('+2% Elemental Damage per socketed Rune in equipped gear', { runicConductor: 1 }),
+    m('8% increased Elemental Damage for each element you add Damage of', { runicConductor: 1 }),
     m('Chest armor base defense value increased by 50%', { heavyArmorer: 1 }),
     m('Ring and Amulet implicit modifiers are 40% stronger', { jeweledHorizon: 1 }),
   ],
@@ -243,7 +249,7 @@ export const MASTERIES: Record<string, MasteryOption[]> = {
     m('20% of damage taken is recouped as Life over 4 seconds', { recoupPct: 20 }),
     m('50% of Elemental damage taken as Chaos damage', { divineFlesh: 1 }),
   ],
-  // skill archetypes (docs/PASSIVE_NOTABLES.md)
+  // skill archetypes
   warcry: [
     m('15% increased Warcry Effect', { warcryEffect: 15 }),
     m('20% faster Warcry Cooldown Recovery', { warcryCooldown: 20 }),
@@ -291,24 +297,14 @@ export const MASTERIES: Record<string, MasteryOption[]> = {
   ],
 };
 
-type MasteryTheme = keyof typeof MASTERIES;
-type Port = 'entry' | 'out' | 'left' | 'right';
-
-export interface ClusterSpec {
-  id: string;
-  small: [string, StatMap];
-  notables: [string, StatMap][];
-  mastery: MasteryTheme;
-}
-
 export interface KeystoneSpec {
   name: string;
   stats: StatMap;
   desc: string;
 }
 
-/** Roughly where the deep rim clusters sit, now the tree is drawn in tight with no long roads. */
-export const RIM_RADIUS = 2900;
+/** Roughly where the rim road runs. */
+export const RIM_RADIUS = 2840;
 export const EXILE_START = 'class_exile';
 
 export const CROSSING: [string, StatMap][] = [
@@ -327,7 +323,7 @@ export const FORBIDDEN: (KeystoneSpec & { id: string; angle: number })[] = [
   { id: 'forbidden_knifes_edge', angle: 30, name: "Knife's Edge", stats: { knifesEdge: 1 }, desc: 'Your hits cannot be evaded and are always Mega Crits (400% damage, ignores critical multiplier). Your maximum Life is 1.' },
   { id: 'forbidden_eternal_hunger', angle: 60, name: 'Eternal Hunger', stats: { eternalHunger: 1 }, desc: 'You cannot die while your Hunger is fed. Every kill feeds it for 5 seconds. If it starves while enemies are near, you die.' },
   { id: 'forbidden_chaos_inoculation', angle: 90, name: 'Chaos Inoculation', stats: { chaosInoculation: 1 }, desc: 'Immune to Chaos Damage. Maximum Life is 1. +100% More Maximum Energy Shield. Monster kills instantly recover 10% of Energy Shield.' },
-  { id: 'forbidden_abyssal_pact', angle: 120, name: 'Abyssal Pact', stats: { abyssalPact: 1 }, desc: 'All Elemental Damage is converted to Chaos Damage. Chaos damage bypasses monster shields and applies Wither. You take 10% of damage dealt as self-inflicted Chaos bleed over 3s.' },
+  { id: 'forbidden_abyssal_pact', angle: 120, name: 'Abyssal Pact', stats: { abyssalPact: 1 }, desc: 'All Elemental Damage is converted to Chaos Damage, which keeps its increases and gains Chaos ones. Chaos damage bypasses monster shields and applies Wither.' },
   { id: 'forbidden_blood_gods_frenzy', angle: 150, name: "Blood God's Frenzy", stats: { bloodGodsFrenzy: 1 }, desc: 'Deal up to +200% More Damage the lower your Life is. Below 20% Life, gain +100% Attack/Cast Speed and instant Life Leech. Cannot drink Life Flasks; lose 5% Life/s in combat.' },
   { id: 'forbidden_iron_reflexes', angle: 180, name: 'Iron Reflexes', stats: { ironReflexes: 1 }, desc: 'All Evasion Rating is converted to Armour at 1.5x. Enemies that hit you suffer 50% reflected Physical Damage. Immune to Critical Strikes. You cannot Evade.' },
   { id: 'forbidden_glancing_blows', angle: 210, name: 'Glancing Blows', stats: { glancingBlows: 1 }, desc: 'Chance to Block Attacks and Spells is doubled. Maximum Block Chance is raised to 90%. Blocked hits deal 65% damage to you.' },
@@ -359,75 +355,30 @@ export const DOOMED: (KeystoneSpec & { id: string; sec: ClassRegion; debuff: str
   { id: 'doomed_broken_covenant', sec: 'templar', name: 'Gate of Broken Covenant', stats: { doomedBrokenCovenant: 1 }, debuff: '-50% to all Elemental and Chaos Resistances', desc: '-50% to all Elemental and Chaos Resistances. Unlocks two greatly empowered Templar wheels.' },
 ];
 
-const rad = (deg: number) => (deg * Math.PI) / 180;
-
-// Cluster slots per class; their spots on the canvas live in passiveTreeLayout.ts
-type SlotId =
-  | 'I' | 'A' | 'B' | 'A1' | 'B1' | 'I1'
-  | 'C' | 'D' | 'E' | 'C1' | 'D1' | 'E1'
-  | 'F' | 'G' | 'H' | 'F1' | 'G1' | 'H1'
-  | 'J' | 'K' | 'L' | 'M' | 'J1' | 'K1' | 'L1' | 'M1'
-  | 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6'
-  | 'P1' | 'P2' | 'P3' | 'P4'
-  | 'S1' | 'S2' | 'S3' | 'S4'
-  | 'DG1' | 'DG2';
-
-interface SectorSpec {
-  key: ClassRegion;
-  angle: number;
-  startName: string;
-  start: string;
-  travel: StatMap;
-  clusters: Record<SlotId, ClusterSpec>;
-  keystones: { ks0: KeystoneSpec; ks1: KeystoneSpec; ksm: KeystoneSpec };
-  keystoneIds?: Partial<Record<'ks0' | 'ks1' | 'ksm', string>>;
-}
-
-// Cluster contents (notables, smalls, masteries) live in passiveNotables.ts
-const sectorClusters = (key: ClassRegion, travel: StatMap) => regionClusters(key, travel) as Record<SlotId, ClusterSpec>;
-
-const JUNCTION_NAME: [prefix: RegExp, name: string][] = [
-  [/_av[lr]_/, 'Thoroughfare'],
-  [/_spine$/, 'Spine Road'],
-  [/^ring_mid_/, 'Mid Concourse'],
-  [/^ring_outer_/, 'Outer Rim'],
-  [/^seam_/, 'Borderland Road'],
+/** Round the tree, each class's direction and start. */
+export const CLASS_SECTORS: { key: ClassRegion; angle: number; start: string; name: string }[] = [
+  { key: 'str', angle: -90, start: 'class_str', name: 'Warrior' },
+  { key: 'duelist', angle: -30, start: 'class_strdex', name: 'Duelist' },
+  { key: 'dex', angle: 30, start: 'class_dex', name: 'Ranger' },
+  { key: 'shadow', angle: 90, start: 'class_dexint', name: 'Shadow' },
+  { key: 'int', angle: 150, start: 'class_int', name: 'Mage' },
+  { key: 'templar', angle: 210, start: 'class_strint', name: 'Templar' },
 ];
 
-// ---------- curved roads: each road is a cubic curve from its start, past two control points, to its end ----------
+/** Keystones that kept the id they had before regions shared one set of slots. */
+const KEYSTONE_IDS: Record<string, string> = { duelist_ks0: 'duelist_ks', shadow_ks0: 'shadow_ks', templar_ks0: 'templar_ks' };
+export const keystoneId = (region: ClassRegion, slot: KeystoneSlot): string => KEYSTONE_IDS[`${region}_${slot}`] ?? `${region}_${slot}`;
 
-type Pt = [number, number];
-const bezAt = (p: Pt[], t: number): Pt => {
-  const u = 1 - t;
-  const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
-  return [w[0] * p[0][0] + w[1] * p[1][0] + w[2] * p[2][0] + w[3] * p[3][0], w[0] * p[0][1] + w[1] * p[1][1] + w[2] * p[2][1] + w[3] * p[3][1]];
+/** What a road node gives, by the land it runs through: one attribute, or some of two where lands overlap. */
+const ROADS: Record<ClassRegion | 'center', [name: string, stats: StatMap]> = {
+  str: ['Strength', { str: ROAD_ATTRIBUTE }],
+  duelist: ['Strength and Dexterity', { str: ROAD_OVERLAP, dex: ROAD_OVERLAP }],
+  dex: ['Dexterity', { dex: ROAD_ATTRIBUTE }],
+  shadow: ['Dexterity and Intelligence', { dex: ROAD_OVERLAP, int: ROAD_OVERLAP }],
+  int: ['Intelligence', { int: ROAD_ATTRIBUTE }],
+  templar: ['Intelligence and Strength', { int: ROAD_OVERLAP, str: ROAD_OVERLAP }],
+  center: ['All Attributes', { allAttr: ROAD_OVERLAP }],
 };
-const bezSlope = (p: Pt[], t: number): Pt => {
-  const u = 1 - t;
-  const w = [3 * u * u, 6 * u * t, 3 * t * t];
-  return [
-    w[0] * (p[1][0] - p[0][0]) + w[1] * (p[2][0] - p[1][0]) + w[2] * (p[3][0] - p[2][0]),
-    w[0] * (p[1][1] - p[0][1]) + w[1] * (p[2][1] - p[1][1]) + w[2] * (p[3][1] - p[2][1]),
-  ];
-};
-/** Maps a fraction of the road's length to the curve's t, so travel nodes sit evenly along the bend. */
-function evenlyAlong(p: Pt[]): (f: number) => number {
-  const N = 64;
-  const len = [0];
-  let last = bezAt(p, 0);
-  for (let i = 1; i <= N; i++) {
-    const q = bezAt(p, i / N);
-    len.push(len[i - 1] + Math.hypot(q[0] - last[0], q[1] - last[1]));
-    last = q;
-  }
-  return (f) => {
-    const want = f * len[N];
-    let i = 1;
-    while (i < N && len[i] < want) i++;
-    const span = len[i] - len[i - 1] || 1;
-    return (i - 1 + (want - len[i - 1]) / span) / N;
-  };
-}
 
 function build(): PassiveNode[] {
   const nodes: Record<string, PassiveNode> = {};
@@ -435,361 +386,66 @@ function build(): PassiveNode[] {
     if (nodes[n.id]) throw new Error(`Duplicate passive node ${n.id}`);
     return (nodes[n.id] = { stats: {}, ...n, links: [] });
   };
-  const link = (a: string, b: string) => {
+  const link = (a: string, b: string, curve?: [number, number, number, number]) => {
     if (!nodes[a] || !nodes[b]) throw new Error(`Tree layout links a missing node: ${nodes[a] ? b : a}`);
     if (!nodes[a].links.includes(b)) nodes[a].links.push(b);
     if (!nodes[b].links.includes(a)) nodes[b].links.push(a);
+    if (!curve) return;
+    (nodes[a].curves ??= {})[b] = curve;
+    (nodes[b].curves ??= {})[a] = [curve[2], curve[3], curve[0], curve[1]];
   };
-
-  /**
-   * Places one cluster at its fixed spot. `facing` points from the entry (behind) to the far side (front);
-   * "left" is the side a quarter-turn anticlockwise on screen. Node ids depend only on the shape's size
-   * (3, 5 or 7 nodes), so swapping shapes of the same size keeps every save's allocated ids valid.
-   */
-  const cluster = (region: TreeRegion, spec: ClusterSpec, [cx, cy, facing, shape]: LayoutSlot, travel: StatMap = {}): Record<Port, string> => {
-    const u = { x: Math.cos(rad(facing)), y: Math.sin(rad(facing)) };
-    const v = { x: u.y, y: -u.x };
-    const at = (du: number, dv: number) => ({ x: Math.round(cx + u.x * du + v.x * dv), y: Math.round(cy + u.y * du + v.y * dv) });
-    const ring = (radius: number, deg: number) => at(Math.cos(rad(deg)) * radius, Math.sin(rad(deg)) * radius);
-    const base = { region, cluster: spec.id };
-    // the small nodes are the paths between clusters now, so they carry the attributes travel roads used to
-    const smallStats: StatMap = { ...spec.small[1] };
-    for (const [k, val] of Object.entries(travel) as [keyof StatMap, number][]) smallStats[k] = (smallStats[k] ?? 0) + val;
-    let si = 0;
-    let ni = 0;
-    const node = (kind: 'small' | 'notable', p: { x: number; y: number }) => {
-      if (kind === 'small') {
-        const id = `${spec.id}_s${++si}`;
-        add({ ...base, id, name: spec.small[0], kind, ...p, stats: smallStats });
-        return id;
-      }
-      const notable = spec.notables[ni++] ?? spec.notables[0];
-      const id = shape === 'line' || spec.notables.length === 1 ? `${spec.id}_n` : `${spec.id}_n${ni}`;
-      add({ ...base, id, name: notable[0], kind, ...p, stats: notable[1] });
-      return id;
-    };
-    const chain = (ids: string[]) => ids.slice(1).forEach((id, i) => link(ids[i], id));
-    // only the big three-notable clusters carry a mastery
-    const mastery = (p: { x: number; y: number }, notable: string) => {
-      if (spec.notables.length < 3) return;
-      const id = `${spec.id}_m`;
-      add({ ...base, id, name: `${spec.notables[0]?.[0] ?? spec.id} Mastery`, kind: 'mastery', ...p, options: MASTERIES[spec.mastery] ?? MASTERIES.life });
-      link(notable, id);
-    };
-
-    switch (shape) {
-      case 'line': {
-        // a triangle: the road runs along its base between two smalls, the notable sits on its tip
-        const s1 = node('small', at(-62, 0));
-        const s2 = node('small', at(62, 0));
-        const n = node('notable', at(0, 66));
-        chain([s1, s2, n, s1]);
-        mastery(at(0, 122), n);
-        return { entry: s1, out: s2, left: s2, right: s2 };
-      }
-      case 'fork': {
-        // a Y: the entry splits into two arms, each ending in a notable
-        const entry = node('small', at(-66, 0));
-        const left = node('small', at(0, 48));
-        const nl = node('notable', at(66, 72));
-        const right = node('small', at(0, -48));
-        const nr = node('notable', at(66, -72));
-        chain([entry, left, nl]);
-        chain([entry, right, nr]);
-        mastery(at(50, 0), nl);
-        return { entry, out: nr, left, right };
-      }
-      case 'trident': {
-        // three prongs from the entry: an arm to one notable, a road straight through the middle, the other notable
-        const entry = node('small', at(-70, 0));
-        const arm = node('small', at(-5, 52));
-        const nl = node('notable', at(62, 72));
-        const mid = node('small', at(42, 0));
-        const nr = node('notable', at(52, -66));
-        chain([entry, arm, nl]);
-        chain([entry, mid]);
-        chain([entry, nr]);
-        mastery(at(100, 40), nl);
-        return { entry, out: mid, left: arm, right: mid };
-      }
-      case 'loop': {
-        // a pentagon: notables on the back corners, smalls at the front where roads can leave
-        const s1 = node('small', ring(82, 180));
-        const nl = node('notable', ring(82, 108));
-        const s2 = node('small', ring(82, 36));
-        const s3 = node('small', ring(82, -36));
-        const nr = node('notable', ring(82, -108));
-        chain([s1, nl, s2, s3, nr, s1]);
-        mastery(at(0, 0), nl);
-        return { entry: s1, out: s3, left: s2, right: s3 };
-      }
-      case 'diamond': {
-        // a diamond with a road straight through its middle and a notable on each side
-        const s1 = node('small', at(-84, 0));
-        const nl = node('notable', at(0, 64));
-        const s2 = node('small', at(84, 0));
-        const nr = node('notable', at(0, -64));
-        const mid = node('small', at(0, 0));
-        chain([s1, nl, s2, nr, s1]);
-        chain([s1, mid, s2]);
-        mastery(at(0, 122), nl);
-        return { entry: s1, out: s2, left: s2, right: s2 };
-      }
-      case 'pokeball': {
-        // a hexagon split by a chord through a central notable
-        const s1 = node('small', ring(88, 180));
-        const s2 = node('small', ring(88, 120));
-        const n1 = node('notable', ring(88, 60));
-        const s3 = node('small', ring(88, 0));
-        const n2 = node('notable', ring(88, -60));
-        const s4 = node('small', ring(88, -120));
-        chain([s1, s2, n1, s3, n2, s4, s1]);
-        const centre = node('notable', at(0, 0));
-        link(s1, centre);
-        link(centre, s3);
-        mastery(at(0, 44), centre);
-        return { entry: s1, left: s2, out: s3, right: s4 };
-      }
-      case 'wheel': {
-        // a seven-node ring around its mastery
-        const ids = Array.from({ length: 7 }, (_, i) => node(i === 2 || i === 4 || i === 5 ? 'notable' : 'small', ring(88, 180 + (i * 360) / 7)));
-        chain([...ids, ids[0]]);
-        mastery(at(0, 0), ids[2]);
-        return { entry: ids[0], left: ids[1], out: ids[3], right: ids[6] };
-      }
-      case 'spiral': {
-        // a nautilus curling in to the notable at its eye
-        const s1 = node('small', at(-90, 20));
-        const s2 = node('small', at(-50, -65));
-        const n1 = node('notable', at(35, -75));
-        const s3 = node('small', at(85, -15));
-        const n2 = node('notable', at(55, 60));
-        const s4 = node('small', at(-10, 65));
-        const eye = node('notable', at(0, 0));
-        chain([s1, s2, n1, s3, n2, s4, eye]);
-        mastery(at(-42, 18), eye);
-        return { entry: s1, left: s2, out: s3, right: s4 };
-      }
-      case 'branch': {
-        // a straight road of four smalls with notables branching off either side
-        const s1 = node('small', at(-108, 0));
-        const s2 = node('small', at(-36, 0));
-        const s3 = node('small', at(36, 0));
-        const s4 = node('small', at(108, 0));
-        const n1 = node('notable', at(-36, 64));
-        const n2 = node('notable', at(36, -64));
-        const n3 = node('notable', at(108, 64));
-        chain([s1, s2, s3, s4]);
-        link(s2, n1);
-        link(s3, n2);
-        link(s4, n3);
-        mastery(at(36, -122), n2);
-        return { entry: s1, out: s4, left: s4, right: s4 };
-      }
-    }
-  };
-
-  const SECTOR_DEFS: SectorSpec[] = [
-    {
-      key: 'str', angle: -90, startName: 'Warrior', start: 'class_str', travel: { str: 4 },
-      clusters: sectorClusters('str', { str: 10 }),
-      keystones: {
-        ks0: { name: 'Unbreakable', stats: { armourMore: 60, attackSpeedMore: -15 }, desc: '60% more Armour. 15% less Attack Speed.' },
-        ks1: { name: 'Blood Pact', stats: { bloodPact: 1 }, desc: 'Skills cost Life instead of Mana. You have no Mana.' },
-        ksm: { name: 'Colossal Frame', stats: { lifePct: 25, attackSpeedMore: -10 }, desc: '25% increased maximum Life. 10% less Attack Speed.' },
-      },
-    },
-    {
-      key: 'duelist', angle: -30, startName: 'Duelist', start: 'class_strdex', travel: { str: 2, dex: 2 },
-      clusters: sectorClusters('duelist', { str: 5, dex: 5 }),
-      keystones: {
-        ks0: { name: 'Steady Hand', stats: { steadyHand: 1 }, desc: "Your hits always land. You can't deal critical strikes." },
-        ks1: { name: 'Blade Waltz', stats: { attackSpeedMore: 15, armourMore: -30 }, desc: '15% more Attack Speed. 30% less Armour.' },
-        ksm: { name: 'Dancing Steel', stats: { attackSpeedMore: 20, armourMore: -40 }, desc: '20% more Attack Speed. 40% less Armour.' },
-      },
-      keystoneIds: { ks0: 'duelist_ks' },
-    },
-    {
-      key: 'dex', angle: 30, startName: 'Ranger', start: 'class_dex', travel: { dex: 4 },
-      clusters: sectorClusters('dex', { dex: 10 }),
-      keystones: {
-        ks0: { name: 'Glass Edge', stats: { critMulti: 80, lifeMore: -25 }, desc: '+80% Critical Strike Multiplier. 25% less maximum Life.' },
-        ks1: { name: 'Wind Dancer', stats: { windDancer: 1, armourMore: -40 }, desc: 'Evasion can dodge boss wind-ups. 40% less Armour.' },
-        ksm: { name: 'One Clean Shot', stats: { projectilePct: 60, lifePct: -15 }, desc: '60% increased Projectile Damage. 15% less maximum Life.' },
-      },
-    },
-    {
-      key: 'shadow', angle: 90, startName: 'Shadow', start: 'class_dexint', travel: { dex: 2, int: 2 },
-      clusters: sectorClusters('shadow', { dex: 5, int: 5 }),
-      keystones: {
-        ks0: { name: 'Arcane Recursion', stats: { arcaneRecursion: 1 }, desc: 'Cooldowns recover 40% faster. Skills cost 50% more Mana.' },
-        ks1: { name: 'Venomous Soul', stats: { ailmentPct: 60, lifeMore: -15 }, desc: '60% increased damage with ailments. 15% less maximum Life.' },
-        ksm: { name: 'Venomous Soul', stats: { ailmentPct: 60, lifePct: -15 }, desc: '60% increased damage with ailments. 15% less maximum Life.' },
-      },
-      keystoneIds: { ks0: 'shadow_ks' },
-    },
-    {
-      key: 'int', angle: 150, startName: 'Mage', start: 'class_int', travel: { int: 4 },
-      clusters: sectorClusters('int', { int: 10 }),
-      keystones: {
-        ks0: { name: "Alchemist's Covenant", stats: { flaskEffect: 50, flaskCharges: 50, lifeMore: -10 }, desc: '50% increased Flask Effect and Charges gained. 10% less maximum Life.' },
-        ks1: { name: 'Mind over Flesh', stats: { mindOverFlesh: 30 }, desc: '30% of damage is taken from Mana before Life.' },
-        ksm: { name: 'Arcane Body', stats: { spellPct: 50, lifePct: -20 }, desc: '50% increased Spell Damage. 20% less maximum Life.' },
-      },
-    },
-    {
-      key: 'templar', angle: 210, startName: 'Templar', start: 'class_strint', travel: { int: 2, str: 2 },
-      clusters: sectorClusters('templar', { int: 5, str: 5 }),
-      keystones: {
-        ks0: { name: 'Bastion', stats: { bastion: 1 }, desc: 'Your Evasion Rating is converted to Armour.' },
-        ks1: { name: 'Sacred Oath', stats: { allRes: 15, attackSpeedMore: -10 }, desc: '+15% to all Elemental Resistances. 10% less Attack Speed.' },
-        ksm: { name: 'Unshaken Faith', stats: { allRes: 20, attackSpeedMore: -10 }, desc: '+20% to all Elemental Resistances. 10% less Attack Speed.' },
-      },
-      keystoneIds: { ks0: 'templar_ks' },
-    },
-  ];
-
-  // Map legacy cluster IDs so existing tests and profiles resolve cleanly
-  SECTOR_DEFS[0].clusters.I.id = 'warpath';
-  SECTOR_DEFS[0].clusters.R1.id = 'heavy_arms';
-  SECTOR_DEFS[0].clusters.A.id = 'iron_skin';
-  SECTOR_DEFS[0].clusters.B.id = 'heart_of_stone';
-  SECTOR_DEFS[0].clusters.C.id = 'brute_force';
-  SECTOR_DEFS[0].clusters.D.id = 'warlord';
-  SECTOR_DEFS[0].clusters.E.id = 'bulwark';
-  SECTOR_DEFS[0].clusters.F.id = 'butcher';
-  SECTOR_DEFS[0].clusters.G.id = 'ironclad';
-  SECTOR_DEFS[0].clusters.R2.id = 'fortress';
-  SECTOR_DEFS[0].clusters.H.id = 'juggernaut';
-  SECTOR_DEFS[0].clusters.J.id = 'titan';
-  SECTOR_DEFS[0].clusters.K.id = 'endurance';
-  SECTOR_DEFS[0].clusters.L.id = 'colossus';
-  SECTOR_DEFS[0].clusters.M.id = 'bloodsoaked';
-
-  SECTOR_DEFS[1].clusters.I.id = 'footwork';
-  SECTOR_DEFS[1].clusters.R1.id = 'weapon_dance';
-  SECTOR_DEFS[1].clusters.A.id = 'duelists_edge';
-  SECTOR_DEFS[1].clusters.B.id = 'bloodletting';
-  SECTOR_DEFS[1].clusters.C.id = 'gladiator';
-  SECTOR_DEFS[1].clusters.D.id = 'swordplay';
-  SECTOR_DEFS[1].clusters.E.id = 'cutthroat';
-  SECTOR_DEFS[1].clusters.F.id = 'brawler';
-  SECTOR_DEFS[1].clusters.G.id = 'tempo';
-  SECTOR_DEFS[1].clusters.R2.id = 'red_guard';
-  SECTOR_DEFS[1].clusters.H.id = 'showman';
-  SECTOR_DEFS[1].clusters.J.id = 'steel_nerves';
-  SECTOR_DEFS[1].clusters.K.id = 'agility';
-  SECTOR_DEFS[1].clusters.L.id = 'warmonger';
-  SECTOR_DEFS[1].clusters.M.id = 'guarded_stance';
-
-  SECTOR_DEFS[2].clusters.I.id = 'fletching';
-  SECTOR_DEFS[2].clusters.R1.id = 'deadeye';
-  SECTOR_DEFS[2].clusters.A.id = 'fleetfoot';
-  SECTOR_DEFS[2].clusters.B.id = 'precision';
-  SECTOR_DEFS[2].clusters.C.id = 'executioner';
-  SECTOR_DEFS[2].clusters.D.id = 'blade_dancer';
-  SECTOR_DEFS[2].clusters.E.id = 'toxicologist';
-  SECTOR_DEFS[2].clusters.F.id = 'phantom';
-  SECTOR_DEFS[2].clusters.G.id = 'fleet';
-  SECTOR_DEFS[2].clusters.R2.id = 'windrunner';
-  SECTOR_DEFS[2].clusters.H.id = 'marksman';
-  SECTOR_DEFS[2].clusters.J.id = 'hunter';
-  SECTOR_DEFS[2].clusters.K.id = 'wanderer';
-  SECTOR_DEFS[2].clusters.L.id = 'acrobat';
-  SECTOR_DEFS[2].clusters.M.id = 'trickster';
-
-  SECTOR_DEFS[3].clusters.I.id = 'killing_intent';
-  SECTOR_DEFS[3].clusters.R1.id = 'fatal_design';
-  SECTOR_DEFS[3].clusters.A.id = 'saboteur';
-  SECTOR_DEFS[3].clusters.B.id = 'spellblade';
-  SECTOR_DEFS[3].clusters.C.id = 'assassin';
-  SECTOR_DEFS[3].clusters.D.id = 'plaguebearer';
-  SECTOR_DEFS[3].clusters.E.id = 'hexblade';
-  SECTOR_DEFS[3].clusters.F.id = 'trickery';
-  SECTOR_DEFS[3].clusters.G.id = 'venom';
-  SECTOR_DEFS[3].clusters.R2.id = 'slow_poison';
-  SECTOR_DEFS[3].clusters.H.id = 'infuser';
-  SECTOR_DEFS[3].clusters.J.id = 'nightstalker';
-  SECTOR_DEFS[3].clusters.K.id = 'ignition';
-  SECTOR_DEFS[3].clusters.L.id = 'cutpurse';
-  SECTOR_DEFS[3].clusters.M.id = 'hexer';
-
-  SECTOR_DEFS[4].clusters.I.id = 'arcana';
-  SECTOR_DEFS[4].clusters.R1.id = 'high_sorcery';
-  SECTOR_DEFS[4].clusters.A.id = 'pyromancer';
-  SECTOR_DEFS[4].clusters.B.id = 'frostweaver';
-  SECTOR_DEFS[4].clusters.C.id = 'stormcaller';
-  SECTOR_DEFS[4].clusters.D.id = 'arcane_flow';
-  SECTOR_DEFS[4].clusters.E.id = 'spellweaver';
-  SECTOR_DEFS[4].clusters.F.id = 'distiller';
-  SECTOR_DEFS[4].clusters.G.id = 'aegis';
-  SECTOR_DEFS[4].clusters.R2.id = 'arcane_battery';
-  SECTOR_DEFS[4].clusters.H.id = 'eldritch';
-  SECTOR_DEFS[4].clusters.J.id = 'elementalist';
-  SECTOR_DEFS[4].clusters.K.id = 'sage';
-  SECTOR_DEFS[4].clusters.L.id = 'conjurer';
-  SECTOR_DEFS[4].clusters.M.id = 'pyre';
-
-  SECTOR_DEFS[5].clusters.I.id = 'devotion';
-  SECTOR_DEFS[5].clusters.R1.id = 'consecrated_path';
-  SECTOR_DEFS[5].clusters.A.id = 'zealot';
-  SECTOR_DEFS[5].clusters.B.id = 'warding';
-  SECTOR_DEFS[5].clusters.C.id = 'inquisitor';
-  SECTOR_DEFS[5].clusters.D.id = 'guardian';
-  SECTOR_DEFS[5].clusters.E.id = 'hierophant';
-  SECTOR_DEFS[5].clusters.F.id = 'crusader';
-  SECTOR_DEFS[5].clusters.G.id = 'faith';
-  SECTOR_DEFS[5].clusters.R2.id = 'sanctuary';
-  SECTOR_DEFS[5].clusters.H.id = 'purity';
-  SECTOR_DEFS[5].clusters.J.id = 'consecrated';
-  SECTOR_DEFS[5].clusters.K.id = 'oathkeeper';
-  SECTOR_DEFS[5].clusters.L.id = 'benediction';
-  SECTOR_DEFS[5].clusters.M.id = 'stormfaith';
-
-  const secByKey = Object.fromEntries(SECTOR_DEFS.map((s) => [s.key, s])) as Record<ClassRegion, SectorSpec>;
-  // Road stats: a class's own attributes, half of each neighbour's on the borderland between two classes,
-  // and a little of everything in the centre and on the Forbidden approaches.
-  const statsFor = (key: string): StatMap => {
-    if (key.startsWith('seam:')) {
-      const out: StatMap = {};
-      for (const k of key.slice(5).split('|') as ClassRegion[]) {
-        for (const [stat, v] of Object.entries(secByKey[k].travel)) out[stat as StatKey] = (out[stat as StatKey] ?? 0) + (v ?? 0) / 2;
-      }
-      return out;
-    }
-    return secByKey[key as ClassRegion]?.travel ?? { allAttr: 2 };
-  };
-  const regionFor = (key: string): TreeRegion => (key.startsWith('seam:') ? 'center' : (key as TreeRegion));
   const at = (id: string) => {
     const p = LANDMARKS[id];
     if (!p) throw new Error(`Tree layout has no position for ${id}`);
     return { x: p[0], y: p[1] };
   };
 
-  // The Exile's centre and the crossing ring around it
+  // the Exile's centre, the notables round the crossing, and every class's start
   add({ id: EXILE_START, name: 'Exile', kind: 'start', region: 'center', ...at(EXILE_START) });
-  SECTOR_DEFS.forEach((sec, i) => {
-    add({ id: `crossing_${sec.key}`, name: "Exile's Crossing", kind: 'travel', region: 'center', ...at(`crossing_${sec.key}`), stats: { allAttr: 2 } });
-    add({ id: `crossing_n${i}`, name: CROSSING[i][0], kind: 'notable', region: 'center', ...at(`crossing_n${i}`), stats: CROSSING[i][1] });
-  });
+  CROSSING.forEach(([name, stats], i) => add({ id: `crossing_n${i}`, name, kind: 'notable', region: 'center', ...at(`crossing_n${i}`), stats }));
+  for (const c of CLASS_SECTORS) add({ id: c.start, name: c.name, kind: 'start', region: c.key, ...at(c.start) });
 
-  // Each class: its start, hub, clusters, keystones and Doomed Gate
-  const ports: Record<string, string> = {};
-  for (const sec of SECTOR_DEFS) {
-    add({ id: sec.start, name: sec.startName, kind: 'start', region: sec.key, ...at(sec.start) });
-    add({ id: `${sec.key}_hub`, name: 'Attribute', kind: 'travel', region: sec.key, ...at(`${sec.key}_hub`), stats: sec.travel });
-    for (const [slot, spec] of Object.entries(sec.clusters)) {
-      const place = CLUSTER_LAYOUT[sec.key][slot];
-      if (!place) throw new Error(`Tree layout has no spot for ${sec.key} ${slot}`);
-      for (const [port, id] of Object.entries(cluster(sec.key, spec, place, sec.travel))) ports[`${sec.key}.${slot}.${port}`] = id;
+  // roads
+  for (const [id, x, y, region, land] of ROAD_NODES) {
+    add({ id, name: ROADS[land][0], kind: 'travel', region, x, y, stats: ROADS[land][1] });
+  }
+  for (const [a, b, x1, y1, x2, y2] of ROAD_LINKS) link(a, b, x1 === undefined ? undefined : [x1, y1!, x2!, y2!]);
+
+  // each class's Doomed Gate, keystones and pockets
+  for (const { key } of CLASS_SECTORS) {
+    const content = REGIONS[key];
+    const doomed = DOOMED.find((d) => d.sec === key)!;
+    add({ id: doomed.id, name: doomed.name, kind: 'doomed', region: key, ...at(doomed.id), stats: doomed.stats, desc: doomed.desc });
+    for (const slot of KEYSTONE_SLOTS) {
+      const ks = content.keystones[slot];
+      const id = keystoneId(key, slot);
+      add({ id, name: ks.name, kind: 'keystone', region: key, ...at(id), stats: ks.stats, desc: ks.desc });
     }
-    for (const k of ['ks0', 'ks1', 'ksm'] as const) {
-      const ks = sec.keystones[k];
-      const id = sec.keystoneIds?.[k] ?? `${sec.key}_${k}`;
-      add({ id, name: ks.name, kind: 'keystone', region: sec.key, ...at(id), stats: ks.stats, desc: ks.desc });
+    for (const [slot, pocket] of Object.entries(content.clusters)) {
+      const place = POCKETS[key][slot];
+      if (!place) continue; // not a slot; scripts/tree-check.ts says so
+      const [shape, x, y, turn, flip, scale, door, host, door2, host2] = place;
+      const cluster = `${key}_${slot}`;
+      const base = { region: key, cluster, pocket: pocket.name };
+      const placed = placePocket(shape, pocket.notables.length as 1 | 2 | 3, x, y, turn, flip, scale, door2 === undefined ? [door] : [door, door2]);
+      const count = { s: 0, n: 0, m: 0 };
+      const ids = placed.nodes.map((p) => {
+        const i = count[p.kind]++;
+        const spot = { x: p.x, y: p.y, depth: p.depth };
+        if (p.kind === 's') {
+          const [name, stats] = pocket.smalls[i % pocket.smalls.length];
+          return add({ ...base, id: `${cluster}_s${i + 1}`, name, kind: 'small', ...spot, stats }).id;
+        }
+        if (p.kind === 'n') {
+          const notable = pocket.notables[i] ?? ['Unwritten', {}]; // trees.test.ts checks every slot is full
+          return add({ ...base, id: `${cluster}_n${i + 1}`, name: notable[0], kind: 'notable', ...spot, stats: notable[1] }).id;
+        }
+        return add({ ...base, id: `${cluster}_m`, name: `${pocket.name} Mastery`, kind: 'mastery', ...spot, options: MASTERIES[pocket.mastery] ?? MASTERIES.life }).id;
+      });
+      for (const [a, b, curve] of placed.links) link(ids[a], ids[b], curve);
+      link(host, ids[placed.doors[0]]);
+      if (host2) link(host2, ids[placed.doors[1]]);
     }
-    const doomed = DOOMED.find((d) => d.sec === sec.key)!;
-    add({ id: doomed.id, name: doomed.name, kind: 'doomed', region: sec.key, ...at(doomed.id), stats: doomed.stats, desc: doomed.desc });
   }
 
   for (const gw of GATEWAYS) {
@@ -799,58 +455,13 @@ function build(): PassiveNode[] {
     });
   }
   for (const f of FORBIDDEN) add({ id: f.id, name: f.name, kind: 'keystone', region: 'forbidden', ...at(f.id), stats: f.stats, desc: f.desc });
+  for (const [id, host] of SPURS) link(host, id);
 
-  // Road junctions, then the roads between them with evenly spaced travel nodes
-  for (const [id, x, y, key] of JUNCTIONS) {
-    const name = JUNCTION_NAME.find(([re]) => re.test(id))?.[1] ?? 'Thoroughfare';
-    add({ id, name, kind: 'highway', region: regionFor(key), x, y, stats: statsFor(key) });
-  }
-  const safe = (end: string) => end.replace(/\./g, '_');
-  // the drawn curve of one link: the piece of the road's curve between t0 and t1
-  const curve = (p: Pt[], ta: string, tb: string, t0: number, t1: number) => {
-    const h = (t1 - t0) / 3;
-    const [a, da] = [bezAt(p, t0), bezSlope(p, t0)];
-    const [b, db] = [bezAt(p, t1), bezSlope(p, t1)];
-    const c1: Pt = [a[0] + da[0] * h, a[1] + da[1] * h];
-    const c2: Pt = [b[0] - db[0] * h, b[1] - db[1] * h];
-    const r = Math.round;
-    (nodes[ta].curves ??= {})[tb] = [r(c1[0]), r(c1[1]), r(c2[0]), r(c2[1])];
-    (nodes[tb].curves ??= {})[ta] = [r(c2[0]), r(c2[1]), r(c1[0]), r(c1[1])];
-  };
-  for (const [from, to, between, key, kind, ...ctrl] of ROADS) {
-    const a = nodes[ports[from] ?? from];
-    const b = nodes[ports[to] ?? to];
-    if (!a || !b) throw new Error(`Tree road ${from} -> ${to} has a missing end`);
-    // a straight road is a curve with its control points a third of the way along
-    const p: Pt[] = [
-      [a.x, a.y],
-      ctrl.length ? [ctrl[0], ctrl[1]] : [a.x + (b.x - a.x) / 3, a.y + (b.y - a.y) / 3],
-      ctrl.length ? [ctrl[2], ctrl[3]] : [a.x + ((b.x - a.x) * 2) / 3, a.y + ((b.y - a.y) * 2) / 3],
-      [b.x, b.y],
-    ];
-    const at = evenlyAlong(p);
-    let prev = a.id;
-    let tPrev = 0;
-    for (let i = 1; i <= between; i++) {
-      const t = at(i / (between + 1));
-      const [x, y] = bezAt(p, t);
-      const id = `t_${safe(from)}_${safe(to)}_${i}`;
-      add({
-        id,
-        name: key.startsWith('seam:') ? 'Borderland Road' : kind === 'h' ? 'Thoroughfare' : 'Attribute',
-        kind: kind === 'h' ? 'highway' : 'travel',
-        region: regionFor(key),
-        x: Math.round(x),
-        y: Math.round(y),
-        stats: statsFor(key),
-      });
-      link(prev, id);
-      if (ctrl.length) curve(p, prev, id, tPrev, t);
-      prev = id;
-      tPrev = t;
-    }
-    link(prev, b.id);
-    if (ctrl.length) curve(p, prev, b.id, tPrev, 1);
+  // a small node that leads nowhere gives half as much again, so the tip of a shape is worth a detour
+  for (const node of Object.values(nodes)) {
+    if (node.kind !== 'small' || node.links.length !== 1) continue;
+    const half = (v: number) => (Number.isInteger(v) ? Math.ceil(v * 1.5) : Math.round(v * 15) / 10);
+    node.stats = Object.fromEntries(Object.entries(node.stats).map(([k, v]) => [k, half(v ?? 0)]));
   }
 
   return Object.values(nodes);
@@ -859,14 +470,9 @@ function build(): PassiveNode[] {
 export const PASSIVE_NODES: PassiveNode[] = build();
 export const PASSIVE_BY_ID: Record<string, PassiveNode> = Object.fromEntries(PASSIVE_NODES.map((n) => [n.id, n]));
 
-export const CLASS_SECTORS: { key: ClassRegion; angle: number; start: string; name: string }[] = [
-  { key: 'str', angle: -90, start: 'class_str', name: 'Warrior' },
-  { key: 'duelist', angle: -30, start: 'class_strdex', name: 'Duelist' },
-  { key: 'dex', angle: 30, start: 'class_dex', name: 'Ranger' },
-  { key: 'shadow', angle: 90, start: 'class_dexint', name: 'Shadow' },
-  { key: 'int', angle: 150, start: 'class_int', name: 'Mage' },
-  { key: 'templar', angle: 210, start: 'class_strint', name: 'Templar' },
-];
+/** How many nodes in from the road each pocket's notables are, in order (n1 first). Deeper should mean stronger. */
+export const POCKET_DEPTHS: Record<string, number[]> = {};
+for (const n of PASSIVE_NODES) if (n.kind === 'notable' && n.cluster) (POCKET_DEPTHS[n.cluster] ??= []).push(n.depth!);
 
 export const REGION_NAMES: Record<TreeRegion, string> = {
   str: 'Warrior',
