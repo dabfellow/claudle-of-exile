@@ -8,6 +8,7 @@ import { materialDef } from '../data/materials';
 import { affixDef } from '../data/affixes';
 import { RELIC_FORMS, RELIC_ILVL, RELIC_SLOTS, relicForm, relicLineCost, type RelicForm } from '../data/relics';
 import { addBank, hasItem } from './bank';
+import { recordRelicSeen } from './codex';
 import { rollCollectible } from './collectibles';
 import type { Ctx } from './context';
 import { chance, pick } from './rng';
@@ -230,6 +231,7 @@ export function restoreRelic(s: GameState, ctx: Ctx, lines: RelicLine[]): string
   storeCraftOutput(s, item);
   s.expedition.forge = null;
   s.expedition.relicsRestored = (s.expedition.relicsRestored ?? 0) + 1;
+  recordRelicSeen(s, form.id);
   ctx.emit({ t: 'loot', item });
   ctx.emit({ t: 'info', text: `Restored: ${form.name}`, tone: 'good' });
   return null;

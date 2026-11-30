@@ -849,7 +849,7 @@ function dropTool() {
   const tiers = Object.fromEntries(Object.entries(DROP_TABLES).map(([k, t]) => [k, {
     cc: t.currencyChance, ic: t.itemChance, rarity: t.rarity, fc: t.flaskChance, uc: t.uniqueChance,
   }]));
-  const bosses = Object.fromEntries(Object.entries(BOSS_TABLES).map(([k, t]) => [k, { uc: t.uniqueChance }]));
+  const bosses = Object.fromEntries(Object.entries(BOSS_TABLES).map(([k, t]) => [k, { uc: t.repeatUniqueChance ?? t.uniqueChance }]));
   return tool('drop', { areas: ZONE_DROPS(), tiers, bosses });
 }
 
@@ -1065,9 +1065,9 @@ const GUIDE_DATA: Record<string, () => string> = {
     const total = t.rarity.normal + t.rarity.magic + t.rarity.rare;
     return [tier, z ? ent(U.area(z.id)) : '', pct(t.currencyChance), pct(t.itemChance), pct(t.rarity.rare / total), pct(t.flaskChance), pct(t.uniqueChance, 2)];
   })),
-  'boss-drops': () => table(['Tier', 'First-kill reward', 'Repeat chance', 'Items', 'Rare share', 'Unique'], Object.entries(BOSS_TABLES).map(([tier, t]) => {
+  'boss-drops': () => table(['Tier', 'First-kill reward', 'Repeat chance', 'Items', 'Rare share', 'First-kill Unique', 'Repeat Unique'], Object.entries(BOSS_TABLES).map(([tier, t]) => {
     const total = t.rarity.normal + t.rarity.magic + t.rarity.rare;
-    return [tier, esc(rewardText(t.guaranteed)), pct(t.repeatChance), t.items[0] === t.items[1] ? String(t.items[0]) : `${t.items[0]}-${t.items[1]}`, pct(t.rarity.rare / total), pct(t.uniqueChance)];
+    return [tier, esc(rewardText(t.guaranteed)), pct(t.repeatChance), t.items[0] === t.items[1] ? String(t.items[0]) : `${t.items[0]}-${t.items[1]}`, pct(t.rarity.rare / total), pct(t.uniqueChance), pct(t.repeatUniqueChance ?? t.uniqueChance)];
   })),
   mechanics: () => spoiler('boss mechanics', Object.values(MECHANIC_INFO).map((m) => `<h3>${esc(m.name)}</h3><p>${esc(m.tip)}</p>`).join('')),
   'patch-notes': () => NEWS.map((n) => `<h2 id="v${n.version.replace(/\./g, '-')}">${esc(n.version)}: ${esc(n.title)}</h2><p class="meta">${esc(n.date)}</p><ul>${n.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`).join(''),

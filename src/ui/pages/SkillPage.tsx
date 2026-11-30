@@ -57,6 +57,7 @@ import { CartographyBoard, CartographyStocks } from '../components/CartographyBo
 import { ProfessionWorkbench, PROFESSION_THEMES } from '../components/ProfessionWorkbench';
 import { Icon, Orb, Swatch } from '../components/Icon';
 import { MasteryProgress } from '../components/MasteryProgress';
+import { GlobalBuffLadder } from '../components/GlobalBuffLadder';
 import { skillLock } from '../skillLock';
 import { masteryLevel } from '../../engine/skillingMastery';
 import { miningAccessHint, miningPreview } from '../../engine/mining';
@@ -817,6 +818,7 @@ function OpenSkillPage({ skill }: { skill: SkillId }) {
   return (
     <div className={`page ${skill === 'thieving' ? 'thieving-page' : `profession-page profession-${skill}`}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
       {skill === 'thieving' ? <ThievingHeader /> : <SkillHeader skill={skill} />}
+      <GlobalBuffLadder s={s} skill={skill} />
       {skill !== 'thieving' && skill !== 'archaeology' && skill !== 'woodcutting' && !showActivities && <SkillMinigame skill={skill} />}
 
       {tabs && (

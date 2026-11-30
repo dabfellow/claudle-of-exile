@@ -28,6 +28,7 @@ import type { GuildStashCategory } from './GuildStashPage';
 import { ItemCell } from '../components/ItemView';
 import { Inventory } from '../components/Inventory';
 import { PaperDoll, SLOT_LABEL } from '../components/PaperDoll';
+import { PrepPanel } from '../components/PrepPanel';
 import { StashPanel, type StashTabId } from '../components/StashPanel';
 import type { Page } from '../Layout';
 import '../inventory-screen.css';
@@ -328,6 +329,7 @@ function CharacterColumn({ s, d, selected, onPick, onPickFlask }: { s: GameState
         )}
       </div>
       <GearSets s={s} />
+      <PrepPanel s={s} />
     </div>
   );
 }

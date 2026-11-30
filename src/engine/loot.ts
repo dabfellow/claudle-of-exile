@@ -1,6 +1,6 @@
 import { BOSS_CRAFT_MAT, CONTRABAND_DROP, ESSENCES, FOSSILS, SEAL, WAX } from '../data/craftMats';
 import { WHETSTONE, WHETSTONE_DROP } from '../data/expedition';
-import { areaCurrency, BOSS_GATHER_DROP, bossGatherMats, bossTable, dropTable, STARTER_DROPS, type RarityWeights } from '../data/drops';
+import { areaCurrency, BOSS_GATHER_DROP, bossGatherMats, bossTable, CAMPAIGN_UNIQUE_FLASK, dropTable, STARTER_DROPS, type RarityWeights } from '../data/drops';
 import { roughDropBundle } from './roughGems';
 import { MAP_ILVL } from '../data/hideout';
 import { RUNE_DROP, RUNES } from '../data/runes';
@@ -210,7 +210,9 @@ function rollDrops(s: GameState, ctx: Ctx, mon: MonsterInstance, zone: ZoneDef, 
     }
     if (chance(rng, boss.flaskChance)) dropFlask(s, ctx, ilvl);
     const bossUniques = encounterWorldDropUniques(ilvl, s.maps.run?.uniqueMapId);
-    if (bossUniques.length && chance(rng, boss.uniqueChance * (1 + itemRarity / 100))) {
+    const campaignBoss = !s.maps.run && !hardBoss && !uberBoss;
+    const bossUniqueChance = campaignBoss && !firstKill ? boss.repeatUniqueChance ?? boss.uniqueChance : boss.uniqueChance;
+    if (bossUniques.length && chance(rng, bossUniqueChance * (1 + itemRarity / 100))) {
       // Use standard weighted drop for boss uniques as well
       const unique = pickWeighted(rng, bossUniques, u => u?.weight ?? 100);
       if (unique) placeItem(s, ctx, createUnique(s, unique.id, ilvl, rng));
@@ -221,7 +223,8 @@ function rollDrops(s: GameState, ctx: Ctx, mon: MonsterInstance, zone: ZoneDef, 
       giveCurrency(pick(rng, [...FOSSILS, ...essences]).id, rInt(rng, ...BOSS_CRAFT_MAT.qty));
     }
     if (chance(rng, BOSS_GATHER_DROP.chance)) giveCurrency(pick(rng, bossGatherMats(mon.level)), rInt(rng, ...BOSS_GATHER_DROP.qty));
-    if (zone.act >= 4 && chance(rng, hardBoss || uberBoss ? 0.15 : 0.05)) {
+    const campaignFlask = firstKill ? CAMPAIGN_UNIQUE_FLASK.first : CAMPAIGN_UNIQUE_FLASK.repeat;
+    if (zone.act >= 4 && chance(rng, hardBoss || uberBoss ? 0.15 : campaignBoss ? campaignFlask : 0.05)) {
       dropUniqueFlask(s, ctx, ilvl);
     }
     return;

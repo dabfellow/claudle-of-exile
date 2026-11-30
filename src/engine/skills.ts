@@ -59,6 +59,10 @@ export function grantXp(s: GameState, ctx: Ctx, skill: SkillId, amount: number):
   const after = levelOf(skill, s.skills[skill]);
   if (after > before) {
     if (skill === 'combat') settlePassivePoints(s);
+    if (s.account) {
+      s.account.skillMaxLevels ??= {};
+      if (after > (s.account.skillMaxLevels[skill] ?? 0)) s.account.skillMaxLevels[skill] = after;
+    }
     ctx.emit({ t: 'levelup', skill, level: after });
   }
 }
@@ -85,7 +89,10 @@ export function actionIntervalMs(s: GameState, a: SkillAction, d: Derived): numb
   const t = skillTreeStats(s);
   const mealGathering = GATHERING_SET.has(a.skill) ? (d.gatheringSpeed ?? 0) : 0;
   const mealProduction = PRODUCTION_SET.has(a.skill) ? (d.productionSpeed ?? 0) : 0;
-  let speed = d.skillSpeed + mealGathering + mealProduction + (t.skillSpeed ?? 0) + (t[`${a.skill}Speed` as keyof TreeStats] ?? 0) + (a.skill === 'thieving' ? (t['thieving.quickLift'] ?? 0) : 0) + masterySpeed(s, a.mastery) + astrologySpeed(s, a.skill);
+  const stationSpeed =
+    (a.skill === 'smelting' && (s.account.hideout.smelter ?? 1) >= 4 ? 5 : 0) +
+    (a.skill === 'woodcrafting' && (s.account.hideout.woodcrafting_bench ?? 1) >= 4 ? 5 : 0);
+  let speed = d.skillSpeed + mealGathering + mealProduction + stationSpeed + (t.skillSpeed ?? 0) + (t[`${a.skill}Speed` as keyof TreeStats] ?? 0) + (a.skill === 'thieving' ? (t['thieving.quickLift'] ?? 0) : 0) + masterySpeed(s, a.mastery) + astrologySpeed(s, a.skill);
   if (a.skill === 'archaeology') speed += codexDigSpeed(s);
   if (a.skill === 'smithing') speed += forgingSpeed(s);
   if (a.skill === 'gemcutting') speed += catalogueSpeed(s);

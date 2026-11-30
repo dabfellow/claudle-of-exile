@@ -1,5 +1,7 @@
 import { ACTIVE_GEMS, activeGemDef, DEFAULT_ATTACK, gemReqLevel, SKILL_BAR_SLOTS, supportGemDef, type ActiveGemDef, type SkillAim, type TacticRule, type TargetStatus } from '../data/gems';
 import { isHardcore } from './challenge';
+import { bestiaryBonusFor, recordBestiaryKill } from './codex';
+import { clearPrepOnDeath } from './prep';
 import { flaskHasInfusion, flaskInfusionBuffStats } from './alchemy';
 import { CAMPAIGN_GEAR_CHECKS } from '../data/campaignGearChecks';
 import { groundAtRisk, groundOnDeath } from './storage';
@@ -2196,6 +2198,10 @@ function landHit(
     ctx.emit({ t: 'hit', target: 'monster', amount: 0, dmgType: mainType(byType), monsterUid: mon.uid });
     return 0;
   }
+  if (mon.archetype) {
+    const b = bestiaryBonusFor(s, mon.archetype);
+    if (b.dmgPct > 0) dealt *= 1 + b.dmgPct / 100;
+  }
   dealt = Math.max(1, Math.round(dealt));
   damageMonster(s, mon, dealt, true, beforeMore > 0 ? dealtBy.chaos / beforeMore : 0);
   // Death's Door: instant cull on any monster/boss below 30% Life
@@ -3295,6 +3301,7 @@ function onMonsterDeath(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance
   }
   ascendancyKill(s, mon);
   s.lifetime.kills += 1;
+  if (mon.archetype) recordBestiaryKill(s, mon.archetype);
   if (!mon.isBoss && mon.rarity === 'rare') s.lifetime.rareKills = (s.lifetime.rareKills ?? 0) + 1;
   const xp =monsterXp(mon) * areaXpMultiplier(characterLevel(s), zone.levelRange);
   grantXp(s, ctx, 'combat', xp * (1 + d.charXp / 100));
@@ -3312,7 +3319,9 @@ function onMonsterDeath(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance
       lootCtx = { ...ctx, event: { xp: ctx.event?.xp ?? 1, ...ctx.event, loot: (ctx.event?.loot ?? 1) * 1.5 } };
     }
   }
-  rollLoot(s, lootCtx, mon, zone, d);
+  const bestiaryRarity = mon.archetype ? bestiaryBonusFor(s, mon.archetype).rarityPct : 0;
+  const lootDerived = bestiaryRarity > 0 ? { ...d, itemRarity: d.itemRarity + bestiaryRarity } : d;
+  rollLoot(s, lootCtx, mon, zone, lootDerived);
   if (deathsDoorBonus) {
     mon.lootMult = prevLootMult;
     const goldGained = (s.storage.bank.gold ?? 0) - goldBefore;
@@ -3433,6 +3442,7 @@ function reapDead(s: GameState, ctx: Ctx, d: Derived): void {
 }
 
 export function die(s: GameState, ctx: Ctx, d: Derived): void {
+  clearPrepOnDeath(s);
   s.buriedGrudgeCharge = 0;
   s.debtQueue = [];
   s.lifetime.deaths += 1;

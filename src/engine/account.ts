@@ -77,6 +77,9 @@ export function freshAccount(realm: Realm = STANDARD_REALM): AccountState {
     automation: freshAutomation(),
     ...freshCharacterStorage(),
     uniquesSeen: [],
+    relicsSeen: [],
+    bestiary: {},
+    skillMaxLevels: {},
     maps: {},
     sextants: [null, null, null, null],
     atlas: freshAtlas(),
@@ -294,7 +297,19 @@ export function absorbAccount(a: AccountState, from: AccountTransfer): void {
   });
   a.overflow.push(...(from.overflow ?? []).map((item) => claimItem(a, item)));
   a.uniqueStash.push(...(from.uniqueStash ?? []).map((item) => claimItem(a, item)));
+  const extra = from as Partial<AccountState>;
   a.uniquesSeen = [...new Set([...a.uniquesSeen, ...(from.uniquesSeen ?? [])])];
+  a.relicsSeen = [...new Set([...(a.relicsSeen ?? []), ...(extra.relicsSeen ?? [])])];
+  a.bestiary ??= {};
+  for (const [k, v] of Object.entries(extra.bestiary ?? {})) {
+    const key = k as keyof NonNullable<AccountState['bestiary']>;
+    a.bestiary[key] = Math.max(a.bestiary[key] ?? 0, v ?? 0);
+  }
+  a.skillMaxLevels ??= {};
+  for (const [k, v] of Object.entries(extra.skillMaxLevels ?? {})) {
+    const key = k as keyof NonNullable<AccountState['skillMaxLevels']>;
+    a.skillMaxLevels[key] = Math.max(a.skillMaxLevels[key] ?? 0, v ?? 0);
+  }
   fileUniques(a);
   addPool(a, from);
 }

@@ -26,6 +26,7 @@ import { deriveStats } from './stats';
 import { defaultLayeredLootFilter, defaultLootFilters, starterLootFilterProfiles } from './lootFilter';
 import { challengeName } from './challenge';
 import { newCampaignQuestState } from './campaignQuests';
+import { freshPrepState, prepStep } from './prep';
 import { newAstrologyState } from './astrology';
 import { initGiant, newGiantState } from './woodcutting';
 import { newDelveState } from './delve';
@@ -126,6 +127,9 @@ export function newGame(seed = Date.now(), who: NewCharacter = { name: 'Exile', 
     bossesDefeated: [],
     meal: null,
     keepEating: true,
+    prep: freshPrepState(),
+    bestiary: {},
+    pinnedBestiary: [],
     smithCatalyst: { fossil: null, resin: null, until: false, salvageMisses: false, salvageFull: false, salvageAll: false },
     maps: newMapState(),
     heist: newHeistState(),
@@ -199,6 +203,7 @@ export function tick(s: GameState, ctx: Ctx, dtMs: number): void {
     heistAutoStep(s);
     if (s.combat) {
       if (hasLivingEquipment && s.combat.monsters.some((mon) => mon.life > 0) && woodGrowthStep(s, step)) d = deriveStats(s);
+      if (prepStep(s, ctx, step)) d = deriveStats(s);
       if (combatStep(s, ctx, step, d)) d = deriveStats(s);
       autoNextZoneStep(s, ctx);
       if (s.fallen) return;

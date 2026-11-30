@@ -35,6 +35,8 @@ import { migrateForagingToBreeding, settleForaging } from './foraging';
 import { migrateAlchemyInfusions, settleAlchemy } from './alchemy';
 import { migrateCartographyScraps, settleCartography } from './cartography';
 import { newCampaignQuestState, settleCampaignQuests } from './campaignQuests';
+import { settlePrepState } from './prep';
+import { settleAccountSkillLevels } from './globalBuffs';
 import { newAstrologyState } from './astrology';
 import { migrateDelve, migrateDelveLayerMastery } from './delve';
 import { initialSmelting } from './smelting';
@@ -799,6 +801,8 @@ export function deserialize(json: string): GameState {
     ...s.storage.stash.flat(), ...s.storage.uniqueStash, ...s.storage.overflow]) settleItemMarks(item);
   unlockReachedZones(s);
   settleCampaignQuests(s);
+  settlePrepState(s);
+  settleAccountSkillLevels(s);
   settleGems(s);
   settleMaps(s);
   settleHeist(s);

@@ -1,6 +1,6 @@
 # Roadmap and decisions
 
-Last updated 2026-11-29. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
+Last updated 2026-11-30. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
 
 ## Next steps
 
@@ -792,6 +792,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 - [x] Rework combat pacing, entry countdowns, controls and matchup — done 2026-11-20.
 
 - [ ] Rebalance campaign Unique drops around the agreed completion and farming targets.
+  - Rates set 2026-11-29, not yet live: monsters 1% → 0.02%; campaign bosses keep their first-kill chance (6–22%) and drop to 0.7% on repeats; Act 4+ Unique flasks 5% → 2% first, 0.2% repeat. One clear of every zone works out to about 11 (under 1 in Act 1) before Item Rarity. Maps and keyed bosses unchanged. Farming hours are estimates from spawn pace; confirm with real play.
   - Baseline from the current campaign zone tables: about 2,539 monster kills and 70 boss kills for one clear of every zone. The base rolls average about 25 Unique gear drops from ordinary monsters and 10 from bosses, before Item Rarity, extra kills, or Unique flasks. Measure actual rush routes and repeat kills per hour before setting the rates.
 
 - [x] Improve act-map labels and quest highlighting, move the journal below the map, and add objectives and rewards to a Quests page — done 2026-11-20.

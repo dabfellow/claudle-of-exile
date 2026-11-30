@@ -1,5 +1,6 @@
 import { CHART_MATERIALS } from './cartography';
 import { ASTROLOGY_MATERIALS } from './astrology';
+import { PREP_ITEMS } from './prep';
 import { COOKING_MATERIALS } from './cooking';
 import { CRAFT_MATERIALS } from './craftMats';
 import { EXPEDITION_MATERIALS } from './expedition';
@@ -121,6 +122,14 @@ export const MATERIALS: MaterialDef[] = [
   ...CHART_MATERIALS,
   ...ASTROLOGY_MATERIALS,
   ...TAILORING_MATERIALS,
+  ...PREP_ITEMS.map((p): MaterialDef => ({
+    id: p.id,
+    name: p.name,
+    kind: 'food',
+    color: p.color,
+    value: 15,
+    desc: `Combat Prep (${p.slot}): ${p.desc}`,
+  })),
 ];
 
 export interface CurrencyDef extends MaterialDef {

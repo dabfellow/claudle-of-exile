@@ -425,10 +425,28 @@ export const BOSS_KEY_CRAFTS: SkillAction[] = [
   { id: 'smith_crownless_key_shards', skill: 'smithing', name: 'Crownless Key (Trophies)', level: 70, intervalMs: 30000, xp: 500, inputs: { marrow_shard: 2, choir_glass: 2, black_pearl: 2, throne_ash: 2 }, outputs: { crownless_key: 1 }, color: '#d8c070', gate: CARTOGRAPHY_GATE },
 ];
 
+/** Combat Prep consumables crafted across Alchemy, Forging, Woodcrafting, Gemcutting and Cartography. */
+export const PREP_CRAFTS: SkillAction[] = [
+  { id: 'prep_craft_trail_rations', skill: 'alchemy', name: "Wayfarer's Rations", level: 5, intervalMs: 4000, xp: 24, inputs: { sunpetal: 5, ash_log: 2 }, outputs: { prep_trail_rations: 1 }, color: '#d9a45a' },
+  { id: 'prep_craft_hearth_tonic', skill: 'alchemy', name: 'Hearthstone Draught', level: 22, intervalMs: 5500, xp: 55, inputs: { frostleaf: 6, sunpetal: 4, arcane_dust: 4 }, outputs: { prep_hearth_tonic: 1 }, color: '#e28b5a' },
+  { id: 'prep_craft_ironbark_broth', skill: 'alchemy', name: 'Ironbark Infusion', level: 42, intervalMs: 7000, xp: 110, inputs: { emberroot: 6, oak_resin: 2, arcane_dust: 8 }, outputs: { prep_ironbark_broth: 1 }, color: '#7ab872' },
+  { id: 'prep_craft_sovereign_feast', skill: 'alchemy', name: "Sovereign's Feast", level: 62, intervalMs: 9000, xp: 190, inputs: { moon_bloom: 2, star_bloom: 1, voidbloom: 6 }, outputs: { prep_sovereign_feast: 1 }, color: '#e8c25a' },
+
+  { id: 'prep_craft_ember_oil', skill: 'alchemy', name: 'Ember-Spiced Oil', level: 10, intervalMs: 4500, xp: 32, inputs: { sunpetal: 4, ash_resin: 2, copper_ore: 2 }, outputs: { prep_ember_oil: 1 }, color: '#e2603f' },
+  { id: 'prep_craft_warding_elixir', skill: 'alchemy', name: 'Warding Elixir', level: 28, intervalMs: 6000, xp: 75, inputs: { frostleaf: 6, emberroot: 4, arcane_dust: 6 }, outputs: { prep_warding_elixir: 1 }, color: '#7fc8f8' },
+  { id: 'prep_craft_antivenom_tonic', skill: 'alchemy', name: 'Purifying Tonic', level: 46, intervalMs: 7500, xp: 130, inputs: { voidbloom: 5, frostleaf: 6, arcane_dust: 10 }, outputs: { prep_antivenom_tonic: 1 }, color: '#6ed5a9' },
+  { id: 'prep_craft_voidbane_elixir', skill: 'alchemy', name: 'Voidbane Elixir', level: 66, intervalMs: 9500, xp: 220, inputs: { star_bloom: 2, voidbloom: 8, arcane_dust: 16 }, outputs: { prep_voidbane_elixir: 1 }, color: '#9b6dde' },
+
+  { id: 'prep_craft_copper_whetstone', skill: 'smithing', name: 'Tempered Whetstone', level: 8, intervalMs: 4500, xp: 30, inputs: { copper_bar: 2, iron_ore: 2 }, outputs: { prep_copper_whetstone: 1 }, color: '#c8743f' },
+  { id: 'prep_craft_resin_coating', skill: 'woodcrafting', name: 'Heartwood Resin Coat', level: 25, intervalMs: 6000, xp: 70, inputs: { oak_plank: 2, oak_resin: 2 }, outputs: { prep_resin_coating: 1 }, color: '#b07a2c' },
+  { id: 'prep_craft_faceted_polish', skill: 'gemcutting', name: 'Prismatic Polish', level: 45, intervalMs: 7500, xp: 135, inputs: { rough_gem: 3, arcane_dust: 12 }, outputs: { prep_faceted_polish: 1 }, color: '#d0569b' },
+  { id: 'prep_craft_surveyor_talisman', skill: 'cartography', name: "Surveyor's Talisman", level: 55, intervalMs: 8500, xp: 175, inputs: { fine_vellum: 2, sepia_ink: 2, rough_gem: 2 }, outputs: { prep_surveyor_talisman: 1 }, color: '#7fa8d8' },
+];
+
 /** Global pacing knob for gathering/production xp (values above are authored at 1×). */
 export const SKILL_XP_SCALE = 0.3;
 
-const AUTHORED_ACTIONS: SkillAction[] = [...GATHERING, ...MINING_ACTIONS, ...WOODCUTTING_ACTIONS, ...FORAGING_ACTIONS, ...THIEVING, ...ARCHAEOLOGY, ...ARCHAEOLOGY_RECIPES, ...ASTROLOGY, ...FISHING, ...SMELTING, ...SMITH_COMPONENTS, ...TAILORING_ACTIONS, ...EQUIPMENT_ACTIONS, ...purposeRecipes(EQUIPMENT_ACTIONS), ...ALCHEMY, ...ALCHEMY_EXPANSION_ACTIONS, ...FUSING, ...BATCHES, ...GEMCUTTING, ...CARTOGRAPHY, ...BOSS_KEY_CRAFTS];
+const AUTHORED_ACTIONS: SkillAction[] = [...GATHERING, ...MINING_ACTIONS, ...WOODCUTTING_ACTIONS, ...FORAGING_ACTIONS, ...THIEVING, ...ARCHAEOLOGY, ...ARCHAEOLOGY_RECIPES, ...ASTROLOGY, ...FISHING, ...SMELTING, ...SMITH_COMPONENTS, ...TAILORING_ACTIONS, ...EQUIPMENT_ACTIONS, ...purposeRecipes(EQUIPMENT_ACTIONS), ...ALCHEMY, ...ALCHEMY_EXPANSION_ACTIONS, ...FUSING, ...BATCHES, ...GEMCUTTING, ...CARTOGRAPHY, ...BOSS_KEY_CRAFTS, ...PREP_CRAFTS];
 /** Historical access evidence used only by save migration. */
 const ALL_AUTHORED_ACTIONS = [
   ...AUTHORED_ACTIONS,

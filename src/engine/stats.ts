@@ -14,7 +14,10 @@ import { STAT_KEYS, type Buff, type DamageType, type GameState, type Item, type 
 import { ascendancyOf, unwrittenNodeOf } from './ascendancy';
 import { characterLevel } from './character';
 import { hasFishingPrize } from './fishing';
+import { collectionProgress } from './codex';
+import { globalSkillBuffStats } from './globalBuffs';
 import { MEGA_CRIT_MULTI, mechanicOf, mechanicStats } from './mechanics';
+import { prepStats } from './prep';
 import { forgeImplicits } from '../data/forging';
 import { woodImplicits } from './woodcrafting';
 
@@ -254,6 +257,9 @@ export function rawStats(s: GameState, buffs: Buff[] = s.combat?.buffs ?? []): S
   }
   addStats(st, perkTotals(s.achievements).stats);
   addStats(st, astrologyStats(s));
+  addStats(st, prepStats(s));
+  addStats(st, collectionProgress(s).stats);
+  addStats(st, globalSkillBuffStats(s));
   st.itemRarity += MAP_RARITY[(s.account.hideout.map_device ?? 1) - 1] ?? 0;
   const altarLvl = s.account.hideout.trophy_altar ?? 1;
   if (altarLvl >= 1) {
@@ -277,6 +283,13 @@ export function rawStats(s: GameState, buffs: Buff[] = s.combat?.buffs ?? []): S
   if (altarLvl >= 7) {
     st.allRes += 6;
     st.itemRarity += 15;
+  }
+  if (altarLvl >= 8) {
+    st.charXp += 8;
+    st.goldFind += 10;
+  }
+  if ((s.account.hideout.quartermaster ?? 1) >= 5) {
+    st.goldFind += 10;
   }
 
   const flaskMult = 1 + st.flaskEffect / 100;

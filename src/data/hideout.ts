@@ -35,13 +35,14 @@ export const STATIONS: StationDef[] = [
     levels: [
       { cost: {}, effect: 'Open portals to unlocked zones' },
       { cost: { gold: 400, copper_bar: 8, ash_plank: 8 }, effect: 'Atlas of the Realm unlocked, +10% Item Rarity' },
-      { cost: { gold: 1500, iron_bar: 20, oak_plank: 15, rough_gem: 4 }, effect: '+20% Item Rarity' },
-      { cost: { gold: 5000, mithril_bar: 30, yew_plank: 20, rough_gem: 10, boss_trophy: 5 }, effect: '+35% Item Rarity, +1 item level on drops' },
-      { cost: { gold: 25000, mithril_bar: 40, yew_plank: 20, rough_gem: 15, boss_trophy: 6 }, effect: '+50% Item Rarity, +2 item level on drops, 4th Sextant slot unlocked permanently' },
-      { cost: { gold: 75000, mithril_bar: 80, yew_plank: 40, rough_gem: 30, boss_trophy: 15, throne_ash: 3, crownless_sigil: 1 }, effect: 'Pinnacle Conduit: 15% chance for Map Bosses to drop an extra Map or Key; Sextant modifiers gain +2 base charges' },
+      { cost: { gold: 1500, iron_bar: 20, oak_plank: 15, rough_gem: 4, vellum: 4, gall_ink: 2 }, effect: '+20% Item Rarity' },
+      { cost: { gold: 5000, mithril_bar: 30, yew_plank: 20, rough_gem: 10, boss_trophy: 5, vellum: 8, gall_ink: 4 }, effect: '+35% Item Rarity, +1 item level on drops' },
+      { cost: { gold: 25000, mithril_bar: 40, yew_plank: 20, rough_gem: 15, boss_trophy: 6, fine_vellum: 6, sepia_ink: 4 }, effect: '+50% Item Rarity, +2 item level on drops, 4th Sextant slot unlocked permanently' },
+      { cost: { gold: 75000, mithril_bar: 80, yew_plank: 40, rough_gem: 30, boss_trophy: 15, throne_ash: 3, crownless_sigil: 1, fine_vellum: 10, sepia_ink: 6 }, effect: 'Pinnacle Conduit: 15% chance for Map Bosses to drop an extra Map or Key; Sextant modifiers gain +2 base charges' },
       { cost: { gold: 150000, mithril_bar: 120, yew_plank: 60, rough_gem: 40, boss_trophy: 20, throne_ash: 4, crownless_sigil: 2 }, effect: 'Void Influx: +65% Item Rarity, +3 item level on drops, Sextant modifiers gain +5 base charges' },
       { cost: { gold: 300000, mithril_bar: 150, yew_plank: 80, rough_gem: 50, crownless_sigil: 2, exile_doom_sigil: 2, architect_doom_sigil: 1 }, effect: 'Doomed Attunement: +80% Item Rarity, +4 item level on drops, +25% Doomed Map drop chance from Tier 8–10 Map Bosses' },
       { cost: { gold: 500000, mithril_bar: 200, yew_plank: 100, rough_gem: 60, void_sigil: 3, divine: 10 }, effect: 'Apex Riftgate: +100% Item Rarity, +5 item level on drops, Map Bosses have 15% chance to drop a random Uber Key' },
+      { cost: { gold: 900000, mithril_bar: 240, yew_plank: 120, rough_gem: 80, fine_vellum: 20, sepia_ink: 12, void_sigil: 4, divine: 12 }, effect: 'Celestial Cartograph: +140% Item Rarity, +7 item level on drops' },
     ],
   },
   {
@@ -50,13 +51,14 @@ export const STATIONS: StationDef[] = [
     levels: [
       { cost: {}, effect: '3 stash pages' },
       { cost: { gold: 1500, ash_plank: 40, copper_bar: 25 }, effect: '+1 free stash page' },
-      { cost: { gold: 6000, oak_plank: 50, iron_bar: 35, boss_trophy: 2 }, effect: '+1 free stash page' },
-      { cost: { gold: 18000, yew_plank: 60, mithril_bar: 40, boss_trophy: 5 }, effect: '+1 free stash page' },
+      { cost: { gold: 6000, oak_plank: 50, iron_bar: 35, boss_trophy: 2, oak_resin: 4 }, effect: '+1 free stash page' },
+      { cost: { gold: 18000, yew_plank: 60, mithril_bar: 40, boss_trophy: 5, yew_resin: 6 }, effect: '+1 free stash page' },
       { cost: { gold: 20000, yew_plank: 60, mithril_bar: 40, boss_trophy: 5 }, effect: 'Dedicated Map Storage Tab' },
       { cost: { gold: 60000, yew_plank: 100, mithril_bar: 80, boss_trophy: 10 }, effect: '+2 free stash pages (8 free total)' },
       { cost: { gold: 100000, yew_plank: 120, mithril_bar: 100, boss_trophy: 15, marrow_shard: 4 }, effect: 'Ground-Loot Storage: expands ground loot capacity to 100 and offline haul to 300' },
       { cost: { gold: 250000, yew_plank: 150, mithril_bar: 120, boss_trophy: 20, crownless_sigil: 3, exile_doom_sigil: 1 }, effect: '+2 free stash pages (10 free total), expands offline haul capacity to 400' },
       { cost: { gold: 500000, yew_plank: 200, mithril_bar: 150, void_sigil: 2, divine: 10 }, effect: '+3 free stash pages (13 free total), expands ground loot capacity to 150 and offline haul to 500' },
+      { cost: { gold: 850000, yew_plank: 240, mithril_bar: 180, yew_resin: 12, void_sigil: 3, divine: 12 }, effect: 'Vault of the Guild: +2 free stash pages (15 free total), expands ground loot capacity to 200 and offline haul to 600' },
     ],
   },
   {
@@ -80,6 +82,7 @@ export const STATIONS: StationDef[] = [
       { cost: {}, effect: 'Smelt copper-tier bars (level 1–14)' },
       { cost: { gold: 1500, copper_bar: 40, ash_plank: 30 }, effect: 'Smelt iron-tier bars and tempered alloys (level 15–29)' },
       { cost: { gold: 7000, iron_bar: 60, oak_plank: 40, boss_trophy: 2 }, effect: 'Smelt mithril, deep-earth bars and advanced alloys' },
+      { cost: { gold: 24000, mithril_bar: 50, iron_bar: 60, oak_resin: 4, dense_fossil: 2 }, effect: 'Tempered Crucible: +5% Smelting speed' },
     ],
   },
   {
@@ -89,6 +92,7 @@ export const STATIONS: StationDef[] = [
       { cost: {}, effect: 'Craft ash-tier staves, bows and garments (level 1–9)' },
       { cost: { gold: 1500, ash_plank: 40, copper_bar: 20 }, effect: 'Craft oak-tier staves, bows and garments (level 10–21)' },
       { cost: { gold: 7000, oak_plank: 60, iron_bar: 30, boss_trophy: 2 }, effect: 'Craft yew-tier and masterwork staves, bows and garments (level 22+)' },
+      { cost: { gold: 24000, yew_plank: 50, yew_resin: 6, sunpetal: 40, rough_gem: 6 }, effect: 'Artisan Joinery: +5% Woodcrafting speed' },
     ],
   },
   {
@@ -111,10 +115,10 @@ export const STATIONS: StationDef[] = [
     levels: [
       { cost: {}, effect: 'Not built: use orbs on your gear' },
       { cost: { gold: 1500, ash_plank: 30, copper_bar: 30 }, effect: 'Built: salvage gear, Life & Resistance crafts' },
-      { cost: { gold: 6000, arcane_dust: 250, iron_bar: 25, rough_gem: 5, boss_trophy: 2 }, effect: 'More bench recipes, and gear sets can switch on their own' },
-      { cost: { gold: 18000, arcane_dust: 600, mithril_bar: 35, rough_gem: 12, boss_trophy: 5 }, effect: 'Top-tier bench recipes' },
-      { cost: { gold: 50000, arcane_dust: 1200, mithril_bar: 70, rough_gem: 25, boss_trophy: 10 }, effect: 'Auto-crafting: spend orbs until a modifier rolls, even offline' },
-      { cost: { gold: 100000, arcane_dust: 2500, mithril_bar: 100, rough_gem: 40, boss_trophy: 15 }, effect: 'Meta-crafting: Lock Prefixes, Lock Suffixes, and Multicraft' },
+      { cost: { gold: 6000, arcane_dust: 250, iron_bar: 25, rough_gem: 5, boss_trophy: 2, sunpetal: 30 }, effect: 'More bench recipes, and gear sets can switch on their own' },
+      { cost: { gold: 18000, arcane_dust: 600, mithril_bar: 35, rough_gem: 12, boss_trophy: 5, frostleaf: 40 }, effect: 'Top-tier bench recipes' },
+      { cost: { gold: 50000, arcane_dust: 1200, mithril_bar: 70, rough_gem: 25, boss_trophy: 10, emberroot: 50 }, effect: 'Auto-crafting: spend orbs until a modifier rolls, even offline' },
+      { cost: { gold: 100000, arcane_dust: 2500, mithril_bar: 100, rough_gem: 40, boss_trophy: 15, voidbloom: 40 }, effect: 'Meta-crafting: Lock Prefixes, Lock Suffixes, and Multicraft' },
       { cost: { gold: 120000, arcane_dust: 3500, mithril_bar: 120, rough_gem: 50, boss_trophy: 20, choir_glass: 3, crownless_sigil: 1 }, effect: 'Pinnacle Crafting: Doom Sigils, Cannot roll Attack / Caster Modifiers' },
       { cost: { gold: 180000, arcane_dust: 4000, mithril_bar: 150, rough_gem: 60, boss_trophy: 25, crownless_sigil: 3 }, effect: 'Master Artisan: 25% reduced Arcane Dust and gold crafting costs across all bench crafts; unlocks Tier 6 bench crafts' },
       { cost: { gold: 350000, arcane_dust: 6000, mithril_bar: 180, rough_gem: 80, exile_doom_sigil: 2, architect_doom_sigil: 2 }, effect: 'Transcendent Artificer: allows 2 crafted modifiers without Multicraft; unlocks the Exile and Architect crafts' },
@@ -156,6 +160,7 @@ export const STATIONS: StationDef[] = [
       { cost: { gold: 7000, oak_plank: 60, iron_bar: 60, rough_gem: 6 }, effect: 'Auto-salvage Normal drops' },
       { cost: { gold: 12000, oak_plank: 80, iron_bar: 80, rough_gem: 8, boss_trophy: 3 }, effect: 'Auto-salvage Magic drops' },
       { cost: { gold: 30000, yew_plank: 150, mithril_bar: 150, rough_gem: 20, boss_trophy: 8 }, effect: 'Auto-salvage Rare drops' },
+      { cost: { gold: 75000, yew_plank: 180, mithril_bar: 180, vellum: 10, gall_ink: 6, boss_trophy: 12 }, effect: 'Logistics Ledger: +10% Gold Find realm-wide' },
     ],
   },
   {
@@ -183,6 +188,7 @@ export const STATIONS: StationDef[] = [
       { cost: { gold: 150000, mithril_bar: 120, yew_plank: 120, rough_gem: 50, boss_trophy: 25, crownless_sigil: 3 }, effect: 'Monolith of the Fallen: +6% all Attributes and +5% Armour/Evasion realm-wide' },
       { cost: { gold: 350000, mithril_bar: 150, yew_plank: 150, rough_gem: 60, boss_trophy: 30, exile_doom_sigil: 2, architect_doom_sigil: 2 }, effect: 'Shrine of the Void: +5% Maximum Life realm-wide' },
       { cost: { gold: 750000, mithril_bar: 200, yew_plank: 200, rough_gem: 80, boss_trophy: 40, void_sigil: 3, divine: 5 }, effect: 'Hall of the Immortals: +6% all Elemental Resistances and +15% Item Rarity realm-wide' },
+      { cost: { gold: 1200000, mithril_bar: 240, yew_plank: 240, moon_bloom: 10, star_bloom: 6, prep_sovereign_feast: 3, prep_voidbane_elixir: 3, void_sigil: 4, divine: 8 }, effect: 'Altar of Offerings: +8% Character XP and +10% Gold Find realm-wide' },
     ],
   },
   {
@@ -225,20 +231,20 @@ export const ALCH_DOUBLE = [0, 0, 0, 0.2, 0.3, 0.4, 0.5, 0.6];
 /** the Crafting Bench level that counts as built (salvaging and bench crafts) */
 export const BENCH_BUILT_LEVEL = 2;
 export const MAP_DEVICE_ATLAS_LEVEL = 2;
-export const MAP_DEVICE_SEXTANT_SLOTS = [1, 2, 2, 3, 4, 4, 4, 4, 4];
-export const MAP_RARITY = [0, 10, 20, 35, 50, 65, 80, 100, 120];
-export const MAP_ILVL = [0, 0, 0, 1, 2, 3, 4, 5, 6];
+export const MAP_DEVICE_SEXTANT_SLOTS = [1, 2, 2, 3, 4, 4, 4, 4, 4, 4];
+export const MAP_RARITY = [0, 10, 20, 35, 50, 65, 80, 100, 120, 140];
+export const MAP_ILVL = [0, 0, 0, 1, 2, 3, 4, 5, 6, 7];
 /** wares per Town shop, and minutes between free restocks, per Town Market level */
 export const SHOP_SLOTS = [4, 5, 6, 8, 10, 12, 15];
 export const SHOP_REFRESH_MIN = [10, 8, 6, 4, 3, 2, 1];
-export const STASH_FREE_PAGES = [3, 4, 5, 6, 6, 8, 8, 10, 13];
+export const STASH_FREE_PAGES = [3, 4, 5, 6, 6, 8, 8, 10, 13, 15];
 
 export function groundCap(stashLvl: number): number {
-  return stashLvl >= 9 ? 150 : stashLvl >= 7 ? 100 : GROUND_CAP;
+  return stashLvl >= 10 ? 200 : stashLvl >= 9 ? 150 : stashLvl >= 7 ? 100 : GROUND_CAP;
 }
 
 export function offlineHaulCap(stashLvl: number): number {
-  return stashLvl >= 9 ? 500 : stashLvl >= 8 ? 400 : stashLvl >= 7 ? 300 : OFFLINE_HAUL_CAP;
+  return stashLvl >= 10 ? 600 : stashLvl >= 9 ? 500 : stashLvl >= 8 ? 400 : stashLvl >= 7 ? 300 : OFFLINE_HAUL_CAP;
 }
 
 /** Auto-crafting: time per orb or Essence spent. */

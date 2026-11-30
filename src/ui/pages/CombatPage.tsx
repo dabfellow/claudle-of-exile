@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { autoChallengeUnlocked, autoFleeUnlocked, autoNextZoneUnlocked } from '../../engine/hideout';
 import { mealDef } from '../../data/cooking';
 import { flaskDef } from '../../data/flasks';
+import { PREP_SLOTS, prepDef } from '../../data/prep';
 import { activeGemDef, DEFAULT_ATTACK } from '../../data/gems';
 import { monsterMod } from '../../data/monsterMods';
 import { MONSTER_PROFILES } from '../../data/monsterProfiles';
@@ -278,6 +279,17 @@ function PlayerCard({ s, d, fx }: { s: GameState; d: Derived; fx: Fx }) {
           return (
             <span key={`${b.source}-${b.id}`} className="buff" style={{ ['--flask' as string]: color }}>
               {name} {b.stacks && b.stacks > 1 ? `×${b.stacks} ` : ''}{(b.remainingMs / 1000).toFixed(1)}s
+            </span>
+          );
+        })}
+        {PREP_SLOTS.map((slot) => {
+          const active = s.prep?.active[slot];
+          if (!active || active.remainingMs <= 0) return null;
+          const def = prepDef(active.id);
+          if (!def) return null;
+          return (
+            <span key={`prep-${slot}`} className="buff" style={{ ['--flask' as string]: def.color }} title={def.desc}>
+              {def.name} {Math.ceil(active.remainingMs / 60_000)}m
             </span>
           );
         })}

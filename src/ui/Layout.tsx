@@ -16,6 +16,7 @@ import { GemIcon } from './components/GemView';
 import { ItemIcon, ItemTip } from './components/ItemView';
 import { SKILL_KEYS } from './pages/SkillGemsPage';
 import { fmt, GameIcon, MatIcon, ProgressBar, Tooltip } from './components/common';
+import { BestiaryTracker } from './components/BestiaryTracker';
 import { RubbingsCard } from './components/ScholarsDesk';
 import { DelveReplay, MineActivity } from './components/DelveView';
 import { IngotRack } from './components/FurnaceView';
@@ -41,6 +42,7 @@ export type Page =
   | 'combat'
   | 'campaign'
   | 'quests'
+  | 'codex'
   | 'maps'
   | 'skills'
   | 'tree'
@@ -77,6 +79,7 @@ const NAV: { label: string; items: NavEntry[] }[] = [
       { page: 'combat', label: 'Combat', icon: 'combat', skill: 'combat' },
       { page: 'campaign', label: 'World Map', icon: 'campaign' },
       { page: 'quests', label: 'Quests', icon: 'target' },
+      { page: 'codex', label: 'Codex', icon: 'book' },
       { page: 'maps', label: 'Map Device', icon: 'map' },
       { page: 'vendor', label: 'Town', icon: 'vendor' },
       // closed for 1.0: listed only while you still have something on it (see marketWindDown)
@@ -374,6 +377,7 @@ export function Feed() {
   const now = Date.now();
   return (
     <aside className="feed">
+      <BestiaryTracker />
       <div className="feed-tabs">
         {(['activity', 'combat', 'loot'] as FeedTab[]).map((t) => (
           <button key={t} className={`feed-tab ${tab === t ? 'active' : ''}`} onClick={() => pick(t)}>

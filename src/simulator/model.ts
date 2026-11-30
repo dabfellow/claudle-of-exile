@@ -82,6 +82,7 @@ export function applyRates(rates: Rates): void {
   for (const table of [...Object.values(DROP_TABLES), ...Object.values(BOSS_TABLES)]) {
     table.rarity.magic *= rates.magic; table.rarity.rare *= rates.rare;
     table.uniqueChance = Math.min(1, table.uniqueChance * rates.unique);
+    if ('repeatUniqueChance' in table && table.repeatUniqueChance !== undefined) table.repeatUniqueChance = Math.min(1, table.repeatUniqueChance * rates.unique);
     if (!Object.values(table.rarity).some(x => x > 0)) throw new Error('At least one ordinary rarity needs a non-zero weight.');
   }
 }

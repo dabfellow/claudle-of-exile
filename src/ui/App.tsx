@@ -14,6 +14,7 @@ import { InventoryPage } from './pages/InventoryPage';
 import { GuildStashPage, type GuildStashCategory } from './pages/GuildStashPage';
 import { HideoutPage } from './pages/HideoutPage';
 import { MapDevicePage } from './pages/MapDevicePage';
+import { CodexPage } from './pages/CodexPage';
 import { UpcomingSkillsPage } from './pages/UpcomingSkillsPage';
 import { SkillPage } from './pages/SkillPage';
 import { FishingPage } from './pages/FishingPage';
@@ -51,6 +52,8 @@ function Content({ page, go, questMapZone, showQuestOnMap, guildCategory, openGu
       return <CampaignPage key={game.state.character.id} go={go} initialQuestZone={questMapZone} />;
     case 'quests':
       return <CampaignJournal showRewards onSelectZone={showQuestOnMap} />;
+    case 'codex':
+      return <CodexPage />;
     case 'maps':
       return <MapDevicePage go={go} openGuildMaps={() => openGuildStash('maps')} />;
     case 'upcoming':

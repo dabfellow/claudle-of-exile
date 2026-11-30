@@ -7,6 +7,8 @@ import type { TutorialMode } from '../data/tutorial';
 import type { CultureId } from '../data/expedition';
 import type { ScriptId } from '../data/deciphering';
 import type { RuleUnlock, SkillPriority, TacticRule } from '../data/gems';
+import type { MonsterArchetype } from '../data/monsterProfiles';
+import type { PrepRuleCondition, PrepSlotKind } from '../data/prep';
 import type { BossMechanic, MonsterSkill } from '../data/zones';
 import type { FishingPort } from './fishing';
 import type { DelveState } from './delve';
@@ -1070,6 +1072,12 @@ export interface AccountState {
   uniqueStash: Item[];
   /** every unique id anyone on the account has found, for the Uniques tab's collection */
   uniquesSeen: string[];
+  /** every Archaeology relic form restored in the realm */
+  relicsSeen?: string[];
+  /** realm-wide monster family kill counts */
+  bestiary?: Partial<Record<MonsterArchetype, number>>;
+  /** highest skill levels reached in the realm for non-stacking 1–99 global buffs */
+  skillMaxLevels?: Partial<Record<SkillId, number>>;
   /** gold, currency and materials */
   bank: Record<string, number>;
   /** skill gems not on any character's bar */
@@ -1455,6 +1463,12 @@ export interface GameState {
   fishingFlaskClaimed?: boolean;
   /** when a meal runs out, eat another of the same from the bank */
   keepEating: boolean;
+  /** Combat Prep loadout, active timers, and unlockable auto-consume rules. */
+  prep: PrepLoadoutState;
+  /** Per-character monster family kill counts for Bestiary milestones. */
+  bestiary?: Partial<Record<MonsterArchetype, number>>;
+  /** Pinned Bestiary families shown in the right-hand info bar. */
+  pinnedBestiary?: MonsterArchetype[];
   selectedGemRecycleUid?: number | null;
   smithCatalyst: SmithCatalyst;
   /** `rerolls`: paid restocks since the last free one (raises the price) */
@@ -1464,6 +1478,24 @@ export interface GameState {
   /** total game time simulated, ms */
   clock: number;
   lastSaved: number;
+}
+
+export interface PrepActiveBuff {
+  id: string;
+  remainingMs: number;
+}
+
+export interface PrepAutoRule {
+  enabled: boolean;
+  when: PrepRuleCondition;
+}
+
+export interface PrepLoadoutState {
+  slots: Record<PrepSlotKind, string | null>;
+  active: Record<PrepSlotKind, PrepActiveBuff | null>;
+  auto: Record<PrepSlotKind, PrepAutoRule>;
+  useOffline: boolean;
+  manualUses: number;
 }
 
 export type GameEvent =
