@@ -285,7 +285,8 @@ export function rawStats(s: GameState, buffs: Buff[] = s.combat?.buffs ?? []): S
       if (b.id === FISHING_FLASK && !hasFishingPrize(s, 4)) continue;
       const def = flaskDef(b.id);
       if (def.buff) addStats(st, def.buff, flaskMult * (b.mult ?? 1));
-    } else if (b.stats) addStats(st, b.stats);
+    }
+    if (b.stats) addStats(st, b.stats);
   }
 
   // Gear synergies

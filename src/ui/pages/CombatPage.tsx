@@ -273,8 +273,9 @@ function PlayerCard({ s, d, fx }: { s: GameState; d: Derived; fx: Fx }) {
           </span>
         )}
         {c.buffs.map((b) => {
-          const name = b.source === 'flask' ? flaskDef(b.id).name.replace(' Flask', '') : (EXTRA_BUFFS[b.id] ?? activeGemDef(b.id).name);
-          const color = b.source === 'flask' ? flaskDef(b.id).color : 'var(--accent)';
+          const flask = b.source === 'skill' ? null : flaskDef(b.id.replace(/^echo_/, ''));
+          const name = flask ? (b.source === 'echo' ? 'Echo: ' : '') + flask.name.replace(' Flask', '') : (EXTRA_BUFFS[b.id] ?? activeGemDef(b.id).name);
+          const color = flask ? flask.color : 'var(--accent)';
           return (
             <span key={`${b.source}-${b.id}`} className="buff" style={{ ['--flask' as string]: color }}>
               {name} {b.stacks && b.stacks > 1 ? `×${b.stacks} ` : ''}{(b.remainingMs / 1000).toFixed(1)}s
