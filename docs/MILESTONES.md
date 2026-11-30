@@ -1064,6 +1064,9 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Ideas / later
 
+- Echo says it triggers the next flask's effect at 30%, but it only gives that flask's infusions: no recovery and no utility effect. Owner call: build the rest or reword it. Noticed 2026-11-30.
+- Twin Hexes: recasting the same curse twice in a row still drops the other curse's kept effect (unchanged by the 2026-11-30 fix). Noticed 2026-11-30.
+
 - The title-screen news list logs a React duplicate-key warning for version 0.2.4 (two entries share it). Harmless, but noisy in the console. Noticed 2026-11-26.
 - Dead styles left behind by the station round two: `furnace-quick*` in `furnace.css` (shared with Forging) and `.star-card-head` in `star-chart.css`. Noticed 2026-11-26.
 - Oak-tier gear starts at level 10 but oak planks and parts need Sawmilling 15, so levels 10–14 can't make their tier yet (was the same with Woodcrafting before the split). Noticed 2026-11-24.
@@ -1113,6 +1116,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Done
 
+- [x] Echo infusion crash, flask infusion bonuses, Twin Hexes stacking, War Totem double increased damage and the Combat page crash on support and Unique buffs (Slaughter and others) fixed — done 2026-11-30, not released yet. Tests in `tests/combatBugs.test.ts`.
 - [x] Short tutorials on every complex page, replacing the intro quest — done 2026-11-29, live in 0.6.19.
 - [x] Add home-screen app metadata and icons for iPhone and Android — done 2026-11-28, live in 0.6.18.
 

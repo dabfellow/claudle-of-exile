@@ -488,6 +488,8 @@ export interface Curse {
   warrant?: number;
   owed?: number;
   collective?: boolean;
+  /** Twin Hexes: this curse before the other one's effect was added to it */
+  own?: Curse;
 }
 
 export type GroundKind = 'burning' | 'chilled' | 'frozen' | 'shocked' | 'caustic' | 'stormwater' | 'unholy';
@@ -546,9 +548,10 @@ export interface Storm {
 }
 
 export interface Buff {
-  /** flask id or skill gem id */
+  /** flask id or skill gem id, or echo_<flask id> */
   id: string;
-  source: 'flask' | 'skill';
+  /** 'echo' is an Echo infusion's share of another flask's infusions: it isn't an active flask */
+  source: 'flask' | 'skill' | 'echo';
   remainingMs: number;
   durationMs: number;
   stats?: Partial<Record<StatKey, number>>;

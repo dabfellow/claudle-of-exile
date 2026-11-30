@@ -900,7 +900,7 @@ export function useFlask(s: GameState, ctx: Ctx, slot: number, auto = false): st
       const nextStats = flaskInfusionBuffStats(s, nextFlask, 0.3 * echoInf.strength, false);
       if (Object.keys(nextStats).length) {
         c.buffs = c.buffs.filter((b) => b.id !== `echo_${nextFlask.flaskId}`);
-        c.buffs.push({ id: `echo_${nextFlask.flaskId}`, source: 'flask', remainingMs: duration, durationMs: duration, stats: nextStats });
+        c.buffs.push({ id: `echo_${nextFlask.flaskId}`, source: 'echo', remainingMs: duration, durationMs: duration, stats: nextStats });
       }
     }
   }
@@ -2603,7 +2603,8 @@ function totemStep(s: GameState, ctx: Ctx, d: Derived, dt: number): void {
       ? [Math.max(1, Math.round(d.hit.phys[0] * pct)), Math.max(1, Math.round(d.hit.phys[1] * pct))]
       : spellBaseAt(nums.def, nums.level);
     const type: DamageType = (e.type ?? (e.weaponPct ? 'phys' : 'fire')) as DamageType;
-    const typMult = type === 'phys' ? d.typeMult.phys : (d.typeMult[type as 'fire' | 'cold' | 'light' | 'chaos'] ?? 1);
+    // an attack totem's range comes from d.hit.phys, which already counts increased physical damage
+    const typMult = e.weaponPct && type === 'phys' ? 1 : type === 'phys' ? d.typeMult.phys : (d.typeMult[type as 'fire' | 'cold' | 'light' | 'chaos'] ?? 1);
     // Long Siege: the shot carries on to the next enemy
     const targets = sp.has('long_siege') && alive[1] ? [target, alive[1]] : [target];
     for (const m of targets) {
@@ -3156,7 +3157,7 @@ function curseEnemies(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers, ai
   for (const m of aliveMonsters(c)) {
     if (!cells.has(m.cell)) continue;
     // Twin Hexes: a different curse already on it keeps its effect alongside the new one
-    const prev = d.raw.extraCurse && m.curse && m.curse.gemId !== def.id && m.curse.remainingMs > 0 ? { ...m.curse } : undefined;
+    const prev = d.raw.extraCurse && m.curse && m.curse.gemId !== def.id && m.curse.remainingMs > 0 ? { ...(m.curse.own ?? m.curse) } : undefined;
     collectDebt(s, ctx, m, m);
     const f = effect * (m.isBoss ? CURSE_BOSS_EFFECT : 1);
     m.curse = {
@@ -3178,6 +3179,7 @@ function curseEnemies(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers, ai
     };
     if (prev) {
       const cur = m.curse;
+      cur.own = { ...cur };
       cur.physTaken += prev.physTaken;
       cur.resPen += prev.resPen;
       cur.dealLess += prev.dealLess;
