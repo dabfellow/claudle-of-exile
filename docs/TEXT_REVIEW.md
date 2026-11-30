@@ -1,6 +1,6 @@
 # Text that doesn't match the game
 
-Reviewed against the code on 2026-11-30. Nothing here has been changed yet. The 16 noted earlier are all confirmed, and three more turned up on the way (marked new).
+Reviewed against the code on 2026-11-30. Nothing here has been changed yet. The 16 noted earlier are all confirmed, and four more turned up on the way (marked new).
 
 The suggestion: make skills and supports do what they say, and reword the uniques to what they already do. Most of the uniques' numbers are placeholders, so items read "below 1% Life" or "restores 1 Malice".
 
@@ -20,6 +20,7 @@ The suggestion: make skills and supports do what they say, and reword the unique
 | Momentum Surge | Kills give 3% attack and cast speed for 4s, up to 15 | A copy of Slaughter: 2% more damage for 3s, up to 10 | Speed instead of damage |
 | Cruel Intent (new) | 35% more damage below 30% Life | 30% more against bleeding enemies, a copy of Gnawing Wound | Works without bleeds. Bleed builds lose it |
 | Chain Reaction (new) | On kill, fires once more for free | A copy of Succession: the skill stops firing by its rule, fires only on a kill, and costs mana | A real extra use |
+| Opportunism (new) | Fires when you are hit, with a 2s cooldown | A copy of Reprisal: at least 1s between uses | Half as often on fast skills |
 | Deep Reserves | 40% more if you used this skill in the last 3s | Always 40% more, damage only | Weaker on slow skills |
 | War-Scarred | 30% more above 85% Life | Always 30% more | Weaker |
 | Siege Breaker | 50% more against bosses, 20% less against others | 50% more against everything | Much weaker outside boss fights |

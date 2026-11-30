@@ -1072,7 +1072,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Ideas / later
 
-- Text that doesn't match the game: 19 cases reviewed on 2026-11-30 in [TEXT_REVIEW.md](TEXT_REVIEW.md), with a suggested fix for each. Waits on the owner.
+- Text that doesn't match the game: 20 cases reviewed on 2026-11-30 in [TEXT_REVIEW.md](TEXT_REVIEW.md), with a suggested fix for each. Waits on the owner.
 - Echo says it triggers the next flask's effect at 30%, but it only gives that flask's infusions: no recovery and no utility effect. Owner call: build the rest or reword it. Noticed 2026-11-30.
 - Twin Hexes: recasting the same curse twice in a row still drops the other curse's kept effect (unchanged by the 2026-11-30 fix). Noticed 2026-11-30.
 - The title-screen news list logs a React duplicate-key warning for version 0.2.4 (two entries share it). Harmless, but noisy in the console. Noticed 2026-11-26.
