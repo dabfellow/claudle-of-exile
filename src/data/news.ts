@@ -10,15 +10,21 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [
-  "Uniques are much rarer in the campaign. Most now come from beating a boss for the first time; ordinary monsters and repeat boss kills drop far fewer, Unique flasks included. Maps and endgame bosses are unchanged.",
-  'Added Combat Prep slots (Provisions, Elixirs/Oils, and Polishes/Talismans) crafted across Alchemy, Forging, Woodcrafting, Gemcutting, and Cartography, with unlockable auto-consume rules and an offline-use option.',
-  'Added thematic cross-skill materials and new late-game upgrade tiers to Hideout stations (Map Device, Stash, Smelter, Woodcrafting Bench, Crafting Bench, Quartermaster, and Trophy Altar).',
-  'Added the Codex page with a Monster Family Bestiary (per-character milestones, realm-wide 1M-kill bonuses, and info-bar pinning) and an account-wide Unique & Relic Collection.',
-  'Added account-wide, non-stacking 1–99 Global Buff Ladders to each profession page with a Shift-held full breakdown.',
-];
+export const UPCOMING: string[] = [];
 
 export const NEWS: NewsEntry[] = [
+  {
+    version: '0.6.20',
+    date: '30 Nov 2026',
+    title: 'Combat Prep, Codex and Drop Tuning',
+    items: [
+      'Uniques are much rarer in the campaign. Most now come from beating a boss for the first time; ordinary monsters and repeat boss kills drop far fewer, Unique flasks included. Maps and endgame bosses are unchanged.',
+      'Added Combat Prep slots (Provisions, Elixirs/Oils, and Polishes/Talismans) crafted across Alchemy, Forging, Woodcrafting, Gemcutting, and Cartography, with unlockable auto-consume rules and an offline-use option.',
+      'Added thematic cross-skill materials and new late-game upgrade tiers to Hideout stations (Map Device, Stash, Smelter, Woodcrafting Bench, Crafting Bench, Quartermaster, and Trophy Altar).',
+      'Added the Codex page with a Monster Family Bestiary (per-character milestones, realm-wide 1M-kill bonuses, and info-bar pinning) and an account-wide Unique & Relic Collection.',
+      'Added account-wide, non-stacking 1–99 Global Buff Ladders to each profession page with a Shift-held full breakdown.',
+    ],
+  },
   {
     version: '0.6.19',
     date: '29 Nov 2026',

@@ -115,7 +115,7 @@ export const STATIONS: StationDef[] = [
     levels: [
       { cost: {}, effect: 'Not built: use orbs on your gear' },
       { cost: { gold: 1500, ash_plank: 30, copper_bar: 30 }, effect: 'Built: salvage gear, Life & Resistance crafts' },
-      { cost: { gold: 6000, arcane_dust: 250, iron_bar: 25, rough_gem: 5, boss_trophy: 2, sunpetal: 30 }, effect: 'More bench recipes, and gear sets can switch on their own' },
+      { cost: { gold: 6000, arcane_dust: 250, iron_bar: 25, rough_gem: 5, boss_trophy: 2 }, effect: 'More bench recipes, and gear sets can switch on their own' },
       { cost: { gold: 18000, arcane_dust: 600, mithril_bar: 35, rough_gem: 12, boss_trophy: 5, frostleaf: 40 }, effect: 'Top-tier bench recipes' },
       { cost: { gold: 50000, arcane_dust: 1200, mithril_bar: 70, rough_gem: 25, boss_trophy: 10, emberroot: 50 }, effect: 'Auto-crafting: spend orbs until a modifier rolls, even offline' },
       { cost: { gold: 100000, arcane_dust: 2500, mithril_bar: 100, rough_gem: 40, boss_trophy: 15, voidbloom: 40 }, effect: 'Meta-crafting: Lock Prefixes, Lock Suffixes, and Multicraft' },
