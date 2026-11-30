@@ -4,6 +4,8 @@ Last updated 2026-11-30. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
+**0.6.22, The Passive Tree Rebuilt**, went live on 2026-11-30: the rebuilt passive tree (everyone refunded) and the build support batch, plus a fix that makes time-away catch-up about four times faster than 0.6.21 (Codex, Prep and Global Buff bonuses no longer add hundreds of zeros every step). All 2,197 tests passed. An old allocation's refund, search, combat and Global Buffs were checked in the local game. Balance has not been judged in play.
+
 **0.6.21, Crash and combat fixes**, went live on 2026-11-30. Fixes the Echo flask crash and the Combat page crash on support and Unique buffs, infusion bonuses that never applied, Twin Hexes stacking without limit and War Totem counting increased physical damage twice. All tests passed (two long ones timed out in the full run on a busy PC and passed alone). Echo and all seven buff labels were checked in the local game; Twin Hexes, War Totem and stuck Echo saves are covered by tests only. The deploy confirmed the live version and login.
 
 **0.6.20, Combat Prep, Codex and Drop Tuning**, went live on 2026-11-30. Added Combat Prep slots (Provisions, Elixirs/Oils, Polishes/Talismans) with unlockable auto-consume rules and an offline-use option, thematic cross-skill materials and new late-game Hideout station tiers, the sidebar Codex page (Monster Family Bestiary with info-bar pinning + account-wide Unique & Relic Collection), account-wide non-stacking 1–99 Global Buff Ladders with Shift-held breakdown, and campaign Unique drop tuning (most campaign Uniques now come from first boss kills).
