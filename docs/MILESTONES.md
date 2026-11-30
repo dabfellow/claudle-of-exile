@@ -4,6 +4,8 @@ Last updated 2026-11-30. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
+**0.6.21, Crash and combat fixes**, went live on 2026-11-30. Fixes the Echo flask crash and the Combat page crash on support and Unique buffs, infusion bonuses that never applied, Twin Hexes stacking without limit and War Totem counting increased physical damage twice. All tests passed (two long ones timed out in the full run on a busy PC and passed alone). Echo and all seven buff labels were checked in the local game; Twin Hexes, War Totem and stuck Echo saves are covered by tests only. The deploy confirmed the live version and login.
+
 **0.6.20, Combat Prep, Codex and Drop Tuning**, went live on 2026-11-30. Added Combat Prep slots (Provisions, Elixirs/Oils, Polishes/Talismans) with unlockable auto-consume rules and an offline-use option, thematic cross-skill materials and new late-game Hideout station tiers, the sidebar Codex page (Monster Family Bestiary with info-bar pinning + account-wide Unique & Relic Collection), account-wide non-stacking 1–99 Global Buff Ladders with Shift-held breakdown, and campaign Unique drop tuning (most campaign Uniques now come from first boss kills).
 
 **0.6.19, Page tutorials**, went live on 2026-11-29. The intro quest is gone. New characters choose a guided tour, tips the first time each page opens, or none (changeable in Settings). 26 pages have a tutorial of up to four short steps with Next and Skip. Tests and build pass; every tutorial was clicked through at desktop width and eight at phone width.
@@ -1116,7 +1118,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Done
 
-- [x] Echo infusion crash, flask infusion bonuses, Twin Hexes stacking, War Totem double increased damage and the Combat page crash on support and Unique buffs (Slaughter and others) fixed — done 2026-11-30, not released yet. Tests in `tests/combatBugs.test.ts`.
+- [x] Echo infusion crash, flask infusion bonuses, Twin Hexes stacking, War Totem double increased damage and the Combat page crash on support and Unique buffs (Slaughter and others) fixed — done 2026-11-30, live in 0.6.21. Tests in `tests/combatBugs.test.ts`.
 - [x] Short tutorials on every complex page, replacing the intro quest — done 2026-11-29, live in 0.6.19.
 - [x] Add home-screen app metadata and icons for iPhone and Android — done 2026-11-28, live in 0.6.18.
 
