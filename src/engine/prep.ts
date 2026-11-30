@@ -1,6 +1,6 @@
 import { PREP_MANUAL_UNLOCK_USES, PREP_SLOTS, prepDef, type PrepRuleCondition, type PrepSlotKind } from '../data/prep';
 import { zoneDef } from '../data/zones';
-import { addStats, emptyStats } from './stats';
+import { addStats } from './stats';
 import type { Ctx } from './context';
 import type { GameState, PrepLoadoutState, Stats } from './types';
 
@@ -133,8 +133,8 @@ export function prepStep(s: GameState, ctx: Ctx, dtMs: number): boolean {
   return changed;
 }
 
-export function prepStats(s: GameState): Stats {
-  const st = emptyStats();
+export function prepStats(s: GameState): Partial<Stats> {
+  const st: Partial<Stats> = {};
   if (!s.prep) return st;
   for (const slot of PREP_SLOTS) {
     const cur = s.prep.active[slot];

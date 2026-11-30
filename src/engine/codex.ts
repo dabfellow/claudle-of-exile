@@ -8,7 +8,7 @@ import {
 } from '../data/codex';
 import type { MonsterArchetype } from '../data/monsterProfiles';
 import { RELIC_FORMS } from '../data/relics';
-import { addStats, emptyStats } from './stats';
+import { addStats } from './stats';
 import type { GameState, Stats } from './types';
 
 export function recordBestiaryKill(s: GameState, family: MonsterArchetype): void {
@@ -68,7 +68,7 @@ export function collectionProgress(s: GameState): {
   found: number;
   total: number;
   pct: number;
-  stats: Stats;
+  stats: Partial<Stats>;
 } {
   const uniquesTotal = UNIQUES.length;
   const relicsTotal = RELIC_FORMS.length;
@@ -78,7 +78,7 @@ export function collectionProgress(s: GameState): {
   const total = Math.max(1, uniquesTotal + relicsTotal);
   const pct = Math.min(100, Math.floor((found / total) * 100));
 
-  const stats = emptyStats();
+  const stats: Partial<Stats> = {};
   let bestTier: (typeof COLLECTION_TIERS)[number] | null = null;
   for (const tier of COLLECTION_TIERS) {
     if (pct >= tier.pct) bestTier = tier;

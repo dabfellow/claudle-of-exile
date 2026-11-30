@@ -1,5 +1,5 @@
 import { GLOBAL_SKILL_BUFFS } from '../data/globalBuffs';
-import { addStats, emptyStats } from './stats';
+import { addStats } from './stats';
 import { SKILL_IDS, type GameState, type SkillId, type Stats } from './types';
 import { levelOf } from './xp';
 
@@ -20,8 +20,8 @@ export function accountSkillLevel(s: GameState, skill: SkillId): number {
 }
 
 /** Account-wide, non-stacking 1–99 global buff stats across all professions. */
-export function globalSkillBuffStats(s: GameState): Stats {
-  const st = emptyStats();
+export function globalSkillBuffStats(s: GameState): Partial<Stats> {
+  const st: Partial<Stats> = {};
   for (const [skill, tiers] of Object.entries(GLOBAL_SKILL_BUFFS) as [SkillId, NonNullable<typeof GLOBAL_SKILL_BUFFS[SkillId]>][]) {
     const lvl = accountSkillLevel(s, skill);
     for (const tier of tiers) {

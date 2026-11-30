@@ -31,8 +31,9 @@ export function emptyStats(): Stats {
   return { ...zeroStats };
 }
 
-export function addStats(into: Stats, from: Partial<Record<StatKey, number>>, mult = 1): void {
-  for (const k in from) into[k as StatKey] += (from[k as StatKey] ?? 0) * mult;
+/** `into` can be a sparse total: pass `{}` rather than emptyStats() for anything rawStats adds every step. */
+export function addStats(into: Partial<Stats>, from: Partial<Record<StatKey, number>>, mult = 1): void {
+  for (const k in from) into[k as StatKey] = (into[k as StatKey] ?? 0) + (from[k as StatKey] ?? 0) * mult;
 }
 
 export function accessoryMod(item: Item, mod: RolledMod): RolledMod {
