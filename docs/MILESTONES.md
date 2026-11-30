@@ -758,9 +758,9 @@ The consolidated batch specification is retained below as a proposal. Its initia
 ## Other open items
 
 - [ ] Passive tree overhaul ([Passive tree](PASSIVE_TREE.md), owner asked 2026-11-29).
-  - Built and tested locally on `claude/viable-builds-comps-b288ab`, 2026-11-30: 2,447 nodes, 90 pocket shapes, about 85 new effects, keyword search. Not live. Owner to look at it. A few shapes don't match their pocket (Living Fortress, Toxicologist, Thorned Halo, Footwork, Coiled Draw, Word and Hammer).
+  - Built and tested locally on `claude/viable-builds-comps-b288ab`, 2026-11-30: 2,447 nodes, 90 pocket shapes, about 85 new effects, keyword search. Live in 0.6.22 (2026-11-30). A few shapes don't match their pocket (Living Fortress, Toxicologist, Thorned Halo, Footwork, Coiled Draw, Word and Hammer).
 - [ ] Expand build variety. Audit of what players can run, what is missing and two ideas per gap: [Builds](BUILDS.md) (2026-11-29).
-  - Built and tested locally on `claude/viable-builds-comps-b288ab`, 2026-11-30, not live and not played: batches 1, 2, 4, 5 and 7, the meters and widened ascendancies from 3, and what the tree left of 6 ([Build support plan](BUILD_SUPPORT_PLAN.md), with the differences listed there).
+  - Built and tested locally on `claude/viable-builds-comps-b288ab`, 2026-11-30, live in 0.6.22 and not judged in play: batches 1, 2, 4, 5 and 7, the meters and widened ascendancies from 3, and what the tree left of 6 ([Build support plan](BUILD_SUPPORT_PLAN.md), with the differences listed there).
   - Third ascendancies: not built. Owner to pick from two ideas a class ([Third ascendancies](THIRD_ASCENDANCIES.md)).
 
 - [ ] Check home-screen installation, signing in, and idle progress after a screen lock on physical iPhone and Android devices. Chrome reported no installability errors, and a guest character reopened and earned combat rewards for time away in an emulated phone viewport.
