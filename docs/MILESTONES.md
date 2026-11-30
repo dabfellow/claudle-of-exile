@@ -4,6 +4,8 @@ Last updated 2026-11-30. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
+**0.6.20, Combat Prep, Codex and Drop Tuning**, went live on 2026-11-30. Added Combat Prep slots (Provisions, Elixirs/Oils, Polishes/Talismans) with unlockable auto-consume rules and an offline-use option, thematic cross-skill materials and new late-game Hideout station tiers, the sidebar Codex page (Monster Family Bestiary with info-bar pinning + account-wide Unique & Relic Collection), account-wide non-stacking 1–99 Global Buff Ladders with Shift-held breakdown, and campaign Unique drop tuning (most campaign Uniques now come from first boss kills).
+
 **0.6.19, Page tutorials**, went live on 2026-11-29. The intro quest is gone. New characters choose a guided tour, tips the first time each page opens, or none (changeable in Settings). 26 pages have a tutorial of up to four short steps with Next and Skip. Tests and build pass; every tutorial was clicked through at desktop width and eight at phone width.
 
 **0.6.18, Play from your home screen**, went live on 2026-11-28. Players can add Path of Idle to their iPhone or Android home screen. It needs a connection to launch. Safari guest saves can be moved to a game account before installing. All 2,051 tests passed. The live version, login configuration, installation metadata, and three icons were verified.
