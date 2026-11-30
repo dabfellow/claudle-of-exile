@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { autoChallengeUnlocked, autoFleeUnlocked, autoNextZoneUnlocked } from '../../engine/hideout';
 import { mealDef } from '../../data/cooking';
-import { flaskDef } from '../../data/flasks';
 import { activeGemDef, DEFAULT_ATTACK } from '../../data/gems';
 import { monsterMod } from '../../data/monsterMods';
 import { MONSTER_PROFILES } from '../../data/monsterProfiles';
@@ -50,6 +49,7 @@ import { Art, Badge, EmptyState, fmt, GameIcon, PageHeader, ProgressBar, Tabs, T
 import { FlaskTip, pinFlask } from '../components/FlaskView';
 import { GemIcon, GemTip, rulesLabel } from '../components/GemView';
 import { LootPile } from '../components/GroundLoot';
+import { buffChip } from '../buffName';
 import type { Page } from '../Layout';
 import { SKILL_KEYS } from './SkillGemsPage';
 
@@ -60,8 +60,6 @@ const DMG_COLOR: Record<DamageType, string> = {
   light: 'var(--light)',
   chaos: 'var(--chaos)',
 };
-/** buffs that come from tree effects rather than a skill gem */
-const EXTRA_BUFFS: Record<string, string> = { guard_armour: 'Guard Armour', evade_speed: 'Evasive', stand_fast: 'Stand Fast', ecstasy: 'Ecstasy' };
 const DMG_NAME: Record<DamageType, string> = { phys: 'Physical', fire: 'Fire', cold: 'Cold', light: 'Lightning', chaos: 'Chaos' };
 const GROUND_STATUS: Record<GroundKind, string> = { burning: 'fire', chilled: 'cold', frozen: 'cold', shocked: 'bad', caustic: 'poison', stormwater: 'cold', unholy: 'bad' };
 
@@ -273,9 +271,7 @@ function PlayerCard({ s, d, fx }: { s: GameState; d: Derived; fx: Fx }) {
           </span>
         )}
         {c.buffs.map((b) => {
-          const flask = b.source === 'skill' ? null : flaskDef(b.id.replace(/^echo_/, ''));
-          const name = flask ? (b.source === 'echo' ? 'Echo: ' : '') + flask.name.replace(' Flask', '') : (EXTRA_BUFFS[b.id] ?? activeGemDef(b.id).name);
-          const color = flask ? flask.color : 'var(--accent)';
+          const { name, color } = buffChip(b);
           return (
             <span key={`${b.source}-${b.id}`} className="buff" style={{ ['--flask' as string]: color }}>
               {name} {b.stacks && b.stacks > 1 ? `×${b.stacks} ` : ''}{(b.remainingMs / 1000).toFixed(1)}s

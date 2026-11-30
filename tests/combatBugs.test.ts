@@ -6,13 +6,44 @@ import { infusionDef } from '../src/data/alchemy';
 import { combatStep, flaskActive, makeMonster, startCombat, useFlask } from '../src/engine/combat';
 import { makeCtx } from '../src/engine/context';
 import { newFlask } from '../src/engine/flasks';
-import { createSkillGem } from '../src/engine/gems';
+import { createSkillGem, createSupportGem } from '../src/engine/gems';
 import { seeded } from '../src/engine/rng';
 import { deserialize, serialize } from '../src/engine/save';
 import { newGame } from '../src/engine/state';
 import { deriveStats } from '../src/engine/stats';
 import type { Buff, FlaskInstance, GameEvent, GameState, StatKey } from '../src/engine/types';
+import { ACTIVE_GEMS } from '../src/data/gems';
+import { buffChip, EXTRA_BUFFS } from '../src/ui/buffName';
+import { readFileSync } from 'node:fs';
 import { armFor, trainingDummy, veteran } from './helpers';
+
+describe('buff chips on the Combat page', () => {
+  it('every buff the engine makes has a name', () => {
+    const src = readFileSync('src/engine/combat.ts', 'utf8');
+    const ids = [...src.matchAll(/id: '(\w+)',\s*source: 'skill'/g)].map((m) => m[1]);
+    expect(ids).toEqual(expect.arrayContaining(['slaughter', 'clarity', 'clinging_hull', 'corposant_surge', 'stand_fast']));
+    expect(ids.filter((id) => !EXTRA_BUFFS[id] && !ACTIVE_GEMS.some((g) => g.id === id))).toEqual([]);
+  });
+
+  it('names skills, flasks, echoes and anything unknown', () => {
+    expect(buffChip({ id: 'slaughter', source: 'skill' }).name).toBe('Slaughter');
+    expect(buffChip({ id: 'battle_cry', source: 'skill' }).name).toBe('Battle Cry');
+    expect(buffChip({ id: 'granite', source: 'flask' }).name).toBe('Granite');
+    expect(buffChip({ id: 'echo_granite', source: 'echo' }).name).toBe('Echo: Granite');
+    expect(buffChip({ id: 'some_new_buff', source: 'skill' }).name).toBe('Some New Buff');
+  });
+
+  it('a Slaughter kill leaves a buff the page can show', () => {
+    const { s, ctx, dummy } = fight('warrior', ['heavy_strike']);
+    // Slaughter's level requirement is above this character's
+    veteran(s, 85);
+    s.skillBar[0]!.extraSlots = 2;
+    s.skillBar[0]!.supports = [createSupportGem(s, 'slaughter')];
+    dummy.life = 1;
+    run(s, ctx, 5000, () => s.combat!.buffs.some((b) => b.id === 'slaughter'));
+    expect(s.combat!.buffs.map((b) => buffChip(b).name)).toContain('Slaughter');
+  });
+});
 
 const gear = (stats: Partial<Record<StatKey, number>>): Buff => ({ id: 'test', source: 'skill', remainingMs: 1e9, durationMs: 1e9, stats });
 const infusion = (id: string) => ({ id, strength: 1, strain: infusionDef(id)!.herb });

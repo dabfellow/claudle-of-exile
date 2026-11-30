@@ -4,7 +4,7 @@ Last updated 2026-11-30. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
-Combat bug fixes are done on a branch and wait for the next release (2026-11-30): the Echo infusion crash, flask infusion bonuses that never applied, Twin Hexes stacking without limit, and War Totem counting increased physical damage twice. Merge beside the passive tree overhaul, which edits the same files.
+Combat bug fixes are done on a branch and wait for the next release (2026-11-30): the Echo infusion crash, flask infusion bonuses that never applied, Twin Hexes stacking without limit, War Totem counting increased physical damage twice, and the Combat page crashing on support and Unique buffs such as Slaughter. Merge beside the passive tree overhaul, which edits the same files.
 
 **0.6.19, Page tutorials**, went live on 2026-11-29. The intro quest is gone. New characters choose a guided tour, tips the first time each page opens, or none (changeable in Settings). 26 pages have a tutorial of up to four short steps with Next and Skip. Tests and build pass; every tutorial was clicked through at desktop width and eight at phone width.
 
@@ -1063,7 +1063,6 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Ideas / later
 
-- Combat page names every skill buff with `activeGemDef`, which throws for buffs that aren't skill gems: `slaughter`, `clinging_hull`, `wellspring_cascade`, `blueprint_ruin`, `vanguard_phalanx` and `corposant_surge` crash the page while they are up. Confirmed in the running game with `slaughter` (the Slaughter support); the others take the same path. Noticed 2026-11-30.
 - Echo says it triggers the next flask's effect at 30%, but it only gives that flask's infusions: no recovery and no utility effect. Owner call: build the rest or reword it. Noticed 2026-11-30.
 - Twin Hexes: recasting the same curse twice in a row still drops the other curse's kept effect (unchanged by the 2026-11-30 fix). Noticed 2026-11-30.
 
@@ -1116,7 +1115,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Done
 
-- [x] Echo infusion crash, flask infusion bonuses, Twin Hexes stacking and War Totem double increased damage fixed — done 2026-11-30, not released yet. Tests in `tests/combatBugs.test.ts`.
+- [x] Echo infusion crash, flask infusion bonuses, Twin Hexes stacking, War Totem double increased damage and the Combat page crash on support and Unique buffs (Slaughter and others) fixed — done 2026-11-30, not released yet. Tests in `tests/combatBugs.test.ts`.
 - [x] Short tutorials on every complex page, replacing the intro quest — done 2026-11-29, live in 0.6.19.
 - [x] Add home-screen app metadata and icons for iPhone and Android — done 2026-11-28, live in 0.6.18.
 
