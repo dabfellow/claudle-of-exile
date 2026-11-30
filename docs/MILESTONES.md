@@ -4,6 +4,8 @@ Last updated 2026-11-30. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
+Combat bug fixes are done and wait for the next release (2026-11-30): the Echo infusion crash, flask infusion bonuses that never applied, Twin Hexes stacking without limit, War Totem counting increased physical damage twice, and the Combat page crashing on support and Unique buffs such as Slaughter. Merged into the passive tree branch `claude/viable-builds-comps-b288ab` on 2026-11-30.
+
 **0.6.19, Page tutorials**, went live on 2026-11-29. The intro quest is gone. New characters choose a guided tour, tips the first time each page opens, or none (changeable in Settings). 26 pages have a tutorial of up to four short steps with Next and Skip. Tests and build pass; every tutorial was clicked through at desktop width and eight at phone width.
 
 **0.6.18, Play from your home screen**, went live on 2026-11-28. Players can add Path of Idle to their iPhone or Android home screen. It needs a connection to launch. Safari guest saves can be moved to a game account before installing. All 2,051 tests passed. The live version, login configuration, installation metadata, and three icons were verified.
@@ -1071,7 +1073,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
 ## Ideas / later
 
 - More text that doesn't match the game, not in the plan so left alone (from the code, 2026-11-30): Marked for Death (physical only), Intimidate, Shadow Totem, Last Confession, Corposant, Slack Tide, Royal March and Sanctum Thorns uniques, and supports Momentum Surge, Deep Reserves, War-Scarred, Siege Breaker, Chaos Mastery, Vile Efficiency, Elemental Confluence, Void Ward.
-- Flask Echo infusion crash, Twin Hexes growing without limit and attack totems doubling increased Physical Damage: fixed on branch `claude/kind-colden-3133b0`, not merged (2026-11-30). A separate crash with the Slaughter support is confirmed and unfixed.
+- Echo says it triggers the next flask's effect at 30%, but it only gives that flask's infusions: no recovery and no utility effect. Owner call: build the rest or reword it. Noticed 2026-11-30.
+- Twin Hexes: recasting the same curse twice in a row still drops the other curse's kept effect (unchanged by the 2026-11-30 fix). Noticed 2026-11-30.
 - The title-screen news list logs a React duplicate-key warning for version 0.2.4 (two entries share it). Harmless, but noisy in the console. Noticed 2026-11-26.
 - Dead styles left behind by the station round two: `furnace-quick*` in `furnace.css` (shared with Forging) and `.star-card-head` in `star-chart.css`. Noticed 2026-11-26.
 - Oak-tier gear starts at level 10 but oak planks and parts need Sawmilling 15, so levels 10–14 can't make their tier yet (was the same with Woodcrafting before the split). Noticed 2026-11-24.
@@ -1121,6 +1124,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Done
 
+- [x] Echo infusion crash, flask infusion bonuses, Twin Hexes stacking, War Totem double increased damage and the Combat page crash on support and Unique buffs (Slaughter and others) fixed — done 2026-11-30, not released yet. Tests in `tests/combatBugs.test.ts`.
 - [x] Short tutorials on every complex page, replacing the intro quest — done 2026-11-29, live in 0.6.19.
 - [x] Add home-screen app metadata and icons for iPhone and Android — done 2026-11-28, live in 0.6.18.
 

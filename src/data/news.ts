@@ -25,6 +25,11 @@ export const UPCOMING: string[] = [
   'Twelve new support gems, and three new kinds of offhand: war horns, grave idols and reliquaries.',
   'Eight skills that waited for Maps now unlock during the campaign.',
   'The ascendancy uniques, Crown of the Void Sovereign, Mirror’s Edge, Leviathan Hide, Doomsday, Death Rattle, Dark Howl, Void Totem, Sunder Mark, Fracture and Martyrdom Brand now do what they say. Abyssal Pact, Defiance and Runic Conductor changed too.',
+  'Fixed a crash when you drank a flask with the Echo infusion. Echo now gives 30% of your next flask’s infusions, and characters that were stuck on this load again.',
+  'Infusions that give bonuses while a flask is active (Frostguard, Onslaught, Phasing, Clarity, Barbed, Starlit, Starfall and Prism) now work. Before, the bonuses were never applied.',
+  'Twin Hexes no longer adds up the same curses again every time you alternate them. A new curse keeps the other curse’s effect once.',
+  'War Totem counts your increased physical damage once, not twice, so it hits for less.',
+  'Fixed a Combat page crash while buffs from some supports and Uniques were active: Slaughter, Momentum Surge, Clarity, and Uniques that grant Clinging Hull, Arcane Font, Blueprint of Ruin, Iron Phalanx or St. Elmo’s Fire.',
 ];
 
 export const NEWS: NewsEntry[] = [

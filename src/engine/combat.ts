@@ -965,7 +965,7 @@ export function useFlask(s: GameState, ctx: Ctx, slot: number, auto = false): st
       const nextStats = flaskInfusionBuffStats(s, nextFlask, 0.3 * echoInf.strength, false);
       if (Object.keys(nextStats).length) {
         c.buffs = c.buffs.filter((b) => b.id !== `echo_${nextFlask.flaskId}`);
-        c.buffs.push({ id: `echo_${nextFlask.flaskId}`, source: 'flask', remainingMs: duration, durationMs: duration, stats: nextStats });
+        c.buffs.push({ id: `echo_${nextFlask.flaskId}`, source: 'echo', remainingMs: duration, durationMs: duration, stats: nextStats });
       }
     }
   }
@@ -3444,7 +3444,7 @@ function curseEnemies(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers, ai
   for (const m of aliveMonsters(c)) {
     if (!cells.has(m.cell)) continue;
     // Twin Hexes: a different curse already on it keeps its effect alongside the new one
-    const prev = d.raw.extraCurse && m.curse && m.curse.gemId !== def.id && m.curse.remainingMs > 0 ? { ...m.curse } : undefined;
+    const prev = d.raw.extraCurse && m.curse && m.curse.gemId !== def.id && m.curse.remainingMs > 0 ? { ...(m.curse.own ?? m.curse) } : undefined;
     collectDebt(s, ctx, m, m);
     const f = effect * (m.isBoss ? CURSE_BOSS_EFFECT : 1);
     m.curse = {
@@ -3466,6 +3466,7 @@ function curseEnemies(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers, ai
     };
     if (prev) {
       const cur = m.curse;
+      cur.own = { ...cur };
       cur.count = 2;
       cur.physTaken += prev.physTaken;
       cur.resPen += prev.resPen;
