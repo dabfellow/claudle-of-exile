@@ -326,7 +326,20 @@ export const SKILL_PRIORITIES: { id: SkillPriority; label: string }[] = [
   { id: 'low', label: 'Low' },
 ];
 
-const A = (d: ActiveGemDef) => d;
+const A = (d: ActiveGemDef): ActiveGemDef => {
+  const timeMs = d.timeMs ? Math.round(d.timeMs * 0.5) : 0;
+  if (d.cooldownMs !== 0 || (!d.effect.weaponPct && !d.effect.base)) return { ...d, timeMs };
+  return {
+    ...d,
+    timeMs,
+    effect: {
+      ...d.effect,
+      ...(d.effect.weaponPct !== undefined ? { weaponPct: Math.max(1, Math.round(d.effect.weaponPct * 0.7)) } : {}),
+      ...(d.effect.base ? { base: [Math.max(1, Math.round(d.effect.base[0] * 0.7)), Math.max(1, Math.round(d.effect.base[1] * 0.7))] as [number, number] } : {}),
+      ...(d.effect.base ? { addedShare: (d.effect.addedShare ?? 1) * 0.7 } : {}),
+    },
+  };
+};
 
 export const ACTIVE_GEMS: ActiveGemDef[] = [
   // ---------- Strength ----------
@@ -624,8 +637,8 @@ export const ACTIVE_GEMS: ActiveGemDef[] = [
   // ---------- Intelligence ----------
   A({
     id: 'spark', name: 'Spark', attr: 'int', role: 'main', tags: ['spell', 'projectile', 'chain', 'hit'],
-    manaCost: 5, cooldownMs: 0, timeMs: 2400, color: '#6fc8ff',
-    effect: { ailmentChance: 25, base: [2, 7], type: 'light', targets: 'chain', chains: 2, chainsAt: [7, 13, 19], crit: 6 },
+    manaCost: 5, cooldownMs: 0, timeMs: 2700, color: '#6fc8ff',
+    effect: { ailmentChance: 25, base: [2, 7], type: 'light', targets: 'chain', chains: 2, chainsAt: [7, 13, 19], crit: 6, addedShare: 0.45 },
     desc: 'Crackling bolts that chain to the 2 nearest enemies, 3 from gem level 7, 4 from 13 and 5 from 19. Each hop deals 15% less than the last.',
     defaultRule: { when: 'always' },
   }),
@@ -1894,14 +1907,17 @@ export const SUPPORT_GEMS: SupportGemDef[] = [
   S({ id: 'deep_reserves', name: 'Deep Reserves', attr: 'int', fits: ['attack', 'spell', 'guard', 'buff'], mods: { moreDamage: 40, manaMult: 1.3 }, desc: '40% more damage if you used this skill in the last 3s.' }),
 ];
 
+const ACTIVE_BY_ID = new Map(ACTIVE_GEMS.map((g) => [g.id, g]));
+const SUPPORT_BY_ID = new Map(SUPPORT_GEMS.map((g) => [g.id, g]));
+
 export function activeGemDef(id: string): ActiveGemDef {
-  const g = ACTIVE_GEMS.find((x) => x.id === id);
+  const g = ACTIVE_BY_ID.get(id);
   if (!g) throw new Error(`Unknown skill gem ${id}`);
   return g;
 }
 
 export function supportGemDef(id: string): SupportGemDef {
-  const g = SUPPORT_GEMS.find((x) => x.id === id);
+  const g = SUPPORT_BY_ID.get(id);
   if (!g) throw new Error(`Unknown support gem ${id}`);
   return g;
 }
@@ -1911,7 +1927,7 @@ export const MAX_GEM_LEVEL = 20;
 export const MAX_SUPPORT_SLOTS = 5;
 
 /** Every character's default attack takes this long before weapon and attack speed. */
-export const BASE_ATTACK_MS = 3000;
+export const BASE_ATTACK_MS = 1500;
 
 /** The attack you fall back to when no skill is ready. */
 export const DEFAULT_ATTACK: ActiveGemDef = {

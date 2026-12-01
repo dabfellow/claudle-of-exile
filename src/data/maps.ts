@@ -45,7 +45,7 @@ export const TIER_MOD_RULES = {
 /** Tier-locked unique pools (T1+, T3+, T5+, T7+, T9+, T10). Any tier group drops its own pool plus lower map pools. */
 export const MAP_UNIQUE_POOLS: { minTier: number; label: string; uniques: string[] }[] = [
   { minTier: 1, label: 'Map Tier 1+', uniques: ['castaways_kerchief', 'bloodthirst', 'miners_lament', 'windstep', 'alchemists_band', 'iron_bulwark', 'titans_girth', 'tavern_brawler', 'quickfingers', 'slippers_of_the_tide', 'second_guess', 'bellwether', 'herbalists_sash', 'brawlers_buckle', 'barnacle_band', 'fishermans_knot', 'leveling_weapon', 'leveling_helm', 'leveling_body', 'leveling_gloves', 'leveling_boots', 'leveling_ring', 'delvers_lantern', 'fellers_hatchet', 'heartwood_mantle', 'bloomwarden_gloves', 'chefs_toque', 'hearthfire_ladle'] },
-  { minTier: 3, label: 'Map Tier 3+', uniques: ['emberheart', 'stormhide', 'knuckledusters', 'thornquill', 'wellspring', 'rebuttal', 'ninth_psalm', 'gulls_eye', 'ember_of_faith', 'lookouts_hood', 'robe_of_still_waters', 'penitents_plate', 'sidestep', 'windchaser', 'needleworkers_wraps', 'brimming_band', 'cutpurses_cloak', 'lockpicks_ring', 'surveyors_monocle', 'excavators_trowel', 'forgemasters_apron', 'slagborn_gauntlets', 'apothecaries_gloves', 'transmuters_pendant', 'lapidarys_loupe', 'facet_chisels', 'runesmiths_chisel', 'scriptweaver_wraps', 'navigators_sextant', 'wayfinders_boots'] },
+  { minTier: 3, label: 'Map Tier 3+', uniques: ['emberheart', 'stormhide', 'knuckledusters', 'thornquill', 'wellspring', 'rebuttal', 'ninth_psalm', 'gulls_eye', 'ember_of_faith', 'lookouts_hood', 'robe_of_still_waters', 'penitents_plate', 'sidestep', 'windchaser', 'needleworkers_wraps', 'brimming_band', 'cutpurses_cloak', 'lockpicks_ring', 'surveyors_monocle', 'excavators_trowel', 'forgemasters_apron', 'slagborn_gauntlets', 'apothecaries_gloves', 'transmuters_pendant', 'lapidarys_loupe', 'facet_chisels', 'navigators_sextant', 'wayfinders_boots', 'runesmiths_chisel', 'scriptweaver_wraps'] },
   { minTier: 5, label: 'Map Tier 5+', uniques: ['stormrider_greaves', 'unblinking_tome', 'briar_key', 'sunmane_pelt', 'mirage_veil', 'khans_tithe', 'kurgan_crown', 'pyre_heart', 'mask_of_the_patient', 'twin_oaths', 'hollow_locket', 'last_breath', 'artisan_tool', 'artisan_helm', 'artisan_body', 'artisan_gloves', 'artisan_boots', 'artisan_ring', 'merchants_signet'] },
   { minTier: 7, label: 'Map Tier 7+', uniques: ['heart_of_winter', 'giants_knuckle', 'bosuns_oath', 'leviathan_hide', 'martyrs_shroud', 'pilgrims_road', 'saints_shard', 'confession_hood', 'halo_of_wrath', 'chainbreaker', 'rimewalkers', 'frostgrip', 'crown_of_the_hollow', 'wolfmother_pelt', 'greeds_vault'] },
   { minTier: 9, label: 'Map Tier 9+', uniques: ['deckwalkers', 'tide_crown', 'corposant', 'harpoons_answer', 'asc_ravager_plate', 'asc_anvil_shield', 'asc_longshot_bow', 'asc_falconer_gloves', 'asc_wellspring_focus', 'asc_alchemist_belt'] },
@@ -58,46 +58,49 @@ export function mapTierUniques(tier: number): string[] {
 
 export const MAP_TIERS: MapTier[] = [
   {
-    tier: 1, level: 66, packs: 10, dropTier: 18, lifeScale: 0.9, dmgScale: 0.82,
+    tier: 1, level: 66, packs: 100, dropTier: 18, lifeScale: 0.9, dmgScale: 0.82,
     mod: 'none', modName: 'Baseline', modDesc: 'Standard map run with no permanent modifier.', rewardDesc: 'General drops',
   },
   {
-    tier: 2, level: 68, packs: 15, dropTier: 19, lifeScale: 0.95, dmgScale: 0.85,
+    tier: 2, level: 70, packs: 240, dropTier: 19, lifeScale: 1.35, dmgScale: 1.25,
     mod: 'none', modName: 'Baseline', modDesc: 'Standard map run with no permanent modifier.', rewardDesc: 'General drops',
   },
   {
-    tier: 3, level: 70, packs: 20, dropTier: 20, lifeScale: 1.0, dmgScale: 0.88,
+    tier: 3, level: 72, packs: 220, dropTier: 20, lifeScale: 1.38, dmgScale: 1.2,
     mod: 'elite', modName: 'Elite packs', modDesc: '2 of the run’s packs are elite (4× Life, 1.5× Damage, 3× XP, 60% more drops).', rewardDesc: 'Reliable Chaos Orbs',
   },
   {
-    tier: 4, level: 72, packs: 25, dropTier: 21, lifeScale: 1.05, dmgScale: 0.91,
+    tier: 4, level: 74, packs: 260, dropTier: 21, lifeScale: 1.52, dmgScale: 1.28,
     mod: 'elite', modName: 'Elite packs', modDesc: '2 of the run’s packs are elite (4× Life, 1.5× Damage, 3× XP, 60% more drops).', rewardDesc: 'Reliable Chaos Orbs',
   },
   {
-    tier: 5, level: 74, packs: 30, dropTier: 22, lifeScale: 1.1, dmgScale: 0.95,
+    tier: 5, level: 76, packs: 300, dropTier: 22, lifeScale: 1.66, dmgScale: 1.36,
     mod: 'twin', modName: 'Twin boss', modDesc: 'The boss spawns a lieutenant at 60% stats; they share a Life pool.', rewardDesc: 'Tier 5–6 unique pool',
   },
   {
-    tier: 6, level: 76, packs: 35, dropTier: 23, lifeScale: 1.15, dmgScale: 0.99,
+    tier: 6, level: 78, packs: 350, dropTier: 23, lifeScale: 1.8, dmgScale: 1.44,
     mod: 'twin', modName: 'Twin boss', modDesc: 'The boss spawns a lieutenant at 60% stats; they share a Life pool.', rewardDesc: 'Tier 5–6 unique pool',
   },
   {
-    tier: 7, level: 78, packs: 40, dropTier: 24, lifeScale: 1.2, dmgScale: 1.03,
+    tier: 7, level: 80, packs: 400, dropTier: 24, lifeScale: 1.94, dmgScale: 1.52,
     mod: 'ground', modName: 'Dangerous ground', modDesc: 'Unholy, burning or frozen ground covers part of the arena during the boss fight.', rewardDesc: 'Tier 7–8 unique pool & Regal emphasis',
   },
   {
-    tier: 8, level: 80, packs: 45, dropTier: 25, lifeScale: 1.25, dmgScale: 1.07,
+    tier: 8, level: 82, packs: 450, dropTier: 25, lifeScale: 2.08, dmgScale: 1.6,
     mod: 'ground', modName: 'Dangerous ground', modDesc: 'Unholy, burning or frozen ground covers part of the arena during the boss fight.', rewardDesc: 'Tier 7–8 unique pool & Regal emphasis',
   },
   {
-    tier: 9, level: 82, packs: 50, dropTier: 26, lifeScale: 1.3, dmgScale: 1.11,
+    tier: 9, level: 83, packs: 500, dropTier: 26, lifeScale: 2.22, dmgScale: 1.68,
     mod: 'enrage', modName: 'Enraged', modDesc: 'All monsters start permanently enraged (30% faster, 40% more damage).', rewardDesc: 'Exalted Orb emphasis',
   },
   {
-    tier: 10, level: 84, packs: 55, dropTier: 27, lifeScale: 1.35, dmgScale: 1.15,
+    tier: 10, level: 84, packs: 550, dropTier: 27, lifeScale: 2.35, dmgScale: 1.76,
     mod: 'pinnacle', modName: 'Pinnacle', modDesc: 'Elite packs, twin boss and permanent enrage all at once.', rewardDesc: 'Tier 10 uniques & strong Divine rates',
   },
 ];
+
+/** How many packs' worth of loot a map of this tier holds (10 at Tier 1 to 55 at Tier 10), however many packs it takes to clear. */
+export const mapLootPacks = (tier: number): number => 5 + 5 * tier;
 
 /** Act 6's item level bonus, kept so map drops roll higher than the campaign's. */
 const MAP_ILVL_BONUS = 14;
@@ -114,8 +117,8 @@ export interface MapTheme {
 
 /** How often maps and Sextants drop. */
 export const MAP_DROPS = {
-  inMapKill: 0.015,
-  inMapBoss: 0.4,
+  inMapKill: 0.010,
+  inMapBoss: 0.28,
   campaignKill: 0.004,
   campaignBoss: 0.1,
   /** first kill of each level 60+ campaign boss has a 50% chance to drop a Tier 1 map */
@@ -125,10 +128,10 @@ export const MAP_DROPS = {
   /** beating the Last King tops your realm up to at least this many maps */
   kingTopUp: 5,
   /** chance a map found in a run is one tier higher */
-  tierUp: 0.15,
+  tierUp: 0.10,
   /** Sextant drop chances inside maps */
-  sextantKill: 0.004,
-  sextantBoss: 0.18,
+  sextantKill: 0.005,
+  sextantBoss: 0.22,
   /** Doomed Map drop chance from T8–T10 bosses once the Atlas unlock is allocated */
   doomedBoss: 0.12,
   /** Fractured Orb drop chances inside Doomed Maps */
@@ -182,8 +185,8 @@ export const SEXTANT_MODS: SextantMod[] = [
   // Apprentice (Tier 1+)
   {
     id: 'sex_packs', name: 'Crowded Roads', tier: 'apprentice', minMapTier: 1, kind: 'reward',
-    desc: '+1 monster pack per map; +15% map drop chance.',
-    extraPacks: 1, mapFindPct: 15,
+    desc: '+10 monster packs per map; +15% map drop chance.',
+    extraPacks: 10, mapFindPct: 15,
   },
   {
     id: 'sex_pockets', name: 'Heavy Pouches', tier: 'apprentice', minMapTier: 1, kind: 'reward',
@@ -203,8 +206,8 @@ export const SEXTANT_MODS: SextantMod[] = [
   // Journeyman (Tier 5+)
   {
     id: 'sex_bounty_packs', name: 'Rich Caravan', tier: 'journeyman', minMapTier: 5, kind: 'reward',
-    desc: '+2 monster packs per map; monsters drop 35% more currency.',
-    extraPacks: 2, currencyPct: 35,
+    desc: '+20 monster packs per map; monsters drop 35% more currency.',
+    extraPacks: 20, currencyPct: 35,
   },
   {
     id: 'sex_boss_hoard', name: 'Gilded Sanctum', tier: 'journeyman', minMapTier: 5, kind: 'reward',
@@ -229,8 +232,8 @@ export const SEXTANT_MODS: SextantMod[] = [
   // Master (Tier 8+)
   {
     id: 'sex_royal_treasury', name: 'Royal Treasury', tier: 'master', minMapTier: 8, kind: 'reward',
-    desc: 'Monsters drop 50% more currency; +2 monster packs per map.',
-    currencyPct: 50, extraPacks: 2,
+    desc: 'Monsters drop 50% more currency; +20 monster packs per map.',
+    currencyPct: 50, extraPacks: 20,
   },
   {
     id: 'sex_echoing_vault', name: 'Echoing Vault', tier: 'master', minMapTier: 8, kind: 'both',
@@ -341,7 +344,7 @@ const LEGACY_ATLAS_NODES: Array<{
   // Peril wing (5)
   { id: 'peril_1', wing: 'peril', name: 'Hardened Foes', desc: 'Map monsters have 15% more Life and grant 15% more XP and drops.' },
   { id: 'peril_2', wing: 'peril', name: 'Cruel Stakes', desc: 'Map monsters deal 10% more damage; +20% Item Rarity in maps.', requires: 'peril_1' },
-  { id: 'peril_3', wing: 'peril', name: 'Swarming Gates', desc: '+1 monster pack per map; map monsters deal 10% more damage.', requires: 'peril_2' },
+  { id: 'peril_3', wing: 'peril', name: 'Swarming Gates', desc: '+10 monster packs per map; map monsters deal 10% more damage.', requires: 'peril_2' },
   { id: 'peril_notable', wing: 'peril', name: 'Unbroken Path', keystone: true, desc: 'Maps are not lost on death (the map is refunded to your supply), but map monsters deal 30% more damage.', requires: 'peril_3' },
   { id: 'atlas_doomed', wing: 'peril', name: 'Doomed Horizon', keystone: true, minPoints: ATLAS_DOOMED_POINTS, desc: 'Requires 20 Atlas points earned. Tier 8–10 map bosses can drop Doomed Maps (I–V).' },
 ];
@@ -388,7 +391,7 @@ const SPECIAL_ATLAS_NODES: Record<string, Partial<AtlasNode>> = {
   survey_4: { ...LEGACY_DETAILS.survey_4, bonuses: { sextantRewardEffectPct: 20 } },
   peril_1: { ...LEGACY_DETAILS.peril_1, bonuses: { monsterLifeMore: 15, monsterXpDropMore: 15 } },
   peril_2: { ...LEGACY_DETAILS.peril_2, bonuses: { monsterDamageMore: 10, rarityPct: 20 } },
-  peril_3: { ...LEGACY_DETAILS.peril_3, bonuses: { extraPacks: 1, monsterDamageMore: 10 } },
+  peril_3: { ...LEGACY_DETAILS.peril_3, bonuses: { extraPacks: 10, monsterDamageMore: 10 } },
   peril_notable: { ...LEGACY_DETAILS.peril_notable, bonuses: { monsterDamageMore: 30 } },
 };
 
@@ -494,10 +497,10 @@ export const NORMAL_MAP_MODS: NormalMapModDef[] = [
   {
     id: 'swarming_masses',
     name: 'Swarming Masses',
-    desc: '+5 monster packs per map (+30% Map drop chance)',
-    dangerDesc: '+5 monster packs',
+    desc: '+50 monster packs per map (+30% Map drop chance)',
+    dangerDesc: '+50 monster packs',
     rewardDesc: '+30% Map drop chance',
-    extraPacks: 5,
+    extraPacks: 50,
     mapFindPct: 30,
   },
   {
@@ -605,11 +608,11 @@ export interface DoomedTier {
 }
 
 export const DOOMED_TIERS: DoomedTier[] = [
-  { tier: 1, name: 'Doomed Map I', level: 86, packs: 65, mods: [2, 2], modCount: [2, 2], keyChance: 0.10, dropTier: 28, lifeScale: 1.55, dmgScale: 1.32 },
-  { tier: 2, name: 'Doomed Map II', level: 88, packs: 70, mods: [2, 3], modCount: [2, 3], keyChance: 0.15, dropTier: 28, lifeScale: 1.65, dmgScale: 1.38 },
-  { tier: 3, name: 'Doomed Map III', level: 90, packs: 80, mods: [3, 3], modCount: [3, 3], keyChance: 0.20, dropTier: 28, lifeScale: 1.75, dmgScale: 1.44 },
-  { tier: 4, name: 'Doomed Map IV', level: 92, packs: 90, mods: [3, 4], modCount: [3, 4], keyChance: 0.25, dropTier: 28, lifeScale: 1.85, dmgScale: 1.50 },
-  { tier: 5, name: 'Doomed Map V', level: 94, packs: 100, mods: [4, 4], modCount: [4, 4], keyChance: 0.35, dropTier: 28, lifeScale: 1.95, dmgScale: 1.56 },
+  { tier: 1, name: 'Doomed Map I', level: 86, packs: 650, mods: [2, 2], modCount: [2, 2], keyChance: 0.10, dropTier: 28, lifeScale: 2.8, dmgScale: 1.8 },
+  { tier: 2, name: 'Doomed Map II', level: 88, packs: 700, mods: [2, 3], modCount: [2, 3], keyChance: 0.15, dropTier: 28, lifeScale: 3.2, dmgScale: 1.9 },
+  { tier: 3, name: 'Doomed Map III', level: 90, packs: 800, mods: [3, 3], modCount: [3, 3], keyChance: 0.20, dropTier: 28, lifeScale: 3.6, dmgScale: 2.0 },
+  { tier: 4, name: 'Doomed Map IV', level: 92, packs: 900, mods: [3, 4], modCount: [3, 4], keyChance: 0.25, dropTier: 28, lifeScale: 4.1, dmgScale: 2.15 },
+  { tier: 5, name: 'Doomed Map V', level: 94, packs: 1000, mods: [4, 4], modCount: [4, 4], keyChance: 0.35, dropTier: 28, lifeScale: 4.7, dmgScale: 2.3 },
 ];
 
 export function doomedTier(tier: number): DoomedTier {
@@ -619,7 +622,7 @@ export function doomedTier(tier: number): DoomedTier {
 }
 
 /** maps come at you faster than the campaign: a run should take a minute or three */
-const MAP_SPAWN_EVERY_MS = 5000;
+const MAP_SPAWN_EVERY_MS = 3800;
 
 /** Plain map stock key (`map_t1` .. `map_t10`). */
 export function mapId(tier: number): string {
@@ -908,7 +911,7 @@ export const HARD_BOSS_ZONES: ZoneDef[] = [
       name: 'Ossuar, the Hollow Mountain',
       level: 72,
       dmgType: 'phys',
-      lifeMult: 1.8,
+      lifeMult: 100.0,
       dmgMult: 1.35,
       basic: { name: 'Tectonic Fist', kind: 'attack', ms: 2600 },
       slam: { name: 'Faultline Crush', kind: 'attack', ms: 3400 },
@@ -937,7 +940,7 @@ export const HARD_BOSS_ZONES: ZoneDef[] = [
       name: 'Mother Vael, the Last Choir',
       level: 75,
       dmgType: 'light',
-      lifeMult: 1.85,
+      lifeMult: 120.0,
       dmgMult: 1.4,
       basic: { name: 'Resonant Toll', kind: 'spell', ms: 2500 },
       slam: { name: 'Bronze Clapper', kind: 'attack', ms: 3300 },
@@ -968,7 +971,7 @@ export const HARD_BOSS_ZONES: ZoneDef[] = [
       name: 'The Undertow',
       level: 78,
       dmgType: 'cold',
-      lifeMult: 1.95,
+      lifeMult: 140.0,
       dmgMult: 1.45,
       basic: { name: 'Crushing Current', kind: 'attack', ms: 2400 },
       slam: { name: 'Abyssal Drag', kind: 'attack', ms: 3200 },
@@ -1001,8 +1004,8 @@ export const HARD_BOSS_ZONES: ZoneDef[] = [
       name: 'Regent Sol',
       level: 82,
       dmgType: 'fire',
-      lifeMult: 1.45,
-      dmgMult: 1.35,
+      lifeMult: 170.0,
+      dmgMult: 1.4,
       basic: { name: 'Solar Decree', kind: 'attack', ms: 2300 },
       slam: { name: 'Sovereign Cleave', kind: 'attack', ms: 3100 },
       nova: { name: 'Dual Eclipse', kind: 'spell', ms: 3500 },
@@ -1032,7 +1035,7 @@ export const HARD_BOSS_ZONES: ZoneDef[] = [
       name: 'The Crownless',
       level: 86,
       dmgType: 'fire',
-      lifeMult: 2.15,
+      lifeMult: 210.0,
       dmgMult: 1.55,
       basic: { name: 'Unwritten Strike', kind: 'attack', ms: 2200 },
       slam: { name: 'Shatter the Line', kind: 'attack', ms: 3000 },
@@ -1143,8 +1146,8 @@ export const UBER_BOSS_ZONES: ZoneDef[] = [
       name: 'The First Exile',
       level: 91,
       dmgType: 'phys',
-      lifeMult: 2.2,
-      dmgMult: 1.65,
+      lifeMult: 160.0,
+      dmgMult: 1.6,
       basic: { name: 'Mirrored Edge', kind: 'attack', ms: 1800 },
       slam: { name: 'Shattered Reflection', kind: 'attack', ms: 2900 },
       nova: { name: 'Exile’s Reckoning', kind: 'spell', ms: 3400 },
@@ -1174,8 +1177,8 @@ export const UBER_BOSS_ZONES: ZoneDef[] = [
       name: 'The Architect of Ruin',
       level: 94,
       dmgType: 'fire',
-      lifeMult: 2.5,
-      dmgMult: 1.75,
+      lifeMult: 200.0,
+      dmgMult: 1.65,
       basic: { name: 'Draft of Ruin', kind: 'spell', ms: 1800 },
       slam: { name: 'Keystone Collapse', kind: 'attack', ms: 2800 },
       nova: { name: 'Cataclysmic Blueprint', kind: 'spell', ms: 3400 },
@@ -1206,8 +1209,8 @@ export const UBER_BOSS_ZONES: ZoneDef[] = [
       name: 'The Void Sovereign',
       level: 97,
       dmgType: 'chaos',
-      lifeMult: 2.8,
-      dmgMult: 1.85,
+      lifeMult: 260.0,
+      dmgMult: 1.7,
       basic: { name: 'Null Verdict', kind: 'spell', ms: 1700 },
       slam: { name: 'Horizon Crush', kind: 'attack', ms: 2800 },
       nova: { name: 'Singularity Pulse', kind: 'spell', ms: 3300 },
@@ -1243,7 +1246,7 @@ export const UNIQUE_MAPS: UniqueMapDef[] = [
     name: 'The Vaults of Atziri',
     tier: 6,
     level: 76,
-    packs: 18,
+    packs: 180,
     flavour: 'A queen does not bury her gold to hide it; she buries it so the thieves will dig their own graves.',
     desc: 'Gilded treasury halls guarded by constructs and cursed coin-strikers. Monsters drop 300% more Gold.',
     rewardSummary: '300% more Gold, 6 extra Currency rolls & guaranteed Gold-Find Unique',
@@ -1254,7 +1257,7 @@ export const UNIQUE_MAPS: UniqueMapDef[] = [
     name: "The Coward's Trial",
     tier: 7,
     level: 78,
-    packs: 25,
+    packs: 250,
     flavour: 'Those who fled the battle were locked in the crypt together. Only one door opens.',
     desc: 'Relentless waves of undead in a sealed catacomb granting 150% more Experience.',
     rewardSummary: '150% more XP & guaranteed Unique item drop from the Necromancer',
@@ -1265,7 +1268,7 @@ export const UNIQUE_MAPS: UniqueMapDef[] = [
     name: "Olmec's Sanctum",
     tier: 8,
     level: 80,
-    packs: 20,
+    packs: 200,
     flavour: 'Four faces of stone: one burns, one freezes, one thunders, and one watches.',
     desc: 'Elemental temple where totemic guardians channel Fire, Cold and Lightning simultaneously.',
     rewardSummary: 'Guaranteed Unique Flask or Tier 8+ Unique item',
@@ -1276,7 +1279,7 @@ export const UNIQUE_MAPS: UniqueMapDef[] = [
     name: 'The Maelstrom of Chaos',
     tier: 9,
     level: 82,
-    packs: 24,
+    packs: 240,
     flavour: 'At the bottom of the whirlpool, the water forgets which way is up.',
     desc: 'Storm-lashed abyssal vortex where monsters deal extra Chaos damage and drop extra Sextants.',
     rewardSummary: '2–3 Sextants & high chance for Ascendancy Signature Uniques',
@@ -1287,7 +1290,7 @@ export const UNIQUE_MAPS: UniqueMapDef[] = [
     name: 'Hall of the Grandmasters',
     tier: 10,
     level: 85,
-    packs: 28,
+    packs: 280,
     flavour: 'Every name carved into these pillars once stood where you stand now.',
     desc: 'Pinnacle gallery of immortalised exiles and their Grandmaster.',
     rewardSummary: 'Guaranteed Ascendancy BIS Unique item',
@@ -1299,9 +1302,9 @@ export const UNIQUE_MAPS: UniqueMapDef[] = [
   },
 ];
 
-UNIQUE_MAPS.push({ id: 'umap_artisans_reliquary', name: "Artisans' Reliquary", tier: 7, level: 78, packs: 20,
+UNIQUE_MAPS.push({ id: 'umap_artisans_reliquary', name: "Artisans' Reliquary", tier: 7, level: 78, packs: 200,
   craftedOnly: true, flavour: 'Every careful hand leaves something behind.',
-  desc: 'A chart made in Cartography. Twenty packs and a guardian with a visible slam and dangerous ground. The chart is consumed on entry.',
+  desc: 'A chart made in Cartography. 200 packs and a guardian with a visible slam and dangerous ground. The chart is consumed on entry.',
   rewardSummary: '1 Reliquary Fragment, 10 Rough Gems, 100 Arcane Dust on victory, plus ordinary T7 loot. No existing Unique Map trophies.', uniques: [] });
 
 export const UNIQUE_MAP_ZONES: ZoneDef[] = [
@@ -1331,7 +1334,7 @@ export const UNIQUE_MAP_ZONES: ZoneDef[] = [
       novaType: 'fire',
     },
     actBoss: false,
-    bossEvery: 18,
+    bossEvery: 180,
     spawnEveryMs: 4500,
     uniques: UNIQUE_MAPS[0].uniques,
     requires: { after: [] },
@@ -1362,7 +1365,7 @@ export const UNIQUE_MAP_ZONES: ZoneDef[] = [
       novaType: 'cold',
     },
     actBoss: false,
-    bossEvery: 25,
+    bossEvery: 250,
     spawnEveryMs: 4500,
     uniques: UNIQUE_MAPS[1].uniques,
     requires: { after: [] },
@@ -1393,7 +1396,7 @@ export const UNIQUE_MAP_ZONES: ZoneDef[] = [
       novaType: 'light',
     },
     actBoss: false,
-    bossEvery: 20,
+    bossEvery: 200,
     spawnEveryMs: 4500,
     uniques: UNIQUE_MAPS[2].uniques,
     requires: { after: [] },
@@ -1426,7 +1429,7 @@ export const UNIQUE_MAP_ZONES: ZoneDef[] = [
       groundKind: 'stormwater',
     },
     actBoss: false,
-    bossEvery: 24,
+    bossEvery: 240,
     spawnEveryMs: 4500,
     uniques: UNIQUE_MAPS[3].uniques,
     requires: { after: [] },
@@ -1457,7 +1460,7 @@ export const UNIQUE_MAP_ZONES: ZoneDef[] = [
       novaType: 'light',
     },
     actBoss: false,
-    bossEvery: 28,
+    bossEvery: 280,
     spawnEveryMs: 4500,
     uniques: UNIQUE_MAPS[4].uniques,
     requires: { after: [] },
@@ -1466,7 +1469,7 @@ export const UNIQUE_MAP_ZONES: ZoneDef[] = [
 
 const reliquaryTier = mapTier(7);
 const reliquaryZone = buildMapZone('umap_artisans_reliquary', "Artisans' Reliquary", 'A sanctuary of unfinished work.', 7,
-  reliquaryTier.dropTier, 78, 20, reliquaryTier.lifeScale, reliquaryTier.dmgScale, zoneDef('reliquary'), []);
+  reliquaryTier.dropTier, 78, 200, reliquaryTier.lifeScale, reliquaryTier.dmgScale, zoneDef('reliquary'), []);
 reliquaryZone.uniques = [];
 reliquaryZone.boss = { ...reliquaryZone.boss, id: 'boss_artisans_reliquary', name: 'The Reliquary Guardian', mechanics: ['slam'],
   basic: { name: 'Stone Hand', kind: 'attack', ms: 2600 }, slam: { name: 'Artisan’s Judgement', kind: 'attack', ms: 3300 } };

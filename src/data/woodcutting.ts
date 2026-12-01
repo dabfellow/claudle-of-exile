@@ -185,9 +185,9 @@ export const WOODCUTTING_ACTIONS: SkillAction[] = [
     id: `giant_${w.id}`, skill: 'woodcutting', name: `${w.region}`, level: w.level, intervalMs: w.ms, xp: w.xp,
     outputs: { [`${w.id}_log`]: 1 }, color: w.color, woodcutting: { wood: w.id, mode: 'giant' },
   })),
-  sawmillAction('mill_ash', 'Cut Ash Planks', 'ash', 1, 3000, 8, '#b89a72', { inputs: { ash_log: 5 }, outputs: { ash_plank: 1 } }),
-  sawmillAction('mill_oak', 'Cut Oak Planks', 'oak', 15, 3500, 20, '#8a6338', { inputs: { oak_log: 5 }, outputs: { oak_plank: 1 }, area: 'ashwood' }),
-  sawmillAction('mill_yew', 'Cut Yew Planks', 'yew', 30, 4000, 42, '#6b3d2c', { inputs: { yew_log: 5 }, outputs: { yew_plank: 1 }, area: 'shipgrave' }),
+  sawmillAction('mill_ash', 'Cut Ash Planks', 'ash', 1, 2400, 12, '#b89a72', { inputs: { ash_log: 5 }, outputs: { ash_plank: 1 } }),
+  sawmillAction('mill_oak', 'Cut Oak Planks', 'oak', 15, 2800, 28, '#8a6338', { inputs: { oak_log: 5 }, outputs: { oak_plank: 1 }, area: 'ashwood' }),
+  sawmillAction('mill_yew', 'Cut Yew Planks', 'yew', 30, 3600, 48, '#6b3d2c', { inputs: { yew_log: 5 }, outputs: { yew_plank: 1 }, area: 'shipgrave' }),
   ...WOODS.slice(3).map((w, i) => sawmillAction(`mill_${w.id}`, `Cut ${w.name} Planks`, w.id, w.level, w.ms, [8, 12, 16, 20][i] / 0.3, w.color, {
     inputs: { [`${w.id}_log`]: 5 }, outputs: { [`${w.id}_plank`]: 1 },
   })),

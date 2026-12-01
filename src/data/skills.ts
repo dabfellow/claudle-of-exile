@@ -284,7 +284,7 @@ const EQUIPMENT_ACTIONS: SkillAction[] = BASES.filter((b) => !b.projectOnly && !
   name: b.name,
   level: Math.max(1, b.reqLevel),
   intervalMs: 10000 + b.reqLevel * 100,
-  xp: 24 + b.reqLevel * 6,
+  xp: (b.reqLevel < 30 ? 36 : 24) + b.reqLevel * (b.reqLevel < 30 ? 7 : 6),
   inputs: smithInputs(b),
   baseId: b.id,
   color: isWoodcraftBase(b) ? '#9c7a4c' : isTailorBase(b) ? '#b56a8a' : '#b8b8c8',
@@ -292,14 +292,14 @@ const EQUIPMENT_ACTIONS: SkillAction[] = BASES.filter((b) => !b.projectOnly && !
 
 /** Construction bars give gathered ore a deliberate refining step before it becomes a station upgrade. */
 const SMELTING: SkillAction[] = [
-  { id: 'smelt_copper', skill: 'smelting', name: 'Smelt Copper Bars', level: 1, intervalMs: 3000, xp: 8, inputs: { copper_ore: 5 }, outputs: { copper_bar: 1 }, color: '#c8743f' },
-  { id: 'smelt_iron', skill: 'smelting', name: 'Smelt Iron Bars', level: 15, intervalMs: 3500, xp: 20, inputs: { iron_ore: 5 }, outputs: { iron_bar: 1 }, color: '#9aa3ad', area: 'ashwood' },
-  { id: 'smelt_mithril', skill: 'smelting', name: 'Smelt Mithril Bars', level: 30, intervalMs: 4000, xp: 42, inputs: { mithril_ore: 5 }, outputs: { mithril_bar: 1 }, color: '#6fc3d8', area: 'shipgrave' },
+  { id: 'smelt_copper', skill: 'smelting', name: 'Smelt Copper Bars', level: 1, intervalMs: 2400, xp: 12, inputs: { copper_ore: 5 }, outputs: { copper_bar: 1 }, color: '#c8743f' },
+  { id: 'smelt_iron', skill: 'smelting', name: 'Smelt Iron Bars', level: 15, intervalMs: 2800, xp: 28, inputs: { iron_ore: 5 }, outputs: { iron_bar: 1 }, color: '#9aa3ad', area: 'ashwood' },
+  { id: 'smelt_mithril', skill: 'smelting', name: 'Smelt Mithril Bars', level: 30, intervalMs: 3600, xp: 48, inputs: { mithril_ore: 5 }, outputs: { mithril_bar: 1 }, color: '#6fc3d8', area: 'shipgrave' },
 ];
 
 const ALCHEMY: SkillAction[] = [
-  { id: 'brew_life_small', skill: 'alchemy', name: 'Small Life Flask', level: 1, intervalMs: 4000, xp: 12, inputs: { sunpetal: 5, ash_log: 2 }, flaskId: 'life_small', color: '#d6453d' },
-  { id: 'brew_mana_small', skill: 'alchemy', name: 'Small Mana Flask', level: 4, intervalMs: 4000, xp: 14, inputs: { sunpetal: 4, ash_log: 3 }, flaskId: 'mana_small', color: '#3d6fd6' },
+  { id: 'brew_life_small', skill: 'alchemy', name: 'Small Life Flask', level: 1, intervalMs: 3000, xp: 16, inputs: { sunpetal: 4, ash_log: 2 }, flaskId: 'life_small', color: '#d6453d' },
+  { id: 'brew_mana_small', skill: 'alchemy', name: 'Small Mana Flask', level: 4, intervalMs: 3200, xp: 18, inputs: { sunpetal: 4, ash_log: 2 }, flaskId: 'mana_small', color: '#3d6fd6' },
   { id: 'orb_transmute', skill: 'alchemy', name: 'Orb of Transmutation', level: 1, intervalMs: 3500, xp: 10, inputs: { arcane_dust: 3, sunpetal: 2 }, outputs: { transmute: 1 }, color: '#7fb2ff' },
   { id: 'orb_augment', skill: 'alchemy', name: 'Orb of Augmentation', level: 6, intervalMs: 3500, xp: 14, inputs: { arcane_dust: 4, sunpetal: 3 }, outputs: { augment: 1 }, color: '#5f8de0' },
   { id: 'orb_alteration', skill: 'alchemy', name: 'Orb of Alteration', level: 10, intervalMs: 3500, xp: 18, inputs: { arcane_dust: 5, frostleaf: 2 }, outputs: { alteration: 1 }, color: '#9fd2ff' },

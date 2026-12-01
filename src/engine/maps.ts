@@ -22,6 +22,7 @@ import {
   MAP_DROPS,
   MAP_TIERS,
   mapId,
+  mapLootPacks,
   mapTier,
   mapZoneId,
   NORMAL_MAP_MODS,
@@ -48,7 +49,7 @@ import {
   type UberBossDef,
 } from '../data/maps';
 import { worldDropUniques } from '../data/uniqueDrops';
-import { actOpen, EXTRA_ZONES, ZONES, zoneDef, type BossMechanic, type ZoneDef } from '../data/zones';
+import { actOpen, BOSS_REQUIREMENT_MULT, EXTRA_ZONES, ZONES, zoneDef, type BossMechanic, type ZoneDef } from '../data/zones';
 import { freshAtlas } from './account';
 import { bossLeftToRules, suggestedRule } from './automation';
 import { addBank } from './bank';
@@ -690,7 +691,9 @@ function enterMap(s: GameState, ctx: Ctx, tier: number, areaOrTheme?: string): v
   const extraPacksFromNormal = normalMods.reduce((sum, id) => sum + (normalMapModDef(id)?.extraPacks ?? 0), 0);
   const mistLayers = s.maps.mistLayers?.length ? [...s.maps.mistLayers] : undefined;
   if (mistLayers) s.maps.mistLayers = [];
-  const packs = Math.round((tDef.packs + atlas.extraPacks + extraPacksFromSextants + extraPacksFromNormal) * (1 + 0.15 * (mistLayers?.length ?? 0)));
+  const extraPacks = atlas.extraPacks + extraPacksFromSextants + extraPacksFromNormal;
+  const packs = Math.round((tDef.packs + extraPacks) * (1 + 0.15 * (mistLayers?.length ?? 0)));
+  const killScale = (mapLootPacks(tier) + extraPacks / BOSS_REQUIREMENT_MULT) / (tDef.packs + extraPacks);
   const hasElite = tDef.mod === 'elite' || tDef.mod === 'pinnacle';
   const elitePacks = hasElite ? pickElitePacks(ctx, packs, TIER_MOD_RULES.elitePacks) : undefined;
   const zoneId = mapZoneId(tier, area.id);
@@ -706,6 +709,7 @@ function enterMap(s: GameState, ctx: Ctx, tier: number, areaOrTheme?: string): v
     elitePacks,
     slottedFull,
     sextantMods: activeModIds,
+    killScale,
     ...(mistLayers ? { mistLayers } : {}),
     startedAt: s.clock,
     deaths: s.lifetime.deaths,
@@ -749,6 +753,7 @@ export function startSpecialMap(s: GameState, ctx: Ctx, uid: number): string | n
     theme: areaId,
     specialKind: item.kind,
     ...(item.lostId ? { specialLostId: item.lostId } : {}),
+    ...(item.kind === 'boss' || item.kind === 'pinnacle' ? {} : { killScale: mapLootPacks(tier) / basePacks }),
     packsLeft: packsTotal,
     packsTotal,
     startedAt: s.clock,
@@ -786,6 +791,7 @@ export function startDoomedMap(s: GameState, ctx: Ctx, dTierNum: number): string
     theme: area.id,
     doomedTier: dTierNum,
     doomedMods: rolledMods,
+    killScale: 1 / BOSS_REQUIREMENT_MULT,
     packsLeft: packs,
     packsTotal: packs,
     elitePacks,
@@ -825,6 +831,7 @@ export function startUniqueMap(s: GameState, ctx: Ctx, uniqueMapId: string): str
     areaId: uDef.id,
     theme: uDef.id,
     uniqueMapId: uDef.id,
+    killScale: 1 / BOSS_REQUIREMENT_MULT,
     packsLeft: packs,
     packsTotal: packs,
     elitePacks,
@@ -1102,7 +1109,10 @@ export function rollMapDrops(s: GameState, ctx: Ctx, mon: MonsterInstance): void
       : mon.isBoss
         ? MAP_DROPS.campaignBoss
         : MAP_DROPS.campaignKill;
-  const mapFindMult = 1 + ((skillTreeStats(s).mapFind ?? 0) + (mods?.mapFindPct ?? 0) + astrologyMapDrops(s)) / 100;
+  // Tier 5+ is harder to sustain from bare runs, and Sextants and map modifiers are the way to make up for it
+  const sustain = run && run.tier >= 5 ? Math.max(0.55, 1 - (run.tier - 4) * 0.075) : 1;
+  const juice = run ? (run.sextantMods?.length ?? 0) * 0.2 + (run.normalMods?.length ?? 0) * 0.12 : 0;
+  const mapFindMult = (1 + ((skillTreeStats(s).mapFind ?? 0) + (mods?.mapFindPct ?? 0) + astrologyMapDrops(s)) / 100 + juice) * sustain;
 
   if (chance(ctx.rng, baseDropChance * mapFindMult)) {
     const tier = run ? droppedTier(s, ctx, run.tier) : MAP_TIERS[0].tier;

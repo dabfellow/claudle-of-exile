@@ -39,6 +39,7 @@ import {
   BOSS_WARD_MS,
   BOSS_WARD_PCT,
   MARTYR,
+  CLEAR_XP_MULT,
   monsterDamage,
   monsterLife,
   BOSS_FROSTBITE_CLEANSE,
@@ -408,6 +409,20 @@ export const KILL_XP_SCALE = 0.8;
 /** Base character xp for a kill, before the area level multiplier. */
 export function monsterXp(mon: MonsterInstance): number {
   return Math.round((5 + mon.level * 3) * (mon.isBoss ? 10 : 1) * (mon.hulking ? HULKING.xp : 1) * mon.scale * (mon.xpMult ?? 1) * KILL_XP_SCALE);
+}
+
+/**
+ * The share of a kill's loot and xp this one pays. Campaign zones and maps ask for many more kills than they used to,
+ * so ordinary kills pay in proportion and a full clear pays the same. Bosses and the fixed Elite packs always pay in full.
+ */
+export function killShare(s: GameState, mon: Pick<MonsterInstance, 'isBoss' | 'elite'>): number {
+  if (mon.isBoss || mon.elite || !s.combat) return 1;
+  return s.maps.run ? s.maps.run.killScale ?? 1 : zoneDef(s.combat.zoneId).killScale ?? 1;
+}
+
+/** Whether this fight is one of the longer clears, which are worth CLEAR_XP_MULT in all. */
+function longClear(s: GameState): boolean {
+  return (s.maps.run ? s.maps.run.killScale ?? 1 : zoneDef(s.combat!.zoneId).killScale ?? 1) < 1;
 }
 
 /**
@@ -3619,7 +3634,9 @@ function onMonsterDeath(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance
   s.lifetime.kills += 1;
   if (mon.archetype) recordBestiaryKill(s, mon.archetype);
   if (!mon.isBoss && mon.rarity === 'rare') s.lifetime.rareKills = (s.lifetime.rareKills ?? 0) + 1;
-  const xp =monsterXp(mon) * areaXpMultiplier(characterLevel(s), zone.levelRange);
+  const share = killShare(s, mon);
+  const pays = share >= 1 || chance(ctx.rng, share);
+  const xp = monsterXp(mon) * share * (longClear(s) ? CLEAR_XP_MULT : 1) * areaXpMultiplier(characterLevel(s), zone.levelRange);
   grantXp(s, ctx, 'combat', xp * (1 + d.charXp / 100));
   grantGemXp(s, ctx, xp, d.attributes);
   const rarity = mon.rarity ?? (mon.isBoss ? 'unique' : 'normal');
@@ -3637,7 +3654,7 @@ function onMonsterDeath(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance
   }
   const bestiaryRarity = mon.archetype ? bestiaryBonusFor(s, mon.archetype).rarityPct : 0;
   const lootDerived = bestiaryRarity > 0 ? { ...d, itemRarity: d.itemRarity + bestiaryRarity } : d;
-  rollLoot(s, lootCtx, mon, zone, lootDerived);
+  if (pays) rollLoot(s, lootCtx, mon, zone, lootDerived);
   if (deathsDoorBonus) {
     mon.lootMult = prevLootMult;
     const goldGained = (s.storage.bank.gold ?? 0) - goldBefore;
@@ -3647,7 +3664,7 @@ function onMonsterDeath(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance
       if (extraGold > 0) s.storage.bank.gold = (s.storage.bank.gold ?? 0) + extraGold;
     }
   }
-  rollMapDrops(s, ctx, mon);
+  if (pays) rollMapDrops(s, ctx, mon);
 
   // Doomed Map Searing Aftermath: packs leave Burning Ground for 4s on death
   if (!mon.isBoss && s.maps.run?.doomedMods?.includes('searing_aftermath') && !aliveMonsters(c).some((m) => !m.isBoss && m !== mon)) {

@@ -108,6 +108,8 @@ export interface ZoneDef {
   actBoss?: boolean;
   /** A hazard here that clearing another zone, Astrology or consumables can ease or end. */
   debuff?: ZoneDebuff;
+  /** how much of a kill's loot and xp an ordinary kill is worth, so a longer clear pays the same in total */
+  killScale?: number;
   /** Shared backdrop for this zone's terrain. */
   terrain?: ZoneTerrain;
   /** Optional subtype within the terrain, with the base backdrop as its fallback. */
@@ -1357,8 +1359,27 @@ const ZONE_TEMPLATES: ZoneDef[] = [
   },
 ];
 
+const ACT_BOSS_LIFE_MULT: Record<number, number> = { 1: 1, 2: 1.5, 3: 2, 4: 3, 5: 4, 6: 6, 7: 8 };
+const ACT_PACK_MULT: Record<number, number> = { 6: 3.5, 7: 4.5 };
+const ACT_MOB_LIFE_MULT: Record<number, number> = { 6: 1.4, 7: 1.5 };
+/** Campaign bosses and maps ask for this many times the kills (2026-11-30). Loot per clear stays the same: see killScale. */
+export const BOSS_REQUIREMENT_MULT = 10;
+/** A full clear is worth this much xp against one before the longer clears. */
+export const CLEAR_XP_MULT = 1.1;
+
 /** Live campaign: Acts 1–3 are linear, followed by branching chapters with stable story finales. */
-export const ZONES: ZoneDef[] = buildCampaign(ZONE_TEMPLATES);
+export const ZONES: ZoneDef[] = buildCampaign(ZONE_TEMPLATES).map((z) => {
+  const mobLife = ACT_MOB_LIFE_MULT[z.act] ?? 1;
+  const bossEvery = Math.round(z.bossEvery * (ACT_PACK_MULT[z.act] ?? 1.5)) * BOSS_REQUIREMENT_MULT;
+  return {
+    ...z,
+    bossEvery,
+    killScale: bossEvery ? z.bossEvery / bossEvery : 1,
+    spawnEveryMs: Math.round(z.spawnEveryMs * 0.75),
+    monsters: mobLife === 1 ? z.monsters : z.monsters.map((m) => ({ ...m, lifeMult: (m.lifeMult ?? 1) * mobLife })),
+    boss: z.actBoss ? { ...z.boss, lifeMult: (z.boss.lifeMult ?? 1) * (ACT_BOSS_LIFE_MULT[z.act] ?? 1) } : z.boss,
+  };
+});
 /** Areas off the campaign road (data/maps.ts): they can be fought in, but nothing that walks ZONES sees them. */
 export const EXTRA_ZONES: ZoneDef[] = [];
 
@@ -1419,7 +1440,7 @@ export function monsterLife(level: number): number {
 }
 
 export function monsterDamage(level: number): number {
-  const lateCampaign = 1 + Math.max(0, level - 20) / 35;
+  const lateCampaign = 1 + Math.max(0, level - 20) / 33;
   return Math.round((1 + Math.pow(level, 1.15)) * MONSTER_DMG_SCALE * lateCampaign);
 }
 
@@ -1427,10 +1448,10 @@ export function monsterDamage(level: number): number {
  * Global pacing knobs for monsters. Raised 2026-10-26 (life 0.85 → 1.4, damage ×1.15) once the sim bot
  * played its gems well and cleared Act 1 in 2–5 h against the 6–10 h target.
  */
-export const MONSTER_LIFE_SCALE = 1.4;
+export const MONSTER_LIFE_SCALE = 1.9;
 export const MONSTER_DMG_SCALE = 1.15;
 
-export const BOSS_LIFE_MULT = 5;
+export const BOSS_LIFE_MULT = 8;
 export const BOSS_ADDS = 2;
 export const BOSS_DMG_MULT = 1.25;
 export const BOSS_SLAM_MULT = 2.5;

@@ -1270,6 +1270,8 @@ export type AccountPool = Pick<AccountState, 'bank' | 'gems' | 'supportGems' | '
 
 /** A map being run. Its map is already used up. */
 export interface MapRun {
+  /** what share of its loot and xp an ordinary kill pays here; runs opened before the longer maps have none */
+  killScale?: number;
   /** Creep-Mist Orb layers on this map */
   mistLayers?: string[];
   zoneId: string;
