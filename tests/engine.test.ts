@@ -24,7 +24,7 @@ import { armourReduction, deriveStats, ES_RECHARGE_DELAY_MS, ES_RECHARGE_PCT, ev
 import type { Item } from '../src/engine/types';
 import { charLevelForXp, charXpForLevel, charXpFromOldCurve, levelForXp, xpForLevel } from '../src/engine/xp';
 import { upgradeGear } from '../src/dev/simPlayer';
-import { monsterDamage, zoneDef } from '../src/data/zones';
+import { actBossZone, monsterDamage, zoneDef } from '../src/data/zones';
 import { actionsFor } from '../src/data/skills';
 
 const ctx = (seed = 1) => makeCtx(seeded(seed));
@@ -377,6 +377,7 @@ describe('combat', () => {
     s.settings.autoBoss = true;
     s.account.hideout.war_table = 8;
     s.zoneKills.mudflats = zoneDef('mudflats').bossEvery;
+    s.bossesDefeated.push(actBossZone(7)!.id); // before Maps, dying costs nothing
     startCombat(s, c, 'mudflats');
     s.life = 1;
     for (let i = 0; i < 2000 && s.combat; i++) combatStep(s, c, 50, deriveStats(s));

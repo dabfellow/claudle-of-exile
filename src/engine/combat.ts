@@ -39,6 +39,7 @@ import {
   BOSS_WARD_MS,
   BOSS_WARD_PCT,
   MARTYR,
+  actBossZone,
   CLEAR_XP_MULT,
   monsterDamage,
   monsterLife,
@@ -181,7 +182,7 @@ import {
   exertionFull,
 } from './mechanics';
 import { armourReduction, deriveStats, zoneDebuffEffect,ES_RECHARGE_DELAY_MS, evadeChance, hitChance, type Derived } from './stats';
-import { autoChallengeUnlocked, autoFleeUnlocked, autoNextZoneUnlocked, gemsArrivingAt } from './hideout';
+import { autoChallengeUnlocked, autoFleeUnlocked, autoNextZoneUnlocked, FINAL_ACT, gemsArrivingAt } from './hideout';
 import { openReachedZones } from './progress';
 import type { CombatRuntime, DamageType, Dot, FlaskInstance, GameState, Ground, GroundKind, InstillCondition, Minion, MonsterInstance, Movement, SkillGemInstance, Storm, TargetPriority, Targeting } from './types';
 import { sumOfAllMultiplier, WORLDHEART_TAKEN } from './pinnacles';
@@ -3784,8 +3785,18 @@ function reapDead(s: GameState, ctx: Ctx, d: Derived): void {
   if (!c.monsters.length && !c.windup) c.using = null;
 }
 
+/**
+ * Dying costs nothing until Maps unlock: no xp, boss progress, Combat Prep or loot on the ground. Hardcore still ends.
+ * Maps open for a whole account, so this goes by the character: it has finished the campaign itself, or is in a map.
+ */
+export function deathCosts(s: GameState): boolean {
+  const last = actBossZone(FINAL_ACT);
+  return !!s.maps.run || (!!last && s.bossesDefeated.includes(last.id));
+}
+
 export function die(s: GameState, ctx: Ctx, d: Derived): void {
-  clearPrepOnDeath(s);
+  const costs = deathCosts(s);
+  if (costs) clearPrepOnDeath(s);
   s.buriedGrudgeCharge = 0;
   s.debtQueue = [];
   s.lifetime.deaths += 1;
@@ -3798,11 +3809,15 @@ export function die(s: GameState, ctx: Ctx, d: Derived): void {
     return;
   }
   // losing to a boss sends it back into hiding so the zone can be farmed again
-  if (s.combat && aliveMonsters(s.combat).some((m) => m.isBoss)) s.zoneKills[s.combat.zoneId] = 0;
-  const xpLost = applyDeathPenalty(s);
+  if (costs && s.combat && aliveMonsters(s.combat).some((m) => m.isBoss)) s.zoneKills[s.combat.zoneId] = 0;
+  const xpLost = costs ? applyDeathPenalty(s) : 0;
   ctx.emit({ t: 'death', xpLost });
   s.life = Math.max(1, Math.round(d.maxLife * DEATH_LIFE_FRACTION));
   s.es = 0;
+  if (!costs) {
+    leaveCombat(s);
+    return;
+  }
   const lost = groundOnDeath(s);
   if (!ctx.offline && lost) ctx.emit({ t: 'info', text: `${lost} unclaimed ${lost === 1 ? 'item' : 'items'} lost on the ground`, tone: 'warn' });
   else if (!ctx.offline && groundAtRisk(s)) ctx.emit({ t: 'info', text: 'Pick up your loot: die again and it is lost', tone: 'warn' });

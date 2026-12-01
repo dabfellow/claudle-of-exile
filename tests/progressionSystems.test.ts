@@ -7,7 +7,7 @@ import { isMaterial, materialDef } from '../src/data/materials';
 import { actionDef } from '../src/data/skills';
 import { MAP_TIERS, mapLootPacks } from '../src/data/maps';
 import { actBossZone, BOSS_REQUIREMENT_MULT, ZONES, zoneDef } from '../src/data/zones';
-import { killShare, startCombat } from '../src/engine/combat';
+import { die, killShare, makeMonster, startCombat } from '../src/engine/combat';
 import { makeCtx } from '../src/engine/context';
 import { createSkillGem, gemUpgradeCost, gemUpgradeShort, gemXpForLevel } from '../src/engine/gems';
 import { createItem } from '../src/engine/items';
@@ -87,6 +87,31 @@ describe('longer clears', () => {
     expect(killShare(s, { isBoss: true })).toBe(1);
     expect(killShare(s, { isBoss: false })).toBeCloseTo(1 / 15);
     for (const t of MAP_TIERS) expect(mapLootPacks(t.tier)).toBeLessThanOrEqual(t.packs / 10);
+  });
+});
+
+describe('dying before Maps', () => {
+  const diesTo = (finished: boolean) => {
+    const s = newGame(1);
+    const ctx = makeCtx(seeded(1));
+    s.skills.combat = 5_000;
+    if (finished) s.bossesDefeated.push(actBossZone(7)!.id);
+    s.account.campaignDone = true; // another character opened Maps
+    const item = createItem(s, Object.values(s.equipment).find(Boolean)!.baseId, 5, 'normal', ctx.rng);
+    s.ground = [item];
+    s.groundMarked = [item.uid];
+    startCombat(s, ctx, 'mudflats');
+    s.combat!.monsters = [makeMonster(zoneDef('mudflats').boss, true, 99)];
+    s.zoneKills.mudflats = 150;
+    die(s, ctx, deriveStats(s));
+    return { xp: s.skills.combat, kills: s.zoneKills.mudflats, ground: s.ground.length, deaths: s.lifetime.deaths, fighting: !!s.combat };
+  };
+
+  it('costs a character nothing until it finishes the campaign', () => {
+    expect(diesTo(false)).toEqual({ xp: 5_000, kills: 150, ground: 1, deaths: 1, fighting: false });
+    const after = diesTo(true);
+    expect(after.xp).toBeLessThan(5_000);
+    expect(after).toMatchObject({ kills: 0, ground: 0 });
   });
 });
 

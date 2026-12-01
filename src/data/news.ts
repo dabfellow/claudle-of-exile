@@ -14,6 +14,20 @@ export const UPCOMING: string[] = [];
 
 export const NEWS: NewsEntry[] = [
   {
+    version: '0.6.24',
+    date: '30 Nov 2026',
+    title: 'The long campaign',
+    items: [
+      'Dying costs nothing until your character finishes the campaign: no experience, boss progress, Combat Prep or loot on the ground. Hardcore characters still fall, and dying inside a Map still costs you.',
+      'Campaign bosses need far more kills before they appear, and Maps have about ten times the packs. Ordinary kills drop loot less often, so a full clear drops about the same loot and gives about 10% more experience.',
+      'Skills and attacks take half as long, and the ones you can use over and over hit for less each time.',
+      'Monsters have more Life and hit harder later on, arrive faster, and their modifiers are stronger. Campaign bosses, Tier 2 and higher Maps, Doomed Maps and Hard and Uber bosses are much tougher.',
+      'Maps drop fewer Maps, most of all from Tier 5. Sextants and map modifiers add more than before, and Sextants drop more often.',
+      'Wands from level 30 have lower base damage, and Spark gains less from added damage.',
+      'Early smelting, sawmilling, flask brewing and gear crafting are faster or give more experience.',
+    ],
+  },
+  {
     version: '0.6.23',
     date: '30 Nov 2026',
     title: 'Late-game crafting and hazards',

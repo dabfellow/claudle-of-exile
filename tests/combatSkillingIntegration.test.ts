@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STATIONS } from '../src/data/hideout';
-import { ZONES } from '../src/data/zones';
+import { actBossZone, ZONES } from '../src/data/zones';
 import { isMaterial } from '../src/data/materials';
 import { PREP_MANUAL_UNLOCK_USES } from '../src/data/prep';
 import { die, enterZone } from '../src/engine/combat';
@@ -32,7 +32,11 @@ describe('Combat–Skilling Integration', () => {
     const d = deriveStats(s);
     expect(d.raw.charXp).toBeGreaterThanOrEqual(5);
 
-    // Death clears active Prep buffs
+    // Death clears active Prep buffs once the campaign is finished
+    enterZone(s, ctx, ZONES[0].id);
+    die(s, ctx, d);
+    expect(s.prep.active.provision?.id).toBe('prep_trail_rations');
+    s.bossesDefeated.push(actBossZone(7)!.id);
     enterZone(s, ctx, ZONES[0].id);
     die(s, ctx, d);
     expect(s.prep.active.provision).toBeNull();

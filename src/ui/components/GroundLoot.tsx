@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { groundCap, offlineHaulCap } from '../../data/hideout';
 import { bagCap } from '../../engine/storage';
 import { BENCH_UNBUILT, benchBuilt } from '../../engine/crafting';
+import { deathCosts } from '../../engine/combat';
 import { groundAtRisk, pickUp, salvagePile, type Pile } from '../../engine/storage';
 import type { GameState } from '../../engine/types';
 import { game } from '../../game';
@@ -11,7 +12,7 @@ import { openItemMenu } from './ItemMenu';
 const PILES: Record<Pile, { title: string; hint: (cap: number) => string; empty: string }> = {
   ground: {
     title: 'On the ground',
-    hint: (cap) => `Newest first. Past ${cap}, the oldest drop is lost. Stays when you leave a zone; die twice without picking it up and it is lost.`,
+    hint: (cap) => `Newest first. Past ${cap}, the oldest drop is lost. Stays when you leave a zone. Once Maps are open, die twice without picking it up and it is lost.`,
     empty: 'Gear that drops shows up here for you to pick up.',
   },
   offlineHaul: {
@@ -31,7 +32,7 @@ export function LootPile({ s, pile }: { s: GameState; pile: Pile }) {
   const hidden = pile === 'ground' ? s.lifetime.hiddenByFilter ?? 0 : 0;
   const take = (uids: number[]) => game.act((st, ctx) => void pickUp(st, ctx, pile, uids));
   const bagFull = s.inventory.length >= bagCap(s);
-  const atRisk = pile === 'ground' ? groundAtRisk(s) : 0;
+  const atRisk = pile === 'ground' && deathCosts(s) ? groundAtRisk(s) : 0;
   const noBench = pile === 'ground' && !benchBuilt(s);
   const hasUniques = items.some((i) => i.rarity === 'unique');
   const [confirmUniques, setConfirmUniques] = useState(false);
