@@ -24,7 +24,7 @@ import { stationDef, type StationId } from '../src/data/hideout';
 import { actionsFor } from '../src/data/skills';
 import { ACTS, actBossZone, actOpen, ZONES, zoneDef } from '../src/data/zones';
 import { characterLevel } from '../src/engine/character';
-import { CLOSE_IN_MS, startCombat } from '../src/engine/combat';
+import { challengeBoss, CLOSE_IN_MS, startCombat } from '../src/engine/combat';
 import type { Ctx } from '../src/engine/context';
 
 import { createSkillGem, createSupportGem, gemUseReason, gemXpForLevel } from '../src/engine/gems';
@@ -76,6 +76,8 @@ const ONLY = opt('class', '');
 const SEEDS = opt('seeds', opt('seed', '1,2,3')).split(',').map(Number);
 const PROFILES = opt('profile', 'push,mix').split(',') as Profile[];
 const JOBS = Number(opt('jobs', '1'));
+/** stop once this many bosses have been beaten (0 plays the whole run): `--bosses 3 --nonstop` times the opening */
+const STOP_BOSSES = Number(opt('bosses', '0'));
 const TRACE = flag('trace');
 const JSON_OUT = flag('json');
 const SCENARIOS = opt('scenario', '');
@@ -196,6 +198,8 @@ interface Result {
   bossFirstAttempt: Record<string, number>;
   /** DPS and life at the moment each boss first fell */
   bossStats: Record<string, { dps: number; life: number }>;
+  /** deaths so far at the moment each boss first fell */
+  bossDeaths: Record<string, number>;
 }
 
 function snapshot(s: GameState): Snapshot {
@@ -270,7 +274,7 @@ function runClass(classId: ClassId, seed: number, profile: Profile): Result {
   const res: Result = {
     classId, seed, profile, levels: {}, bosses: {}, bossLevels: {}, upgrades: {}, checkpoints: {}, trials: {}, deaths: 0, offlineDeaths: 0, kills: 0,
     activeMs: 0, awayCombatMs: 0, awayGatherMs: 0, cappedMs: 0, stoppedMs: 0, finalLevel: 1, bank: {}, bestDps: 0, bestLife: 0, skills: {}, bar: '', orbsUsed: 0, heists: 0, heistAlarms: 0, runesWorn: 0, finds: 0, traded: 0, mealsEaten: 0,
-    deathsByZone: {}, retreatsByZone: {}, bossFirstAttempt: {}, bossStats: {},
+    deathsByZone: {}, retreatsByZone: {}, bossFirstAttempt: {}, bossStats: {}, bossDeaths: {},
   };
   const deathStreak: Record<string, number> = {};
   const tally: Record<string, number> = {};
@@ -295,6 +299,7 @@ function runClass(classId: ClassId, seed: number, profile: Profile): Result {
         if (e.boss && zone && res.bosses[zone] === undefined) {
           res.bosses[zone] = now;
           res.bossLevels[zone] = characterLevel(s);
+          res.bossDeaths[zone] = res.deaths;
           const d = deriveStats(s, []);
           res.bossStats[zone] = { dps: Math.round(bestSkillDps(s, d)), life: d.maxLife };
         }
@@ -366,7 +371,10 @@ function runClass(classId: ClassId, seed: number, profile: Profile): Result {
         startCombat(s, ctx, target.id);
       }
       if (s.combat && !IDLE && t % (HANDS_EVERY * 1000) === 0) hands(s, ctx, deriveStats(s));
+      // a boss waits to be challenged until auto-challenge is built, so a player presses the button
+      if (s.combat && !IDLE && !s.bossesDefeated.includes(s.combat.zoneId)) challengeBoss(s);
       tick(s, ctx, 1000);
+      if (STOP_BOSSES && s.bossesDefeated.length >= STOP_BOSSES) break;
       runTrials();
       if (TRACE && now % HOUR === 0 && now) {
         const d = deriveStats(s, []);
@@ -426,9 +434,10 @@ function runClass(classId: ClassId, seed: number, profile: Profile): Result {
           res.checkpoints[name] = snapshot(s);
         }
       }
-      play(p.min * MIN);
+      if (!STOP_BOSSES || s.bossesDefeated.length < STOP_BOSSES) play(p.min * MIN);
     });
   }
+  if (STOP_BOSSES) return { ...res, finalLevel: characterLevel(s) };
   // the last night, up to the DAYS mark
   if (DAYS * DAY > now) away(DAYS * DAY - now, 2);
   for (const [name, days] of CHECKPOINTS) if (DAYS === days && !res.checkpoints[name]) res.checkpoints[name] = snapshot(s);

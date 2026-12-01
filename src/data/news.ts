@@ -14,6 +14,17 @@ export const UPCOMING: string[] = [];
 
 export const NEWS: NewsEntry[] = [
   {
+    version: '0.6.25',
+    date: '30 Nov 2026',
+    title: 'True to the text',
+    items: [
+      'Fifteen gems, five Unique modifiers and the Echo infusion now say what they really do. Nothing they do has changed.',
+      'Tempered Whetstone can be crafted on the Forging page.',
+      'Six passive tree clusters are redrawn to match their names: Living Fortress, Toxicologist, Thorned Halo, Footwork, Coiled Draw and Word and Hammer. Any points there that no longer connect are refunded.',
+      'Garbled symbols on the skill pages are fixed.',
+    ],
+  },
+  {
     version: '0.6.24',
     date: '30 Nov 2026',
     title: 'The long campaign',

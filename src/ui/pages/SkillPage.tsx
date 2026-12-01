@@ -131,40 +131,40 @@ function gemOutputText(s: GameState, gem: NonNullable<SkillAction['gem']>): stri
 function OutputRows({ s, a }: { s: GameState; a: SkillAction }) {
   return (
     <ul className="ingredients outputs">
-      {Object.entries(a.protectedOutputs ?? {}).map(([id, n]) => <li key={id}><MatIcon id={id} size={12} /><span className="ing-name">{materialDef(id).name}</span><span className="ing-qty num">Ã—{n} Â· protected</span></li>)}
+      {Object.entries(a.protectedOutputs ?? {}).map(([id, n]) => <li key={id}><MatIcon id={id} size={12} /><span className="ing-name">{materialDef(id).name}</span><span className="ing-qty num">×{n} · protected</span></li>)}
       {Object.entries(a.outputs ?? {}).map(([id, n]) => (
         <li key={id}>
           <MatIcon id={id} size={12} />
           <span className="ing-name">{materialDef(id).name}</span>
-          <span className="ing-qty num">{a.outputChance !== undefined ? `${Math.round(a.outputChance * 100)}% chance` : `Ã—${n}`}</span>
+          <span className="ing-qty num">{a.outputChance !== undefined ? `${Math.round(a.outputChance * 100)}% chance` : `×${n}`}</span>
         </li>
       ))}
       {a.baseId && (
         <li>
           <Icon name={baseDef(a.baseId).slot} size={13} />
           <span className="ing-name">{baseDef(a.baseId).name}</span>
-          <span className="ing-qty num">Ã—1</span>
+          <span className="ing-qty num">×1</span>
         </li>
       )}
       {a.flaskId && (
         <li>
           <Orb color={flaskDef(a.flaskId).color} size={11} />
           <span className="ing-name">{flaskDef(a.flaskId).name}</span>
-          <span className="ing-qty num">Ã—{a.batchMastery ? a.batch : 1}</span>
+          <span className="ing-qty num">×{a.batchMastery ? a.batch : 1}</span>
         </li>
       )}
       {a.gem && (
         <li>
           <GameIcon name="gemcutting" size={13} color={a.color} />
           <span className="ing-name">{gemOutputText(s, a.gem)}</span>
-          <span className="ing-qty num">Ã—{a.batchMastery ? a.batch : 1}</span>
+          <span className="ing-qty num">×{a.batchMastery ? a.batch : 1}</span>
         </li>
       )}
       {a.chart && (
         <li>
           <GameIcon name="map" size={13} color={a.color} />
           <span className="ing-name">Map Tier {a.chart.tier}</span>
-          <span className="ing-qty num">Ã—{a.chart.qty}</span>
+          <span className="ing-qty num">×{a.chart.qty}</span>
         </li>
       )}
       {a.bonus?.map((b) => {
@@ -193,7 +193,7 @@ function ActionArt({ a, locked, running }: { a: SkillAction; locked: boolean; ru
 }
 
 /**
- * One activity, Melvor-style: a compact row (art, name, level Â· time Â· XP, start button) that
+ * One activity, Melvor-style: a compact row (art, name, level · time · XP, start button) that
  * expands on click to show what it drops and what it needs.
  */
 function ActionCard({ a, level, open, onToggle, workbench = false }: { a: SkillAction; level: number; open: boolean; onToggle: () => void; workbench?: boolean }) {
@@ -233,7 +233,7 @@ function ActionCard({ a, level, open, onToggle, workbench = false }: { a: SkillA
     >
       {pops.map((p) => (
         <span key={p.id} className="pop">
-          {p.text} Â· +{Math.round(a.xp * (1 + d.skillXp / 100))}xp
+          {p.text} · +{Math.round(a.xp * (1 + d.skillXp / 100))}xp
         </span>
       ))}
       <div className="action-head">
@@ -256,7 +256,7 @@ function ActionCard({ a, level, open, onToggle, workbench = false }: { a: SkillA
             </span>
           </span>
           <span className="action-chevron" aria-hidden>
-            â–¸
+            ▸
           </span>
         </button>
         {locked ? null : running ? (
@@ -364,7 +364,7 @@ function CatalystPanel() {
             <option value="">None</option>
             {FOSSILS.map((f) => (
               <option key={f.id} value={f.id} disabled={!s.storage.bank[f.id]}>
-                {f.name} ({owned(f.id)}) â€” {f.desc}
+                {f.name} ({owned(f.id)}) — {f.desc}
               </option>
             ))}
           </select>
@@ -571,7 +571,7 @@ function defaultSkillTab(skill: SkillId): string {
 }
 
 /**
- * Activities split into tiers: gathering by the material a node mainly gives (Copper, Iron, â€¦),
+ * Activities split into tiers: gathering by the material a node mainly gives (Copper, Iron, …),
  * production by bands of ten levels.
  */
 function tiersOf(skill: SkillId, actions: SkillAction[]): Tier[] {
@@ -680,7 +680,7 @@ function AgilityShortcuts({ level }: { level: number }) {
     <details className="profession-supplies agility-shortcuts" open>
       <summary>
         Shortcuts <span className="dim num">{AGILITY_SHORTCUTS.filter((x) => x.level <= level).length}/{AGILITY_SHORTCUTS.length}</span>
-        {next && <span className="dim small"> Â· next at Lv {next.level}: {next.name}</span>}
+        {next && <span className="dim small"> · next at Lv {next.level}: {next.name}</span>}
       </summary>
       <ul className="agility-shortcut-list">
         {AGILITY_SHORTCUTS.map((x) => {
@@ -766,6 +766,19 @@ function LateCraftRecipes({ skill }: { skill: SkillId }) {
   </details>;
 }
 
+/** The anvil lists only its own staged recipes, so Smithing's Combat Prep items sit under it. */
+function ForgePrepRecipes() {
+  const s = useGame();
+  const level = skillLevel(s, 'smithing');
+  const [openId, setOpenId] = useState<string | null>(null);
+  return <details className="profession-supplies" open>
+    <summary>Combat Prep</summary>
+    <p className="dim small">Use these from Combat Prep in the Inventory.</p>
+    {actionsFor('smithing').filter((a) => a.id.startsWith('prep_craft_')).map((a) =>
+      <ActionCard key={a.id} a={a} level={level} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? null : a.id)} />)}
+  </details>;
+}
+
 function WorkshopPage({ skill, go }: { skill: 'mining' | 'smelting' | 'smithing' | 'woodcrafting' | 'tailoring' | 'sawmilling' | 'gemcutting' | 'harvesting' | 'alchemy' | 'cartography'; go?: (page: Page) => void }) {
   const catalysts = <details className="profession-supplies"><summary>Catalysts & crafting output</summary><CatalystPanel /><CraftOutputSettings /></details>;
   return <div className={`page profession-page profession-${skill}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
@@ -780,6 +793,7 @@ function WorkshopPage({ skill, go }: { skill: 'mining' | 'smelting' | 'smithing'
     {skill === 'harvesting' && <ForagingBench onOpenGreenhouse={() => go?.('greenhouse')} />}
     {skill === 'alchemy' && <AlchemyBench />}
     {skill === 'cartography' && <CartographyBoard />}
+    {skill === 'smithing' && <ForgePrepRecipes />}
     <LateCraftRecipes skill={skill} />
   </div>;
 }
@@ -924,7 +938,7 @@ function OpenSkillPage({ skill }: { skill: SkillId }) {
           {s.action?.kind === 'heist' && (
             <div className="callout" style={{ borderColor: 'var(--success)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
               <span>
-                <b>Heist in progress:</b> {heistJob(s.action.jobId).name} Â· Room {s.action.room} of {s.action.lastRoom}
+                <b>Heist in progress:</b> {heistJob(s.action.jobId).name} · Room {s.action.room} of {s.action.lastRoom}
               </span>
               <button className="btn sm" onClick={() => setTab('heists')}>
                 View Heist
