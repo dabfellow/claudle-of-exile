@@ -23,7 +23,7 @@ The owner's direction, 2026-11-30. Nothing here is built. Replaces the layout in
 
 ## Pictures
 
-Ravager (axe) and Plaguewright (serpent) are approved. Two ideas for each of the rest. **A** is the recommendation. Write A or B after each name, or change them.
+Ravager (axe) and Plaguewright (serpent) are approved. The owner chose every A on 2026-12-01. Drawn: [Warrior, Duelist and Ranger](img/ascendancies/pictures-1.png), [Mage, Templar and Shadow](img/ascendancies/pictures-2.png), 11–17 large notables each. Their coordinates are in `img/ascendancies/` (`pics.mjs`, with `over.mjs` replacing some); nodes alternate small and large by their distance from the gate. The drawings aren't judged by the owner yet, and have no capstones.
 
 | Class | Ascendancy | A | B |
 |---|---|---|---|
