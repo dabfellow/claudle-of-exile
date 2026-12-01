@@ -100,8 +100,8 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
     title: 'Skills',
     steps: [
       { text: 'Your skill bar. Click a skill.', at: ['.skill-btn.setup'], click: true, press: true },
-      { text: 'Give it a rule and it fires by itself. Then close this.', at: ['[data-tut="suggested-rule"]', '.wt-inspector'] },
-      { text: 'New gems land here. Put skills on the bar and supports on skills.', at: ['.wt-bag'] },
+      { text: 'Give it a rule and it fires by itself.', at: ['[data-tut="suggested-rule"]', '.wt-setup'] },
+      { text: 'New gems land here. Click one to add it to the selected skill.', at: ['.wt-bag'] },
     ],
   },
   tree: {

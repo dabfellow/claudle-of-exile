@@ -492,10 +492,73 @@
 .war-table-page .collection-item.unfound .collection-mount > * { opacity: .85; filter: drop-shadow(0 1px 0 #ffffff1a); }
 .collection-text { min-width: 0; }
 
+/* ---------- one screen: slim banner, compact bar, setup and bag side by side ---------- */
+.page.war-table-page.wt-fit { gap: 8px; }
+.page.war-table-page.wt-fit .wt-hero.station-hero { min-height: 0; padding: 8px 14px; gap: 4px 12px; }
+.wt-fit .wt-crest-emblem { display: none; }
+.wt-fit .wt-hero-text h1 { font-size: 1.2rem; }
+.wt-fit .wt-hero-text h1 small { display: inline; margin-left: 8px; font-size: .62rem; }
+.wt-fit .wt-hero-text p { margin: 2px 0 0; font-size: var(--fs-xs); }
+.wt-fit .wt-hero.station-hero { grid-template-areas: "title dock"; grid-template-columns: minmax(0, 1fr) auto; }
+.wt-fit .wt-tray { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: auto; max-width: 560px; padding: 4px 9px; }
+.wt-fit .wt-tray-head { gap: 8px; }
+.wt-fit .wt-tray-pills { max-height: 28px; }
+.wt-fit .wt-tray-save .input { width: 100px; }
+.wt-fit .wt-bar-card { padding: 8px; }
+.war-table-page.wt-fit .wt-bar { gap: 7px; }
+.app .war-table-page.wt-fit .skill-btn.wt-pedestal { min-height: 128px; padding: 8px 6px 6px; gap: 2px; opacity: 1; }
+.wt-fit .wt-gem-well { width: 42px; height: 42px; }
+.war-table-page.wt-fit .skill-btn.wt-pedestal.target { background-color: #2b2214; }
+.wt-fit .wt-links { min-height: 22px; margin: 0; }
+.wt-fit .wt-pedestal .wt-socket { width: 18px; height: 18px; }
+.wt-pedestal-wrap { position: relative; }
+.wt-ready { position: absolute; top: 28px; right: 7px; color: var(--success); font-size: var(--fs-xs); }
+
+.war-table-page.wt-fit .wt-workbench { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: stretch; }
+.wt-panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; }
+.wt-panel > * { flex: none; }
+.wt-panel .section-label { margin: 0; }
+.wt-panel .r2-gem-section + .r2-gem-section { margin-top: 4px; }
+.wt-setup { border-top: 2px solid var(--wt-attr, var(--wt-brass-lo)); }
+.wt-setup-head { display: flex; align-items: center; gap: 10px; }
+.wt-setup-name { flex: 1; min-width: 0; }
+.wt-fit .wt-hero-dock { justify-self: end; }
+/* aiming isn't taught yet: one quiet line instead of a wall of dead chips */
+.wt-setup .rule-aim-panel:has(> .chip.bad) .row { display: none; }
+.wt-socket-text .small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.wt-setup .rule-editor-wrapper, .wt-setup .rule-cards-list { gap: 5px; }
+.wt-setup-split { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.wt-setup-split .section-label { margin-bottom: 4px; }
+.wt-setup .tip { position: static; max-width: none; padding: 6px 0; border: 0; background: none; box-shadow: none; }
+.wt-sockets { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 5px; }
+.wt-socket-row { display: flex; align-items: center; border: 1px solid #2c3038; border-radius: 6px; background: #121418; }
+.wt-socket-row.filled { border-left: 3px solid var(--wt-attr); }
+.wt-socket-row.open { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.wt-socket-pick { display: flex; flex: 1; align-items: center; gap: 9px; min-width: 0; padding: 6px 8px; border: 0; background: none; color: var(--text); font-size: var(--fs-sm); text-align: left; cursor: pointer; }
+.wt-socket-pick .wt-socket { flex: none; width: 26px; height: 26px; }
+.wt-socket-text { display: grid; min-width: 0; line-height: 1.3; }
+.wt-bag-head { position: sticky; top: -12px; z-index: 2; margin: -12px -12px 0; padding: 10px 12px 6px; background: var(--panel, #15171c); }
+.wt-fit .wt-bag-head .tabs { margin-bottom: 7px; }
+.wt-fit .wt-bag-head .gem-filters { gap: 6px; margin-bottom: 5px; }
+.wt-fit .wt-bag-head .gem-search { flex: 1; min-width: 110px; width: auto; }
+.wt-bag-hint { color: var(--wt-brass-hi); }
+.app .war-table-page.wt-fit .wt-tile-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 5px; }
+.war-table-page .wt-tile:disabled { cursor: default; opacity: .5; }
+.war-table-page.wt-fit .wt-tile .r2-gem-text { padding-right: 24px; }
+.war-table-page.wt-fit .wt-tile .r2-gem-text .small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+
+/* with room for it, the two panels fill what's left of the screen and scroll on their own */
+@media (min-width: 1101px) and (min-height: 700px) {
+  .main:has(> .wt-fit) { display: flex; flex-direction: column; }
+  .main:has(> .wt-fit) > * { flex: none; }
+  .main > .page.war-table-page.wt-fit { flex: 1 0 0; min-height: 600px; }
+  .wt-fit .wt-workbench { flex: 1 1 0; min-height: 300px; grid-template-rows: minmax(0, 1fr); }
+  .wt-fit .wt-panel { min-height: 0; overflow-y: auto; }
+}
+
 /* ---------- narrow screens ---------- */
 @media (max-width: 1100px) {
-  .wt-workbench { grid-template-columns: minmax(0, 1fr); }
-  .wt-inspector { position: static; }
+  .war-table-page.wt-fit .wt-workbench { grid-template-columns: minmax(0, 1fr); }
   .war-table-page .wt-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
@@ -509,5 +572,5 @@
 @media (max-width: 600px) {
   .app .war-table-page .wt-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .war-table-page .wt-tile .r2-gem-text { padding-right: 0; }
-  .war-table-page .wt-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .war-table-page.wt-fit .wt-tile-grid { grid-template-columns: minmax(0, 1fr); }
 }

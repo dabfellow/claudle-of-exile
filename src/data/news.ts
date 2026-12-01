@@ -10,16 +10,23 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [
-  'The gems and Uniques reworded in 0.6.25 have their original descriptions back, and now do what those say.',
-  'Marked for Death, Intimidate and Dread Shout raise damage taken from everything. Shadow Totem hits with your weapon and takes turns between two enemies.',
-  'Opportunism, Chain Reaction, Momentum Surge and Cruel Intent have effects of their own. Chain Reaction now fires a free extra use on a kill while the skill keeps its rule.',
-  'Siege Breaker, Chaos Mastery, War-Scarred, Deep Reserves, Elemental Confluence, Vile Efficiency and Void Ward now count only when their descriptions say.',
-  'Hood of the Last Confession, Corposant, The Regent’s Mantle, Crown of the Slack Tide, The King’s March and The Briar Key do what they say.',
-  'The Echo infusion now also gives 30% of your next flask’s recovery or effect.',
-];
+export const UPCOMING: string[] = [];
 
 export const NEWS: NewsEntry[] = [
+  {
+    version: '0.6.26',
+    date: '30 Nov 2026',
+    title: 'As written',
+    items: [
+      'The Skills page sets up a skill on one screen: pick it on the bar, change its supports, rules and priority on the left, and click gems in the bag on the right. No more pop-up window.',
+      'The gems and Uniques reworded in 0.6.25 have their original descriptions back, and now do what those say.',
+      'Marked for Death, Intimidate and Dread Shout raise damage taken from everything. Shadow Totem hits with your weapon and takes turns between two enemies.',
+      'Opportunism, Chain Reaction, Momentum Surge and Cruel Intent have effects of their own. Chain Reaction now fires a free extra use on a kill while the skill keeps its rule.',
+      'Siege Breaker, Chaos Mastery, War-Scarred, Deep Reserves, Elemental Confluence, Vile Efficiency and Void Ward now count only when their descriptions say.',
+      'Hood of the Last Confession, Corposant, The Regent’s Mantle, Crown of the Slack Tide, The King’s March and The Briar Key do what they say.',
+      'The Echo infusion now also gives 30% of your next flask’s recovery or effect.',
+    ],
+  },
   {
     version: '0.6.25',
     date: '30 Nov 2026',
