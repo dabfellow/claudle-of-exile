@@ -16,7 +16,7 @@ export const EXTRA_BUFFS: Record<string, string> = {
   wellspring_cascade: 'Arcane Font',
   blueprint_ruin: 'Blueprint of Ruin',
   vanguard_phalanx: 'Iron Phalanx',
-  corposant_surge: 'St. Elmo’s Fire',
+  momentum_surge: 'Momentum Surge',
 };
 
 /** What a buff's chip says and its colour. A buff nobody named shows its id in plain words, so it can never break the page. */

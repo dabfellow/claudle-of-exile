@@ -21,7 +21,7 @@ describe('buff chips on the Combat page', () => {
   it('every buff the engine makes has a name', () => {
     const src = readFileSync('src/engine/combat.ts', 'utf8');
     const ids = [...src.matchAll(/id: '(\w+)',\s*source: 'skill'/g)].map((m) => m[1]);
-    expect(ids).toEqual(expect.arrayContaining(['slaughter', 'clarity', 'clinging_hull', 'corposant_surge', 'stand_fast']));
+    expect(ids).toEqual(expect.arrayContaining(['slaughter', 'clarity', 'clinging_hull', 'momentum_surge', 'stand_fast']));
     expect(ids.filter((id) => !EXTRA_BUFFS[id] && !ACTIVE_GEMS.some((g) => g.id === id))).toEqual([]);
   });
 
@@ -91,6 +91,26 @@ describe('flask infusions in a fight', () => {
     f.s.flaskSlots[1] = fill('granite', false, next);
     return f;
   }
+
+  it("Echo also gives 30% of the next flask's own effect: its buff, or its recovery", () => {
+    const { s, ctx } = drinker(['echo'], []);
+    const before = deriveStats(s).raw;
+    const fx = 1 + deriveStats(s).flaskEffect / 100;
+    expect(useFlask(s, ctx, 0)).toBeNull();
+    // Granite: 400 Armour and 40% increased Armour
+    expect(deriveStats(s).raw.armour - before.armour).toBeCloseTo(120 * fx, 0);
+    expect(deriveStats(s).raw.armourPct - before.armourPct).toBeCloseTo(12 * fx, 1);
+
+    s.flaskSlots[1] = newFlask(s, 'mana_small', 60, false);
+    expect(useFlask(s, ctx, 0)).toBeNull();
+    const mana = s.combat!.heals.filter((h) => h.resource === 'mana');
+    expect(mana).toHaveLength(1);
+    expect(mana[0].perMs * mana[0].remainingMs).toBeGreaterThan(0);
+    // all-or-nothing unique effects have no 30% to give
+    s.flaskSlots[1] = newFlask(s, 'u_flask_lavianga', 60, false);
+    expect(useFlask(s, ctx, 0)).toBeNull();
+    expect(deriveStats(s).raw.laviangaZeroMana).toBe(0);
+  });
 
   it('Echo gives 30% of the next flask infusions, wears off, and does not crash', () => {
     const { s, ctx } = drinker(['echo'], ['onslaught', 'frostguard']);

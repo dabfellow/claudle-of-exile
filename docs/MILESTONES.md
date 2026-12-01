@@ -4,7 +4,9 @@ Last updated 2026-11-30. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
-**0.6.25, True to the text**, shipped 2026-11-30: 20 descriptions and Echo reworded (no effect changed), Tempered Whetstone on the Forging page, garbled skill page symbols fixed, six tree pockets redrawn in place. All 2,214 tests passed; forging a Whetstone and the six shapes were checked in the local game. The sim now challenges bosses itself (`--bosses 3 --nonstop`).
+**As written** (built 2026-11-30, waits for the next release): the 20 gems and Uniques whose effects didn't match their words, and Echo, now do what they originally said. Siege Breaker, Chaos Mastery, War-Scarred and Deep Reserves are weaker outside their conditions, as the owner was told. The Uniques whose numbers were placeholders keep 12% (Last Confession), 25% (Corposant) and 4 Malice (Slack Tide). Hit numbers on screen don't include Marked for Death's or Intimidate's extra damage, the same as The Sum of All Things.
+
+**0.6.25, True to the text**, shipped 2026-11-30: 20 descriptions and Echo reworded (since undone), Tempered Whetstone on the Forging page, garbled skill page symbols fixed, six tree pockets redrawn in place. All 2,214 tests passed; forging a Whetstone and the six shapes were checked in the local game. The sim now challenges bosses itself (`--bosses 3 --nonstop`).
 
 **0.6.23, Late-game crafting and hazards**, shipped 2026-11-30 from the main folder's unsaved work (backup branch `backup/main-folder-2026-11-30`): level 50–99 skilling crafts, gem awakening costs, wider specialty affixes, −35% resistances after Acts 3 and 6, and six zone hazards. Adapted to live: Rogue's Markers became Kroten Ciphers, old constellations became sky regions, and material drops moved onto the rebuilt gathering skills. All 2,212 tests passed. Wand crafts and the recipe lists were checked in the local game; the gem, map and flask screens were not.
 
@@ -771,7 +773,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
 - [ ] Skill page overhaul (owner asked 2026-11-30). Direction not chosen yet.
 - [ ] Expand build variety. Audit of what players can run, what is missing and two ideas per gap: [Builds](BUILDS.md) (2026-11-29).
   - Built and tested locally on `claude/viable-builds-comps-b288ab`, 2026-11-30, live in 0.6.22 and not judged in play: batches 1, 2, 4, 5 and 7, the meters and widened ascendancies from 3, and what the tree left of 6 ([Build support plan](BUILD_SUPPORT_PLAN.md), with the differences listed there).
-  - Third ascendancies: not built. Owner to pick from two ideas a class ([Third ascendancies](THIRD_ASCENDANCIES.md)).
+  - Third ascendancies: not built. Picked 2026-11-30 except the Warrior's ([Third ascendancies](THIRD_ASCENDANCIES.md)).
+  - [ ] A second capstone on every ascendancy (owner asked 2026-11-30). Two ideas each to pick from in [Second capstones](SECOND_CAPSTONES.md). Not built.
 
 - [ ] Check home-screen installation, signing in, and idle progress after a screen lock on physical iPhone and Android devices. Chrome reported no installability errors, and a guest character reopened and earned combat rewards for time away in an emulated phone viewport.
 
@@ -1135,7 +1138,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Done
 
-- [x] The 20 descriptions in [TEXT_REVIEW.md](TEXT_REVIEW.md) and Echo reworded to what they do (owner's call: text only), Tempered Whetstone on the Forging page, garbled skill page symbols fixed, six tree pockets redrawn — done 2026-11-30, live in 0.6.25.
+- [x] The 20 descriptions in [TEXT_REVIEW.md](TEXT_REVIEW.md) and Echo wired to do what they originally said (0.6.25's rewording was a misreading, undone) — done 2026-11-30, waits for the next release. Rules in `src/engine/supportRules.ts`, tests in `tests/trueText.test.ts`.
+- [x] Tempered Whetstone on the Forging page, garbled skill page symbols fixed, six tree pockets redrawn — done 2026-11-30, live in 0.6.25.
 - [x] Admin → Overview has an Unlock Fishing button for your own character's realm — done 2026-11-30, live on 0.6.24 without a version bump. Clicked in the local game.
 - [x] Echo infusion crash, flask infusion bonuses, Twin Hexes stacking, War Totem double increased damage and the Combat page crash on support and Unique buffs (Slaughter and others) fixed — done 2026-11-30, live in 0.6.21. Tests in `tests/combatBugs.test.ts`.
 - [x] Short tutorials on every complex page, replacing the intro quest — done 2026-11-29, live in 0.6.19.

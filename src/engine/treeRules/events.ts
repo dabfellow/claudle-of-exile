@@ -101,11 +101,10 @@ export function thornsPhys(d: Derived): number {
   return 1 + Math.max(0, d.typeMult.phys - 1) * THORNS_PHYS_SHARE;
 }
 
-/** Thorns proper: Briar, reflection and the tree's flat thorns, on the monster whose hit landed (or was blocked, with thornsBlock). */
+/** Thorns proper: reflection and the tree's flat thorns, on the monster whose hit landed (or was blocked, with thornsBlock). */
 export function thornsAnswer(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: number, type: DamageType): void {
   const r = d.raw;
   if (r.handsForgottenChoir > 0) return;
-  if (r.briarThorns > 0 && mon.life > 0) thornsHit(s, ctx, d, mon, d.armour * 0.1);
   const reflected = (r.ironReflexes > 0 ? raw * 0.5 : 0) + (type === 'phys' ? (raw * r.forgeThorns) / 100 : 0);
   if (reflected > 0 && mon.life > 0) thornsHit(s, ctx, d, mon, reflected * thornsPhys(d));
   if (r.thornsFlat > 0 && mon.life > 0 && !shielded(mon)) thornsHit(s, ctx, d, mon, r.thornsFlat * thornsPhys(d));

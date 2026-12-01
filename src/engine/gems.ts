@@ -395,6 +395,15 @@ export interface CombinedMods {
   stagger: number;
   windupPct: number;
   shieldMore: number;
+  moreChaos: number;
+  triElemMore: number;
+  highLifeMore: number;
+  againMore: number;
+  executeMore: number;
+  bossMore: number;
+  chaosCostLess: number;
+  poisonChance: number;
+  chaosAbsorb: number;
   specials: Set<string>;
 }
 
@@ -402,7 +411,8 @@ export function combineMods(list: SupportMods[]): CombinedMods {
   const out: CombinedMods = {
     moreDamage: 0, morePhys: 0, moreElem: 0, noElemental: false, extras: [], attackSpeed: 0, castSpeed: 0,
     manaMult: 1, critChance: 0, critMulti: 0, lifeLeech: 0, manaLeech: 0, repeats: 0, repeatDamage: 100,
-    chains: 0, minionLife: 0, minionCount: 0, stormCount: 0, stormSpeed: 0, durationPct: 0, cooldownPct: 0, curseEffect: 0, lowLifeMore: 0, moreBleed: 0, stunChance: 0, stagger: 0, windupPct: 0, shieldMore: 0, specials: new Set(),
+    chains: 0, minionLife: 0, minionCount: 0, stormCount: 0, stormSpeed: 0, durationPct: 0, cooldownPct: 0, curseEffect: 0, lowLifeMore: 0, moreBleed: 0, stunChance: 0, stagger: 0, windupPct: 0, shieldMore: 0,
+    moreChaos: 0, triElemMore: 0, highLifeMore: 0, againMore: 0, executeMore: 0, bossMore: 0, chaosCostLess: 0, poisonChance: 0, chaosAbsorb: 0, specials: new Set(),
   };
   for (const m of list) {
     out.moreDamage += m.moreDamage ?? 0;
@@ -433,6 +443,7 @@ export function combineMods(list: SupportMods[]): CombinedMods {
     out.stagger += m.stagger ?? 0;
     out.windupPct += m.windupPct ?? 0;
     out.shieldMore += m.shieldMore ?? 0;
+    for (const k of ['moreChaos', 'triElemMore', 'highLifeMore', 'againMore', 'executeMore', 'bossMore', 'chaosCostLess', 'poisonChance', 'chaosAbsorb'] as const) out[k] += m[k] ?? 0;
     if (m.special) out.specials.add(m.special);
   }
   return out;
@@ -486,6 +497,8 @@ export function skillNumbers(d: Derived, gem: SkillGemInstance | null): SkillNum
   const r = d.raw;
   // passive tree archetype stats (docs/PASSIVE_TREE.md) join the supports' modifiers for skills with that tag
   const tags = def.tags;
+  // Vile Efficiency: a chaos skill is one that deals chaos damage itself
+  if (mods.chaosCostLess && (def.effect.type === 'chaos' || def.effect.convert?.type === 'chaos')) mods.manaMult *= 1 - mods.chaosCostLess / 100;
   if (tags.includes('curse')) mods.curseEffect += r.curseEffect;
   if (tags.includes('storm')) {
     mods.stormCount += r.stormExtra ? 1 : 0;
@@ -676,7 +689,8 @@ export function skillSummary(d: Derived, gem: SkillGemInstance | null): { perUse
   if (!r.wintersPyre) elem += (phys * (r.physAsLight + r.physAsFire)) / 100;
   phys *= 1 + mods.morePhys / 100;
   elem *= 1 + mods.moreElem / 100;
-  let hit = (phys + elem + extraChaos) * (1 + mods.moreDamage / 100);
+  if (mods.moreChaos) elem += (chaos * mods.moreChaos) / 100;
+  let hit = (phys + elem + extraChaos * (1 + mods.moreChaos / 100)) * (1 + mods.moreDamage / 100);
   const critChance = isAttack
     ? d.critChance * (1 + mods.critChance / 100)
     : (e.crit ?? 5) * (1 + (r.critChancePct + r.spellCritPct + (e.type === 'light' ? r.lightCrit : 0) + mods.critChance) / 100);

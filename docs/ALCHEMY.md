@@ -114,7 +114,7 @@ Read [the build guide](SKILLING_BUILD_GUIDE.md) first. Numbers are starting valu
   |---|---|---|
   | Last Breath | Wraithlily | uses itself when life falls below 35% |
   | Overflow | Wraithlily | recovery past full becomes a shield worth 20% of it |
-  | Echo | Star Bloom | using it also gives 30% of your next flask's infusions |
+  | Echo | Star Bloom | using it also triggers your next flask's effect at 30% |
 
 ### Rare chase: giga-rare infusions
 

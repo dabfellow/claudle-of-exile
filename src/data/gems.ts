@@ -125,6 +125,10 @@ export interface SkillEffect {
     durationMs: number;
     /** % increased physical damage taken */
     physTaken?: number;
+    /** % more damage taken from every source of yours */
+    allTaken?: number;
+    /** % slower attacks, wind-ups and walking not included */
+    attackSlow?: number;
     /** points off every elemental resistance */
     resPen?: number;
     /** % less damage dealt by its hits */
@@ -169,6 +173,8 @@ export interface SkillEffect {
   exertionPerHit?: number;
   /** Totem skill: places a totem rather than attacking directly */
   totem?: boolean;
+  /** the totem strikes the two nearest enemies in turn */
+  totemAlternates?: boolean;
   /** Totem's attack interval in ms */
   totemAttackMs?: number;
   /** How long the totem lasts in ms (default 20000) */
@@ -1154,8 +1160,8 @@ export const ACTIVE_GEMS: ActiveGemDef[] = [
   A({
     id: 'marked_for_death', name: 'Marked for Death', attr: 'dex', role: 'curse', tags: ['spell', 'curse', 'mark', 'duration'],
     manaCost: 12, cooldownMs: 10000, timeMs: 1500, color: '#7a4a4a',
-    effect: { area: 'splash', radius: 1, markKind: 'marked_for_death', markBurst: { damage: [0, 0], type: 'phys' }, markMaxStacks: 4, curse: { durationMs: 8000, physTaken: 25 } },
-    desc: 'Curse enemies to take 25% more Physical Damage. Marks on cursed enemies burst at 4 stacks instead of 5.',
+    effect: { area: 'splash', radius: 1, markKind: 'marked_for_death', markBurst: { damage: [0, 0], type: 'phys' }, markMaxStacks: 4, curse: { durationMs: 8000, allTaken: 25 } },
+    desc: 'Curse enemies to take 25% more damage from all sources. Marks on cursed enemies burst at 4 stacks instead of 5.',
     defaultRule: { when: 'notActive' },
   }),
   A({
@@ -1198,8 +1204,8 @@ export const ACTIVE_GEMS: ActiveGemDef[] = [
   A({
     id: 'intimidate', name: 'Intimidate', attr: 'str', role: 'curse', tags: ['spell', 'curse', 'warcry', 'area', 'duration'],
     manaCost: 0, cooldownMs: 8000, timeMs: 1500, color: '#b03a3a',
-    effect: { warcry: true, area: 'splash', radius: 10, curse: { durationMs: 6000, dealLess: 10 } },
-    desc: 'For 6s all enemies deal 10% less damage.',
+    effect: { warcry: true, area: 'splash', radius: 10, curse: { durationMs: 6000, allTaken: 15, attackSlow: 10 } },
+    desc: 'For 6s all enemies take 15% more damage and have 10% less attack speed.',
     defaultRule: { when: 'notActive' },
   }),
   A({
@@ -1264,8 +1270,8 @@ export const ACTIVE_GEMS: ActiveGemDef[] = [
   A({
     id: 'shadow_totem', name: 'Shadow Totem', attr: 'dex', role: 'summon', tags: ['attack', 'hit', 'totem', 'dot', 'duration'],
     manaCost: 15, cooldownMs: 12000, timeMs: 1500, color: '#6a9a5a',
-    effect: { totem: true, base: [8, 14], type: 'phys', totemAttackMs: 1800, totemDurationMs: 20000, ailment: { kind: 'poison', pctPerSec: 20, durationMs: 4000 } },
-    desc: 'Place a Shadow Totem for 20s. It attacks the nearest enemy every 1.8s for its own damage, which your weapon does not change, poisoning each hit.',
+    effect: { totem: true, weaponPct: 70, totemAlternates: true, totemAttackMs: 1800, totemDurationMs: 20000, ailment: { kind: 'poison', pctPerSec: 20, durationMs: 4000 } },
+    desc: 'Place a Shadow Totem for 20s. It attacks for 70% every 1.8s, alternating between two enemies, poisoning each hit.',
     defaultRule: { when: 'notActive' },
   }),
   A({
@@ -1450,6 +1456,24 @@ export interface SupportMods {
   windupPct?: number;
   /** % more shield */
   shieldMore?: number;
+  /** % more chaos damage */
+  moreChaos?: number;
+  /** % more elemental damage when the hit deals fire, cold and lightning */
+  triElemMore?: number;
+  /** % more damage while your life is above 85% */
+  highLifeMore?: number;
+  /** % more damage if the skill was already used in the last 3s */
+  againMore?: number;
+  /** % more damage against enemies below 30% life */
+  executeMore?: number;
+  /** % more damage against bosses */
+  bossMore?: number;
+  /** skills that deal chaos damage cost this % less */
+  chaosCostLess?: number;
+  /** % chance to poison on hit */
+  poisonChance?: number;
+  /** its shield takes this % of the chaos damage that would get past a shield */
+  chaosAbsorb?: number;
   /** signature behaviour, handled by the combat engine */
   special?: string;
 }
@@ -1822,7 +1846,7 @@ export const SUPPORT_GEMS: SupportGemDef[] = [
   S({ id: 'war_drum', name: 'War Drum', attr: 'str', fits: [], signatureFor: 'battle_cry', mods: { special: 'war_drum' }, desc: 'Also grants 8 Rage per enemy within two rings.' }),
   S({ id: 'second_wind', name: 'Second Wind', attr: 'str', fits: [], signatureFor: 'rallying_cry', mods: { special: 'second_wind' }, desc: 'Also recovers 10% mana per enemy.' }),
   S({ id: 'pack_rush', name: 'Pack Rush', attr: 'dex', fits: [], signatureFor: 'hunters_call', mods: { special: 'pack_rush' }, desc: 'Also grants 20% increased evasion.' }),
-  S({ id: 'dread_shout', name: 'Dread Shout', attr: 'str', fits: [], signatureFor: 'intimidate', mods: { curseEffect: 20 }, desc: 'Intimidate has 20% increased effect.' }),
+  S({ id: 'dread_shout', name: 'Dread Shout', attr: 'str', fits: [], signatureFor: 'intimidate', mods: { special: 'dread_shout' }, desc: 'Effect scales: +3% more damage per enemy in combat.' }),
   S({ id: 'forebears', name: 'Forebears', attr: 'str', fits: [], signatureFor: 'ancestral_call', mods: { special: 'forebears', extra: { type: 'fire', pct: 20 } }, desc: 'Ancestors also deal 20% of their damage as fire.' }),
   S({ id: 'void_voice', name: 'Void Voice', attr: 'int', fits: [], signatureFor: 'dark_howl', mods: { special: 'void_voice' }, desc: 'While it lasts, your hits have a 20% chance to poison.' }),
   S({ id: 'carnage', name: 'Carnage', attr: 'dex', fits: [], signatureFor: 'death_rattle', mods: { special: 'carnage' }, desc: 'While it lasts, each enemy you kill bursts onto the nearest enemy for 10% of its Life.' }),
@@ -1890,21 +1914,21 @@ export const SUPPORT_GEMS: SupportGemDef[] = [
   // ---------- Maps general supports (15) ----------
   // Rule-bending (5)
   S({ id: 'chaos_infusion', name: 'Chaos Infusion', attr: 'int', fits: ['hit'], mods: { special: 'chaos_infusion', manaMult: 1.3 }, desc: '40% of this skill\'s damage is dealt as chaos (bypasses ES); 60% remains as the original type.' }),
-  S({ id: 'opportunism', name: 'Opportunism', attr: 'dex', fits: ['hit'], not: ['heavy', 'totem'], mods: { special: 'reprisal', manaMult: 1.3 }, desc: 'Fires by itself when a hit lands on you, instead of by rule, and takes none of your time. It can do so once a second at most.' }),
-  S({ id: 'chain_reaction', name: 'Chain Reaction', attr: 'dex', fits: ['hit'], not: ['heavy', 'totem'], mods: { special: 'succession', manaMult: 1.3 }, desc: 'Fires by itself when you kill an enemy, instead of by rule, and takes none of your time. It can do so once a second at most.' }),
+  S({ id: 'opportunism', name: 'Opportunism', attr: 'dex', fits: ['hit'], not: ['heavy', 'totem'], mods: { special: 'opportunism', manaMult: 1.3 }, desc: 'Fires when YOU are hit instead of on its rule; 2s internal cooldown.' }),
+  S({ id: 'chain_reaction', name: 'Chain Reaction', attr: 'dex', fits: ['hit'], not: ['heavy', 'totem'], mods: { special: 'chain_reaction', manaMult: 1.3 }, desc: 'On kill, fires once more immediately for free.' }),
   S({ id: 'blind_fury', name: 'Blind Fury', attr: 'str', fits: ['attack', 'spell'], mods: { special: 'blind_fury', manaMult: 1.0 }, desc: 'Skill fires 50% faster but only while you are below 50% life.' }),
   S({ id: 'void_touch', name: 'Void Touch', attr: 'int', fits: ['spell'], mods: { special: 'void_touch', manaMult: 1.3 }, desc: 'While mana is above 80%, converts the spell to chaos damage (bypasses ES, 15% poison chance).' }),
   // Amplifiers (10)
-  S({ id: 'chaos_mastery', name: 'Chaos Mastery', attr: 'int', fits: ['hit'], mods: { moreDamage: 40, manaMult: 1.3 }, desc: '40% more damage.' }),
-  S({ id: 'vile_efficiency', name: 'Vile Efficiency', attr: 'int', fits: ['hit'], mods: { manaMult: 0.8 }, desc: 'Costs 20% less Mana.' }),
-  S({ id: 'elemental_confluence', name: 'Elemental Confluence', attr: 'int', fits: ['spell', 'attack'], mods: { moreElem: 15, manaMult: 1.3 }, desc: '15% more Elemental Damage.' }),
-  S({ id: 'cruel_intent', name: 'Cruel Intent', attr: 'str', fits: ['hit'], mods: { special: 'gnaw', manaMult: 1.3 }, desc: '30% more damage against bleeding enemies.' }),
+  S({ id: 'chaos_mastery', name: 'Chaos Mastery', attr: 'int', fits: ['hit'], mods: { moreChaos: 40, manaMult: 1.3 }, desc: '40% more chaos damage.' }),
+  S({ id: 'vile_efficiency', name: 'Vile Efficiency', attr: 'int', fits: ['hit'], mods: { chaosCostLess: 20, poisonChance: 15 }, desc: 'Chaos skills cost 20% less mana; 15% chance to poison on hit.' }),
+  S({ id: 'elemental_confluence', name: 'Elemental Confluence', attr: 'int', fits: ['spell', 'attack'], mods: { triElemMore: 15, manaMult: 1.3 }, desc: 'If the hit deals fire, cold, and lightning, each is 15% stronger.' }),
+  S({ id: 'cruel_intent', name: 'Cruel Intent', attr: 'str', fits: ['hit'], mods: { executeMore: 35, manaMult: 1.3 }, desc: '35% more damage against enemies below 30% life.' }),
   S({ id: 'slaughter', name: 'Slaughter', attr: 'dex', fits: ['hit'], mods: { special: 'slaughter', manaMult: 1.2 }, desc: 'Kills grant 2% more damage for 3s, stacking to 10 times.' }),
-  S({ id: 'war_scarred', name: 'War-Scarred', attr: 'str', fits: ['attack', 'spell'], mods: { moreDamage: 30, manaMult: 1.3 }, desc: '30% more damage.' }),
-  S({ id: 'siege_breaker', name: 'Siege Breaker', attr: 'str', fits: ['hit'], mods: { moreDamage: 50, manaMult: 1.4 }, desc: '50% more damage.' }),
-  S({ id: 'void_ward', name: 'Void Ward', attr: 'int', fits: ['guard', 'shield'], mods: { shieldMore: 20, manaMult: 1.2 }, desc: 'The shield absorbs 20% more.' }),
-  S({ id: 'momentum_surge', name: 'Momentum Surge', attr: 'dex', fits: ['hit'], mods: { special: 'slaughter', manaMult: 1.2 }, desc: 'Kills grant 2% more damage for 3s, stacking to 10 times. Shares its stacks with Slaughter.' }),
-  S({ id: 'deep_reserves', name: 'Deep Reserves', attr: 'int', fits: ['attack', 'spell', 'guard', 'buff'], mods: { moreDamage: 40, manaMult: 1.3 }, desc: '40% more damage.' }),
+  S({ id: 'war_scarred', name: 'War-Scarred', attr: 'str', fits: ['attack', 'spell'], mods: { highLifeMore: 30, manaMult: 1.3 }, desc: '30% more damage while your life is above 85%.' }),
+  S({ id: 'siege_breaker', name: 'Siege Breaker', attr: 'str', fits: ['hit'], mods: { bossMore: 50, special: 'siege', manaMult: 1.4 }, desc: '50% more damage against bosses, 20% less against non-bosses.' }),
+  S({ id: 'void_ward', name: 'Void Ward', attr: 'int', fits: ['guard', 'shield'], mods: { chaosAbsorb: 20, manaMult: 1.2 }, desc: '20% of chaos damage you take is absorbed by the shield before it reaches life.' }),
+  S({ id: 'momentum_surge', name: 'Momentum Surge', attr: 'dex', fits: ['hit'], mods: { special: 'momentum_surge', manaMult: 1.2 }, desc: 'Kills grant 3% increased attack and cast speed for 4s, stacking up to 15 times.' }),
+  S({ id: 'deep_reserves', name: 'Deep Reserves', attr: 'int', fits: ['attack', 'spell', 'guard', 'buff'], mods: { againMore: 40, manaMult: 1.3 }, desc: '40% more damage if you used this skill in the last 3s.' }),
 ];
 
 const ACTIVE_BY_ID = new Map(ACTIVE_GEMS.map((g) => [g.id, g]));

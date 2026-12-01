@@ -407,6 +407,9 @@ export interface MonsterInstance {
   curse?: Curse;
   /** Rend: stacks of increased physical damage taken, from hits that rend; all fall off together */
   rend?: { gemId: string; stacks: number; pctPerStack: number; remainingMs: number };
+  /** Sanctum Thorns: % increased physical damage taken, and how long is left */
+  briarPct?: number;
+  briarMs?: number;
   /** a boss with living martyrs: nothing can hurt it */
   chained?: boolean;
   /** how many times this boss has chained martyrs */
@@ -519,6 +522,10 @@ export interface Curse {
   resPen: number;
   dealLess: number;
   slow: number;
+  /** Marked for Death, Intimidate: % more damage taken from everything */
+  allTaken?: number;
+  /** Intimidate: % slower attacks */
+  attackSlow?: number;
   /** Contagion: jumps to another enemy when this one dies */
   spreads?: boolean;
   /** Wither Will: killing this enemy heals you */
@@ -840,6 +847,14 @@ export interface CombatRuntime {
   griefMs?: number;
   /** supports that act on a wait of their own: Answering Choir, Draught, Afterimage */
   extraMs?: { choir?: number; draught?: number; afterimage?: number };
+  /** Deep Reserves: time left on each skill's last use, and which skills' latest use came within that */
+  usedMs?: Record<string, number>;
+  usedAgain?: Record<string, boolean>;
+  /** Chain Reaction: the skill whose hit just killed, and whether the free use is going off now */
+  chainFire?: string;
+  chainFiring?: boolean;
+  /** Void Ward: % of chaos damage over time the shield takes */
+  chaosAbsorb?: number;
   /** Afterimage: the next plain hit misses */
   evadeNext?: boolean;
   /** Martyrdom Brand: what its shield has absorbed and not paid back */
@@ -859,7 +874,7 @@ export interface CombatRuntime {
   corpses?: number;
   corpseFadeMs?: number;
   /** Active totems placed by totem skills. `specials` are its gem's supports; `tauntMs` is Totem Vanguard's taunt left. */
-  totems?: { gemId: string; life: number; maxLife: number; remainingMs: number; nextAttackMs: number; specials?: string[]; tauntMs?: number; replacement?: boolean }[];
+  totems?: { gemId: string; life: number; maxLife: number; remainingMs: number; nextAttackMs: number; specials?: string[]; tauntMs?: number; replacement?: boolean; second?: boolean }[];
   /** Hard Boss: The Undertow cold tide stacks slowing player actions */
   tideStacks?: number;
   /** Hard/Uber Boss: elapsed fight time in ms for the 5-minute escalating enrage */

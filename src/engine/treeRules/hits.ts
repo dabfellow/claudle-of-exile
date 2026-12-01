@@ -6,6 +6,7 @@ import { SPELL_ADDED_EFFECTIVENESS, weaponPctAt, type SkillNumbers } from '../ge
 import { monsterMitigation } from '../monsters';
 import { chance, rInt } from '../rng';
 import type { Derived } from '../stats';
+import { supportMoreAgainst, supportTypeMore } from '../supportRules';
 import type { CombatRuntime, DamageType, GameState, MonsterInstance } from '../types';
 import { skillIncreased, standingIncreased, treePen } from './stacking';
 
@@ -328,7 +329,8 @@ export function totemHit(
   for (const x of mods.extras) if (!(r.wintersPyre && (x.type === 'fire' || x.type === 'light'))) byType[x.type] += (total * x.pct) / 100;
   byType.phys *= 1 + mods.morePhys / 100;
   for (const t of ['fire', 'cold', 'light'] as const) byType[t] *= 1 + mods.moreElem / 100;
-  for (const t of DAMAGE_TYPES) byType[t] *= 1 + mods.moreDamage / 100;
+  supportTypeMore(mods, byType);
+  for (const t of DAMAGE_TYPES) byType[t] *= (1 + mods.moreDamage / 100) * supportMoreAgainst(mods, mon);
   // critical strikes come at that share of your chance, with your full multiplier
   let crit = false;
   if (!r.steadyHand && !r.woundmaker && !r.noCrit) {

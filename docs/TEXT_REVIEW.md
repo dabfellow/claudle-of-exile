@@ -1,6 +1,6 @@
 # Text that doesn't match the game
 
-Reviewed against the code on 2026-11-30. **Done in 0.6.25:** the owner chose to make every description true and change no effect, so the "after the fix" columns below were not used. The 16 noted earlier are all confirmed, and four more turned up on the way (marked new).
+Reviewed against the code on 2026-11-30. **Done 2026-11-30 (for the release after 0.6.25):** the owner chose to make all 20 do what they originally said, Uniques too, so the "new wording" column below was not used. (0.6.25 reworded them instead, by mistake.) The 16 noted earlier are all confirmed, and four more turned up on the way (marked new).
 
 The suggestion: make skills and supports do what they say, and reword the uniques to what they already do. Most of the uniques' numbers are placeholders, so items read "below 1% Life" or "restores 1 Malice".
 

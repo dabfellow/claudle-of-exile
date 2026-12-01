@@ -27,7 +27,7 @@ export const INFUSIONS: readonly InfusionDef[] = [
   // Grand-only (Lv 85)
   { id: 'last_breath', name: 'Last Breath', herb: 'wraithlily', level: 85, effect: 'Uses itself when life falls below 35%', grandOnly: true },
   { id: 'overflow', name: 'Overflow', herb: 'wraithlily', level: 85, effect: 'Recovery past full becomes a shield worth 20% of it', grandOnly: true },
-  { id: 'echo', name: 'Echo', herb: 'star_bloom', level: 85, effect: "Using it also gives 30% of your next flask's infusions", grandOnly: true },
+  { id: 'echo', name: 'Echo', herb: 'star_bloom', level: 85, effect: "Using it also triggers your next flask's effect at 30%", grandOnly: true },
   // Legendary (unlocked by brewing with a Legendary mutated strain)
   { id: 'starfall', name: 'Starfall', herb: 'sunpetal', level: 1, effect: '+10% damage and +10% all resistances during the effect', rareMutation: 'celestial' },
   { id: 'evergreen', name: 'Evergreen', herb: 'sunpetal', level: 1, effect: 'The flask regains 1 charge every 5s in combat', rareMutation: 'everbloom' },

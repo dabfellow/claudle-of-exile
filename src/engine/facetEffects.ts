@@ -18,7 +18,7 @@ export function facetedSupportMods(base: SupportMods, support: SupportGemInstanc
     if (name === 'manaMult' || name === 'repeatDamage') {
       const neutral = name === 'manaMult' ? 1 : 100;
       amount = Math.max(0, neutral + (value - neutral) * effect);
-    } else if (['moreDamage', 'morePhys', 'moreElem', 'moreBleed', 'lowLifeMore'].includes(name)) {
+    } else if (['moreDamage', 'morePhys', 'moreElem', 'moreBleed', 'lowLifeMore', 'moreChaos', 'triElemMore', 'highLifeMore', 'againMore', 'executeMore', 'bossMore'].includes(name)) {
       amount *= keen;
     } else if (['repeats', 'chains', 'minionCount', 'stormCount'].includes(name)) {
       amount = Math.round(amount);
