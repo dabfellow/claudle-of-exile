@@ -14,6 +14,19 @@ export const UPCOMING: string[] = [];
 
 export const NEWS: NewsEntry[] = [
   {
+    version: '0.6.23',
+    date: '30 Nov 2026',
+    title: 'Late-game crafting and hazards',
+    items: [
+      'Every profession has late-game crafts from level 50: Resonators and Deep-Seam Fossils, Living Heartwood, Lifeforce, Kroten Ciphers and Blueprints, Cultural Seals, Purified Flux and Seal-Steel, Recombination, Experimented Frames, Jewellery Catalysts, Enkindling Brews, Facet Dust and Containment Prisms, Mist Orbs, and anointed amulets. Each skill page lists its materials, and Inventory has a Skilling crafting tab.',
+      'Elemental resistances drop by 35% after you beat the Act 3 boss, and by another 35% after the Act 6 boss.',
+      'Six late-campaign zones have hazards that lower your resistances, and five of those also slow your recovery. Beat a nearby boss or research stars to end one, or use flasks, Provisions and Elixirs to ease it. The Combat page and World Map say how.',
+      'Gem levels past 15 need more experience, and levels 17 to 20 also need Facet Dust, Kroten Ciphers or a Containment Prism. Gems keep the levels they have.',
+      'Two new gear modifiers, for damage against ailments and for cooldowns. Warcry, Exertion and Mark modifiers can roll on more slots.',
+      'Locksmith’s Wax impressions taken at Thieving 90 can be restored twice.',
+    ],
+  },
+  {
     version: '0.6.22',
     date: '30 Nov 2026',
     title: 'The Passive Tree Rebuilt',

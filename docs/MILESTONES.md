@@ -4,6 +4,10 @@ Last updated 2026-11-30. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
+**0.6.23, Late-game crafting and hazards**, shipped 2026-11-30 from the main folder's unsaved work (backup branch `backup/main-folder-2026-11-30`): level 50–99 skilling crafts, gem awakening costs, wider specialty affixes, −35% resistances after Acts 3 and 6, and six zone hazards. Adapted to live: Rogue's Markers became Kroten Ciphers, old constellations became sky regions, and material drops moved onto the rebuilt gathering skills. All 2,212 tests passed. Wand crafts and the recipe lists were checked in the local game; the gem, map and flask screens were not.
+- [ ] Balance pass from the same backup (10× campaign and Map kills, halved skill times, tougher monsters and bosses, wand trim, map sustain): not moved yet. It scales XP per kill down but not loot, so the owner decides loot per clear first.
+- Crafted gear on the Player Market is unchecked. Re-upload the market rules in Admin after these modifier and unique changes.
+
 **0.6.22, The Passive Tree Rebuilt**, went live on 2026-11-30: the rebuilt passive tree (everyone refunded) and the build support batch, plus a fix that makes time-away catch-up about four times faster than 0.6.21 (Codex, Prep and Global Buff bonuses no longer add hundreds of zeros every step). All 2,197 tests passed. An old allocation's refund, search, combat and Global Buffs were checked in the local game. Balance has not been judged in play.
 
 **0.6.21, Crash and combat fixes**, went live on 2026-11-30. Fixes the Echo flask crash and the Combat page crash on support and Unique buffs, infusion bonuses that never applied, Twin Hexes stacking without limit and War Totem counting increased physical damage twice. All tests passed (two long ones timed out in the full run on a busy PC and passed alone). Echo and all seven buff labels were checked in the local game; Twin Hexes, War Totem and stuck Echo saves are covered by tests only. The deploy confirmed the live version and login.

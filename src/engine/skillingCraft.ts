@@ -444,9 +444,10 @@ export function applyCulturalSeal(s: GameState, ctx: Ctx, uid: number, influence
   if (item.influences?.includes(influence)) return `Already has ${def.name} Influence`;
   if ((item.influences?.length ?? 0) >= 2) return 'Maximum 2 Influences per item';
   if (!hasItem(s, def.sealId, 1)) return `Needs 1 ${def.sealName}`;
+  const base = baseDef(item.baseId);
+  if (!AFFIXES.some((a) => a.influence === influence && a.tiers[0].ilvl <= item.ilvl && spawnWeight(a, base) > 0)) return `No ${def.name} modifiers fit this item`;
   pay(s, { [def.sealId]: 1 });
   item.influences = [...(item.influences ?? []), influence];
-  const base = baseDef(item.baseId);
   const pool = AFFIXES.filter((a) => a.influence === influence && a.tiers[0].ilvl <= item.ilvl && spawnWeight(a, base) > 0 && ((a.kind === 'prefix' && item.prefixes.length < 3) || (a.kind === 'suffix' && item.suffixes.length < 3)));
   if (pool.length) {
     const chosen = pick(ctx.rng, pool);
