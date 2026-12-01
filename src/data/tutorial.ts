@@ -59,13 +59,6 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
       { text: 'Get enough kills, then challenge the boss.', at: ['[data-tut="challenge-boss"]'], click: true },
     ],
   },
-  quests: {
-    title: 'Quests',
-    steps: [
-      { text: 'Your current story step and its reward.', at: ['.campaign-journal', '.page'] },
-      { text: 'Finish steps here as you clear zones.', at: ['.campaign-journal .btn.primary', '.campaign-journal'] },
-    ],
-  },
   maps: {
     title: 'Map Device',
     steps: [

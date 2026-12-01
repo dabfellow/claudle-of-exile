@@ -14,6 +14,12 @@ export const UPCOMING: string[] = [];
 
 export const NEWS: NewsEntry[] = [
   {
+    version: '0.6.27',
+    date: '30 Nov 2026',
+    title: 'A fuller Codex',
+    items: ['Quests and Achievements are now tabs in the Codex, and the Coming soon page is gone.'],
+  },
+  {
     version: '0.6.26',
     date: '30 Nov 2026',
     title: 'As written',

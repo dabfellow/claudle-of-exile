@@ -1138,6 +1138,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Done
 
+- [x] Admin → Test lab: mid and late game stages and cheats on a throwaway sandbox character; Quests and Achievements moved into the Codex, Coming soon removed — done 2026-11-30, released in 0.6.27.
+- [x] Skills page (The War Table) on one screen — done 2026-11-30, live in 0.6.26.
 - [x] The 20 descriptions in [TEXT_REVIEW.md](TEXT_REVIEW.md) and Echo wired to do what they originally said (0.6.25's rewording was a misreading, undone) — done 2026-11-30, waits for the next release. Rules in `src/engine/supportRules.ts`, tests in `tests/trueText.test.ts`.
 - [x] Tempered Whetstone on the Forging page, garbled skill page symbols fixed, six tree pockets redrawn — done 2026-11-30, live in 0.6.25.
 - [x] Admin → Overview has an Unlock Fishing button for your own character's realm — done 2026-11-30, live on 0.6.24 without a version bump. Clicked in the local game.
