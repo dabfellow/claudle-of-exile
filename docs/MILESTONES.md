@@ -1134,6 +1134,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Done
 
+- [x] Admin → Overview has an Unlock Fishing button for your own character's realm — done 2026-11-30, live on 0.6.24 without a version bump. Clicked in the local game.
 - [x] Echo infusion crash, flask infusion bonuses, Twin Hexes stacking, War Totem double increased damage and the Combat page crash on support and Unique buffs (Slaughter and others) fixed — done 2026-11-30, live in 0.6.21. Tests in `tests/combatBugs.test.ts`.
 - [x] Short tutorials on every complex page, replacing the intro quest — done 2026-11-29, live in 0.6.19.
 - [x] Add home-screen app metadata and icons for iPhone and Android — done 2026-11-28, live in 0.6.18.

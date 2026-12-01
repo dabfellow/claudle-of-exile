@@ -19,6 +19,9 @@ import {
 } from '../../platform/feedback';
 import { Badge, EmptyState, PageHeader, Tabs } from '../components/common';
 import { Stars } from '../components/FeedbackCard';
+import { game, useGame } from '../../game';
+import { fishingOpen } from '../../engine/fishing';
+import { isClassic } from '../../engine/challenge';
 
 type Tab = 'players' | 'overview' | 'events' | 'market' | 'feedback' | 'reviews' | 'errors';
 
@@ -61,6 +64,7 @@ export function AdminPage() {
       )}
       {/* a crash in one tab shows its message here instead of blanking the game */}
       <PageErrorBoundary key={tab} where={`admin:${tab}`}>
+        {tab === 'overview' && <YourCharacter />}
         {tab === 'overview' && !error && <Overview stats={stats} onInspect={(id) => { setInspectId(id); setTab('players'); }} onTab={setTab} />}
         {tab === 'events' && <AdminEvents />}
         {tab === 'players' && <PlayerInspector initialId={inspectId} />}
@@ -69,6 +73,33 @@ export function AdminPage() {
         {tab === 'reviews' && <ReviewsTab />}
         {tab === 'errors' && <ErrorsTab />}
       </PageErrorBoundary>
+    </div>
+  );
+}
+
+/** Shortcuts for the character you're playing right now. */
+function YourCharacter() {
+  const s = useGame();
+  const open = fishingOpen(s);
+  const classic = isClassic(s);
+  const unlock = () => {
+    game.act((st) => void (st.account.fishingUnlocked = true));
+    game.save();
+  };
+  return (
+    <div className="card">
+      <div className="card-title">
+        Your character: {s.character.name}
+        <span className="grow" />
+        <button className="btn sm primary" disabled={open || classic} onClick={unlock}>
+          {open ? 'Fishing unlocked' : 'Unlock Fishing'}
+        </button>
+      </div>
+      <p className="dim small">
+        {classic
+          ? 'Fishing is closed in Classic realms, so it can’t be unlocked here.'
+          : 'Opens Fishing without the achievement. It counts for every character in this realm, the same as earning it.'}
+      </p>
     </div>
   );
 }
