@@ -8,6 +8,7 @@ The owner's direction, 2026-11-30. Nothing here is built. Replaces the layout in
 - Small nodes stronger than the normal tree's, tailored to that ascendancy's traits.
 - A large notable after them, with a strong class- or ascendancy-defining trait. Repeat until there are 10–20 large notables.
 - Corrected by the owner, 2026-11-30: each ascendancy's whole tree is one big cluster drawn as a picture of its own, the way passive tree pockets are, custom to that class. (Their message cut off after "one big cluster of nodes with".) Drawn as samples: Ravager a greataxe (10 large notables), Falconer a hawk (14). This replaces the Ravager sample and the arrangements below.
+- "You gotta get off of the fan thing" (owner, 2026-12-01). Taken as: nothing fans out from the gate, no mirrored halves and no pick-one-of-three fan. Redrawn with the gate inside the picture and nodes following its outline in loops: Ravager a tilted axe, Plaguewright a coiled serpent. Not confirmed yet.
 - The owner is looking into the capstones themself. Settle nothing about them, or the points, until they come back.
 - Trees take different shapes depending on what their notables do. Path of Exile 2's ascendancies are the reference for the feel. Our shapes, names and effects are our own.
 - Two capstones that can't both be taken, only because of the distance between them. No rule forbids it.
