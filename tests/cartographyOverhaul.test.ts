@@ -55,7 +55,7 @@ describe('Phase 13 charts and encounters', () => {
       s.account.campaignDone = true;
       expect(startUniqueMap(s, ctx(), 'umap_artisans_reliquary')).toBeNull();
       expect(uniqueMapHeld(s, 'umap_artisans_reliquary')).toBe(1);
-      expect(s.maps.run!.packsTotal).toBe(20);
+      expect(s.maps.run!.packsTotal).toBe(200);
       expect(uniqueMapDef('umap_artisans_reliquary').uniques).toEqual([]);
       const allocated = [...s.account.atlas!.nodes], dust = s.storage.bank.arcane_dust ?? 0;
       s.maps.run!.bossDown = true; mapStep(s, ctx()); mapStep(s, ctx());

@@ -29,7 +29,7 @@ function found(zoneId: string, boss: boolean, beaten: boolean, kills: number): n
 describe('campaign Unique pacing', () => {
   it('gives about ten Uniques over a rushed campaign, and under one in Act 1', () => {
     const expected = (zones: typeof ZONES) => zones.reduce((sum, z) =>
-      sum + z.bossEvery * DROP_TABLES[z.tier].uniqueChance * 1.2 + BOSS_TABLES[z.tier].uniqueChance + (z.act >= 4 ? CAMPAIGN_UNIQUE_FLASK.first : 0), 0);
+      sum + z.bossEvery * (z.killScale ?? 1) * DROP_TABLES[z.tier].uniqueChance * 1.2 + BOSS_TABLES[z.tier].uniqueChance + (z.act >= 4 ? CAMPAIGN_UNIQUE_FLASK.first : 0), 0);
     expect(expected(ZONES)).toBeGreaterThan(9);
     expect(expected(ZONES)).toBeLessThan(12);
     expect(expected(ZONES.filter((z) => z.act === 1))).toBeLessThan(1);

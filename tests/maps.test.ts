@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ATLAS_NODES, ATLAS_POINT_CAP, DOOMED_TIERS, HARD_BOSSES, MAP_DROPS, MAP_TIERS, UBER_BOSSES, mapId, mapZoneId } from '../src/data/maps';
+import { ATLAS_NODES, ATLAS_POINT_CAP, DOOMED_TIERS, HARD_BOSSES, MAP_DROPS, MAP_TIERS, UBER_BOSSES, mapId, mapLootPacks, mapZoneId } from '../src/data/maps';
 import { zoneDef } from '../src/data/zones';
 import { onMapBossKill, passTrial } from '../src/engine/ascendancy';
 import { bossIsNext, damageMonster, makeMonster } from '../src/engine/combat';
@@ -283,11 +283,12 @@ describe('maps', () => {
     expect(atlasPointsEarned(s)).toBe(2);
   });
 
-  it('scales monster packs from 10 at Tier 1 to 100 at Doomed V', () => {
-    expect(MAP_TIERS[0].packs).toBe(10);
-    expect(MAP_TIERS[9].packs).toBe(55);
-    expect(DOOMED_TIERS[0].packs).toBe(65);
-    expect(DOOMED_TIERS[4].packs).toBe(100);
+  it('scales monster packs from 100 at Tier 1 to 1,000 at Doomed V', () => {
+    expect(MAP_TIERS[0].packs).toBe(100);
+    expect(MAP_TIERS[9].packs).toBe(550);
+    expect(DOOMED_TIERS[0].packs).toBe(650);
+    expect(DOOMED_TIERS[4].packs).toBe(1000);
+    expect(MAP_TIERS.map((t) => mapLootPacks(t.tier))).toEqual([10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
   });
 
   it('auto-runs Doomed Maps until stockpiles are empty', () => {

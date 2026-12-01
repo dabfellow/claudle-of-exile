@@ -341,6 +341,7 @@ describe('scaling and supports', () => {
     const x = army(a.c)[0];
     a.dummy.life = 1;
     x.life = 1;
+    a.s.combat!.actionMs = 1e9; // the crew has to make the kill
     run(a.s, a.ctx, 8000, () => a.dummy.life <= 0);
     expect(x.life).toBeGreaterThan(1);
     const b = summon('leviathan', { supports: ['abyssal_hunger'], cells: [12] });

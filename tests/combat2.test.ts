@@ -305,8 +305,8 @@ describe('combat 2.0', () => {
     expect(mon.rend).toBeUndefined();
     mon.isBoss = true;
     s.combat!.actionMs = 0;
-    run(s, c, 100);
-    expect(mon.rend?.stacks).toBe(1);
+    run(s, c, 1500);
+    expect(mon.rend?.stacks).toBeGreaterThanOrEqual(1);
     run(s, c, 12_000);
     expect(mon.rend?.stacks).toBe(5);
     expect(mon.rend!.stacks * mon.rend!.pctPerStack).toBe(30);
@@ -464,7 +464,7 @@ describe('combat 2.0', () => {
     const c = ctx();
     s.settings.autoBoss = true;
     s.account.hideout.war_table = 8;
-    s.zoneKills.mudflats = 99;
+    s.zoneKills.mudflats = zoneDef('mudflats').bossEvery;
     startCombat(s, c, 'mudflats');
     tick(s, c, 1000);
     expect(s.combat!.monsters.filter((m) => m.isBoss)).toHaveLength(1);

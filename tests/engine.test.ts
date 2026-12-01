@@ -23,6 +23,7 @@ import { newGame, SAVE_VERSION, tick } from '../src/engine/state';
 import { armourReduction, deriveStats, ES_RECHARGE_DELAY_MS, ES_RECHARGE_PCT, evadeChance } from '../src/engine/stats';
 import type { Item } from '../src/engine/types';
 import { charLevelForXp, charXpForLevel, charXpFromOldCurve, levelForXp, xpForLevel } from '../src/engine/xp';
+import { upgradeGear } from '../src/dev/simPlayer';
 import { monsterDamage, zoneDef } from '../src/data/zones';
 import { actionsFor } from '../src/data/skills';
 
@@ -354,23 +355,28 @@ describe('combat', () => {
     expect(c.events.some((e) => e.t === 'flask' && e.auto)).toBe(true);
   });
 
-  it('a fresh character can idle zone 1 trash until the boss appears', () => {
+  it('a fresh character can reach the first boss gate using earned gear', () => {
     for (const seed of [1, 2, 3]) {
       const s = newGame(seed);
       s.account.hideout.war_table = 2;
       const c = ctx(seed);
       startCombat(s, c, 'mudflats');
-      for (let t = 0; t < 10 * 60_000 && s.combat; t += 1000) tick(s, c, 1000);
-      expect(s.lifetime.kills).toBeGreaterThanOrEqual(zoneDef('mudflats').bossEvery);
+      const need = zoneDef('mudflats').bossEvery;
+      for (let t = 0; t < 100 * 60_000 && (s.zoneKills.mudflats ?? 0) < need; t += 1000) {
+        if (!s.combat) startCombat(s, c, 'mudflats');
+        if (t % 60_000 === 0) upgradeGear(s, c);
+        tick(s, c, 1000);
+      }
+      expect(s.zoneKills.mudflats).toBeGreaterThanOrEqual(need);
     }
-  }, 15_000);
+  }, 30_000);
 
   it('dying to a boss resets the boss counter', () => {
     const s = newGame(1);
     const c = ctx();
     s.settings.autoBoss = true;
     s.account.hideout.war_table = 8;
-    s.zoneKills.mudflats = 15;
+    s.zoneKills.mudflats = zoneDef('mudflats').bossEvery;
     startCombat(s, c, 'mudflats');
     s.life = 1;
     for (let i = 0; i < 2000 && s.combat; i++) combatStep(s, c, 50, deriveStats(s));

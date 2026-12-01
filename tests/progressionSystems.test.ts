@@ -5,7 +5,9 @@ import { baseDef } from '../src/data/bases';
 import { LATE_CRAFTS } from '../src/data/lateCrafts';
 import { isMaterial, materialDef } from '../src/data/materials';
 import { actionDef } from '../src/data/skills';
-import { actBossZone, ZONES, zoneDef } from '../src/data/zones';
+import { MAP_TIERS, mapLootPacks } from '../src/data/maps';
+import { actBossZone, BOSS_REQUIREMENT_MULT, ZONES, zoneDef } from '../src/data/zones';
+import { killShare, startCombat } from '../src/engine/combat';
 import { makeCtx } from '../src/engine/context';
 import { createSkillGem, gemUpgradeCost, gemUpgradeShort, gemXpForLevel } from '../src/engine/gems';
 import { createItem } from '../src/engine/items';
@@ -69,6 +71,22 @@ describe('gem levels and specialty affixes', () => {
       expect(affixDef(id).tiers).toHaveLength(5);
       expect(Object.keys(affixDef(id).weights).length).toBeGreaterThanOrEqual(4);
     }
+  });
+});
+
+describe('longer clears', () => {
+  it('pay the same loot and 10% more xp in total as the shorter ones did', () => {
+    const before: Record<string, number> = { mudflats: 10 };
+    for (const [id, kills] of Object.entries(before)) {
+      const z = zoneDef(id);
+      expect(z.bossEvery).toBe(kills * 1.5 * BOSS_REQUIREMENT_MULT);
+      expect(z.bossEvery * z.killScale!).toBeCloseTo(kills);
+    }
+    const s = newGame(1);
+    startCombat(s, makeCtx(seeded(1)), 'mudflats');
+    expect(killShare(s, { isBoss: true })).toBe(1);
+    expect(killShare(s, { isBoss: false })).toBeCloseTo(1 / 15);
+    for (const t of MAP_TIERS) expect(mapLootPacks(t.tier)).toBeLessThanOrEqual(t.packs / 10);
   });
 });
 

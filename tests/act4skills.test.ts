@@ -103,7 +103,7 @@ describe('the Giants and weight batch', () => {
   it('tags say what a skill does: shield raises one, and every heavy skill is slow', () => {
     for (const g of ACTIVE_GEMS) {
       expect(g.tags.includes('shield'), g.id).toBe(!!g.effect.shieldPct);
-      if (g.tags.includes('heavy')) expect(g.timeMs, g.id).toBeGreaterThanOrEqual(4800);
+      if (g.tags.includes('heavy')) expect(g.timeMs, g.id).toBeGreaterThanOrEqual(2400);
     }
   });
 

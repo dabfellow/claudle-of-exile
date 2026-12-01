@@ -234,6 +234,7 @@ describe('hit rules', () => {
         const third = a.c.monsters[2];
         for (const m of a.c.monsters) if (ail) set(m);
         a.other.life = 1;
+        a.c.actionMs = 1e9; // only the burst may touch it, not your next attack
         run(a.s, a.ctx, 50, { [stat]: value });
         return { other: a.other.life, third: lost(third) };
       };
