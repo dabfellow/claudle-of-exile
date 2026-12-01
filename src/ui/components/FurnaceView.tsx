@@ -522,7 +522,7 @@ export function FurnaceView() {
   const [showLockedRecipes, setShowLockedRecipes] = useState(false);
   const running = s.action?.kind === 'skill' ? actionDef(s.action.actionId) : undefined;
   const active = running?.skill === 'smelting' ? running : undefined;
-  const recipes = actionsFor('smelting').filter((a) => !a.batchMastery || masteryLevel(s, `task.${a.batchOf}`) >= a.batchMastery);
+  const recipes = actionsFor('smelting').filter((a) => !a.id.startsWith('late_')).filter((a) => !a.batchMastery || masteryLevel(s, `task.${a.batchOf}`) >= a.batchMastery);
   const tabs: TabDef<FurnaceTab>[] = [
     { id: 'furnace', label: 'Furnace' },
     { id: 'recipes', label: 'Recipes' },

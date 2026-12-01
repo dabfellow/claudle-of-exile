@@ -6,6 +6,7 @@ import { CRAFT_MATERIALS } from './craftMats';
 import { EXPEDITION_MATERIALS } from './expedition';
 import { RUNE_MATERIALS } from './runes';
 import { MINING_METALS } from './mining';
+import { SKILLING_CRAFT_MATERIALS } from './skillingCraft';
 import { WOODS } from './woodcutting';
 import { FURNACE_MATERIALS } from './smelting';
 import { DELVE_ROUGH_SIZES } from './delve';
@@ -121,6 +122,7 @@ export const MATERIALS: MaterialDef[] = [
   ...COOKING_MATERIALS,
   ...CHART_MATERIALS,
   ...ASTROLOGY_MATERIALS,
+  ...SKILLING_CRAFT_MATERIALS,
   ...TAILORING_MATERIALS,
   ...PREP_ITEMS.map((p): MaterialDef => ({
     id: p.id,

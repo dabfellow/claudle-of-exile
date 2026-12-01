@@ -16,6 +16,7 @@ import type { GameState } from '../../engine/types';
 import { game, useGame } from '../../game';
 import { ActTerrain, WorldTerrain } from '../components/CampaignTerrain';
 import { Badge, EmptyState, GameIcon, MatIcon, PageHeader, ProgressBar, zoneBackdrop } from '../components/common';
+import { hazardText } from '../hazardText';
 import type { Page } from '../Layout';
 import '../round2-session2.css';
 import '../components/veyrath-atlas.css';
@@ -113,6 +114,7 @@ function AreaCard({ s, z, go }: { s: GameState; z: ZoneDef; go: (p: Page) => voi
       <p className="muted small" style={{ margin: 0 }}>
         {unlocked ? z.desc : zoneLockText(s, z)}
       </p>
+      {unlocked && z.debuff && <p className="small" style={{ margin: 0 }}>{hazardText(z.debuff)}</p>}
       {unlocked && (
         <>
           <div className="area-facts">

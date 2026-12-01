@@ -354,7 +354,7 @@ export function legacyMasteryForAction(a: SkillAction): MasterySpec | undefined 
   if (a.id.startsWith('delve_')) return undefined; // Delve migration combines the old Mining tracks separately.
   if (['cut_exceptional', 'prepare_return_inscription', 'prepare_choir_inscription', 'prepare_circuit_inscription', 'inscribe_convergence', 'polish_exceptional', 'recycle_gem'].includes(a.id)) return undefined;
   if (a.id.startsWith('cut_family_') || a.id.startsWith('cut_exact_')) return undefined;
-  if (a.id === 'chart_endgame_atlas' || a.id.startsWith('forge_uber_key') || a.id.startsWith('prep_craft_')) return undefined;
+  if (a.id === 'chart_endgame_atlas' || a.id.startsWith('forge_uber_key') || a.id.startsWith('prep_craft_') || a.id.startsWith('late_')) return undefined;
   // Astrology arrived after the band-based saves, so it has nothing to migrate.
   if (a.skill === 'combat' || a.skill === 'fishing' || a.skill === 'astrology' || a.soon) return undefined;
   const out = outputOf(a);

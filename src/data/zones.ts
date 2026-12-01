@@ -81,6 +81,18 @@ export interface MonsterDef {
   echoes?: [BossMechanic, BossMechanic][];
 }
 
+export interface ZoneDebuff {
+  name: string;
+  /** flat elemental resistance change, e.g. -25 */
+  allRes?: number;
+  /** Life recovery multiplier, e.g. 0.75 */
+  recoveryMult?: number;
+  /** beating this zone's boss ends it */
+  solveZone?: string;
+  /** stars researched in this Astrology region: two halve it, all four end it */
+  solveRegion?: string;
+}
+
 export interface ZoneDef {
   id: string;
   name: string;
@@ -94,6 +106,8 @@ export interface ZoneDef {
   boss: MonsterDef;
   /** the act's final boss: beating it completes the act */
   actBoss?: boolean;
+  /** A hazard here that clearing another zone, Astrology or consumables can ease or end. */
+  debuff?: ZoneDebuff;
   /** Shared backdrop for this zone's terrain. */
   terrain?: ZoneTerrain;
   /** Optional subtype within the terrain, with the base backdrop as its fallback. */
@@ -704,6 +718,7 @@ const ZONE_TEMPLATES: ZoneDef[] = [
   },
   {
     id: 'icevault', name: "The Cold Vault", act: 5, tier: 10, levelRange: [44, 46], color: '#6a9ac8', ilvlBonus: 7,
+    debuff: { name: 'Glacial Chill', allRes: -20, solveZone: 'bonequarry', solveRegion: 'anvil' },
     desc: "The institute keeps unstable specimens behind frozen seals whose maintenance has begun to fail.",
     requires: { after: ['glasslake'] },
     monsters: [
@@ -853,6 +868,7 @@ const ZONE_TEMPLATES: ZoneDef[] = [
   },
   {
     id: 'cinderkey', name: "The Furnace Ward", act: 6, tier: 12, levelRange: [50, 52], color: '#a0482a', ilvlBonus: 10,
+    debuff: { name: 'Sulfur Haze', allRes: -20, recoveryMult: 0.8, solveZone: 'wreckline', solveRegion: 'anvil' },
     desc: "Refining works process affected resources for experiments that promise a restored kingdom.",
     requires: { after: ['blackharbor'] },
     monsters: [
@@ -1013,6 +1029,7 @@ const ZONE_TEMPLATES: ZoneDef[] = [
   },
   {
     id: 'lightless', name: "The Sealed Research Ward", act: 6, tier: 14, levelRange: [56, 57], color: '#14181f', ilvlBonus: 10,
+    debuff: { name: 'Ward Decay', allRes: -25, recoveryMult: 0.75, solveZone: 'voicetrench', solveRegion: 'buried_king' },
     desc: "The capital has lost control of experiments it can no longer explain as isolated failures.",
     requires: { after: ['blackcurrent'] },
     monsters: [
@@ -1029,6 +1046,7 @@ const ZONE_TEMPLATES: ZoneDef[] = [
   },
   {
     id: 'maelstrom', name: "The Ward Breach", act: 6, tier: 14, levelRange: [56, 57], color: '#1e2a3f', ilvlBonus: 10,
+    debuff: { name: 'Uncontained Tide', allRes: -25, recoveryMult: 0.75, solveZone: 'lightless', solveRegion: 'buried_king' },
     desc: "A failing ward reveals the route toward an older source buried beneath the capital.",
     requires: { after: ['voicetrench', 'lightless'], bosses: 10 },
     monsters: [
@@ -1272,6 +1290,7 @@ const ZONE_TEMPLATES: ZoneDef[] = [
   },
   {
     id: 'sunderedhall', name: "The Hall of Sacrifice", act: 7, tier: 17, levelRange: [64, 65], color: '#50404a', ilvlBonus: 14,
+    debuff: { name: 'Oath Weight', allRes: -25, recoveryMult: 0.8, solveZone: 'kingsreach', solveRegion: 'alembic' },
     desc: "The surviving record names the First Exile, already changing, choosing confinement to protect the home they founded.",
     requires: { after: ['driftingquarter', 'kingsreach'] },
     monsters: [
@@ -1304,6 +1323,7 @@ const ZONE_TEMPLATES: ZoneDef[] = [
   },
   {
     id: 'ninthstair', name: "The Ninth Descent", act: 7, tier: 17, levelRange: [64, 65], color: '#3a2a3a', ilvlBonus: 14,
+    debuff: { name: 'First Seal Pressure', allRes: -25, recoveryMult: 0.75, solveZone: 'hallofcrowns', solveRegion: 'alembic' },
     desc: "The last wardens defend the way to the founder who has never stopped claiming the people above.",
     requires: { after: ['sunderedhall'] },
     monsters: [
@@ -1342,8 +1362,16 @@ export const ZONES: ZoneDef[] = buildCampaign(ZONE_TEMPLATES);
 /** Areas off the campaign road (data/maps.ts): they can be fought in, but nothing that walks ZONES sees them. */
 export const EXTRA_ZONES: ZoneDef[] = [];
 
+// looked up every step of a fight; rebuilt when data/maps.ts adds its areas
+let zoneById = new Map<string, ZoneDef>();
+let indexedZones = -1;
+
 export function zoneDef(id: string): ZoneDef {
-  const z = ZONES.find((x) => x.id === id) ?? EXTRA_ZONES.find((x) => x.id === id);
+  if (indexedZones !== ZONES.length + EXTRA_ZONES.length) {
+    zoneById = new Map([...EXTRA_ZONES, ...ZONES].map((x) => [x.id, x]));
+    indexedZones = ZONES.length + EXTRA_ZONES.length;
+  }
+  const z = zoneById.get(id);
   if (!z) throw new Error(`Unknown zone ${id}`);
   return z;
 }

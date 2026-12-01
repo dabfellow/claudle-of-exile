@@ -640,6 +640,7 @@ const MIGRATIONS: Record<number, Migration> = {
     delete tut.progress;
     delete tut.skipped;
   },
+  71: () => {}, // Older clients must not load gear with late-game skilling crafts on it.
 };
 
 /**

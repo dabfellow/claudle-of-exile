@@ -25,7 +25,7 @@ import './wood-bench.css';
 import './woodcrafting-station.css';
 
 const allFamilies = Object.keys(WOOD_FAMILIES) as WoodFamily[];
-const recipesFor = (skill: TunedSkill) => actionsFor(skill).filter((a) => !a.purpose && !a.woodcutting && (!a.baseId || obtainable(baseDef(a.baseId))));
+const recipesFor = (skill: TunedSkill) => actionsFor(skill).filter((a) => !a.purpose && !a.id.startsWith('late_') && !a.woodcutting && (!a.baseId || obtainable(baseDef(a.baseId))));
 export const RECIPES: Record<TunedSkill, SkillAction[]> = { woodcrafting: recipesFor('woodcrafting'), tailoring: recipesFor('tailoring') };
 /** Only the families this bench actually makes, in their usual order. */
 const FAMILIES: Record<TunedSkill, WoodFamily[]> = {

@@ -84,6 +84,7 @@ describe('the skill', () => {
     for (const id of ['boss_scrap', 'vault_scrap', 'guardian_scrap', 'guardian_trophy', 'lost_chart']) made.add(id); // Map boss/rare/chest scrap drops.
     expect([...own].filter((id) => !made.has(id))).toEqual([]);
     const elsewhere = new Set(['alchemy', 'mining', 'woodcutting', 'harvesting', 'smelting', 'smithing'].flatMap((k) => actionsFor(k as 'mining').flatMap((a) => [...Object.keys(a.outputs ?? {}), ...(a.bonus ?? []).map((b) => b.id)])));
+    for (const id of ['boundary_ink', 'kroten_cipher']) elsewhere.add(id); // Late crafts: drawn here, and lifted from marks.
     elsewhere.add('arcane_dust');
     elsewhere.add('inscription_fragment');
     for (const m of ['copper', 'iron', 'mithril', 'star']) elsewhere.add(`${m}_bar_flawless`);

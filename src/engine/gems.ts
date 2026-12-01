@@ -17,6 +17,8 @@ import {
   type TacticRule,
 } from '../data/gems';
 import { WEAPON_FAMILIES, type WeaponFamily } from '../data/bases';
+import { materialDef } from '../data/materials';
+import { canAfford, payCost } from './bank';
 import { aimLockReason, ruleLockReason, ruleSlots } from './automation';
 import { characterLevel } from './character';
 import type { Ctx } from './context';
@@ -28,9 +30,26 @@ import { countFacet, facetedSupportMods, facetLevels, gemXpMultiplier, manaFacet
 
 // ---------- levels ----------
 
-/** Total gem xp needed to reach a gem level. */
+/** Total gem xp needed to reach a gem level. Levels past 15 steepen. */
 export function gemXpForLevel(level: number): number {
-  return Math.floor(60 * Math.pow(level - 1, 2.8));
+  const base = 60 * Math.pow(level - 1, 2.8);
+  return Math.floor(level > 15 ? base * (1 + (level - 15) * 0.25) : base);
+}
+
+/** What awakening a gem to levels 17 to 20 costs, from Gemcutting and Thieving. */
+export function gemUpgradeCost(nextLevel: number): Record<string, number> | null {
+  if (nextLevel === 17) return { facet_dust: 1 };
+  if (nextLevel === 18) return { facet_dust: 2, kroten_cipher: 1 };
+  if (nextLevel === 19) return { facet_dust: 3, kroten_cipher: 2 };
+  if (nextLevel === 20) return { containment_prism: 1, kroten_cipher: 3 };
+  return null;
+}
+
+/** The materials this gem's next level still needs, or null when you have them. */
+export function gemUpgradeShort(s: GameState, gem: SkillGemInstance): string | null {
+  const cost = gemUpgradeCost(gem.level + 1);
+  if (!cost || canAfford(s, cost)) return null;
+  return `Level ${gem.level + 1} needs ${Object.entries(cost).map(([id, n]) => `${n} ${materialDef(id).name}`).join(' and ')}`;
 }
 
 /** Character level every gem needs at the maximum gem level, whatever it needs at level 1. */
@@ -177,6 +196,10 @@ export function upgradeGem(s: GameState, ctx: Ctx, gemUid: number): string | nul
   if (!gemUpgradeReady(gem)) return 'Not enough gem xp yet';
   const block = gemUpgradeBlock(characterLevel(s), deriveStats(s, []).attributes, gem);
   if (block) return block;
+  const short = gemUpgradeShort(s, gem);
+  if (short) return short;
+  const cost = gemUpgradeCost(gem.level + 1);
+  if (cost) payCost(s, cost);
   gem.level += 1;
   syncSockets(gem);
   ctx.emit({ t: 'gemLevel', gemId: gem.gemId, level: gem.level });
@@ -187,7 +210,7 @@ export function gemProgress(gem: SkillGemInstance): number {
   if (gem.level >= MAX_GEM_LEVEL) return 1;
   const lo = gemXpForLevel(gem.level);
   const hi = gemXpForLevel(gem.level + 1);
-  return Math.min(1, (gem.xp - lo) / (hi - lo));
+  return Math.max(0, Math.min(1, (gem.xp - lo) / (hi - lo)));
 }
 
 // ---------- creation & sockets ----------

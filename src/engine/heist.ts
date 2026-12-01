@@ -433,6 +433,8 @@ function endJob(s: GameState, ctx: Ctx, job: HeistJob, take: Record<string, numb
     s.heist.tally.alarms += 1;
   } else {
     recordDiscovery(s, ctx, `heist_clean_${job.id}`);
+    if (job.ilvl >= 50 && chance(ctx.rng, 0.15)) take.kroten_cipher = (take.kroten_cipher ?? 0) + 1;
+    if (job.ilvl >= 70 && chance(ctx.rng, 0.1)) take.contraband_blueprint = (take.contraband_blueprint ?? 0) + 1;
     if (job.id === 'occult_treasury' && completedRoom >= job.rooms) {
       awardProtectedProgress(s, ctx, 'treasury_fragment', 4);
       awardProtectedProgress(s, ctx, 'oath_fragment', 1);

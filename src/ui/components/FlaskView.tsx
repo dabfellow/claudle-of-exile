@@ -68,6 +68,12 @@ export function FlaskTip({ f, pinned = false }: { f: FlaskInstance; pinned?: boo
             <div className="mod enchant">Enchanted: {enchant.desc}</div>
           </>
         )}
+        {f.enkindled && (
+          <>
+            <div className="sep" />
+            <div className="mod enchant">Enkindled: {f.enkindled === 'effect' ? '55% more effect, 35% fewer charges gained' : '35% longer, uses 25% more charges'}</div>
+          </>
+        )}
         {!pinned && <div className="tip-hint">Right-click: pin</div>}
       </div>
     </div>

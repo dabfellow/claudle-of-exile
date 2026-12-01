@@ -43,7 +43,8 @@ import { classDef } from '../../data/classes';
 import { mealTimeLeft } from '../components/PantryBoard';
 import { DOOMED_MODS, doomedTier, mapTier, normalMapModDef, sextantMod } from '../../data/maps';
 import { stopAutoRun } from '../../engine/maps';
-import { deriveStats, type Derived } from '../../engine/stats';
+import { deriveStats, zoneDebuffEffect, type Derived } from '../../engine/stats';
+import { hazardText } from '../hazardText';
 import type { CombatRuntime, DamageType, GameEvent, GameState, GroundKind, Minion, MonsterInstance, Movement, TargetOrder, TargetPriority } from '../../engine/types';
 import { game, useGame, useGameEvent } from '../../game';
 import { Art, Badge, EmptyState, fmt, GameIcon, PageHeader, ProgressBar, Tabs, Tooltip, zoneBackdrop } from '../components/common';
@@ -1078,6 +1079,7 @@ export function CombatPage({ go }: { go: (p: Page) => void }) {
       >
         Zone level {zone.levelRange[0]}–{zone.levelRange[1]} · {areaXp && `${areaXp} · `}{s.maps.run ? `${s.maps.run.packsLeft}/${s.maps.run.packsTotal} packs left before ${zone.boss.name}` : c.bossFarm ? `Boss farm: ${zone.boss.name}` : bossReady ? `${zone.boss.name} is ready to fight` : `${kills}/${zone.bossEvery} until ${zone.boss.name}`}
       </PageHeader>
+      {zone.debuff && !s.maps.run && <div className="callout small">{hazardText(zone.debuff, zoneDebuffEffect(s))}</div>}
 
       <MapCombatBanner />
 

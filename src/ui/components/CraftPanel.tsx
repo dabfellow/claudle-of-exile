@@ -34,6 +34,10 @@ import {
   whetstoneReason,
 } from '../../engine/crafting';
 import { applyFlaskOrb, enchantFlask, findFlask, flaskOrbReason, FLASK_ORBS } from '../../engine/flasks';
+import { skillLevel } from '../../engine/skills';
+import { applyEnkindlingBrew } from '../../engine/skillingCraft';
+import { ENKINDLING_OPTIONS } from '../../data/skillingCraft';
+import { SkillingCraftTab } from './SkillingCraftTab';
 import { stationLevel } from '../../engine/hideout';
 import { equipFrom, equipFromReason, locateItem, moveToBag, moveToStash, salvageAny, salvageReason, toBagReason, toStashReason } from '../../engine/itemActions';
 import { affixRangeText, allMods, describeMod, itemName, maxAffixes, salvageValue } from '../../engine/items';
@@ -52,7 +56,7 @@ import { ItemTip } from './ItemView';
 const ORB_ORDER = ['transmute', 'augment', 'alteration', 'regal', 'alchemy', 'chaos', 'exalted', 'annul', 'scour', 'divine', 'fractured'];
 const PINNACLE_SIGILS = ['exile_doom_sigil', 'architect_doom_sigil', 'void_sigil'];
 
-type CraftTab = 'orbs' | 'bench' | 'special' | 'auto';
+type CraftTab = 'orbs' | 'bench' | 'special' | 'skilling' | 'auto';
 type BenchCraftCategory = 'all' | 'defences' | 'offense' | 'attributes' | 'meta';
 
 /** Where more of a material family comes from, as the bench's material list says it. */
@@ -104,6 +108,22 @@ function FlaskCraft({ s, f, onCraft }: { s: GameState; f: FlaskInstance; onCraft
         ))}
       </div>
       <div className="dim small">An enchanted flask drinks itself in combat when its condition is met. Enchanting again replaces it.</div>
+      <div className="section-label">
+        Enkindling Brew <span className="dim">({s.storage.bank.enkindling_brew ?? 0} owned, Alchemy 72)</span>
+      </div>
+      <div className="row wrap" style={{ gap: 6 }}>
+        {(['effect', 'duration'] as const).map((mode) => (
+          <button
+            key={mode}
+            className={`btn sm ${f.enkindled === mode ? 'active' : ''}`}
+            disabled={(s.storage.bank.enkindling_brew ?? 0) < 1 || f.rarity === 'unique' || f.enkindled === mode || skillLevel(s, 'alchemy') < 72}
+            title="Replaces an Instilling enchantment"
+            onClick={() => run(game.act((st, ctx) => applyEnkindlingBrew(st, ctx, f.uid, mode)))}
+          >
+            {ENKINDLING_OPTIONS[mode].label}
+          </button>
+        ))}
+      </div>
       <div className="section-label">Belt</div>
       {slotIndex >= 0 ? (
         <button className="btn sm" onClick={() => game.act((st) => unequipFlask(st, slotIndex))}>
@@ -291,6 +311,7 @@ export function CraftPanel({ s, uid, flaskUid, onClear }: { s: GameState; uid: n
     { id: 'orbs', label: 'Orbs' },
     { id: 'bench', label: 'Bench crafts' },
     { id: 'special', label: 'Special', count: essences.length + fossils.length + runes.length + (whetstones > 0 ? 1 : 0) + (contraband ? 1 : 0) + ownedPinnacleSigils.length },
+    { id: 'skilling', label: 'Skilling' },
     { id: 'auto', label: 'Auto-craft' },
   ];
 
@@ -572,6 +593,8 @@ export function CraftPanel({ s, uid, flaskUid, onClear }: { s: GameState; uid: n
           </div>
         </div>
       )}
+
+      {tab === 'skilling' && <SkillingCraftTab key={it.uid} s={s} item={it} onCraft={() => setFlash((n) => n + 1)} />}
 
       {tab === 'auto' && (
         <div className="craft-section">

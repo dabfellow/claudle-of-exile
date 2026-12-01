@@ -4,7 +4,7 @@ import {
   DELVE_MASTERY_MAX, DELVE_MASTERY_ORE_BONUS, DELVE_ROUGH_SIZES, DELVE_RUBBLE_PER_WORK, DELVE_TRAITS, WORLDROOT_DEPTH,
   delveBand, delveBonusRubble, type DelveHazard, type DelveInstallationType, type DelveMode, type DelveTrait,
 } from '../data/delve';
-import { MINING_FOSSILS } from '../data/mining';
+import { DEEP_SEAM_FOSSIL_IDS, MINING_FOSSILS } from '../data/mining';
 import { actionDef, SKILL_XP_SCALE, type SkillAction } from '../data/skills';
 import { astrologyOffline, astrologyXp, astrologyYield } from './astrology';
 import { addBank, canAfford, hasItem, payCost, payResolvedCost, resolveRecipeCost } from './bank';
@@ -328,6 +328,11 @@ function workLayer(s: GameState, ctx: Ctx, a: SkillAction, layer: number, out: R
   if (fossil) for (const id of MINING_FOSSILS) {
     if (chance(ctx.rng, 0.0167 * (1 + (tree.fossilChance ?? 0) / 100))) give(s, out, id, copies);
   }
+  const find = (id: string, c: number) => { if (chance(ctx.rng, c * (1 + (tree.fossilChance ?? 0) / 100))) give(s, out, id, copies); };
+  if (fossil && layer >= 135) find('resonator_2', 0.04);
+  if (fossil && layer >= 225) for (const id of ['resonator_3', ...DEEP_SEAM_FOSSIL_IDS]) find(id, id === 'resonator_3' ? 0.03 : 0.015);
+  if (fossil && layer >= 270) find('resonator_4', 0.025);
+  if ((fossil || crystal) && layer >= 270) find('primal_core_shard', 0.03);
   if (chance(ctx.rng, SHARD_CHANCE)) give(s, out, SHARD_FOR.mining!, copies);
   for (const perk of unlockedMilestones(s, a.mastery)) {
     const id = perk.kind === 'vein_strike' ? band.ore : perk.kind === 'rare_find' ? perk.outputId : undefined;

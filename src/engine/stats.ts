@@ -1,7 +1,9 @@
 import { affixDef } from '../data/affixes';
 import { CORRUPTION_IMPLICITS } from '../data/corruption';
+import { ANOINT_NOTABLES, CATALYST_DEFS, EXPERIMENTED_FRAMES } from '../data/skillingCraft';
 import { perkTotals } from '../data/achievements';
-import { astrologyStats } from './astrology';
+import { actBossZone, zoneDef } from '../data/zones';
+import { astrologyStats, unlockedInRegion } from './astrology';
 import { classDef } from '../data/classes';
 import { BASE_ATTACK_MS } from '../data/gems';
 import { baseDef, type WeaponFamily } from '../data/bases';
@@ -44,6 +46,9 @@ export function accessoryMod(item: Item, mod: RolledMod): RolledMod {
   return { ...mod, values: mod.values.map((value) => Math.round(value * multiplier)) };
 }
 
+const PHYS_ENCHANT_KEYS = new Set<StatKey>(['physMin', 'physMax', 'localPhysPct', 'physPct', 'bleedPct']);
+const DEF_ENCHANT_KEYS = new Set<StatKey>(['armour', 'evasion', 'energyShield', 'localArmourPct', 'localEvasionPct', 'localEsPct', 'armourPct', 'evasionPct', 'energyShieldPct']);
+
 /** Stat contributions of one item's implicits and mods (not base defences). */
 export function itemStats(item: Item): Partial<Record<StatKey, number>> {
   const out: Partial<Record<StatKey, number>> = {};
@@ -61,7 +66,33 @@ export function itemStats(item: Item): Partial<Record<StatKey, number>> {
     // Momentum keeping became a flat 1 stack (it was a %): uniques found before then still hold the old % value
     if (m.affixId === 'u_momentum_retain') { add('momentumRetain', 1); continue; }
     const { values } = accessoryMod(item, m);
-    a.stats.forEach((k, i) => add(k, values[a.linked ? 0 : i] ?? 0));
+    a.stats.forEach((k, i) => {
+      let v = values[a.linked ? 0 : i] ?? 0;
+      if (item.catalyst && CATALYST_DEFS[item.catalyst.kind].stats.includes(k)) v = Math.round(v * (1 + item.catalyst.quality / 100));
+      if (item.contrabandEnchant === 'weapon_phys_amp' && PHYS_ENCHANT_KEYS.has(k)) v = Math.round(v * 1.15);
+      if (item.contrabandEnchant === 'body_def_amp' && DEF_ENCHANT_KEYS.has(k)) v = Math.round(v * 1.12);
+      add(k, v);
+    });
+  }
+  if (item.contrabandEnchant === 'weapon_phys_amp') add('attackSpeedPct', -8);
+  if (item.heartwoodImplicit) add(item.heartwoodImplicit.stat, item.heartwoodImplicit.value);
+  if (item.metallurgicalTemper) {
+    const t = item.metallurgicalTemper;
+    add(t.stat, t.value);
+    if (t.id === 'temper_armour_def') {
+      add('localEvasionPct', t.value);
+      add('localEsPct', t.value);
+    }
+  }
+  const frame = item.experimentedFrame ? EXPERIMENTED_FRAMES.find((f) => f.id === item.experimentedFrame) : undefined;
+  if (frame) for (const [k, v] of Object.entries(frame.stats)) add(k as StatKey, v ?? 0);
+  const anoint = item.anointed ? ANOINT_NOTABLES.find((n) => n.id === item.anointed) : undefined;
+  if (anoint) for (const [k, v] of Object.entries(anoint.stats)) add(k as StatKey, v ?? 0);
+  if (item.celestialBlessing) add(item.celestialBlessing.stat, item.celestialBlessing.value);
+  if (item.saltCured) {
+    add('allRes', 20);
+    add('lifeMore', 10);
+    add('saltCured', 1);
   }
   if (item.doomImplicit) {
     if (item.doomImplicit === 'doom_all_res') add('allRes', 16);
@@ -84,7 +115,8 @@ const LOCAL_WEAPON_KEYS: StatKey[] = ['physMin', 'physMax', 'localPhysPct'];
 export function itemDefences(item: Item): { armour: number; evasion: number; energyShield: number } {
   const base = baseDef(item.baseId);
   const st = itemStats(item);
-  const local = (b: number | undefined, flat: StatKey, pct: StatKey) => Math.round(((b ?? 0) + (st[flat] ?? 0)) * (1 + ((st[pct] ?? 0) + (item.quality ?? 0)) / 100));
+  const bq = 1 + (item.baseQuality ?? 0) / 100;
+  const local = (b: number | undefined, flat: StatKey, pct: StatKey) => Math.round(((b ?? 0) * bq + (st[flat] ?? 0)) * (1 + ((st[pct] ?? 0) + (item.quality ?? 0)) / 100));
   return {
     armour: local(base.armour, 'armour', 'localArmourPct'),
     evasion: local(base.evasion, 'evasion', 'localEvasionPct'),
@@ -98,7 +130,8 @@ export function weaponPhys(item: Item): [number, number] {
   const st = itemStats(item);
   const [lo, hi] = base.phys ?? [2, 5];
   const mult = 1 + ((st.localPhysPct ?? 0) + (item.quality ?? 0)) / 100;
-  return [Math.round((lo + (st.physMin ?? 0)) * mult), Math.round((hi + (st.physMax ?? 0)) * mult)];
+  const bq = 1 + (item.baseQuality ?? 0) / 100;
+  return [Math.round((lo * bq + (st.physMin ?? 0)) * mult), Math.round((hi * bq + (st.physMax ?? 0)) * mult)];
 }
 
 /** Stats from allocated character-tree nodes, including chosen mastery bonuses. */
@@ -374,6 +407,8 @@ export function rawStats(s: GameState, buffs: Buff[] = s.combat?.buffs ?? []): S
     st.chaosRes -= 50;
   }
 
+  st.allRes += campaignResPenalty(s) + zoneDebuffEffect(s, buffs).allRes;
+
   // Glancing Blows: doubles blockChance, raises max block cap to 90%
   if (st.glancingBlows > 0) {
     st.blockChance = Math.min(90, st.blockChance * 2);
@@ -386,8 +421,46 @@ export function rawStats(s: GameState, buffs: Buff[] = s.combat?.buffs ?? []): S
   return st;
 }
 
+/** Permanent elemental resistance penalty: -35% after the Act 3 boss and another -35% after the Act 6 boss. */
+export function campaignResPenalty(s: GameState): number {
+  return [3, 6].reduce((pen, act) => pen - (s.bossesDefeated?.includes(actBossZone(act)?.id ?? '') ? 35 : 0), 0);
+}
+
+/** The hazard in the zone you're fighting in, after what you've done about it. */
+export function zoneDebuffEffect(s: GameState, buffs: Buff[] = s.combat?.buffs ?? []): { name?: string; allRes: number; recoveryMult: number; solved: boolean } {
+  const none = { allRes: 0, recoveryMult: 1, solved: true };
+  const zoneId = s.combat?.zoneId;
+  if (!zoneId || s.maps?.run) return none;
+  const debuff = zoneDef(zoneId).debuff;
+  if (!debuff) return none;
+  if (debuff.solveZone && s.bossesDefeated?.includes(debuff.solveZone)) return { ...none, name: debuff.name };
+  const stars = debuff.solveRegion ? unlockedInRegion(s, debuff.solveRegion) : 0;
+  let severity = stars >= 4 ? 0 : stars >= 2 ? 0.5 : 1;
+  if (severity > 0 && (s.prep?.active?.provision || s.prep?.active?.elixir || buffs.some((b) => b.source === 'flask'))) severity *= 0.6;
+  return {
+    name: debuff.name,
+    allRes: Math.round((debuff.allRes ?? 0) * severity),
+    recoveryMult: 1 - (1 - (debuff.recoveryMult ?? 1)) * severity,
+    solved: severity === 0,
+  };
+}
+
 export function deriveStats(s: GameState, buffs?: Buff[]): Derived {
   const raw = rawStats(s, buffs);
+  for (const g of s.skillBar) {
+    if (!g) continue;
+    for (const x of [g, ...g.supports]) {
+      if (!x?.quality || !x.altQuality) continue;
+      if (x.altQuality === 'divergent') {
+        raw.manaCostReduction += Math.round(x.quality * 0.5);
+        raw.ailmentDuration += Math.round(x.quality * 0.6);
+      } else {
+        raw.attackSpeedPct += Math.round(x.quality * 0.3);
+        raw.castSpeedPct += Math.round(x.quality * 0.3);
+        raw.critMulti += Math.round(x.quality * 0.6);
+      }
+    }
+  }
   const combatLevel = characterLevel(s);
   const weaponItem = s.equipment.weapon;
   const offItem = s.equipment.offhand && baseDef(s.equipment.offhand.baseId).slot === 'weapon' ? s.equipment.offhand : null;
@@ -586,7 +659,7 @@ export function deriveStats(s: GameState, buffs?: Buff[]): Derived {
     flaskEffect: raw.flaskEffect,
     flaskCharges: raw.flaskCharges,
     avgHit,
-    dps: ((avgHit * 1000) / attackMs) * critFactor * (raw.woundmaker ? .4 : 1) * (raw.handsForgottenChoir ? 0 : 1) * (raw.steadyHand || raw.knifesEdge ? 1 : hitChance(accuracy, combatLevel)) * (1 + raw.sumOfAllMore / 100) * (1 + (treeInc.attack + weaponIncreased(raw, weapon?.family, offWeapon?.family)) / 100),
+    dps: ((avgHit * 1000) / attackMs) * critFactor * (raw.woundmaker ? .4 : 1) * (raw.handsForgottenChoir ? 0 : 1) * (raw.steadyHand || raw.knifesEdge ? 1 : hitChance(accuracy, combatLevel)) * (1 + raw.sumOfAllMore / 100) * (raw.saltCured > 0 ? 1.1 : 1) * (1 + (treeInc.attack + weaponIncreased(raw, weapon?.family, offWeapon?.family)) / 100),
   };
 }
 

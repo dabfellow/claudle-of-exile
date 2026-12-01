@@ -253,7 +253,7 @@ const PAGE_LABEL: Record<BookPage, string> = {
 function entriesFor(page: BookPage): Entry[] {
   if (page === 'infusions') return INFUSIONS.map((def) => ({ kind: 'infusion', id: def.id, def }));
   return actionsFor('alchemy')
-    .filter((a) => a.id !== 'brew_infusion' && !a.batchMastery && alchemyCategory(a) === page)
+    .filter((a) => a.id !== 'brew_infusion' && !a.id.startsWith('late_') && !a.batchMastery && alchemyCategory(a) === page)
     .sort((a, b) => a.level - b.level)
     .map((action) => ({ kind: 'recipe', id: action.id, action }));
 }

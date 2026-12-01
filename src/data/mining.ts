@@ -1,6 +1,7 @@
 import type { SkillAction } from './skills';
 
 export const MINING_FOSSILS = ['scorched_fossil', 'frigid_fossil', 'metallic_fossil', 'serrated_fossil', 'dense_fossil'];
+export const DEEP_SEAM_FOSSIL_IDS = ['sealstone_fossil', 'creep_root_fossil', 'bell_brass_fossil', 'rime_vein_fossil'];
 export const MINING_METALS = [
   { id: 'copper', name: 'Copper', level: 1, ms: 3000, xp: 7, color: '#c8743f' },
   { id: 'iron', name: 'Iron', level: 15, ms: 3500, xp: 18, color: '#9aa3ad' },

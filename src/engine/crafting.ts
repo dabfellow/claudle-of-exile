@@ -8,6 +8,7 @@ import { WHETSTONE } from '../data/expedition';
 import { BENCH_BUILT_LEVEL, BENCH_CRAFTS, type BenchCraft } from '../data/hideout';
 import type { Ctx } from './context';
 import { addFixedMod, addRandomMod, allMods, itemName, maxAffixes, modCount, openKinds, rareName, rerollMods, rollUnwrittenNotableIndex, salvageValue, settleItemMarks, spawnWeight, type ModBias } from './items';
+import { skillLevel } from './skills';
 import { pick, rInt, type Rng } from './rng';
 import { canAfford, hasItem, payCraftCost } from './bank';
 import type { GameState, Item, RolledMod } from './types';
@@ -356,6 +357,7 @@ export function takeImpression(s: GameState, ctx: Ctx, uid: number): string | nu
   const item = findItem(s, uid)!;
   const { rarity, name, prefixes, suffixes, honed, fractured, elevated, doomImplicit, voidSlot } = item;
   item.impression = structuredClone({ rarity, name, prefixes, suffixes, honed, fractured, elevated, doomImplicit, voidSlot });
+  item.impressionCharges = skillLevel(s, 'thieving') >= 90 ? 2 : 1;
   payCraftCost(s, ctx, { [WAX]: 1 });
   ctx.emit({ t: 'craft', text: `Impression of ${itemName(item)}`, uid });
   return null;
@@ -370,13 +372,18 @@ export function restoreReason(s: GameState, uid: number): string | null {
   return null;
 }
 
-/** Put the item back as it was. An impression is good for one restore. */
+/** Put the item back as it was. An impression is good for one restore, or two if taken at Thieving 90. */
 export function restoreImpression(s: GameState, ctx: Ctx, uid: number): string | null {
   const reason = restoreReason(s, uid);
   if (reason) return reason;
   const item = findItem(s, uid)!;
-  Object.assign(item, item.impression);
-  delete item.impression;
+  const left = (item.impressionCharges ?? 1) - 1;
+  Object.assign(item, structuredClone(item.impression));
+  if (left > 0) item.impressionCharges = left;
+  else {
+    delete item.impression;
+    delete item.impressionCharges;
+  }
   ctx.emit({ t: 'craft', text: `Restored ${itemName(item)}`, uid });
   return null;
 }

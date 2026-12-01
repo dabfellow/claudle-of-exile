@@ -179,7 +179,7 @@ import {
   surgeReady,
   exertionFull,
 } from './mechanics';
-import { armourReduction, deriveStats, ES_RECHARGE_DELAY_MS, evadeChance, hitChance, type Derived } from './stats';
+import { armourReduction, deriveStats, zoneDebuffEffect,ES_RECHARGE_DELAY_MS, evadeChance, hitChance, type Derived } from './stats';
 import { autoChallengeUnlocked, autoFleeUnlocked, autoNextZoneUnlocked, gemsArrivingAt } from './hideout';
 import { openReachedZones } from './progress';
 import type { CombatRuntime, DamageType, Dot, FlaskInstance, GameState, Ground, GroundKind, InstillCondition, Minion, MonsterInstance, Movement, SkillGemInstance, Storm, TargetPriority, Targeting } from './types';
@@ -4434,7 +4434,7 @@ function underPlayer(c: CombatRuntime, kind: Ground['kind']): boolean {
 
 /** How fast your actions run: cold ground, Frostbite and Undertow's Tide all drag on them. */
 function actionPace(s: GameState, c: CombatRuntime, d: Derived): number {
-  const ground = underPlayer(c, 'frozen') ? FROZEN_GROUND_SLOW : underPlayer(c, 'chilled') ? CHILLED_GROUND_SLOW : 1;
+  const ground = underPlayer(c, 'frozen') ? FROZEN_GROUND_SLOW : underPlayer(c, 'chilled') && d.raw.saltCured <= 0 ? CHILLED_GROUND_SLOW : 1;
   const tideSlow = 1 - Math.min(0.5, ((c.tideStacks ?? 0) * 3) / 100);
   const pace = ground * (1 - ((c.frostbite ?? 0) * BOSS_FROSTBITE_SLOW_PCT) / 100) * ((c.playerChillMs ?? 0) > 0 ? 1 - CHILL_SLOW_PCT / 100 : 1) * tideSlow;
   if (d.raw.kingsStride > 0 && mechanicOf(s) === 'momentum' && (c.mech ?? 0) >= 3) return Math.max(1, pace);
@@ -5456,7 +5456,7 @@ export function combatStep(s: GameState, ctx: Ctx, dt: number, d: Derived): bool
   if (c.frostbite && !c.monsters.some((m) => m.life > 0 && m.mechanics.includes('frostbite'))) c.frostbite = 0;
   if (classMechanicsStep(s, ctx, d, dt)) return true;
 
-  const recovery = underPlayer(c, 'unholy') ? UNHOLY_RECOVERY : 1;
+  const recovery = (underPlayer(c, 'unholy') ? UNHOLY_RECOVERY : 1) * zoneDebuffEffect(s, c.buffs).recoveryMult;
   for (const h of c.heals) {
     const t = Math.min(dt, h.remainingMs);
     if (h.resource === 'mana') gainMana(s, d, h.perMs * t);

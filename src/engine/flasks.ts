@@ -80,13 +80,15 @@ function total(f: FlaskInstance, stat: FlaskStat): number {
 
 export function flaskStats(f: FlaskInstance): FlaskStats {
   const def = flaskDef(f.flaskId);
+  const strong = f.enkindled === 'effect';
+  const long = f.enkindled === 'duration';
   return {
     def,
     maxCharges: Math.round(def.maxCharges * (1 + total(f, 'capacity') / 100)) + (f.extraCharges ?? 0),
-    chargesPerUse: Math.max(1, Math.round(def.chargesPerUse * (1 - total(f, 'saving') / 100))),
-    durationMs: Math.round(def.durationMs * (1 + (total(f, 'duration') + (f.extraDurationPct ?? 0) + flaskInfusionDurationPct(f)) / 100)),
-    effectMult: 1 + total(f, 'recovery') / 100,
-    gainMult: 1 + total(f, 'gain') / 100,
+    chargesPerUse: Math.max(1, Math.round(def.chargesPerUse * (1 - total(f, 'saving') / 100) * (long ? 1.25 : 1))),
+    durationMs: Math.round(def.durationMs * (1 + (total(f, 'duration') + (f.extraDurationPct ?? 0) + flaskInfusionDurationPct(f) + (long ? 35 : 0)) / 100)),
+    effectMult: 1 + (total(f, 'recovery') + (strong ? 55 : 0)) / 100,
+    gainMult: Math.max(0.1, 1 + (total(f, 'gain') - (strong ? 35 : 0)) / 100),
   };
 }
 
@@ -166,6 +168,7 @@ export function enchantFlask(s: GameState, ctx: Ctx, uid: number, cond: InstillC
   if (!f) return 'Flask not found';
   if ((s.storage.bank.instill ?? 0) < 1) return 'You need an Instilling Orb';
   if (f.instill === cond) return 'Already has that enchantment';
+  delete f.enkindled;
   s.storage.bank.instill -= 1;
   f.instill = cond;
   ctx.emit({ t: 'info', text: `${flaskName(f)} enchanted`, tone: 'good' });

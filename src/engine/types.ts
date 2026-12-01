@@ -174,6 +174,7 @@ export const STAT_KEYS = [
   'cartographySpeed', 'secondCopy', 'mapFind', 'masterCartographer',
   // the passive tree's own stats (data/tree/stats.ts)
   ...TREE_STAT_KEYS,
+  'saltCured',
 ] as const;
 
 export type StatKey = (typeof STAT_KEYS)[number];
@@ -223,6 +224,32 @@ export interface Item {
   itemTier?: 1 | 2 | 3 | 4 | 5;
   /** restored at the Relic Forge: the relic form id */
   relic?: string;
+  /** Thieving 90: Locksmith's Wax restores left on this impression */
+  impressionCharges?: number;
+  /** Woodcutting: Living Heartwood implicit */
+  heartwoodImplicit?: { stat: StatKey; value: number; text: string };
+  /** Thieving: unrevealed Kroten Cipher choices (veiled affix ids) */
+  veiledChoices?: string[];
+  /** Thieving: Contraband Blueprint enchantment */
+  contrabandEnchant?: 'weapon_phys_amp' | 'body_def_amp';
+  /** Archaeology: Cultural Influences */
+  influences?: ('giant' | 'surveyor' | 'rimebound')[];
+  /** Smelting: Purified Flux base percentile bonus (0-15) */
+  baseQuality?: number;
+  /** Smelting: Seal-Steel metallurgical temper */
+  metallurgicalTemper?: { id: string; stat: StatKey; value: number; text: string };
+  /** Forging: Masterwork Honing has raised the honed modifier */
+  masterworkHoned?: boolean;
+  /** Woodcrafting: Experimented Frame id */
+  experimentedFrame?: string;
+  /** Alchemy: Jewellery Catalyst quality (5-20%) */
+  catalyst?: { kind: 'vitality' | 'elemental' | 'ailment' | 'prismatic'; quality: number };
+  /** Astrology: anointed notable id */
+  anointed?: string;
+  /** Astrology: ring Celestial Blessing */
+  celestialBlessing?: { stat: StatKey; value: number; text: string };
+  /** Fishing (Saltmere): Boundary-Salt cured */
+  saltCured?: boolean;
   /** Local physical and defence quality earned at the forge. */
   quality?: number;
   forgeSignatures?: ForgeSignature[];
@@ -247,6 +274,8 @@ export interface FlaskInfusion {
 }
 
 export interface FlaskInstance {
+  /** Alchemy 72: Enkindling Brew (replaces an Instilling enchantment) */
+  enkindled?: 'effect' | 'duration';
   uid: number;
   flaskId: string;
   charges: number;
@@ -608,6 +637,10 @@ export interface SupportGemInstance {
   uid: number;
   supportId: string;
   facets?: string[];
+  /** Facet Dust and Containment Prisms */
+  quality?: number;
+  altQuality?: 'divergent' | 'phantasmal';
+  corrupted?: boolean;
   rough?: RoughGem;
 }
 
@@ -617,6 +650,10 @@ export interface SkillGemInstance {
   level: number;
   xp: number;
   facets?: string[];
+  /** Facet Dust and Containment Prisms */
+  quality?: number;
+  altQuality?: 'divergent' | 'phantasmal';
+  corrupted?: boolean;
   rough?: RoughGem;
   supports: (SupportGemInstance | null)[];
   /** extra support sockets from Orbs of Expansion */
@@ -1233,6 +1270,8 @@ export type AccountPool = Pick<AccountState, 'bank' | 'gems' | 'supportGems' | '
 
 /** A map being run. Its map is already used up. */
 export interface MapRun {
+  /** Creep-Mist Orb layers on this map */
+  mistLayers?: string[];
   zoneId: string;
   tier: number;
   /** borrowed campaign area id for visuals and monster roster */
@@ -1267,6 +1306,8 @@ export interface MapRun {
 }
 
 export interface MapState {
+  /** Creep-Mist Orb layers queued for the next map */
+  mistLayers?: string[];
   /** maps held by this character */
   stock: Record<string, number>;
   run: MapRun | null;

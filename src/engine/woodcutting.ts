@@ -330,6 +330,8 @@ export function giantCut(s: GameState, ctx: Ctx, focusDouble = false, resinBoost
     case 'heart':
       give(log, 1);
       if (chance(ctx.rng, Math.min(1, HEART_FRAGMENT_CHANCE * (hasQuirk(g, 'burled') ? 2 : 1) * heartChiselMult(s)))) give('heartwood_fragment', 1);
+      if (woodDef(g.region).level >= 60 && chance(ctx.rng, 0.08)) give('containment_sap', 1);
+      if (woodDef(g.region).level >= 75 && chance(ctx.rng, 0.03)) give('living_heartwood', 1);
       break;
   }
   if (hasQuirk(g, 'towering')) res.xpUnits *= 1.5;

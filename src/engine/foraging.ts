@@ -229,10 +229,23 @@ const FEED_TONE_RANK: Record<'good' | 'magic' | 'rare' | 'unique' | 'legendary',
   legendary: 4,
 };
 
+const LIFEFORCE = ['lifeforce_vital', 'lifeforce_cinder', 'lifeforce_rime', 'lifeforce_blight'];
+
+/** Lifeforce for horti-crafting: any kind from the higher patches, and more of two kinds from each bloom. */
+function rollLifeforce(s: GameState, ctx: Ctx, a: SkillAction, plant: string): void {
+  const bloom = plant === 'moon_bloom' ? [0, 2] : plant === 'star_bloom' ? [1, 3] : null;
+  if (!bloom && a.level < 40) return;
+  LIFEFORCE.forEach((id, i) => {
+    if ((!bloom || bloom.includes(i)) && chance(ctx.rng, bloom ? 0.25 : 0.12)) addBank(s, id, 1);
+  });
+  if (plant === 'star_bloom' && chance(ctx.rng, 0.02)) addBank(s, 'sacred_blossom', 1);
+}
+
 /** Once per completed wild foraging cycle, independent of ordinary yield/manual doubles. */
 export function foragingDone(s: GameState, ctx: Ctx, a: SkillAction, _foreground: boolean): void {
   const source = foragingSource(a);
   if (!source) return;
+  rollLifeforce(s, ctx, a, source.plant);
   rollCollectible(s, ctx, 'harvesting', source.plant);
   const c = s.professionProgress.counters;
   const key = `foraging.seed.${source.plant}`;
@@ -396,6 +409,7 @@ export function harvestPlot(s: GameState, ctx: Ctx, plotIndex: number, now = Dat
     const key = plot.parents[0];
     const { species, mutations } = parseStrain(key);
     const sp = speciesDef(species);
+    if (species === 'star_bloom' && chance(ctx.rng, 0.1)) addBank(s, 'sacred_blossom', 1);
     const extraHerbs = (mutations.includes('bountiful') ? 1 : 0) + (mutations.includes('overflowing') ? 3 : 0);
     const herbQty = 10 + extraHerbs;
     if (!mutations.length && sp && !sp.hybrid) {

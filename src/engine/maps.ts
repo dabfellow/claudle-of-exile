@@ -394,10 +394,28 @@ export function sextantCharges(s: GameState): number {
   return SEXTANT_BASE_CHARGES + atlasBonuses(s).sextantCharges + (level >= 7 ? 5 : level >= 6 ? 2 : 0);
 }
 
+/** The boss chest each Creep-Mist layer guarantees. */
+const MIST_REWARDS: Record<string, Record<string, number>> = {
+  mist_fossilized: { dense_fossil: 2, serrated_fossil: 1 },
+  mist_blighted: { essence_vitality_2: 1, lifeforce_vital: 5 },
+  mist_runic: { rough_gem: 3, arcane_dust: 35 },
+  mist_contraband: { kroten_cipher: 1, forgers_seal: 1 },
+  mist_gilded: { chaos: 2, alchemy: 2, regal: 1 },
+};
+
 /** Apply a Sextant from the bank to a Map Device slot, rolling a modifier for 6+ map runs. */
 export function applySextant(s: GameState, ctx: Ctx, slotIndex: number, sextantId: string): string | null {
   const slots = sextantSlots(s);
   if (slotIndex < 0 || slotIndex >= slots) return 'Sextant slot is locked';
+  if (sextantId === 'awakened_sextant') {
+    if ((s.storage.bank.awakened_sextant ?? 0) <= 0) return 'No Awakened Sextant in stash';
+    const mod = pick(ctx.rng, SEXTANT_MODS.filter((m) => m.tier === 'master'));
+    const charges = sextantCharges(s) + 3;
+    addBank(s, 'awakened_sextant', -1);
+    ensureSextants(s)[slotIndex] = { modId: mod.id, tier: 'master', charges };
+    ctx.emit({ t: 'info', text: `Awakened Sextant: rolled ${mod.name} (${charges} runs)`, tone: 'good' });
+    return null;
+  }
   const def = SEXTANTS.find((x) => x.id === sextantId || x.tier === sextantId);
   if (!def) return 'Unknown Sextant';
   if ((s.storage.bank[def.id] ?? 0) <= 0) return `No ${def.name} in stash`;
@@ -491,6 +509,14 @@ export function runModifiers(s: GameState): RunModifiers {
     if (m.arenaGround) arenaGround = m.arenaGround;
     if (m.bossEchoes) bossEchoes = m.bossEchoes;
     if (m.hunt) hunts.add(m.hunt);
+  }
+
+  const mist = run?.mistLayers?.length ?? 0;
+  if (mist) {
+    monsterLifeMult *= 1 + 0.12 * mist;
+    monsterDmgMult *= 1 + 0.12 * mist;
+    rarityPct += 25 * mist;
+    currencyPct += 20 * mist;
   }
 
   return {
@@ -662,7 +688,9 @@ function enterMap(s: GameState, ctx: Ctx, tier: number, areaOrTheme?: string): v
 
   const extraPacksFromSextants = activeModIds.reduce((sum, id) => sum + (sextantMod(id).extraPacks ?? 0), 0);
   const extraPacksFromNormal = normalMods.reduce((sum, id) => sum + (normalMapModDef(id)?.extraPacks ?? 0), 0);
-  const packs = tDef.packs + atlas.extraPacks + extraPacksFromSextants + extraPacksFromNormal;
+  const mistLayers = s.maps.mistLayers?.length ? [...s.maps.mistLayers] : undefined;
+  if (mistLayers) s.maps.mistLayers = [];
+  const packs = Math.round((tDef.packs + atlas.extraPacks + extraPacksFromSextants + extraPacksFromNormal) * (1 + 0.15 * (mistLayers?.length ?? 0)));
   const hasElite = tDef.mod === 'elite' || tDef.mod === 'pinnacle';
   const elitePacks = hasElite ? pickElitePacks(ctx, packs, TIER_MOD_RULES.elitePacks) : undefined;
   const zoneId = mapZoneId(tier, area.id);
@@ -678,6 +706,7 @@ function enterMap(s: GameState, ctx: Ctx, tier: number, areaOrTheme?: string): v
     elitePacks,
     slottedFull,
     sextantMods: activeModIds,
+    ...(mistLayers ? { mistLayers } : {}),
     startedAt: s.clock,
     deaths: s.lifetime.deaths,
     bossDown: false,
@@ -934,6 +963,12 @@ export function mapStep(s: GameState, ctx: Ctx): void {
     return;
   }
   if (!run.bossDown) return;
+  for (const layer of run.mistLayers ?? []) {
+    for (const [id, qty] of Object.entries(MIST_REWARDS[layer] ?? {})) {
+      addBank(s, id, qty);
+      ctx.emit({ t: 'loot', currencyId: id, qty });
+    }
+  }
   if (run.specialKind) {
     const perks = atlasSpecialPerks(s);
     if (run.specialKind === 'boss') {

@@ -24,6 +24,12 @@ export interface AffixDef {
   benchOnly?: boolean;
   /** every stat takes the first rolled value ("X% increased Armour and Evasion") */
   linked?: boolean;
+  /** only rolls when this Deep-Seam Fossil is socketed */
+  deepSeam?: string;
+  /** only appears when unveiling a Kroten Cipher */
+  veiledOnly?: boolean;
+  /** only rolls on items with this Cultural Influence */
+  influence?: 'giant' | 'surveyor' | 'rimebound';
 }
 
 /** item level each tier unlocks at */
@@ -144,11 +150,20 @@ const SPECIALTY_AFFIXES:AffixDef[] = [
   },
   {
     id: 'warcry_cooldown', kind: 'suffix', group: 'warcry_cooldown', label: 'of the Second Breath', text: '{0}% faster Warcry Cooldown Recovery',
-    stats: ['warcryCooldown'], weights: { helmet: 50, belt: 55 }, tiers: CLASS_EFFECT,
+    stats: ['warcryCooldown'], weights: { helmet: 50, boots: 45, belt: 55, amulet: 50 }, tiers: CLASS_EFFECT,
   },
   {
     id: 'exerted_damage', kind: 'prefix', group: 'exerted_damage', label: 'Straining', text: '{0}% increased Damage with Exerted skills',
-    stats: ['exertedPct'], weights: { attack_weapon: 35, gloves: 50, amulet: 45 }, tiers: BUILD_DAMAGE,
+    stats: ['exertedPct'], weights: { attack_weapon: 35, gloves: 50, helmet: 45, belt: 50, amulet: 45 }, tiers: BUILD_DAMAGE,
+  },
+  {
+    id: 'multi_ailment_vuln', kind: 'prefix', group: 'multi_ailment_vuln', label: 'Tormenting', text: '{0}% more Hit Damage per Ailment on the enemy',
+    stats: ['multiAilmentVuln'], weights: { caster_weapon: 40, attack_weapon: 35, gloves: 45, ring: 45 },
+    tiers: specialty([[1, 1], [2, 2], [3, 3], [4, 5], [6, 7]]),
+  },
+  {
+    id: 'specialty_cooldown', kind: 'suffix', group: 'specialty_cooldown', label: 'of Cadence', text: '{0}% increased Cooldown Recovery Rate',
+    stats: ['cooldownRecovery'], weights: { helmet: 50, boots: 55, belt: 55, amulet: 50 }, tiers: CLASS_EFFECT,
   },
   {
     id: 'exertion_gain', kind: 'suffix', group: 'exertion_gain', label: 'of Effort', text: '{0}% increased Exertion gained',
@@ -156,7 +171,7 @@ const SPECIALTY_AFFIXES:AffixDef[] = [
   },
   {
     id: 'mark_damage', kind: 'prefix', group: 'mark_damage', label: 'Branding', text: '{0}% increased Mark burst Damage',
-    stats: ['markPct'], weights: { weapon: 30, gloves: 45, ring: 45 }, tiers: BUILD_DAMAGE,
+    stats: ['markPct'], weights: { weapon: 30, gloves: 45, boots: 50, ring: 45, amulet: 55 }, tiers: BUILD_DAMAGE,
   },
   {
     id: 'doom_built', kind: 'suffix', group: 'doom_built', label: 'of Dread', text: '{0}% increased Doom inflicted',
@@ -934,6 +949,166 @@ export const AFFIXES: AffixDef[] = [
   M('meta_multicraft', 'suffix', 'meta_multicraft', 'Can have up to 3 Crafted Modifiers'),
   M('meta_cannot_roll_attack', 'suffix', 'meta_attack_lock', 'Cannot roll Attack Modifiers'),
   M('meta_cannot_roll_caster', 'prefix', 'meta_caster_lock', 'Cannot roll Caster Modifiers'),
+
+  // ---------- Deep-Seam Fossil Exclusive Mods (flat T1.5 single tier) ----------
+  {
+    id: 'ds_sealstone_armour', kind: 'prefix', group: 'ds_sealstone_armour', label: "Sealstone's",
+    text: 'Armour also applies to {0}% of Elemental Damage taken; {1}% more Armour',
+    stats: ['armourVsElem', 'armourMore'], deepSeam: 'sealstone_fossil',
+    weights: { body: 100, shield: 100, helmet: 60 },
+    tiers: [{ ilvl: 68, ranges: [[12, 16], [8, 12]] }],
+  },
+  {
+    id: 'ds_sealstone_fortress', kind: 'suffix', group: 'ds_sealstone_fortress', label: 'of Containment',
+    text: '+{0}% Chance to Block; +{1} to maximum Life',
+    stats: ['blockChance', 'life'], deepSeam: 'sealstone_fossil',
+    weights: { shield: 100, body: 80 },
+    tiers: [{ ilvl: 68, ranges: [[6, 9], [70, 95]] }],
+  },
+  {
+    id: 'ds_creep_gorged', kind: 'prefix', group: 'ds_creep_gorged', label: 'Creep-Gorged',
+    text: '{0}% increased Chaos Damage; {1}% of Physical Damage Leeched as Life',
+    stats: ['chaosPct', 'physLeech'], deepSeam: 'creep_root_fossil',
+    weights: { attack_weapon: 100, ring: 80, amulet: 80 },
+    tiers: [{ ilvl: 68, ranges: [[95, 120], [8, 12]] }],
+  },
+  {
+    id: 'ds_creep_venom', kind: 'suffix', group: 'ds_creep_venom', label: 'of Creep-Blight',
+    text: '{0}% increased Poison Damage; +{1}% to Chaos Resistance',
+    stats: ['poisonPct', 'chaosRes'], deepSeam: 'creep_root_fossil',
+    weights: { attack_weapon: 100, ring: 100, amulet: 100, gloves: 80 },
+    tiers: [{ ilvl: 68, ranges: [[85, 110], [32, 42]] }],
+  },
+  {
+    id: 'ds_bell_foundry', kind: 'suffix', group: 'ds_bell_foundry', label: 'of the Bell Foundry',
+    text: 'Recent Mana spending counts {0}% more toward Mana is Power; {1}% increased Cast Speed',
+    stats: ['manaPowerFull', 'castSpeedPct'], deepSeam: 'bell_brass_fossil',
+    weights: { caster_weapon: 100, amulet: 80, ring: 80 },
+    tiers: [{ ilvl: 68, ranges: [[20, 28], [16, 22]] }],
+  },
+  {
+    id: 'ds_bell_resonance', kind: 'prefix', group: 'ds_bell_resonance', label: 'Bell-Struck',
+    text: '{0}% increased Spell Damage; {1}% reduced Mana Cost of Skills',
+    stats: ['spellPct', 'manaCostReduction'], deepSeam: 'bell_brass_fossil',
+    weights: { caster_weapon: 100, amulet: 80, helmet: 60 },
+    tiers: [{ ilvl: 68, ranges: [[85, 105], [14, 20]] }],
+  },
+  {
+    id: 'ds_old_winter', kind: 'suffix', group: 'ds_old_winter', label: 'of Old Winter',
+    text: '+{0}% to Cold Resistance; {1}% chance to Chill on Hit',
+    stats: ['coldRes', 'chillChance'], deepSeam: 'rime_vein_fossil',
+    weights: { gloves: 100, boots: 100, ring: 100, helmet: 80, shield: 80 },
+    tiers: [{ ilvl: 68, ranges: [[60, 70], [25, 35]] }],
+  },
+  {
+    id: 'ds_rime_ward', kind: 'prefix', group: 'ds_rime_ward', label: 'Rime-Veined',
+    text: '+{0} to maximum Energy Shield; {1}% faster Energy Shield Recharge',
+    stats: ['energyShield', 'esRechargePct'], deepSeam: 'rime_vein_fossil',
+    weights: { helmet: 100, body: 100, gloves: 80, boots: 80, shield: 100 },
+    tiers: [{ ilvl: 68, ranges: [[130, 165], [45, 65]] }],
+  },
+
+  // ---------- Thieving: Veiled Hybrid Mods (Kroten Cipher) ----------
+  {
+    id: 'veiled_life_mana', kind: 'prefix', group: 'veiled_life_mana', label: 'Kroten',
+    text: '+{0} to maximum Life; {1}% increased Mana Regeneration Rate',
+    stats: ['life', 'manaRegenPct'], veiledOnly: true,
+    weights: { helmet: 100, body: 100, gloves: 100, boots: 100, belt: 100, ring: 100, amulet: 100 },
+    tiers: [{ ilvl: 50, ranges: [[135, 160], [25, 35]] }],
+  },
+  {
+    id: 'veiled_speed_crit', kind: 'suffix', group: 'veiled_speed_crit', label: 'of the Ledger',
+    text: '{0}% increased Attack Speed; +{1}% to Critical Strike Multiplier',
+    stats: ['attackSpeedPct', 'critMulti'], veiledOnly: true,
+    weights: { attack_weapon: 100, gloves: 100, ring: 100, amulet: 100 },
+    tiers: [{ ilvl: 50, ranges: [[24, 32], [42, 54]] }],
+  },
+  {
+    id: 'veiled_cast_spellcrit', kind: 'suffix', group: 'veiled_cast_spellcrit', label: 'of Ciphering',
+    text: '{0}% increased Cast Speed; +{1}% to Spell Critical Strike Multiplier',
+    stats: ['castSpeedPct', 'spellCritMulti'], veiledOnly: true,
+    weights: { caster_weapon: 100, ring: 100, amulet: 100, gloves: 80 },
+    tiers: [{ ilvl: 50, ranges: [[22, 30], [42, 54]] }],
+  },
+  {
+    id: 'veiled_fire_chaos_res', kind: 'suffix', group: 'veiled_fire_chaos_res', label: 'of Smuggling',
+    text: '+{0}% to Fire Resistance; +{1}% to Chaos Resistance',
+    stats: ['fireRes', 'chaosRes'], veiledOnly: true,
+    weights: { helmet: 100, body: 100, gloves: 100, boots: 100, belt: 100, ring: 100, amulet: 100, shield: 100 },
+    tiers: [{ ilvl: 50, ranges: [[30, 38], [24, 32]] }],
+  },
+  {
+    id: 'veiled_phys_impale', kind: 'prefix', group: 'veiled_phys_impale', label: 'Contraband',
+    text: '{0}% increased Physical Damage; {1}% increased Bleed Damage',
+    stats: ['physPct', 'bleedPct'], veiledOnly: true,
+    weights: { attack_weapon: 100, ring: 80, amulet: 80 },
+    tiers: [{ ilvl: 50, ranges: [[135, 165], [60, 80]] }],
+  },
+  {
+    id: 'veiled_move_evade', kind: 'prefix', group: 'veiled_move_evade', label: 'Shadowed',
+    text: '{0}% increased Movement Speed; {1}% increased Evasion Rating',
+    stats: ['moveSpeedPct', 'evasionPct'], veiledOnly: true,
+    weights: { boots: 100, belt: 80, body: 60 },
+    tiers: [{ ilvl: 50, ranges: [[28, 35], [45, 60]] }],
+  },
+
+  // ---------- Archaeology: Cultural Influence Pools (10 mods each, flat T1.5) ----------
+  // Giant (Life, Rage, Armour, Slams/Stun)
+  ...[
+    ['inf_giant_life_pct', 'prefix', 'Giant-Blooded', '{0}% increased maximum Life', ['lifePct'], [[23, 26]]],
+    ['inf_giant_rage_max', 'suffix', 'of Titan Fury', '+{0} to Maximum Rage', ['rageMax'], [[9, 12]]],
+    ['inf_giant_stun_vuln', 'suffix', 'of Crushing', 'Stunned enemies take {0}% increased Damage', ['stunnedVuln'], [[12, 16]]],
+    ['inf_giant_armour_more', 'prefix', 'Colossus', '{0}% more Armour', ['armourMore'], [[10, 15]]],
+    ['inf_giant_flat_life', 'prefix', 'Jotun', '+{0} to maximum Life', ['life'], [[150, 175]]],
+    ['inf_giant_life_regen', 'suffix', 'of Stoneblood', 'Regenerate {0}% of Life per second', ['lifeRegenPct'], [[4, 6]]],
+    ['inf_giant_phys_pct', 'prefix', 'Earthshaker', '{0}% increased Physical Damage', ['physPct'], [[140, 180]]],
+    ['inf_giant_slam_red', 'suffix', 'of the Bastion', '{0}% reduced Damage taken from Boss Slams', ['slamReduction'], [[10, 15]]],
+    ['inf_giant_rage_hit', 'suffix', 'of Blood-Boiling', '+{0} Rage gained when Hit', ['rageOnHitTaken'], [[2, 3]]],
+    ['inf_giant_str', 'suffix', 'of Might', '+{0} to Strength', ['str'], [[65, 75]]],
+  ].map(([id, kind, label, text, stats, ranges]): AffixDef => ({
+    id: id as string, kind: kind as 'prefix' | 'suffix', group: id as string, label: label as string,
+    text: text as string, stats: stats as StatKey[], influence: 'giant',
+    weights: { helmet: 80, body: 80, gloves: 80, boots: 80, shield: 80, belt: 80, ring: 80, amulet: 80, attack_weapon: 80 },
+    tiers: [{ ilvl: 55, ranges: ranges as [number, number][] }],
+  })),
+
+  // Surveyor (Mana, Speed, Rarity, Utility)
+  ...[
+    ['inf_surv_mana_power', 'prefix', "Surveyor's", 'Recent Mana spending counts {0}% more toward Mana is Power', ['manaPowerFull'], [[20, 26]]],
+    ['inf_surv_skill_speed', 'suffix', 'of Precision', '{0}% increased Gathering & Crafting Speed', ['skillSpeed'], [[22, 28]]],
+    ['inf_surv_rarity', 'suffix', 'of Discovery', '{0}% increased Rarity of Items found', ['itemRarity'], [[180, 230]]],
+    ['inf_surv_cdr', 'suffix', 'of Cadence', '{0}% increased Cooldown Recovery Rate', ['cooldownRecovery'], [[20, 26]]],
+    ['inf_surv_all_res', 'suffix', 'of the Atlas', '+{0}% to all Elemental Resistances', ['allRes'], [[26, 30]]],
+    ['inf_surv_mana_cost', 'prefix', 'Efficient', '{0}% reduced Mana Cost of Skills', ['manaCostReduction'], [[20, 25]]],
+    ['inf_surv_flask_eff', 'prefix', 'Distilled', '{0}% increased Flask Effect', ['flaskEffect'], [[35, 45]]],
+    ['inf_surv_char_xp', 'suffix', 'of Cartography', '{0}% increased Character Experience gained', ['charXp'], [[18, 25]]],
+    ['inf_surv_mana_es', 'prefix', 'Arcane-Lined', 'Gain {0}% of Maximum Mana as Extra Energy Shield', ['manaAsEs'], [[20, 25]]],
+    ['inf_surv_crit_multi', 'suffix', 'of Sightlines', '+{0}% to Critical Strike Multiplier', ['critMulti'], [[58, 68]]],
+  ].map(([id, kind, label, text, stats, ranges]): AffixDef => ({
+    id: id as string, kind: kind as 'prefix' | 'suffix', group: id as string, label: label as string,
+    text: text as string, stats: stats as StatKey[], influence: 'surveyor',
+    weights: { helmet: 80, body: 80, gloves: 80, boots: 80, shield: 80, belt: 80, ring: 80, amulet: 80, weapon: 80 },
+    tiers: [{ ilvl: 55, ranges: ranges as [number, number][] }],
+  })),
+
+  // Rimebound (Cold, ES, Malice/Coup, Ailments)
+  ...[
+    ['inf_rime_cold_pct', 'prefix', 'Rimebound', '{0}% increased Cold Damage', ['coldPct'], [[105, 125]]],
+    ['inf_rime_chill', 'suffix', 'of Permafrost', '{0}% chance to Chill on Hit', ['chillChance'], [[30, 40]]],
+    ['inf_rime_es_rech', 'suffix', 'of Still Ice', '{0}% faster Energy Shield Recharge', ['esRechargePct'], [[85, 100]]],
+    ['inf_rime_coup', 'prefix', 'Glacial-Edge', '{0}% increased Coup de Grâce Damage', ['coupPct'], [[20, 28]]],
+    ['inf_rime_flat_es', 'prefix', 'Frost-Crowned', '+{0} to maximum Energy Shield', ['energyShield'], [[135, 160]]],
+    ['inf_rime_spell_crit', 'suffix', 'of the Glacier', '+{0}% to Spell Critical Strike Multiplier', ['spellCritMulti'], [[58, 68]]],
+    ['inf_rime_cold_res', 'suffix', 'of Frostward', '+{0}% to Cold Resistance', ['coldRes'], [[60, 70]]],
+    ['inf_rime_ailment_dur', 'suffix', 'of Deep Freeze', '{0}% increased Ailment Duration', ['ailmentDuration'], [[32, 38]]],
+    ['inf_rime_spell_block', 'prefix', 'Ice-Mirror', '+{0}% Chance to Block Spell Damage', ['spellBlock'], [[12, 15]]],
+    ['inf_rime_int', 'suffix', 'of the Keeper', '+{0} to Intelligence', ['int'], [[65, 75]]],
+  ].map(([id, kind, label, text, stats, ranges]): AffixDef => ({
+    id: id as string, kind: kind as 'prefix' | 'suffix', group: id as string, label: label as string,
+    text: text as string, stats: stats as StatKey[], influence: 'rimebound',
+    weights: { helmet: 80, body: 80, gloves: 80, boots: 80, shield: 80, belt: 80, ring: 80, amulet: 80, caster_weapon: 80 },
+    tiers: [{ ilvl: 55, ranges: ranges as [number, number][] }],
+  })),
 ];
 
 /** A bench-only meta mod that never rolls naturally. */

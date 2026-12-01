@@ -11,6 +11,7 @@ import { isMapId } from '../../data/maps';
 import { SEALED_RELIC } from '../../data/expedition';
 import { SCRIPT_IDS, SCRIPTS } from '../../data/deciphering';
 import { actionsFor, SKILLS, type SkillAction } from '../../data/skills';
+import { isLateCraft, LATE_CRAFT_SOURCES } from '../../data/lateCrafts';
 import { zoneDef } from '../../data/zones';
 import { cartographyPreview, upgradeCost } from '../../engine/cartography';
 import { mapsHeld } from '../../engine/maps';
@@ -750,6 +751,21 @@ function BossKeyRecipes() {
     renderAction={(a) => <ActionCard key={a.id} a={a} level={level} open workbench onToggle={() => {}} />} />;
 }
 
+/** Level 50–99 materials for Inventory's Skilling crafts: where they're found, and the recipes for the rest. */
+function LateCraftRecipes({ skill }: { skill: SkillId }) {
+  const s = useGame();
+  const level = skillLevel(s, skill);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const recipes = actionsFor(skill).filter((a) => isLateCraft(a) && (!a.batchMastery || (!!a.mastery && masteryLevel(s, a.mastery.id) >= a.batchMastery)));
+  const source = LATE_CRAFT_SOURCES[skill];
+  if (!recipes.length && !source) return null;
+  return <details className="profession-supplies">
+    <summary>Late-game crafting materials (Lv 50+)</summary>
+    <p className="dim small">{source ? `${source} ` : ''}Spend these under Skilling in the Inventory’s crafting panel{skill === 'gemcutting' ? ', or on a gem’s own panel on the Skills page' : skill === 'cartography' ? '. Mist Orbs and Awakened Sextants are used at the Map Device' : ''}.</p>
+    {recipes.map((a) => <ActionCard key={a.id} a={a} level={level} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? null : a.id)} />)}
+  </details>;
+}
+
 function WorkshopPage({ skill, go }: { skill: 'mining' | 'smelting' | 'smithing' | 'woodcrafting' | 'tailoring' | 'sawmilling' | 'gemcutting' | 'harvesting' | 'alchemy' | 'cartography'; go?: (page: Page) => void }) {
   const catalysts = <details className="profession-supplies"><summary>Catalysts & crafting output</summary><CatalystPanel /><CraftOutputSettings /></details>;
   return <div className={`page profession-page profession-${skill}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
@@ -764,6 +780,7 @@ function WorkshopPage({ skill, go }: { skill: 'mining' | 'smelting' | 'smithing'
     {skill === 'harvesting' && <ForagingBench onOpenGreenhouse={() => go?.('greenhouse')} />}
     {skill === 'alchemy' && <AlchemyBench />}
     {skill === 'cartography' && <CartographyBoard />}
+    <LateCraftRecipes skill={skill} />
   </div>;
 }
 
@@ -945,7 +962,7 @@ function OpenSkillPage({ skill }: { skill: SkillId }) {
       {skill === 'runecarving' && <details className="profession-supplies"><summary>Equipped runes & resonance reference</summary><RuneBoard /></details>}
       {skill === 'cooking' && <details className="profession-supplies"><summary>Pantry & active meal</summary><PantryBoard /></details>}
       {skill === 'cartography' && <details className="profession-supplies"><summary>Map case & Sextant supplies</summary><MapCaseBoard /></details>}
-
+      <LateCraftRecipes skill={skill} />
     </div>
   );
 }

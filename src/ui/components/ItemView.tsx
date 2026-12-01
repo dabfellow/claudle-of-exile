@@ -2,6 +2,7 @@ import { relicForm } from '../../data/relics';
 import { Fragment } from 'react';
 import { affixDef } from '../../data/affixes';
 import { CORRUPTION_IMPLICITS } from '../../data/corruption';
+import { ANOINT_NOTABLES, CATALYST_DEFS, CONTRABAND_ENCHANTS, CULTURAL_INFLUENCES, EXPERIMENTED_FRAMES } from '../../data/skillingCraft';
 import { attributeReq, baseDef, uniqueDef, WEAPON_FAMILIES, type BaseDef, type UniqueDef } from '../../data/bases';
 import { MECHANIC_INFO } from '../../data/passiveTree';
 import { BASE_ATTACK_MS } from '../../data/gems';
@@ -77,6 +78,31 @@ function ModLine({ mod, detail, state, uniqueItem }: { mod: RolledMod; detail: b
       )}
     </div>
   );
+}
+
+/** What late-game skilling crafts have added to an item (data/skillingCraft.ts). */
+function SkillingCraftLines({ item }: { item: Item }) {
+  const frame = item.experimentedFrame ? EXPERIMENTED_FRAMES.find((f) => f.id === item.experimentedFrame) : undefined;
+  const anoint = item.anointed ? ANOINT_NOTABLES.find((n) => n.id === item.anointed) : undefined;
+  const lines = [
+    item.heartwoodImplicit && `${item.heartwoodImplicit.text} (Heartwood)`,
+    item.celestialBlessing?.text,
+    item.metallurgicalTemper?.text,
+    frame && `${frame.text} (${frame.name})`,
+    anoint && `Anointed, ${anoint.name}: ${anoint.text}`,
+    item.contrabandEnchant && CONTRABAND_ENCHANTS[item.contrabandEnchant].desc,
+    item.saltCured && 'Salt-Cured: +20% to all Elemental Resistances, 10% more Life and Damage, unaffected by Chilled ground',
+  ].filter((x): x is string => !!x);
+  const notes = [
+    item.baseQuality ? `Purified base: +${item.baseQuality}%` : '',
+    item.catalyst ? `${CATALYST_DEFS[item.catalyst.kind].name}: +${item.catalyst.quality}%` : '',
+    item.influences?.length ? `Influence: ${item.influences.map((x) => CULTURAL_INFLUENCES[x].name).join(' and ')}` : '',
+    item.veiledChoices?.length ? 'Unrevealed Kroten Cipher: choose one under Skilling in crafting' : '',
+  ].filter(Boolean);
+  return <>
+    {lines.map((x) => <div key={x} className="mod crafted">{x}</div>)}
+    {notes.map((x) => <div key={x} className="dim small">{x}</div>)}
+  </>;
 }
 
 export function ItemTip({
@@ -155,6 +181,7 @@ export function ItemTip({
               : '+35% to Critical Strike Multiplier (Doom)'}
           </div>
         )}
+        <SkillingCraftLines item={item} />
         {(item.prefixes.length > 0 || item.suffixes.length > 0) && <div className="sep" />}
         {item.prefixes.map((m, i) => (
           <ModLine key={`p${i}`} mod={accessoryMod(item, m)} detail={alt} state={state} uniqueItem={unique} />

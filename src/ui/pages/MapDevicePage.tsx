@@ -28,6 +28,8 @@ import {
   type UberBossDef,
   type UniqueMapDef,
 } from '../../data/maps';
+import { MIST_ORBS, type MistOrbId } from '../../data/skillingCraft';
+import { applyMistOrb } from '../../engine/skillingCraft';
 import { actOpen, zoneDef } from '../../data/zones';
 import { bossesOffline } from '../../engine/automation';
 import { addBank } from '../../engine/bank';
@@ -561,9 +563,37 @@ function SextantSlotPanel({ idx, onClose }: { idx: number; onClose: () => void }
                 </button>
               );
             })}
+            {(s.storage.bank.awakened_sextant ?? 0) > 0 && (
+              <button className="btn sm" title="Rolls a Master modifier with 3 extra runs" onClick={() => game.act((st, ctx) => applySextant(st, ctx, idx, 'awakened_sextant'))}>
+                <MatIcon id="awakened_sextant" size={13} /> Roll Awakened ({s.storage.bank.awakened_sextant})
+              </button>
+            )}
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+/** Creep-Mist Orbs queued for the next map, and the ones you can still add. */
+function MistLayers() {
+  const s = useGame();
+  const [err, setErr] = useState<string | null | undefined>(null);
+  const layers = s.maps.mistLayers ?? [];
+  const owned = Object.values(MIST_ORBS).filter((m) => (s.storage.bank[m.id] ?? 0) > 0);
+  if (!layers.length && !owned.length) return null;
+  return (
+    <div className="md-astro">
+      <span className="md-astro-title">
+        Creep-Mist <span className="dim num">{layers.length}/3 layers on the next map</span>
+      </span>
+      {layers.map((id, i) => <Badge key={`${id}${i}`} tone="success">{MIST_ORBS[id as MistOrbId]?.rewardLabel}</Badge>)}
+      {owned.map((m) => (
+        <button key={m.id} className="btn sm" title={m.desc} disabled={layers.length >= 3} onClick={() => setErr(game.act((st, ctx) => applyMistOrb(st, ctx, m.id)))}>
+          <MatIcon id={m.id} size={13} /> {m.name} ({s.storage.bank[m.id]})
+        </button>
+      ))}
+      {err && <span className="bad small">{err}</span>}
     </div>
   );
 }
@@ -642,6 +672,7 @@ function DeviceStage({ loaded, picked, onOpened, go }: { loaded: Loaded | null; 
           </div>
         )}
         <AstrolabeSummary />
+        <MistLayers />
       </div>
     </div>
   );

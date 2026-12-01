@@ -78,6 +78,8 @@ export function artifactsPerDig(s: GameState, site: SiteDef): number {
   return digChance(site) * (1 + siteStratum(s, site) * STRATUM_YIELD) * (1 + (skillTreeStats(s).artifactChance ?? 0) / 100);
 }
 
+const CULTURE_SEAL: Record<CultureId, string> = { giant: 'seal_giant', surveyor: 'seal_surveyor', rime: 'seal_rimebound' };
+
 function siteCulture(ctx: Ctx, site: SiteDef): CultureId {
   return site.relic ? pick(ctx.rng, CULTURES).id : site.culture;
 }
@@ -98,6 +100,8 @@ export function digDone(s: GameState, ctx: Ctx, a: SkillAction, outputs: Record<
   const per = artifactsPerDig(s, site);
   if (site.relic) give(cultureDef(siteCulture(ctx, site)).artifact, roundChance(ctx, per));
   else give(cultureDef(site.culture).artifact, roundChance(ctx, per - digChance(site)));
+  if (site.level >= 55 && chance(ctx.rng, 0.04)) give(CULTURE_SEAL[siteCulture(ctx, site)], 1);
+  if (site.relic && chance(ctx.rng, 0.02)) give('tri_seal_awakener', 1);
   if (site.relic && chance(ctx.rng, site.intervalMs / (SEALED_RELIC_HOURS * HOUR))) {
     give(SEALED_RELIC, 1);
     ctx.emit({ t: 'info', text: `${site.name}: a Sealed Relic. Take it to the Relic Forge`, tone: 'good' });

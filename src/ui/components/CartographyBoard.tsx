@@ -331,7 +331,7 @@ export function CartographyBoard() {
   const s = useGame();
   const [tab, setTab] = useState<CartoTab>('board');
   const [notice, setNotice] = useState('');
-  const all = actionsFor('cartography').filter((a) => !a.batchMastery);
+  const all = actionsFor('cartography').filter((a) => !a.batchMastery && !a.id.startsWith('late_'));
   const upgrades = all.filter((a) => a.chart?.upgrade);
   const sextants = all.filter((a) => !a.specialMap && !a.chart?.upgrade);
   const running = s.action?.kind === 'skill' && actionDef(s.action.actionId).skill === 'cartography' ? s.action : null;

@@ -80,6 +80,7 @@ export const RESINS: ResinDef[] = [
   { id: 'ancient_resin', name: 'Ancient Resin', color: '#c49b60', ilvl: 4 },
   { id: 'spirit_resin', name: 'Spirit Resin', color: '#a5bdf0', ilvl: 5 },
   { id: 'worldwood_resin', name: 'Worldwood Resin', color: '#6ed5a9', ilvl: 6 },
+  { id: 'containment_sap', name: 'Containment Sap', color: '#4fc1a6', ilvl: 7 },
 ];
 
 /** Every gathering action has a small chance at its skill's orb shard; Alchemy fuses them. */

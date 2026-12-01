@@ -1,5 +1,6 @@
 import type { SkillId } from '../engine/types';
 import { GEMCUTTING_EXPANSION_ACTIONS, type GemFamily } from './gemcutting';
+import { LATE_CRAFTS, lateMarkLoot } from './lateCrafts';
 import { WEAPON_COMPONENT_ACTIONS } from './weaponProjects';
 import { ARCHAEOLOGY_RECIPES } from './archaeology';
 import { MINING_ACTIONS, type MiningDeposit } from './mining';
@@ -139,7 +140,7 @@ const GATHERING: SkillAction[] = [
 ].map((a) => ({ ...a, bonus: [...(a.bonus ?? []), { id: SHARD_FOR[a.skill]!, chance: SHARD_CHANCE, qty: 1 }] }));
 
 const mark = (id: string, name: string, level: number, intervalMs: number, xp: number, gold: number, color: string, extra: SkillAction['bonus'] = []): SkillAction => ({
-  id, skill: 'thieving', name, level, intervalMs, xp, outputs: { gold }, bonus: extra, color,
+  id, skill: 'thieving', name, level, intervalMs, xp, outputs: { gold }, bonus: [...(extra ?? []), ...lateMarkLoot(level)], color,
 });
 
 /** Marks: no inputs, level-only gathering. Each one also rolls prep items for the jobs (see PREP_BOARDS); a fence's mark trades its purse for double prep chance. */
@@ -446,7 +447,7 @@ export const PREP_CRAFTS: SkillAction[] = [
 /** Global pacing knob for gathering/production xp (values above are authored at 1×). */
 export const SKILL_XP_SCALE = 0.3;
 
-const AUTHORED_ACTIONS: SkillAction[] = [...GATHERING, ...MINING_ACTIONS, ...WOODCUTTING_ACTIONS, ...FORAGING_ACTIONS, ...THIEVING, ...ARCHAEOLOGY, ...ARCHAEOLOGY_RECIPES, ...ASTROLOGY, ...FISHING, ...SMELTING, ...SMITH_COMPONENTS, ...TAILORING_ACTIONS, ...EQUIPMENT_ACTIONS, ...purposeRecipes(EQUIPMENT_ACTIONS), ...ALCHEMY, ...ALCHEMY_EXPANSION_ACTIONS, ...FUSING, ...BATCHES, ...GEMCUTTING, ...CARTOGRAPHY, ...BOSS_KEY_CRAFTS, ...PREP_CRAFTS];
+const AUTHORED_ACTIONS: SkillAction[] = [...GATHERING, ...MINING_ACTIONS, ...WOODCUTTING_ACTIONS, ...FORAGING_ACTIONS, ...THIEVING, ...ARCHAEOLOGY, ...ARCHAEOLOGY_RECIPES, ...ASTROLOGY, ...FISHING, ...SMELTING, ...SMITH_COMPONENTS, ...TAILORING_ACTIONS, ...EQUIPMENT_ACTIONS, ...purposeRecipes(EQUIPMENT_ACTIONS), ...ALCHEMY, ...ALCHEMY_EXPANSION_ACTIONS, ...FUSING, ...BATCHES, ...GEMCUTTING, ...CARTOGRAPHY, ...BOSS_KEY_CRAFTS, ...PREP_CRAFTS, ...LATE_CRAFTS];
 /** Historical access evidence used only by save migration. */
 const ALL_AUTHORED_ACTIONS = [
   ...AUTHORED_ACTIONS,

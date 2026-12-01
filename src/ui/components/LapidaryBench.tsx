@@ -28,7 +28,7 @@ const tabs = [
   { id: 'catalogue', label: 'Catalogue' }, { id: 'recycling', label: 'Recycling' },
 ] as const;
 type LapidaryTab = (typeof tabs)[number]['id'];
-const recipeList = actionsFor('gemcutting');
+const recipeList = actionsFor('gemcutting').filter((a) => !a.id.startsWith('late_'));
 
 const PERKS = [
   [10, 'One extra plan slot'], [25, 'Small rough takes two facets'], [50, '10% less Arcane Dust per cut'],

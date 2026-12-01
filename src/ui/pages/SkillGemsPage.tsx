@@ -13,6 +13,8 @@ import {
   type TacticRule,
 } from '../../data/gems';
 import { actOpen } from '../../data/zones';
+import { GEM_ALT_QUALITY_BONUSES } from '../../data/skillingCraft';
+import { applyContainmentPrism, applyFacetDust } from '../../engine/skillingCraft';
 import { gemArrived } from '../../engine/progress';
 import { aimLockReason, castOrder, GROUND_IN_PLAY, ruleLockReason, ruleSlots, suggestedRule } from '../../engine/automation';
 import { GROUND } from '../../engine/battlefield';
@@ -21,6 +23,7 @@ import {
   expandSockets,
   gemUpgradeBlock,
   gemUpgradeReady,
+  gemUpgradeShort,
   gemUseReason,
   gemProgress,
   upgradeGem,
@@ -479,7 +482,7 @@ function SupportsForSkill({ s, gem, socket }: { s: GameState; gem: SkillGemInsta
 function UpgradeButton({ s, gem }: { s: GameState; gem: SkillGemInstance }) {
   if (!gemUpgradeReady(gem)) return null;
   const d = deriveStats(s, []);
-  const block = gemUpgradeBlock(d.combatLevel, d.attributes, gem);
+  const block = gemUpgradeBlock(d.combatLevel, d.attributes, gem) ?? gemUpgradeShort(s, gem);
   return (
     <button
       className="btn sm primary gem-upgrade"
@@ -490,6 +493,41 @@ function UpgradeButton({ s, gem }: { s: GameState; gem: SkillGemInstance }) {
       Upgrade to Lv {gem.level + 1}
       {block && <span className="gem-upgrade-why">{block}</span>}
     </button>
+  );
+}
+
+/** Facet Dust and Containment Prisms, for a skill gem and the supports in it. Shown once you own either. */
+function GemFacetCraft({ s, gem }: { s: GameState; gem: SkillGemInstance }) {
+  const [note, setNote] = useState<string | null>(null);
+  const dust = s.storage.bank.facet_dust ?? 0;
+  const prisms = s.storage.bank.containment_prism ?? 0;
+  if (!dust && !prisms) return null;
+  const rows = [
+    { uid: gem.uid, support: false, name: activeGemDef(gem.gemId).name, g: gem },
+    ...gem.supports.flatMap((x) => (x ? [{ uid: x.uid, support: true, name: supportGemDef(x.supportId).name, g: x }] : [])),
+  ];
+  return (
+    <details>
+      <summary className="small">Facet Dust ×{dust} · Containment Prism ×{prisms}</summary>
+      {rows.map((r) => (
+        <div key={r.uid} className="row wrap" style={{ gap: 6, marginTop: 4 }}>
+          <span className="small">
+            {r.name}{r.g.quality ? <span className="dim"> +{r.g.quality}% {r.g.altQuality ?? ''}</span> : null}{r.g.corrupted && <span className="bad"> Corrupted</span>}
+          </span>
+          {(['divergent', 'phantasmal'] as const).map((q) => (
+            <button key={q} className="btn sm" disabled={dust < 2 || !!r.g.corrupted} title={GEM_ALT_QUALITY_BONUSES[q].desc}
+              onClick={() => setNote(game.act((st, ctx) => applyFacetDust(st, ctx, r.uid, r.support, q)) ?? `${r.name}: ${GEM_ALT_QUALITY_BONUSES[q].label}`)}>
+              {GEM_ALT_QUALITY_BONUSES[q].label} (2)
+            </button>
+          ))}
+          <button className="btn sm danger" disabled={prisms < 1 || !!r.g.corrupted} title="Corrupts the gem for good: better, unchanged, or a level lower"
+            onClick={() => { const res = game.act((st, ctx) => applyContainmentPrism(st, ctx, r.uid, r.support)); setNote(res.error ?? res.outcome ?? null); }}>
+            Prism (1)
+          </button>
+        </div>
+      ))}
+      {note && <div className="small">{note}</div>}
+    </details>
   );
 }
 
@@ -673,6 +711,7 @@ function SlotModal({
         </div>
         {gem && <ProgressBar value={gemProgress(gem)} color="var(--gem)" className="thin" />}
         {gem && <UpgradeButton s={s} gem={gem} />}
+        {gem && <GemFacetCraft key={gem.uid} s={s} gem={gem} />}
 
         {gem && !choosing && (
           <>

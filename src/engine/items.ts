@@ -25,13 +25,14 @@ export function modCount(item: Item): number {
 export type ModBias = Record<string, number>;
 
 export function spawnWeight(affix: AffixDef, base: BaseDef, bias?: ModBias): number {
-  if (affix.uniqueOnly) return 0;
+  if (affix.uniqueOnly || affix.veiledOnly) return 0;
+  if (affix.deepSeam && !bias?.[`__deepSeam:${affix.deepSeam}`]) return 0;
   let w = 0;
   for (const t of base.tags) w = Math.max(w, affix.weights[t] ?? 0);
   return w * (bias?.[affix.group] ?? 1);
 }
 
-function rollValues(affix: AffixDef, tier: number, rng: Rng, itemTier?: number): number[] {
+export function rollValues(affix: AffixDef, tier: number, rng: Rng, itemTier?: number): number[] {
   const minPercent = itemTier && itemTier > 1 ? [0, 0, 0.35, 0.55, 0.75, 0.9][itemTier] ?? 0 : 0;
   return affix.tiers[tier].ranges.map(([lo, hi]) => {
     if (hi > lo && minPercent > 0) {
@@ -63,6 +64,7 @@ export function eligibleAffixes(item: Item, kind: 'prefix' | 'suffix', bias?: Mo
   return AFFIXES.filter(
     (a) =>
       !a.benchOnly &&
+      (!a.influence || !!item.influences?.includes(a.influence)) &&
       a.kind === kind &&
       !used.has(a.group) &&
       (!cannotRollAttack || !isAttackAffix(a)) &&
