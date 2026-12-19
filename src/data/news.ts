@@ -10,26 +10,32 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [
-  'Battlefields now change shape when you enter. Listen for local sounds and tap open ground for ripples or sparks.',
-  'All seven classes have new battlefield sprites, and each campaign zone has scenery and lighting drawn from its story.',
-  'Enemies now have full-body combat icons with distinct poses for beasts, fighters, spellcasters and bosses.',
-  'Fight on sculpted terrain with animated surf, new combatants and a new control bar. A blue sheen over Life shows your Energy Shield.',
-  'Life and Mana now fill textured glass orbs. The blue arc around Life tracks your remaining Energy Shield.',
-  'Life, Mana and Energy Shield now show current and maximum values outside the orbs.',
-  'The glass panels beside your orbs highlight how much Life and Mana you have left.',
-  'Skills now shows your rotation and reactions alongside the selected skill and its support sockets on wider screens.',
-  'New characters start fighting on Brinewick Shore. Challenge the boss and travel onward directly from the battlefield.',
-  'Combat now shows full-body fighters, attacks and visible loot drops on an angled battlefield. Hover over loot arrows to compare rolls and trade-offs.',
-  'Skills now repeat in four Rotation slots with two automatic Reactions. You can still cast manually and customize triggers.',
-  'Existing skill bars and saved skill setups reset once. Your gems and supports return to the gem bag with their progress intact.',
-  'Skills can generate Mana, spend it for stronger casts or require it. Reserve Mana in Advanced to boost a chosen damage skill.',
-  'Select a socket to preview compatible supports and find exact recipes in Gemcutting.',
-  'Combat and Skills tips now explain automatic attacks, reactions, loot and supports as you play.',
-  'Skills now opens straight to your gems and skill bar without a Collection tab.',
-];
+export const UPCOMING: string[] = [];
 
 export const NEWS: NewsEntry[] = [
+  {
+    version: '0.7.0',
+    date: '18 Dec 2026',
+    title: 'The Shifting Front',
+    items: [
+      'Battlefields now change shape when you enter. Listen for local sounds and tap open ground for ripples or sparks.',
+      'All seven classes have new battlefield sprites, and each campaign zone has scenery and lighting drawn from its story.',
+      'Enemies now have full-body combat icons with distinct poses for beasts, fighters, spellcasters and bosses.',
+      'Fight on sculpted terrain with animated surf, new combatants and a new control bar. A blue sheen over Life shows your Energy Shield.',
+      'Life and Mana now fill textured glass orbs. The blue arc around Life tracks your remaining Energy Shield.',
+      'Life, Mana and Energy Shield now show current and maximum values outside the orbs.',
+      'The glass panels beside your orbs highlight how much Life and Mana you have left.',
+      'Skills now shows your rotation and reactions alongside the selected skill and its support sockets on wider screens.',
+      'New characters start fighting on Brinewick Shore. Challenge the boss and travel onward directly from the battlefield.',
+      'Combat now shows full-body fighters, attacks and visible loot drops on an angled battlefield. Hover over loot arrows to compare rolls and trade-offs.',
+      'Skills now repeat in four Rotation slots with two automatic Reactions. You can still cast manually and customize triggers.',
+      'Existing skill bars and saved skill setups reset once. Your gems and supports return to the gem bag with their progress intact.',
+      'Skills can generate Mana, spend it for stronger casts or require it. Reserve Mana in Advanced to boost a chosen damage skill.',
+      'Select a socket to preview compatible supports and find exact recipes in Gemcutting.',
+      'Combat and Skills tips now explain automatic attacks, reactions, loot and supports as you play.',
+      'Skills now opens straight to your gems and skill bar without a Collection tab.',
+    ],
+  },
   {
     version: '0.6.27',
     date: '30 Nov 2026',
