@@ -4,11 +4,7 @@ Last updated 2026-12-18. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
-Combat sprites, procedural battlefields and environmental audio verified locally 2026-12-18, pending release.
-
-Combat and Skills redesign and textured Life and Mana orbs tested locally through 2026-12-18. Pending release. See decisions Q1–Q18 and the checks under Done.
-
-The Skills Collection tab removal is ready for the next release.
+**0.7.0 — The Shifting Front** went live 2026-12-18. All seven classes, enemy sprites, procedural battlefields, environmental sound, the new combat HUD, Skills rotation and reactions, and Codex-only Collection are live.
 
 **0.6.26, As written**, released 2026-11-30: the Skills page (War Table) on one screen, and the 20 gems and Uniques whose effects didn't match their words, and Echo, now do what they originally said. Siege Breaker, Chaos Mastery, War-Scarred and Deep Reserves are weaker outside their conditions, as the owner was told. The Uniques whose numbers were placeholders keep 12% (Last Confession), 25% (Corposant) and 4 Malice (Slack Tide). Hit numbers on screen don't include Marked for Death's or Intimidate's extra damage, the same as The Sum of All Things.
 
@@ -132,13 +128,13 @@ Skilling overhaul Phases 00–14 are live in 0.4.39 (2026-11-15).
 
 ## Milestones
 
-Combat art status (2026-12-18) — 370 enemy IDs covered by 136 full-body poses, seven classes and 17 procedural layouts for 70 campaign zones, pending release.
+Combat art status (2026-12-18) — 370 enemy IDs covered by 136 full-body poses, seven classes and 17 procedural layouts for 70 campaign zones, live in 0.7.0.
 
 Ashen Codex world-map illustration and general campaign route integrated 2026-11-16; desktop/phone visual verification remains pending (see Other open items).
 
 | # | Milestone | Current status |
 |---|---|---|
-| 1 | Automation/offline | Released; survival rules and two conditions baseline; flask-default removal verified (strictly requires Instilling). Four Rotation and two Reaction slots, the revised combat HUD, combat sprites and regional battlefields tested locally, pending release. |
+| 1 | Automation/offline | Released; survival rules and two conditions baseline; flask-default removal verified (strictly requires Instilling). Four Rotation and two Reaction slots, the revised combat HUD, combat sprites and regional battlefields live in 0.7.0. |
 | 2 | Pacing | Live-source desktop simulator/API released in 0.4.34; pacing audit remains open. Whole-journey audit on 0.4.4 found large Ranger seed variance and a common Mage Act 4 stall |
 | 3 | Account layer | Personal supplies and Guild Stash live in 0.5.9. Dedicated Guild Stash page, Inventory transfers and shared stock shortcuts live in 0.5.10 (2026-11-20). Signed-in live transfer verification remains open |
 | 4 | Act 2 and content recipe | Released; cold-check/art follow-ups remain parked |
@@ -1209,6 +1205,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
   - The other salvage commits are superseded (old trash-monster damage tuning, the gem shelf already on main) or are early-November playtest notes.
 
 ## Done
+
+- [x] Published The Shifting Front 0.7.0 — done 2026-12-18. All 2,240 tests passed on rerun. Verified live version, login configuration and both sprite files.
 
 - 2026-12-18 — Replaced the initial scenery pass. Checked terrain coverage across 70 campaign zones, seed stability, map inheritance, desktop and phone renders, ground taps, audio lifecycle and mute.
 
