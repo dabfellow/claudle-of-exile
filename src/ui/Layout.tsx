@@ -41,7 +41,6 @@ export type Page =
   | 'hideout'
   | 'combat'
   | 'campaign'
-  | 'quests'
   | 'codex'
   | 'maps'
   | 'skills'
@@ -52,10 +51,8 @@ export type Page =
   | 'stash'
   | 'vendor'
   | 'market'
-  | 'achievements'
   | 'settings'
   | 'admin'
-  | 'upcoming'
   | 'greenhouse'
   | 'mastery'
   | SkillId;
@@ -78,7 +75,6 @@ const NAV: { label: string; items: NavEntry[] }[] = [
     items: [
       { page: 'combat', label: 'Combat', icon: 'combat', skill: 'combat' },
       { page: 'campaign', label: 'World Map', icon: 'campaign' },
-      { page: 'quests', label: 'Quests', icon: 'target' },
       { page: 'codex', label: 'Codex', icon: 'book' },
       { page: 'maps', label: 'Map Device', icon: 'map' },
       { page: 'vendor', label: 'Town', icon: 'vendor' },
@@ -126,13 +122,6 @@ const NAV: { label: string; items: NavEntry[] }[] = [
     // Mastery: crafts that draw on many skills at once
     label: 'Mastery',
     items: [{ page: 'mastery', label: 'Masterworks', icon: 'forge' }],
-  },
-  {
-    label: 'Progress',
-    items: [
-      { page: 'achievements', label: 'Achievements', icon: 'trophy' },
-      { page: 'upcoming', label: 'Coming soon', icon: 'lock' },
-    ],
   },
 ];
 
@@ -199,7 +188,6 @@ export function Sidebar({ page, go }: { page: Page; go: (p: Page) => void }) {
                 {it.page === 'greenhouse' && harvestReady && (
                   <span className="nav-badge hot" role="img" title="Greenhouse plants ready to harvest" aria-label="Greenhouse plants ready to harvest">!</span>
                 )}
-                {it.page === 'achievements' && <span className="nav-badge">{s.achievements.length}</span>}
               </button>
             );
           })}

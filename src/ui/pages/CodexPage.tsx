@@ -12,11 +12,16 @@ import { MONSTER_PROFILES } from '../../data/monsterProfiles';
 import { RELIC_FORMS } from '../../data/relics';
 import { bestiaryBonusFor, collectionProgress, togglePinnedBestiary } from '../../engine/codex';
 import { game, useGame } from '../../game';
-import { fmt, PageHeader, ProgressBar } from '../components/common';
+import { CampaignJournal } from '../components/CampaignJournal';
+import { fmt, PageHeader, ProgressBar, Tabs } from '../components/common';
+import { AchievementsPage } from './AchievementsPage';
 
-export function CodexPage() {
+type CodexTab = 'quests' | 'achievements' | 'bestiary' | 'collection';
+
+/** Your story so far, your deeds, and what you've met and found. */
+export function CodexPage({ onSelectZone }: { onSelectZone: (zoneId: string) => void }) {
   const s = useGame();
-  const [tab, setTab] = useState<'bestiary' | 'collection'>('bestiary');
+  const [tab, setTab] = useState<CodexTab>('quests');
   const pinned = s.pinnedBestiary ?? [];
   const col = collectionProgress(s);
   const seenUniques = new Set(s.account.uniquesSeen ?? []);
@@ -24,18 +29,21 @@ export function CodexPage() {
 
   return (
     <div className="page">
-      <PageHeader title="Codex">
-        Track monster family mastery across your character and realm, and log discovered Uniques and Restored Relics.
-      </PageHeader>
+      <PageHeader title="Codex">Your quests and achievements, the monsters you've met, and the Uniques and relics you've found.</PageHeader>
 
-      <div className="row" style={{ gap: '8px', marginBottom: '12px' }}>
-        <button className={`btn sm ${tab === 'bestiary' ? '' : 'ghost'}`} onClick={() => setTab('bestiary')}>
-          Bestiary
-        </button>
-        <button className={`btn sm ${tab === 'collection' ? '' : 'ghost'}`} onClick={() => setTab('collection')}>
-          Collection ({col.found}/{col.total})
-        </button>
-      </div>
+      <Tabs<CodexTab>
+        tabs={[
+          { id: 'quests', label: 'Quests' },
+          { id: 'achievements', label: 'Achievements', count: s.achievements.length },
+          { id: 'bestiary', label: 'Bestiary' },
+          { id: 'collection', label: `Collection (${col.found}/${col.total})` },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+
+      {tab === 'quests' && <CampaignJournal showRewards onSelectZone={onSelectZone} />}
+      {tab === 'achievements' && <AchievementsPage />}
 
       {tab === 'bestiary' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '12px' }}>

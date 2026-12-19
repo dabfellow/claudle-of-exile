@@ -3,10 +3,8 @@ import { game, useGame } from '../game';
 import { PinDock } from './components/common';
 import { ItemMenuHost } from './components/ItemMenu';
 import { TutorialChoice, TutorialCoach } from './components/TutorialCoach';
-import { CampaignJournal } from './components/CampaignJournal';
 import { PinnedCurrencies } from './components/CurrencyPins';
 import { Feed, OfflineModal, Sidebar, Toasts, useFlaskHotkeys, usePage, XpBar, type Page } from './Layout';
-import { AchievementsPage } from './pages/AchievementsPage';
 import { CampaignPage } from './pages/CampaignPage';
 import { CombatPage } from './pages/CombatPage';
 import { SkillGemsPage } from './pages/SkillGemsPage';
@@ -15,7 +13,6 @@ import { GuildStashPage, type GuildStashCategory } from './pages/GuildStashPage'
 import { HideoutPage } from './pages/HideoutPage';
 import { MapDevicePage } from './pages/MapDevicePage';
 import { CodexPage } from './pages/CodexPage';
-import { UpcomingSkillsPage } from './pages/UpcomingSkillsPage';
 import { SkillPage } from './pages/SkillPage';
 import { FishingPage } from './pages/FishingPage';
 import { GreenhousePage } from './pages/GreenhousePage';
@@ -50,14 +47,10 @@ function Content({ page, go, questMapZone, showQuestOnMap, guildCategory, openGu
       return <CombatPage go={go} />;
     case 'campaign':
       return <CampaignPage key={game.state.character.id} go={go} initialQuestZone={questMapZone} />;
-    case 'quests':
-      return <CampaignJournal showRewards onSelectZone={showQuestOnMap} />;
     case 'codex':
-      return <CodexPage />;
+      return <CodexPage onSelectZone={showQuestOnMap} />;
     case 'maps':
       return <MapDevicePage go={go} openGuildMaps={() => openGuildStash('maps')} />;
-    case 'upcoming':
-      return <UpcomingSkillsPage />;
     case 'skills':
       return <SkillGemsPage go={go} />;
     case 'tree':
@@ -73,8 +66,6 @@ function Content({ page, go, questMapZone, showQuestOnMap, guildCategory, openGu
       return <TraderPage />;
     case 'market':
       return <MarketPage />;
-    case 'achievements':
-      return <AchievementsPage />;
     case 'settings':
       return <SettingsPage />;
     case 'admin':

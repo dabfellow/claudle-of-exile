@@ -10,7 +10,7 @@ Combat and Skills redesign and textured Life and Mana orbs tested locally throug
 
 The Skills Collection tab removal is ready for the next release.
 
-**As written** (built 2026-11-30, waits for the next release): the 20 gems and Uniques whose effects didn't match their words, and Echo, now do what they originally said. Siege Breaker, Chaos Mastery, War-Scarred and Deep Reserves are weaker outside their conditions, as the owner was told. The Uniques whose numbers were placeholders keep 12% (Last Confession), 25% (Corposant) and 4 Malice (Slack Tide). Hit numbers on screen don't include Marked for Death's or Intimidate's extra damage, the same as The Sum of All Things.
+**0.6.26, As written**, released 2026-11-30: the Skills page (War Table) on one screen, and the 20 gems and Uniques whose effects didn't match their words, and Echo, now do what they originally said. Siege Breaker, Chaos Mastery, War-Scarred and Deep Reserves are weaker outside their conditions, as the owner was told. The Uniques whose numbers were placeholders keep 12% (Last Confession), 25% (Corposant) and 4 Malice (Slack Tide). Hit numbers on screen don't include Marked for Death's or Intimidate's extra damage, the same as The Sum of All Things.
 
 **0.6.25, True to the text**, shipped 2026-11-30: 20 descriptions and Echo reworded (since undone), Tempered Whetstone on the Forging page, garbled skill page symbols fixed, six tree pockets redrawn in place. All 2,214 tests passed; forging a Whetstone and the six shapes were checked in the local game. The sim now challenges bosses itself (`--bosses 3 --nonstop`).
 
@@ -842,7 +842,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 - [ ] Passive tree overhaul ([Passive tree](PASSIVE_TREE.md), owner asked 2026-11-29).
   - Built and tested locally on `claude/viable-builds-comps-b288ab`, 2026-11-30: 2,447 nodes, 90 pocket shapes, about 85 new effects, keyword search. Live in 0.6.22 (2026-11-30). The six shapes that didn't match their pocket were redrawn in place in 0.6.25 (edited by hand, so rerunning `scripts/tree-layout.ts` would move other pockets).
-- [ ] Skill page overhaul (owner asked 2026-11-30). Direction not chosen yet.
+- [x] Skill page overhaul: the skill gems page (The War Table) on one screen, owner's choice: no pop-up, setup and gem bag side by side — done 2026-11-30, released in 0.6.26.
 - [ ] Expand build variety. Audit of what players can run, what is missing and two ideas per gap: [Builds](BUILDS.md) (2026-11-29).
   - Built and tested locally on `claude/viable-builds-comps-b288ab`, 2026-11-30, live in 0.6.22 and not judged in play: batches 1, 2, 4, 5 and 7, the meters and widened ascendancies from 3, and what the tree left of 6 ([Build support plan](BUILD_SUPPORT_PLAN.md), with the differences listed there).
   - Third ascendancies: not built. Picked 2026-11-30 except the Warrior's ([Third ascendancies](THIRD_ASCENDANCIES.md)).
@@ -1252,6 +1252,8 @@ Verified locally with 2,238 automated tests and desktop and mobile browser check
 
 - [x] Removed the Skills Collection tab and its feed link. Checked Skills and the unchanged Codex collection with an Act 3 Mage. Hidden finds still drop and stay saved. — done 2026-12-17
 
+- [x] Admin → Test lab: mid and late game stages and cheats on a throwaway sandbox character; Quests and Achievements moved into the Codex, Coming soon removed — done 2026-11-30, released in 0.6.27.
+- [x] Skills page (The War Table) on one screen — done 2026-11-30, live in 0.6.26.
 - [x] The 20 descriptions in [TEXT_REVIEW.md](TEXT_REVIEW.md) and Echo wired to do what they originally said (0.6.25's rewording was a misreading, undone) — done 2026-11-30, waits for the next release. Rules in `src/engine/supportRules.ts`, tests in `tests/trueText.test.ts`.
 - [x] Tempered Whetstone on the Forging page, garbled skill page symbols fixed, six tree pockets redrawn — done 2026-11-30, live in 0.6.25.
 - [x] Admin → Overview has an Unlock Fishing button for your own character's realm — done 2026-11-30, live on 0.6.24 without a version bump. Clicked in the local game.

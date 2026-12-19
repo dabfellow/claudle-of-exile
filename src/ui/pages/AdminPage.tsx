@@ -8,6 +8,7 @@ import '../round2-session3.css';
 import { PlayerInspector } from '../components/AdminOperations';
 import { AdminFeedback } from '../components/AdminFeedback';
 import { AdminEvents } from '../components/AdminEvents';
+import { AdminTestLab } from '../components/AdminTestLab';
 import { APP_VERSION, errorReportingConfigured, sentryIssuesUrl } from '../../platform/errors';
 import { marketAdminBan, marketAdminList, marketAdminRemove, marketRulesVersion, uploadMarketRules, type MarketAdminRow } from '../../platform/market';
 import {
@@ -23,7 +24,7 @@ import { game, useGame } from '../../game';
 import { fishingOpen } from '../../engine/fishing';
 import { isClassic } from '../../engine/challenge';
 
-type Tab = 'players' | 'overview' | 'events' | 'market' | 'feedback' | 'reviews' | 'errors';
+type Tab = 'test' | 'players' | 'overview' | 'events' | 'market' | 'feedback' | 'reviews' | 'errors';
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -46,6 +47,7 @@ export function AdminPage() {
       <Tabs
         tabs={[
           { id: 'overview', label: 'Overview' },
+          { id: 'test', label: 'Test lab' },
           { id: 'players', label: 'Players' },
           { id: 'events', label: 'Events' },
           { id: 'market', label: 'Market' },
@@ -66,6 +68,7 @@ export function AdminPage() {
       <PageErrorBoundary key={tab} where={`admin:${tab}`}>
         {tab === 'overview' && <YourCharacter />}
         {tab === 'overview' && !error && <Overview stats={stats} onInspect={(id) => { setInspectId(id); setTab('players'); }} onTab={setTab} />}
+        {tab === 'test' && <AdminTestLab />}
         {tab === 'events' && <AdminEvents />}
         {tab === 'players' && <PlayerInspector initialId={inspectId} />}
         {tab === 'market' && <MarketTab />}
