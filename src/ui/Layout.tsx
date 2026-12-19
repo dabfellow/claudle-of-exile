@@ -721,7 +721,7 @@ export function useFlaskHotkeys() {
 
 /** The Hideout is home: every time a character loads, you start there. */
 export function usePage(): [Page, (p: Page) => void] {
-  const [page, setPage] = useState<Page>('hideout');
+  const [page, setPage] = useState<Page>(() => game.state.combat ? 'combat' : 'hideout');
   return [page, setPage];
 }
 

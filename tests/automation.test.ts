@@ -6,7 +6,7 @@ import { settleCharacter } from '../src/engine/account';
 import { bossesOffline, castOrder, offlineCapMs, ruleLockReason, ruleSlots, ruleUnlockLevel, suggestedRule, unlockEverything } from '../src/engine/automation';
 import { chooseSkill, makeMonster, queueSkill, startCombat } from '../src/engine/combat';
 import { makeCtx } from '../src/engine/context';
-import { createSkillGem, removeRule, setPriority, setRule } from '../src/engine/gems';
+import { createSkillGem, removeRule, setRule } from '../src/engine/gems';
 import { upgradeStation } from '../src/engine/hideout';
 import { simulateOffline } from '../src/engine/offline';
 import { seeded } from '../src/engine/rng';
@@ -125,20 +125,23 @@ describe('rule slots', () => {
 });
 
 describe('cast order', () => {
-  it('by default: cooldown and area skills, then other attacks, each by slot', () => {
-    const s = fighter(['heavy_strike', 'iron_guard', 'twin_strike', 'ground_slam']);
-    expect(castOrder(s)).toEqual([1, 3, 0, 2]);
+  it('starts in displayed order and wraps after the last occupied slot', () => {
+    const s = fighter(['heavy_strike', 'twin_strike', 'ground_slam']);
+    inFight(s, [dummy()]);
+    expect(castOrder(s)).toEqual([0, 1, 2]);
+    s.combat!.rotationNext = 2;
+    expect(castOrder(s)).toEqual([2, 0, 1]);
   });
 
-  it('priority moves a skill past that split', () => {
-    const s = fighter(['heavy_strike', 'iron_guard']);
-    setPriority(s, 0, 'high');
-    expect(castOrder(s)).toEqual([0, 1]);
-    setPriority(s, 0, 'normal');
-    setPriority(s, 1, 'low');
-    expect(castOrder(s)).toEqual([0, 1]);
+  it('uses a ready reaction without losing the next rotation slot', () => {
+    const s = fighter(['heavy_strike', 'twin_strike']);
+    s.skillBar[4] = createSkillGem(s, 'iron_guard');
+    s.skillBar[4].rules = [{when:'always'}];
     inFight(s, [dummy()]);
-    expect(chooseSkill(s, deriveStats(s)).slot).toBe(0);
+    s.combat!.rotationNext = 1;
+    expect(chooseSkill(s, deriveStats(s)).slot).toBe(4);
+    s.combat!.cooldowns[4] = 500;
+    expect(chooseSkill(s, deriveStats(s)).slot).toBe(1);
   });
 });
 

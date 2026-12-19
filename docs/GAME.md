@@ -63,9 +63,11 @@ Level 60+ campaign monsters can drop T1 maps once Act 7 is open (with a 50% firs
 
 ## Combat, skills and automation
 
-The battlefield is a hex half-ring with the player at its bottom, incoming packs, walking melee monsters and ranged enemies. Range, shapes, chains, pierce, obstructions and closing-in affect target access. Click targeting and priority/order settings influence aim. Skill-specific aim requires the Aim unlock. Sources: `src/engine/battlefield.ts`, `src/engine/combat.ts`.
+Combat still resolves on a hex half-ring. The battlefield projects those cells around the player, with terrain drawn separately from the simulation. Energy Shield appears as a blue arc around the Life orb. Mind over Flesh diverts some remaining damage to Mana after Energy Shield. The central bar tracks the current action. Total DPS appears in character details. Range, shapes, chains, pierce, obstructions and closing-in affect target access. Click targeting and priority/order settings influence aim. Skill-specific aim requires the Aim unlock. Sources: `src/engine/battlefield.ts`, `src/engine/combat.ts`.
 
-The six-slot skill bar holds active gems, each with its own supports, rules and priority. Gems begin Manual only; the editor offers a suggested rule. All conditions on a skill must pass. A queued manual skill goes first, then High/Normal/Low priority; within a priority, cooldown/area/stacking skills precede ordinary cooldown-free attacks, then slot order breaks ties. If none can fire, Default Attack runs. Action time and cooldown are separate. Trigger supports can override ordinary selection.
+Four numbered skills rotate automatically, skipping unavailable casts. Two reactions use their trigger conditions and interrupt without advancing the rotation. A queued manual cast takes precedence. If no skill can fire, Default Attack runs. Action time and cooldown are separate. Trigger supports can override ordinary selection.
+
+Ordinary melee attacks generate 4 Mana. Ordinary ranged attacks are free. Main damage spells can spend Mana for +20% damage and still cast without it. Required costs skip a cast if the resource is unavailable. A hit skill can reserve 15% of maximum Mana for +12% damage in Advanced. Blood Pact and Blood Price retain their Life costs.
 
 The skill rule **While a dangerous pack leader is present** is available from Act 1 under Enemies & Bosses. It lets players reserve a guard, area skill or alternate damage spell for those encounters, including while offline. Target selection follows the player's usual targeting settings.
 

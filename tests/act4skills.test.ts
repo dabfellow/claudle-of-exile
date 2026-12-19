@@ -320,6 +320,8 @@ describe('stuns on bosses', () => {
 
   it('Burden fills Stagger faster, at half effect on a boss', () => {
     const { s, ctx, dummy } = arena('titans_blow', { boss: true, extra: [{ gem: 'burden', rule: 'always' }] });
+    // Rotate through the curse before measuring the first heavy hit.
+    s.combat!.rotationNext = 1;
     run(s, ctx, 9000, () => lost(dummy) > 0);
     expect(dummy.curse?.stunTaken).toBeCloseTo(20);
     expect(dummy.stagger).toBeCloseTo(30);

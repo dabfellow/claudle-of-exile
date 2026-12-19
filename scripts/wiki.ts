@@ -44,7 +44,7 @@ import {
 } from '../src/engine/combat';
 import { itemFigures } from '../src/engine/compare';
 import { HEAD_CHEF_MORE } from '../src/engine/cooking';
-import { ATTACK_PCT_PER_LEVEL, BURN_MS, BURN_SHARE, IGNITE_MS, IGNITE_SHARE, LIFE_RESERVE_PCT, SPELL_ADDED_EFFECTIVENESS, gemAttrReq, gemLevelReq, spellBaseAt, spellGrowth, supportFits, weaponPctAt } from '../src/engine/gems';
+import { manaMode, reactionGem, EMPOWER_DAMAGE, MELEE_MANA, ATTACK_PCT_PER_LEVEL, BURN_MS, BURN_SHARE, IGNITE_MS, IGNITE_SHARE, LIFE_RESERVE_PCT, SPELL_ADDED_EFFECTIVENESS, gemAttrReq, gemLevelReq, spellBaseAt, spellGrowth, supportFits, weaponPctAt } from '../src/engine/gems';
 import { affixRangeText, createUnique, describeUniqueModDef, spawnWeight } from '../src/engine/items';
 import { MARKET_CUT_PCT, MARKET_MAX_LISTINGS } from '../src/engine/market';
 import { passiveNodeCost } from '../src/engine/passives';
@@ -100,7 +100,7 @@ const PLANNED: Omit<Section, 'art'>[] = [
   { slug: 'boss-prep', name: 'Boss preparation', group: WORLD, icon: '☗', blurb: 'What to bring, and how to answer each mechanic.' },
   { slug: 'loot', name: 'Loot and drop tables', group: WORLD, icon: '❖', blurb: 'What drops where.' },
   { slug: 'progression', name: 'Unlocks and progression', group: WORLD, icon: '➤', blurb: 'What opens when as you play.' },
-  { slug: 'automation-basics', name: 'Automation basics', group: IDLE, icon: '⚙', blurb: 'How to make your skills fire on their own.' },
+  { slug: 'automation-basics', name: 'Automation basics', group: IDLE, icon: '⚙', blurb: 'How to arrange your rotation and customize reactions.' },
   { slug: 'automation-rules', name: 'Automation rule reference', group: IDLE, icon: '☰', blurb: 'Every rule, what unlocks it, and why a skill might not fire.' },
   { slug: 'offline', name: 'Offline progression', group: IDLE, icon: '☾', blurb: 'What keeps going while you are away, and what ends it.' },
   { slug: 'gathering', name: 'Gathering and production', group: IDLE, icon: '⛏', blurb: 'Gathering skills, resources and what they make.' },
@@ -288,6 +288,15 @@ function entry(sectionSlug: string, url: string, keywords: string, chips: string
 
 const openZonesText = (zones: ZoneDef[]) => entList(zones.map((z) => U.area(z.id)));
 
+function manaDescription(g: ActiveGemDef): string {
+  switch (manaMode(g)) {
+    case 'free': return 'Free';
+    case 'generate': return 'Generates ' + MELEE_MANA + ' Mana';
+    case 'empower': return 'Free, spends ' + g.manaCost + ' Mana when available for +' + EMPOWER_DAMAGE + '% damage';
+    case 'required': return g.manaCost + ' Mana required';
+  }
+}
+
 function skillEntry(g: ActiveGemDef) {
   const e = g.effect;
   const lvl = (n: number) => {
@@ -310,7 +319,7 @@ function skillEntry(g: ActiveGemDef) {
 ${facts([
     ['Required level', String(gemReqLevel(g.id))],
     ['First appears', gemAct(g.id) === 7 ? 'Maps (after completing the campaign)' : `Act ${gemAct(g.id)}`],
-    ['Mana cost', String(g.manaCost)],
+    ['Mana cost', manaDescription(g)],
     ['Cooldown', secs(g.cooldownMs)],
     ['Attack or cast time', secs(g.timeMs)],
     ['Damage at gem level 1', esc(lvl(1))],
@@ -498,7 +507,7 @@ function skillsPage(): string {
       String(gemReqLevel(g.id)),
       String(gemAct(g.id)),
       esc(attrName[g.attr]),
-      String(g.manaCost),
+      manaDescription(g),
       secs(g.cooldownMs),
       secs(g.timeMs),
       esc(g.tags.join(', ')),
@@ -909,7 +918,7 @@ function ruleTool() {
   const skills = [...ACTIVE_GEMS].sort((a, b) => a.name.localeCompare(b.name)).map((g) => {
     const e = g.effect;
     return {
-      n: g.name, mana: g.manaCost, cd: g.cooldownMs ? secs(g.cooldownMs) : '', melee: !!(e.weaponPct || e.base),
+      n: g.name, mana: manaDescription(g), cd: g.cooldownMs ? secs(g.cooldownMs) : '', melee: !!(e.weaponPct || e.base),
       tracked: !!(e.buff || e.blocks || e.evadeMs || e.shieldPct || e.ailment || e.curse || e.minion || e.storm),
       cleanses: cleansesFrostbite(g), breaks: !!(e.interrupts || e.stunChance),
       rule: { i: keys.indexOf(g.defaultRule.when), value: g.defaultRule.value },
@@ -922,7 +931,7 @@ function ruleTool() {
 function buildTool() {
   const supports = SUPPORT_GEMS.map((s) => ({ id: s.id, n: s.name, lvl: gemReqLevel(s.id) }));
   const skills = ACTIVE_GEMS.map((g) => ({
-    id: g.id, n: g.name, attr: g.attr, lvl: gemReqLevel(g.id), w: gemWeapons(g) ?? null,
+    id: g.id, reaction: reactionGem(g.id), n: g.name, attr: g.attr, lvl: gemReqLevel(g.id), w: gemWeapons(g) ?? null,
     levels: Array.from({ length: MAX_GEM_LEVEL }, (_, i) => gemLevelReq(g.id, i + 1)),
     attrs: Array.from({ length: MAX_GEM_LEVEL }, (_, i) => gemAttrReq(g.id, i + 1)),
     sup: SUPPORT_GEMS.flatMap((s, i) => (supportFits(s, g) ? [i] : [])),
@@ -1152,8 +1161,8 @@ ${feature('uniques', sectionBy('uniques').art, 'Unique treasures', 'Uncover rare
 <div class="referencegrid">${['skills', 'supports', 'items', 'modifiers', 'currency', 'damage'].map((s) => reference(sectionBy(s))).join('')}</div>
 <div class="bottomgrid">
 <div class="panel"><h3>New to the Shore?</h3><div class="steps">
-<div class="step"><span class="number">01</span><span><b>Enter the Mud Flats.</b> Start your campaign and meet Old Brannoc.</span></div>
-<div class="step"><span class="number">02</span><span><b>Set your skill rules.</b> Decide when your abilities fire automatically.</span></div>
+<div class="step"><span class="number">01</span><span><b>Fight on Brinewick Shore.</b> Your first skills fire automatically.</span></div>
+<div class="step"><span class="number">02</span><span><b>Arrange your rotation.</b> Four skills repeat in order. Two reactions interrupt when needed.</span></div>
 <div class="step"><span class="number">03</span><span><b>Claim your first spoils.</b> Equip better gear and prepare for the boss.</span></div>
 </div></div>
 <div class="panel"><h3>Living Game Archive</h3><p>This wiki is generated directly from the game's own data, so items, stats and areas stay in step with the game.</p><div class="version"><span>Current game data</span><span class="pill">VERSION ${esc(VERSION)}</span></div></div>

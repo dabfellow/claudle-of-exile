@@ -53,10 +53,8 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
     when: (s) => !!s.combat,
     waiting: { text: 'Pick a zone to start a fight.', at: ['[data-tut="open-campaign"]'] },
     steps: [
-      { text: 'You attack on your own. Click a skill or press Q to use it.', at: ['[data-tut="skill-0"]'], click: true },
-      { text: 'Red flask heals, blue restores Mana. Kills refill them.', at: ['[data-tut="flask-0"]'], click: true },
-      { text: 'Loot lands here. Pick it up.', at: ['[data-tut="pick-up"]'], click: true },
-      { text: 'Get enough kills, then challenge the boss.', at: ['[data-tut="challenge-boss"]'], click: true },
+      { text: 'Your skills repeat automatically. Press Q–Y or tap a skill to take control for one cast.', at: ['.battle-keys'] },
+      { text: 'Red heals Life. Blue restores Mana. Kills refill your flasks.', at: ['[data-tut="flask-0"]'] },
     ],
   },
   quests: {
@@ -99,9 +97,9 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   skills: {
     title: 'Skills',
     steps: [
-      { text: 'Your skill bar. Click a skill.', at: ['.skill-btn.setup'], click: true, press: true },
-      { text: 'Give it a rule and it fires by itself. Then close this.', at: ['[data-tut="suggested-rule"]', '.wt-inspector'] },
-      { text: 'New gems land here. Put skills on the bar and supports on skills.', at: ['.wt-bag'] },
+      { text: 'Rotation repeats in order. Reactions interrupt when needed. Select a skill to see its card.', at: ['.order-button.filled', '.order-button'], click: true, press: true },
+      { text: 'Select an empty socket to compare supports. Advanced lets you change when a skill fires.', at: ['.wt-inspector'] },
+      { text: 'Your other gems are here. Equipping a defensive gem puts it in Reactions.', at: ['.skill-storage'] },
     ],
   },
   tree: {

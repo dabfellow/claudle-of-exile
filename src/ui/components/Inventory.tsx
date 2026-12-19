@@ -1,3 +1,4 @@
+import { lootComparison } from '../../engine/lootComparison';
 import { useState, type ReactNode } from 'react';
 import { baseDef } from '../../data/bases';
 import { bagCap } from '../../engine/storage';
@@ -40,8 +41,12 @@ export function ItemTile({
   const locked = equipReason(s, item) !== null;
   const filtered = evaluateLootFilter(s, item);
   const name = item.rarity === 'unique' || baseDef(item.baseId).projectOnly ? itemName(item) : baseDef(item.baseId).name;
+  const arrow = !locked && s.ground.includes(item) ? lootComparison(s,item) : null;
   return (
-    <Tooltip content={<ItemTip item={item} state={s} />}>
+    <Tooltip content={<>{arrow && <div className="tip roll-breakdown">
+      <b>{arrow.kind === 'alternative' ? 'Potential alternative' : 'Compared with equipped gear'}</b>
+      {arrow.lines.map((line,i) => <div key={i}>{line}</div>)}
+    </div>}<ItemTip item={item} state={s} /></>}>
       <button
         className={`item-tile rar-${item.rarity} ${compact ? 'compact' : ''} ${filtered.highlightColor ? 'loot-highlight' : ''} ${selected ? 'selected' : ''} ${marked ? 'marked' : ''} ${locked ? 'cant-equip' : ''}`}
         style={filtered.highlightColor ? { ['--loot-highlight' as string]: filtered.highlightColor } : undefined}
@@ -52,6 +57,9 @@ export function ItemTile({
           pinItem(item);
         }}
       >
+        {arrow && <svg className={'roll-arrow ' + arrow.kind + ' ' + arrow.direction} viewBox="0 0 20 22" aria-label={arrow.lines.join(', ')}>
+          <path d="M10 2L18 11H13V20H7V11H2Z" strokeWidth="2" stroke="currentColor" />
+        </svg>}
         <span className="item-tile-icon">
           <ItemIcon item={item} size={compact ? 30 : 34} />
         </span>

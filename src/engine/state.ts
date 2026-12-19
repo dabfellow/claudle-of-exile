@@ -6,7 +6,7 @@ import { addBank } from './bank';
 import { newAscendancyState } from './ascendancy';
 import { SKILL_BAR_SLOTS } from '../data/gems';
 import { newFlask } from './flasks';
-import { createSkillGem } from './gems';
+import { createSkillGem, reactionGem } from './gems';
 import type { Ctx } from './context';
 import { checkAchievements } from './achievements';
 import { autoNextZoneStep, combatStep, tickDebt } from './combat';
@@ -97,6 +97,7 @@ export function newGame(seed = Date.now(), who: NewCharacter = { name: 'Exile', 
     equipment: {},
     flaskSlots: Array(FLASK_SLOTS).fill(null),
     skillBar: Array(SKILL_BAR_SLOTS).fill(null),
+    rotationReady: true,
     loadouts: newLoadouts(),
     action: null,
     life: 60,
@@ -180,7 +181,10 @@ export function newGame(seed = Date.now(), who: NewCharacter = { name: 'Exile', 
 
 /** Put the class's starting skills on the bar (an Exile gets those of the start it picked). */
 export function giveStarterGems(s: GameState): void {
-  startClass(s.character.classId, s.character.startNode).starterGems.forEach((id, i) => (s.skillBar[i] = createSkillGem(s, id)));
+  let rotation = 0, reaction = 4;
+  for (const id of startClass(s.character.classId, s.character.startNode).starterGems) {
+    s.skillBar[reactionGem(id) ? reaction++ : rotation++] = createSkillGem(s, id);
+  }
 }
 
 /** Advance the simulation by dtMs using fixed sub-steps. */

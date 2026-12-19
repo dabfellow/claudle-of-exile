@@ -5,7 +5,7 @@ import { perkTotals } from '../data/achievements';
 import { actBossZone, zoneDef } from '../data/zones';
 import { astrologyStats, unlockedInRegion } from './astrology';
 import { classDef } from '../data/classes';
-import { BASE_ATTACK_MS } from '../data/gems';
+import { BASE_ATTACK_MS, RESERVE_PCT } from '../data/gems';
 import { baseDef, type WeaponFamily } from '../data/bases';
 import { flaskDef } from '../data/flasks';
 import { FISHING_FLASK } from '../data/fishing';
@@ -504,9 +504,11 @@ export function deriveStats(s: GameState, buffs?: Buff[]): Derived {
     raw.lifeRegenPct += 3;
   }
   // Blood Pact: no mana at all
-  const maxMana = raw.bloodPact
+  const fullMana = raw.bloodPact
     ? 0
     : Math.max(0, Math.round((30 + 6 * (combatLevel - 1) + raw.mana + (raw.intNoMana > 0 ? 0 : attributes.int * A.int.manaPer)) * (1 + raw.manaPct / 100)));
+  const reserved = s.skillBar.filter(g => g?.reserveMana).length * RESERVE_PCT;
+  const maxMana = Math.floor(fullMana * (100 - reserved) / 100);
   // mana gained as extra energy shield isn't scaled by increased energy shield; Chaos Inoculation grants +100% More ES
   const ciEsMult = raw.chaosInoculation > 0 ? 2 : 1;
   let maxEs = Math.round((raw.energyShield * (1 + (raw.energyShieldPct + attributes.int * A.int.esPctPer) / 100) + (maxMana * raw.manaAsEs) / 100) * ciEsMult);

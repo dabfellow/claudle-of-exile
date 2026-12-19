@@ -1,8 +1,14 @@
 # Roadmap and decisions
 
-Last updated 2026-11-30. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
+Last updated 2026-12-18. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
 
 ## Next steps
+
+Combat sprites, procedural battlefields and environmental audio verified locally 2026-12-18, pending release.
+
+Combat and Skills redesign and textured Life and Mana orbs tested locally through 2026-12-18. Pending release. See decisions Q1–Q18 and the checks under Done.
+
+The Skills Collection tab removal is ready for the next release.
 
 **As written** (built 2026-11-30, waits for the next release): the 20 gems and Uniques whose effects didn't match their words, and Echo, now do what they originally said. Siege Breaker, Chaos Mastery, War-Scarred and Deep Reserves are weaker outside their conditions, as the owner was told. The Uniques whose numbers were placeholders keep 12% (Last Confession), 25% (Corposant) and 4 Malice (Slack Tide). Hit numbers on screen don't include Marked for Death's or Intimidate's extra damage, the same as The Sum of All Things.
 
@@ -126,11 +132,13 @@ Skilling overhaul Phases 00–14 are live in 0.4.39 (2026-11-15).
 
 ## Milestones
 
+Combat art status (2026-12-18) — 370 enemy IDs covered by 136 full-body poses, seven classes and 17 procedural layouts for 70 campaign zones, pending release.
+
 Ashen Codex world-map illustration and general campaign route integrated 2026-11-16; desktop/phone visual verification remains pending (see Other open items).
 
 | # | Milestone | Current status |
 |---|---|---|
-| 1 | Automation/offline | Released; survival rules and two conditions baseline; flask-default removal verified (strictly requires Instilling) |
+| 1 | Automation/offline | Released; survival rules and two conditions baseline; flask-default removal verified (strictly requires Instilling). Four Rotation and two Reaction slots, the revised combat HUD, combat sprites and regional battlefields tested locally, pending release. |
 | 2 | Pacing | Live-source desktop simulator/API released in 0.4.34; pacing audit remains open. Whole-journey audit on 0.4.4 found large Ranger seed variance and a common Mage Act 4 stall |
 | 3 | Account layer | Personal supplies and Guild Stash live in 0.5.9. Dedicated Guild Stash page, Inventory transfers and shared stock shortcuts live in 0.5.10 (2026-11-20). Signed-in live transfer verification remains open |
 | 4 | Act 2 and content recipe | Released; cold-check/art follow-ups remain parked |
@@ -144,6 +152,62 @@ Ashen Codex world-map illustration and general campaign route integrated 2026-11
 | 1.0 | Launch designation | Fresh wipe decided 2026-11-08; old saves move to a Legacy area (see Decisions); needs a clear announcement |
 
 ## Decisions
+
+- 2026-12-18 — Retain Brinewick's generated terrain and animated water. Drop the scenery atlas and shared ring of rocks. Zone recipes select a layout, lighting and optional motif. Entry seeds affect presentation only. Effects and ambience follow master volume and mute.
+
+- 2026-12-18 — Vary posture, gaze and action across enemy types within each campaign zone. Related enemies across zones can share an atlas cell with palette variants.
+
+- Sprite benchmark (2026-12-18). The owner selected Style C, simplified pre-rendered dark fantasy with smooth cloth folds and broad steel highlights. Earlier units felt much too large. Compare all seven classes and the four shore enemies at 80 px on the actual field. Smaller 64 and 56 px previews use body-relative enemy heights. Production size is pending.
+
+- Combat sprite direction (2026-12-18). The owner said all three textured previews look fine and feel like one theme across different regions. Keep the smooth, textured 3D renders as the shared visual direction. No individual region assignments chosen.
+
+- Combat sprite finish (2026-12-18). The owner liked the smoother shapes and asked for more texture to reduce the cartoon look. Preserve rounded silhouettes, with cloth, fur, shell and worn metal rendered into the sprite sheets. The three material studies are previews only.
+
+- Combat sprite pitch (2026-12-18). The owner wants 3D-looking 2D sprites and rejected the flat vector crab, zombie and rat. Three pre-rendered Blender studies were compared on Brinewick Shore. Final style pending.
+
+- Combat visuals (2026-12-18). Replace the initial outlined sprites and photo backdrops with scalable figures and terrain rendered from four neighbouring samples per layer. Keep the casting meter separate from total DPS. Show Energy Shield on the blue arc around the Life orb. Mind over Flesh redirects some damage after Energy Shield, and Eldritch Battery currently grants stats only.
+
+- Combat and Skills implementation (2026-12-17). Basic melee builds 4 Mana and ordinary projectiles are free. Eligible spells gain 20% damage when powered, while heavy and other paid skills require their resource. Advanced reservation trades 15% Mana for 12% more damage on that hit gem. Keep life costs for Blood Pact and Blood Price. The isometric display uses shared CC0 sprites and retains combat positions.
+
+- Combat and Skills, Q18 (2026-12-17). The owner approved resetting beta skill setups to keep the change simple. Clear old skill bars, rules and saved skill loadouts once when the new system launches. Return equipped gems and supports to storage with their experience and facets intact. Skip conversion and review screens. Leave gear loadouts and other progress alone.
+
+- Combat and Skills, Q17 (2026-12-17, owner's choice A). Use contextual tutorials. Explain mechanics when players encounter them, such as linking a first support gem. Keep the interface accessible regardless of tutorial progress and preserve existing gameplay unlocks.
+
+- Combat and Skills, Q16 (2026-12-17). Keep Collect, Equip and Salvage available from battlefield loot. The owner wants players reading mods and crafting their own gear, not hunting green arrows. Compare like categories (wand to wand). Outline arrows show better or worse shared rolls. Reserve solid green or red for strictly better or worse versions with the same mods.
+
+- Combat and Skills, Q16a (2026-12-17, owner's choice C). For trade-offs, use purple-filled arrows with a directional outline based on shared rolls. Hovering shows “Potential alternative” with exact changes, including added and lost mods. Describe the trade-off without recommending a swap.
+
+- Combat and Skills, Q15 (2026-12-17, owner's choice C). Items visibly drop from defeated enemies, briefly show their name and rarity, then move into a compact loot tray below the battlefield. Give Rare and Unique drops more dramatic effects. Preserve loot filters, ground storage and salvage.
+
+- Combat and Skills, Q14 (2026-12-17, owner's choice A). Keep early progression manual. Show a prominent “Challenge Boss” button over the battlefield when the boss is ready, then “Continue to Next Zone” after victory. Players can stay and farm. Preserve existing War Table automation unlocks.
+
+- Combat and Skills, Q13 (2026-12-17, owner's choice A). New characters start directly in combat on Brinewick Shore with their starting skills configured. Enemies approach and the character fights automatically without a map selection or start button.
+
+- Combat and Skills, Q12 (2026-12-17, owner's choice C). Use a slightly elevated, angled isometric battlefield. Show full-body characters and monsters fighting among environmental features, spells travelling across the ground and enemies approaching from every direction.
+
+- Combat and Skills, Q11 (2026-12-17, owner's choice B). Hide the hex grid during ordinary combat. Keep enemy approach directions, melee range, area effects and all positional mechanics unchanged. Show affected hexes temporarily for attack warnings or manual targeting.
+
+- Combat and Skills, Q10 (2026-12-17, owner's choice A). Make the fight the centerpiece of Combat. Show larger characters and enemies, visible attacks, health bars and damage numbers. Keep everything else secondary.
+
+- Combat and Skills, Q9 (2026-12-17, owner's choice B). Show owned compatible supports first. Keep a separate “Discover more supports” section collapsed by default. Link obtainable supports to their relevant Gemcutting options.
+
+- Combat and Skills, Q8 (2026-12-17, owner's choice C). Keep individual supports on each skill to preserve Gemcutting's role. Clicking an empty socket immediately shows compatible gems the player owns and previews what each would do for that skill.
+
+- Combat and Skills, Q7 (2026-12-17, owner's choice B). Dedicate four slots to Rotation and two to Reactions. Players can equip defensive skills without giving up a spot in their damage rotation.
+
+- Combat and Skills, Q6 (2026-12-17, owner's choice B with A's defaults). Show Rotation and Reactions separately. Equipping a defensive gem automatically places it in Reactions with a sensible trigger. Players can customize the trigger in advanced settings. Reactions do not take a turn in the repeating rotation.
+
+- Combat and Skills, Q5 (2026-12-17, owner's choice C). Each gem describes its own Mana behavior. Some skills fire for free and automatically spend available Mana for a stronger effect. Skills with a required cost are skipped until affordable. Gems can also be free, generate Mana or reserve it. Specific gem assignments and costs remain open.
+
+- Combat and Skills, Q4 (2026-12-17, owner's choice C). Mana use depends on the build. Players can reserve Mana for ongoing benefits, spend it during combat, or combine both. The class examples are possibilities, not fixed restrictions.
+
+- Combat and Skills, Q3 (2026-12-17, owner's choice C). Repeat the numbered rotation, skipping unavailable skills. Situational abilities can take priority when needed, such as a defensive skill at low Life.
+
+- Combat and Skills, Q2 (2026-12-17, working direction). Show automatic skills in one numbered order. Slotting or selecting a skill opens its card in place. Explore reserving Mana and boosting specific spells, including a possible arcane warrior identity.
+
+- Combat and Skills, Q1 (2026-12-17, owner's choice A). An idle RPG with optional interaction. Characters automatically use their equipped skills from the first fight. Players focus on improving their build, collecting equipment and progressing, and can intervene whenever they want.
+
+- Town needs a total shop remodel (2026-12-01), including its presentation, shopping flow and stock. The owner chose dependable staples plus rotating finds for the new specialists. The Map vendor opens with Maps and the Fishing vendor opens with Saltmere.
 
 - Build support (2026-11-30, owner's call). Retired uniques return as bonus drops on top of a boss's own. Ascendancies are widened and each class gets a third. Attribute stacking is strongest on uniques, with some class favoritism (the attribute's own class gains 50% more, its neighbours 25%).
 
@@ -768,6 +832,14 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Other open items
 
+- [x] Replace the shared arena border and corner props with procedural terrain, field interactions and ambient audio — done 2026-12-18.
+
+- [x] Bring all seven classes into combat and extend the beach battlefield system across the campaign — done 2026-12-18.
+
+- [x] Give campaign, map and summoned enemies varied combat icons — done 2026-12-18.
+
+- [ ] Remodel Town's shop page, including how players browse, compare, buy and sell. Add the Map and Fishing vendors with dependable supplies and rotating offers. Requested 2026-11-30. The overall shopping layout is in design.
+
 - [ ] Passive tree overhaul ([Passive tree](PASSIVE_TREE.md), owner asked 2026-11-29).
   - Built and tested locally on `claude/viable-builds-comps-b288ab`, 2026-11-30: 2,447 nodes, 90 pocket shapes, about 85 new effects, keyword search. Live in 0.6.22 (2026-11-30). The six shapes that didn't match their pocket were redrawn in place in 0.6.25 (edited by hand, so rerunning `scripts/tree-layout.ts` would move other pockets).
 - [ ] Skill page overhaul (owner asked 2026-11-30). Direction not chosen yet.
@@ -1137,6 +1209,48 @@ The consolidated batch specification is retained below as a proposal. Its initia
   - The other salvage commits are superseded (old trash-monster damage tuning, the gem shelf already on main) or are early-November playtest notes.
 
 ## Done
+
+- 2026-12-18 — Replaced the initial scenery pass. Checked terrain coverage across 70 campaign zones, seed stability, map inheritance, desktop and phone renders, ground taps, audio lifecycle and mute.
+
+- 2026-12-18 — Added 32 scenery pieces and 18 lighting palettes. Checked all 70 campaign scene assignments and map inheritance, viewed seven staged class and zone pairings on desktop and the First Seal at phone width.
+
+- 2026-12-18 — Verified enemy atlas coverage and distinct poses per campaign zone, type check and staged combat preview with Captain Harrow and four enemies.
+
+- [x] Build and check a three-hero, four-enemy test set against [the locked sprite spec](BRINEWICK_SPRITES.md) — done 2026-12-18
+  - The weathered blue Mage anchors the rig. Verified 21 transparent frames, palette remaps, contact shading, premultiplied data and foot-based ordering in a standalone proof. No runtime change.
+
+- [x] Integrate Life and Mana readings into glass panels with larger current values and a separate Energy Shield line. Verified at five widths including 320px — done 2026-12-18
+
+- [x] Move combat resource labels and values off the orbs, spell out Energy Shield and align current and maximum values. Verified desktop and mobile layouts including four-digit values — done 2026-12-18
+
+- [x] Shade and texture the Life and Mana orbs, with a small glass reflection and a separate Energy Shield arc. Checked on desktop and mobile at different fill levels — done 2026-12-18
+
+- [x] Rebuild Combat terrain, figures and controls and show the selected skill beside the rotation on desktop — done 2026-12-18
+  - Verified movement, casting, boss travel, support linking, Gemcutting, reservation and reordering in demo characters. Checked a boss-sized model at 34 positions across five viewport widths.
+
+### Combat and Skills overhaul — 2026-12-17
+
+Verified locally with 2,238 automated tests and desktop and mobile browser checks. Played the opening fight, challenged the boss, continued to Brinecaves, linked supports and tested loot actions and comparisons.
+
+- [x] Show drops at the defeated enemy before moving them into the loot tray. Highlight Rare and Unique drops and preserve existing loot handling. — done 2026-12-17
+  - Keep Collect, Equip and Salvage in the tray. Show the “Potential alternative” breakdown on hover for purple-filled arrows.
+
+- [x] Start new characters on the Combat screen fighting on Brinewick Shore with their starting rotation and reactions configured. — done 2026-12-17
+- [x] Update Combat and Skills tutorials to explain actions as they become relevant, respecting the player's tutorial settings. — done 2026-12-17
+- [x] Add battlefield prompts to challenge a ready boss and continue after victory while preserving the option to farm and existing War Table automation. — done 2026-12-17
+
+- [x] Redesign Combat around the battlefield, with larger combatants and clearly visible attacks, health bars and damage numbers. — done 2026-12-17
+  - Use an isometric view with full-body combatants, environmental details, visible spell travel and enemies approaching from all directions.
+  - Hide the grid by default. Preserve positioning and show affected areas when players need to see them.
+
+- [x] Simplify support selection on Skills. Open compatible supports from an empty socket and preview each gem's effect on the selected skill, including its crafted facets. — done 2026-12-17
+  - List owned gems first. Add a collapsed discovery list for obtainable supports with links to the relevant Gemcutting options.
+
+- [x] Make equipped skills run automatically from the first fight while keeping manual control available. — done 2026-12-17
+  - Use four numbered Rotation slots and two dedicated Reaction slots. Place defensive gems in Reactions with default triggers. Show the selected gem's card and Mana behavior.
+- [x] Reset legacy skill setups once per character and verify owned gems, supports, gear loadouts and unrelated progress survive the reset. — done 2026-12-17
+
+- [x] Removed the Skills Collection tab and its feed link. Checked Skills and the unchanged Codex collection with an Act 3 Mage. Hidden finds still drop and stay saved. — done 2026-12-17
 
 - [x] The 20 descriptions in [TEXT_REVIEW.md](TEXT_REVIEW.md) and Echo wired to do what they originally said (0.6.25's rewording was a misreading, undone) — done 2026-11-30, waits for the next release. Rules in `src/engine/supportRules.ts`, tests in `tests/trueText.test.ts`.
 - [x] Tempered Whetstone on the Forging page, garbled skill page symbols fixed, six tree pockets redrawn — done 2026-11-30, live in 0.6.25.

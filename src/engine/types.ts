@@ -668,6 +668,7 @@ export interface SkillGemInstance {
   /** when it fires on its own: every rule has to pass, so a second rule narrows the first */
   rules: TacticRule[];
   priority: SkillPriority;
+  reserveMana?: boolean;
 }
 
 export interface HealOverTime {
@@ -726,6 +727,7 @@ export interface CombatRuntime {
   cooldowns: number[];
   /** skill-bar slot the player asked to cast manually */
   queued: number | null;
+  rotationNext?: number;
   buffs: Buff[];
   heals: HealOverTime[];
   /** Borrowed Tomorrow / Blood God's Frenzy: rolling 1s window instant leech log */
@@ -1454,6 +1456,7 @@ export interface SkillSetSlot {
   supports: (number | null)[];
   rules: TacticRule[];
   priority: SkillPriority;
+  reserveMana?: boolean;
 }
 
 export interface SkillSet {
@@ -1536,6 +1539,7 @@ export interface GameState {
   alchemy: AlchemyState;
   cartography: CartographyState;
   skillBar: (SkillGemInstance | null)[];
+  rotationReady?: boolean;
   loadouts: Loadouts;
   action: Action;
   life: number;
@@ -1647,7 +1651,7 @@ export type GameEvent =
   | { t: 'closeIn'; monsterUid: number }
   | { t: 'gemLevel'; gemId: string; level: number }
   | { t: 'gemReady'; gemId: string; level: number }
-  | { t: 'kill'; name: string; boss: boolean }
+  | { t: 'kill'; name: string; boss: boolean; cell?: number }
   | { t: 'spawn'; name: string; boss: boolean }
   | { t: 'death'; xpLost: number }
   | { t: 'loot'; item?: Item; currencyId?: string; qty?: number; salvaged?: boolean; gemId?: string; supportId?: string; flask?: FlaskInstance; filterSound?: boolean; /** the loot filter hid it: discarded, never placed */ hidden?: boolean }

@@ -17,6 +17,8 @@ import { mergeOffline, MIN_OFFLINE_MS, startOffline, type OfflineRun, type Offli
 import { mathRng } from './engine/rng';
 import type { ClassId } from './data/classes';
 import { NewerSaveError, serializeBundle } from './engine/save';
+import { startCombat } from './engine/combat';
+import { deriveStats } from './engine/stats';
 import { newCharacterId, newGame, tick } from './engine/state';
 import { materialDef } from './data/materials';
 import { withTutorial } from './engine/tutorial';
@@ -125,6 +127,7 @@ function withdrawnToast(move: GuildTransfer): string {
 }
 
 class GameStore {
+  requestedCut?: string;
   state: GameState;
   sandbox = false;
   adminMail: AdminMail[] = [];
@@ -562,6 +565,11 @@ class GameStore {
     const id = newCharacterId();
     await this.switchRealm(realmFor(challenge, id));
     const s = newGame(Date.now(), { id, name: name.trim(), classId, startNode, challenge }, this.realm);
+    const stats = deriveStats(s);
+    s.life = stats.maxLife;
+    s.mana = stats.maxMana;
+    s.es = stats.maxEs;
+    startCombat(s, this.ctx, 'mudflats');
     await this.saves?.save(s);
     this.begin(s);
   }
@@ -1242,7 +1250,7 @@ class GameStore {
         break;
       }
       case 'collectible':
-        this.addFeed(`Found a hidden collectible: ${e.name} (see Skills > Collection)`, 'good');
+        this.addFeed(`Found a hidden collectible: ${e.name}`, 'good');
         this.pushToast(`Hidden find: ${e.name}`, 'good');
         break;
       case 'info':

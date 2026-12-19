@@ -1,4 +1,7 @@
 import { useCallback, useState } from 'react';
+import { OrbSurface } from '../components/OrbSurface';
+import { Landscape, Hero, Creature, position, FieldEffects } from '../components/FieldScene';
+import { EnemyIcon } from '../components/EnemyIcon';
 import { autoChallengeUnlocked, autoFleeUnlocked, autoNextZoneUnlocked } from '../../engine/hideout';
 import { mealDef } from '../../data/cooking';
 import { PREP_SLOTS, prepDef } from '../../data/prep';
@@ -6,7 +9,7 @@ import { activeGemDef, DEFAULT_ATTACK } from '../../data/gems';
 import { monsterMod } from '../../data/monsterMods';
 import { MONSTER_PROFILES } from '../../data/monsterProfiles';
 import { BOSS_FROSTBITE_MAX, BOSS_FROSTBITE_SLOW_PCT, MECHANIC_INFO, nextZones, zoneDef } from '../../data/zones';
-import { CELLS, cellRing, GROUND, inReach, minionInWay, MOVEMENT, MOVEMENT_ORDER, PLAYER_SPOT, RINGS } from '../../engine/battlefield';
+import { CELLS, GROUND, inReach, minionInWay, MOVEMENT, MOVEMENT_ORDER, PLAYER_SPOT } from '../../engine/battlefield';
 import {
   aliveMonsters,
   army,
@@ -35,7 +38,7 @@ import {
 import { areaXpLabel, characterLevel } from '../../engine/character';
 import { mealEffectText } from '../../engine/cooking';
 import { flaskStats } from '../../engine/flasks';
-import { MIN_COOLDOWN_MS, skillNumbers } from '../../engine/gems';
+import { MIN_COOLDOWN_MS, manaLabel, skillNumbers } from '../../engine/gems';
 import { ASCENDANCY_BY_ID } from '../../data/ascendancies';
 import { ascendancyOf } from '../../engine/ascendancy';
 import { flaskCapacity, MANA_POWER_FULL_SPEND, meterLabel, meterMax, mechanicOf, overflowMax, streakCap } from '../../engine/mechanics';
@@ -45,10 +48,10 @@ import { DOOMED_MODS, doomedTier, mapTier, normalMapModDef, sextantMod } from '.
 import { stopAutoRun } from '../../engine/maps';
 import { deriveStats, zoneDebuffEffect, type Derived } from '../../engine/stats';
 import { hazardText } from '../hazardText';
-import type { CombatRuntime, DamageType, GameEvent, GameState, GroundKind, Minion, MonsterInstance, Movement, TargetOrder, TargetPriority } from '../../engine/types';
+import type { CombatRuntime, DamageType, GameEvent, GameState, GroundKind, Minion, MonsterInstance, TargetOrder, TargetPriority } from '../../engine/types';
 import { game, useGame, useGameEvent } from '../../game';
-import { Art, Badge, EmptyState, fmt, GameIcon, PageHeader, ProgressBar, Tabs, Tooltip, zoneBackdrop } from '../components/common';
-import { FlaskTip, pinFlask } from '../components/FlaskView';
+import { Art, Badge, EmptyState, fmt, GameIcon, PageHeader, ProgressBar, Tooltip } from '../components/common';
+import { FlaskIcon, FlaskTip, pinFlask } from '../components/FlaskView';
 import { GemIcon, GemTip, rulesLabel } from '../components/GemView';
 import { LootPile } from '../components/GroundLoot';
 import { buffChip } from '../buffName';
@@ -341,7 +344,7 @@ function MonsterCard({ m, target, fx }: { m: MonsterInstance; target: boolean; f
       <Floaters list={fx.floaters.filter((f) => f.owner === m.uid)} />
       <div className="fighter-head">
         <div className="portrait small" style={{ borderColor: m.isBoss ? 'var(--life)' : undefined }}>
-          <Art src={`monsters/${m.defId}`} alt={m.name} cover fallback={<GameIcon name="skull" size={20} color={m.isBoss ? 'var(--life-2)' : DMG_COLOR[m.dmgType]} />} />
+          <EnemyIcon id={m.defId} alt={m.name} />
         </div>
         <div style={{ minWidth: 0 }}>
           <div className={`fighter-name small rarity-${rarityOf(m)}`}>{m.name}</div>
@@ -424,10 +427,8 @@ function MonsterToken({ m, c, target, locked, fx }: { m: MonsterInstance; c: Com
     <Tooltip content={<MonsterCard m={m} target={target} fx={fx} />}>
       <div className={`bf-token monster-rarity-${rarityOf(m)} ${m.isBoss ? 'boss' : ''} ${m.martyr ? 'martyr' : ''} ${m.chained ? 'chained' : ''} ${target ? 'targeted' : ''} ${locked ? 'locked' : ''} ${m.casting >= 0 ? 'casting' : ''} ${shakeClass(fx.shakes[key])} ${critClass(fx.crits[key])}`}>
         <Floaters list={fx.floaters.filter((f) => f.owner === m.uid)} />
+        <Creature m={m} />
         <div className="bf-token-head">
-          <div className="portrait tiny">
-            <Art src={`monsters/${m.defId}`} alt={m.name} cover fallback={<GameIcon name="skull" size={14} color={m.isBoss ? 'var(--life-2)' : DMG_COLOR[m.dmgType]} />} />
-          </div>
           <span className={`bf-token-name rarity-${rarityOf(m)}`}>{m.name}</span>
           {m.rarity && m.rarity !== 'normal' && !m.isBoss && (
             <span className={`bf-rarity-badge rarity-${rarityOf(m)}`}>[{m.rarity[0].toUpperCase()}]</span>
@@ -476,10 +477,8 @@ function MinionToken({ x, fx }: { x: Minion; fx: Fx }) {
     >
       <div className={`bf-token minion ${x.taunts ? 'taunts' : ''} ${shakeClass(fx.shakes[key])}`}>
         <Floaters list={fx.floaters.filter((f) => f.owner === x.uid)} />
+        <Creature />
         <div className="bf-token-head">
-          <div className="portrait tiny">
-            <Art src={`monsters/${x.art}`} alt={x.name} cover fallback={<GameIcon name="skull" size={14} color="var(--cold)" />} />
-          </div>
           <span className="bf-token-name">{x.name}</span>
         </div>
         <ProgressBar value={Math.max(0, x.life) / x.maxLife} color="linear-gradient(90deg, var(--es), var(--es-2))" />
@@ -489,39 +488,19 @@ function MinionToken({ x, fx }: { x: Minion; fx: Fx }) {
   );
 }
 
-/**
- * Field geometry in hex units (engine/battlefield.ts): pointy-top hexes √3 wide and 2 tall, the player at (0, 0).
- * The field spans ±4.5 hexes across and from 7 above the player to 1 below.
- */
-const HEX_W = Math.sqrt(3);
-const FIELD_W = HEX_W * (2 * RINGS + 1);
-const FIELD_TOP = -1.5 * RINGS - 1;
-const FIELD_H = 1 - FIELD_TOP;
-const pctX = (x: number) => ((x + FIELD_W / 2) / FIELD_W) * 100;
-const pctY = (y: number) => ((y - FIELD_TOP) / FIELD_H) * 100;
-const hexBox = (x: number, y: number) => ({
-  left: `${pctX(x - HEX_W / 2)}%`,
-  top: `${pctY(y - 1)}%`,
-  width: `${(HEX_W / FIELD_W) * 100}%`,
-  height: `${(2 / FIELD_H) * 100}%`,
-});
-
-/**
- * The half-ring of hexes around the player, who stands on the bottom edge. Monsters are drawn on their own layer,
- * keyed by monster, so a step is a slide from one hex to the next and an arrival walks in from beyond the edge.
- * Click a monster to make it your target.
- */
 function ArrivalTimer({ ms }: { ms: number }) {
   return <span className="bf-arrival-timer" aria-label={`Arrival in ${(ms / 1000).toFixed(1)} seconds`}>{(ms / 1000).toFixed(1)}s</span>;
 }
 
-function Battlefield({ s, c, fx, arrival }: { s: GameState; c: CombatRuntime; fx: Fx; arrival: ReturnType<typeof nextArrival> }) {
+function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime; fx: Fx; d: Derived; arrival: ReturnType<typeof nextArrival> }) {
   const alive = aliveMonsters(c);
   const byCell = new Map(alive.map((m) => [m.cell, m]));
   const focus = focusTarget(s);
   const stormOn = (i: number) => c.storms?.find((st) => st.cells.includes(i));
   return (
-    <div className="battlefield" style={{ aspectRatio: `${FIELD_W} / ${FIELD_H}` }}>
+    <div className="battlefield field-scene">
+      <Landscape id={c.zoneId} terrain={zoneDef(c.zoneId).terrain} />
+      <FieldEffects key={c.zoneId} />
       {CELLS.map((cell, i) => {
         const m = byCell.get(i);
         const ground = c.ground.find((g) => g.cell === i);
@@ -533,33 +512,33 @@ function Battlefield({ s, c, fx, arrival }: { s: GameState; c: CombatRuntime; fx
           <div
             key={i}
             className={`bf-cell ring-${cell.ring} ${m ? 'occupied' : ''} ${m && m === focus ? 'target' : ''} ${m?.isBoss ? 'boss' : ''} ${ground ? `ground-${ground.kind}` : ''} ${storm ? `storm storm-${stormDef!.effect.type ?? 'phys'}` : ''} ${flash} ${arriving ? 'incoming' : ''}`}
-            style={hexBox(cell.x, cell.y)}
+            style={position(i)}
             title={storm ? `${stormDef!.name} (${(storm.remainingMs / 1000).toFixed(1)}s)` : ground ? `${GROUND[ground.kind].name} (${(ground.remainingMs / 1000).toFixed(1)}s): ${GROUND[ground.kind].desc}` : undefined}
           >
             {arriving && <ArrivalTimer ms={arrival.ms} />}
           </div>
         );
       })}
-      <div className={`bf-cell bf-player-cell ${shakeClass(fx.shakes.player)} ${fx.lunge ? (fx.lunge % 2 ? 'lunge-a' : 'lunge-b') : ''}`} style={hexBox(0, 0)}>
-        <div className="portrait">
-          <Art src={`portraits/class_${s.character.classId}`} alt={s.character.name} cover fallback={<GameIcon name="combat" size={22} color="var(--accent-2)" />} />
+      <div className="field-player" style={position()}>
+        <div key={fx.usedSlot?.n} className={fx.usedSlot ? 'field-swing' : ''}>
+          <Hero s={s} />
         </div>
+        <Floaters list={fx.floaters.filter(f => f.owner === 'player')} />
+        <ProgressBar value={s.life/d.maxLife} color="var(--life-2)" />
+        <ProgressBar value={d.maxMana ? s.mana/d.maxMana : 0} color="var(--mana-2)" />
       </div>
       {alive.map((m) => {
-        const cell = CELLS[m.cell];
-        // walk in from beyond the edge, straight out from the player
-        const len = Math.hypot(cell.x, cell.y) || 1;
+        const p = position(m.cell);
         return (
           <div
             key={m.uid}
-            className={`bf-unit ${m.isBoss ? 'boss' : ''}`}
+            className={`bf-unit ${parseFloat(p.left)<23?'west':parseFloat(p.left)>77?'east':''} ${m.isBoss ? 'boss' : ''}`}
             style={{
-              left: `${pctX(cell.x)}%`,
-              top: `${pctY(cell.y)}%`,
-              width: `${(HEX_W / FIELD_W) * 100 * (m.isBoss ? 1.15 : 0.92)}%`,
+              ...p,
+              zIndex: Math.round(parseFloat(p.top)),
               transitionDuration: `${m.uid === c.closingUid ? 350 : Math.min(800, m.moveMs * 0.7)}ms`,
-              ['--dx' as string]: `${(cell.x / len) * 60}px`,
-              ['--dy' as string]: `${(cell.y / len) * 60}px`,
+              ['--dx' as string]: (parseFloat(p.left) - 50) * .21 + 'px',
+              ['--dy' as string]: (parseFloat(p.top) - 49) * .18 + 'px',
             }}
             onClick={() => game.act((st) => lockTarget(st, m.uid))}
           >
@@ -568,53 +547,12 @@ function Battlefield({ s, c, fx, arrival }: { s: GameState; c: CombatRuntime; fx
         );
       })}
       {army(c).map((x) => {
-        const cell = CELLS[x.cell];
         return (
-          <div key={x.uid} className="bf-unit ally" style={{ left: `${pctX(cell.x)}%`, top: `${pctY(cell.y)}%`, width: `${(HEX_W / FIELD_W) * 100 * 0.92}%`, transitionDuration: '450ms' }}>
+          <div key={x.uid} className="bf-unit ally" style={{ ...position(x.cell), transitionDuration: '450ms' }}>
             <MinionToken x={x} fx={fx} />
           </div>
         );
       })}
-    </div>
-  );
-}
-
-/** Narrow screens: the field doesn't fit, so sum it up instead. */
-function FieldSummary({ c, arrival, focus }: { c: CombatRuntime; arrival: ReturnType<typeof nextArrival>; focus?: MonsterInstance }) {
-  const alive = aliveMonsters(c);
-  const close = alive.filter((m) => cellRing(m.cell) === 1).length;
-  const priorities = alive.filter((m) => m.martyr || m.weakPoint || m.choir);
-  return (
-    <div className="bf-summary">
-      <div>
-        <b>{alive.length}</b> on the field · <b>{close}</b> in melee range
-        {army(c).length > 0 && (
-          <>
-            {' '}· <b>{army(c).length}</b> {army(c).length === 1 ? 'minion' : 'minions'}
-          </>
-        )}
-      </div>
-      {priorities.map((m) => (
-        <button key={m.uid} className={`btn sm ${m.uid === c.lockedUid ? 'primary' : ''}`} onClick={() => game.act((st) => lockTarget(st, m.uid))}>
-          Strike {m.name} ({fmt(Math.max(0, m.life))})
-        </button>
-      ))}
-      <div className="bf-mini" style={{ aspectRatio: `${FIELD_W} / ${FIELD_H}` }}>
-        {CELLS.map((cell, i) => {
-          const enemy = alive.find((m) => m.cell === i);
-          const arriving = arrival?.cell === i;
-          const classes = `bf-cell ring-${cell.ring} ${arriving ? 'incoming' : ''}`;
-          return enemy ? (
-            <button key={i} type="button" className={`${classes} occupied ${enemy === focus ? 'target' : ''}`} style={hexBox(cell.x, cell.y)} aria-label={`Target ${enemy.name}`} aria-pressed={enemy.uid === c.lockedUid} onClick={() => game.act((st) => lockTarget(st, enemy.uid))}>
-              <span className={`bf-mini-enemy rarity-${rarityOf(enemy)}`} />
-            </button>
-          ) : (
-            <div key={i} className={classes} style={hexBox(cell.x, cell.y)}>
-              {arriving && <ArrivalTimer ms={arrival.ms} />}
-            </div>
-          );
-        })}
-      </div>
     </div>
   );
 }
@@ -711,13 +649,14 @@ function TargetingSelector({ targeting }: { targeting: { priority: TargetPriorit
 
 function MovementBar({ s }: { s: GameState }) {
   return (
-    <div className="bf-bar">
-      <Tabs
-        compact
-        value={s.settings.movement}
-        onChange={(id) => game.act((st) => setMovement(st, id as Movement))}
-        tabs={MOVEMENT_ORDER.map((id) => ({ id, label: MOVEMENT[id].name, title: MOVEMENT[id].desc }))}
-      />
+    <div className="travel-mode" role="group" aria-label="Movement">
+      {MOVEMENT_ORDER.map(id => <button key={id} type="button"
+        aria-pressed={s.settings.movement===id} title={MOVEMENT[id].desc}
+        onClick={() => game.act(st => setMovement(st,id))}>
+        <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d={id==='flee' ? 'M8 3 3 8 8 13M14 3 9 8 14 13' : id==='run' ? 'M2 3 7 8 2 13M8 3 13 8 8 13' : 'M5 3 10 8 5 13'}/>
+        </svg>{MOVEMENT[id].name}
+      </button>)}
       {s.combat?.fleeing && <span className="status bad">Emergency flee</span>}
     </div>
   );
@@ -729,6 +668,7 @@ function CombatAutomation({ s }: { s: GameState }) {
     { key: 'autoBoss', label: 'Auto-challenge', unlocked: autoChallengeUnlocked(s), hint: 'Challenge a ready boss automatically.' },
     { key: 'autoNextZone', label: 'Auto next zone', unlocked: autoNextZoneUnlocked(s), hint: 'Travel onward once the zone boss is defeated and the way is open.' },
   ] as const;
+  if (!options.some(option => option.unlocked)) return null;
   return (
     <div className="combat-automation" role="group" aria-label="Combat automation">
       {options.map(({ key, label, unlocked, hint }) => {
@@ -752,47 +692,40 @@ function CombatAutomation({ s }: { s: GameState }) {
   );
 }
 
-export function SkillBar({ s, d, fx }: { s: GameState; d: Derived; fx?: Fx }) {
+function SkillBar({ s, d, fx, reactions, edit }: { reactions:boolean; edit:()=>void; s: GameState; d: Derived; fx?: Fx }) {
   const c = s.combat;
   return (
-    <div className="skill-bar">
+    <div className="cast-keys">
       {s.skillBar.map((gem, i) => {
+        if ((i >= 4) !== reactions) return null;
         if (!gem)
           return (
-            <div key={i} className="skill-btn empty">
-              <span className="slot-key">{SKILL_KEYS[i]}</span>
-            </div>
+            <button key={i} className="cast-key unused" title="Equip a skill" onClick={edit}><kbd>{SKILL_KEYS[i]}</kbd>+</button>
           );
         const def = activeGemDef(gem.gemId);
         const nums = skillNumbers(d, gem);
         // every skill has at least the 0.1 s minimum cooldown; only show real ones
         const cd = nums.cooldownMs > MIN_COOLDOWN_MS ? (c?.cooldowns[i] ?? 0) : 0;
         const cdPct = nums.cooldownMs ? cd / nums.cooldownMs : 0;
-        const noMana = s.mana < nums.manaCost || !canSpendLife(s, d, nums.lifeCost, false);
+        const noMana = (nums.manaMode !== 'empower' && s.mana < nums.manaCost && !d.raw.bloodPact) || !canSpendLife(s, d, nums.lifeCost, false);
         const unusable = skillBlockedReason(d, gem);
         const flashed = fx?.usedSlot?.slot === i ? fx.usedSlot.n : 0;
         return (
           <Tooltip key={i} content={<GemTip gem={gem} state={s} />}>
             <button
               data-tut={`skill-${i}`}
-              className={`skill-btn ${noMana ? 'nomana' : ''} ${unusable ? 'unusable' : ''} ${c?.queued === i ? 'queued' : ''} ${flashed ? (flashed % 2 ? 'used-a' : 'used-b') : ''}`}
+              aria-label={def.name} className={`cast-key ${c?.using === gem.gemId ? 'casting-now' : ''} ${noMana ? 'nomana' : ''} ${unusable ? 'unusable' : ''} ${c?.queued === i ? 'queued' : ''} ${flashed ? (flashed % 2 ? 'used-a' : 'used-b') : ''}`}
               style={{ ['--cd' as string]: `${cdPct * 360}deg` }}
               disabled={!c}
               onClick={() => game.act((st) => queueSkill(st, i))}
             >
-              <span className="slot-key">{SKILL_KEYS[i]}</span>
+              <kbd>{SKILL_KEYS[i]}</kbd>
               <span className="skill-gem">
                 <GemIcon def={def} size={38} dim={cd > 0 || noMana || !!unusable} />
                 {cd > 0 && <span className="cd-sweep" />}
                 {cd > 0 && <span className="cd-text">{(cd / 1000).toFixed(1)}</span>}
               </span>
-              <span className="skill-name">{def.name}</span>
-              <span className="skill-meta">
-                {nums.lifeCost > 0 && <span style={{ color: 'var(--life-2)' }}>{nums.lifeCost} life</span>}
-                {nums.manaCost > 0 && <span style={{ color: 'var(--mana-2)' }}>{nums.manaCost} mana</span>}
-                {!nums.lifeCost && !nums.manaCost && <span className="dim">free</span>}
-              </span>
-              <span className="skill-rule">{unusable ?? rulesLabel(s, gem.rules)}</span>
+              <span hidden>{unusable ?? rulesLabel(s, gem.rules)} · {manaLabel(nums)}</span>
             </button>
           </Tooltip>
         );
@@ -804,12 +737,12 @@ export function SkillBar({ s, d, fx }: { s: GameState; d: Derived; fx?: Fx }) {
 function FlaskBelt({ s }: { s: GameState }) {
   const inCombat = !!s.combat;
   return (
-    <div className="flask-belt">
+    <div className="potion-keys">
       {s.flaskSlots.map((f, i) => {
         if (!f)
           return (
-            <div key={i} className="flask empty">
-              <span className="flask-key">{i + 1}</span>
+            <div key={i} className="potion-key unused">
+              <kbd>{i + 1}</kbd>
             </div>
           );
         const st = flaskStats(f);
@@ -819,17 +752,17 @@ function FlaskBelt({ s }: { s: GameState }) {
           <Tooltip key={i} content={<FlaskTip f={f} />}>
             <button
               data-tut={`flask-${i}`}
-              className={`flask ${ready && inCombat ? 'ready' : ''} ${buff ? 'active' : ''} ${f.rarity === 'magic' ? 'magic' : ''}`}
+              aria-label={st.def.name} className={`potion-key ${ready && inCombat ? 'ready' : ''} ${buff ? 'active' : ''} ${f.rarity === 'magic' ? 'magic' : ''}`}
               style={{ ['--flask' as string]: st.def.color }}
               disabled={!inCombat || !ready}
               onClick={() => game.act((st2, ctx) => useFlask(st2, ctx, i))}
               onContextMenu={(e) => (e.preventDefault(), pinFlask(f))}
             >
-              <div className="flask-liquid" style={{ height: `${(f.charges / flaskCapacity(s, f)) * 100}%` }} />
+              <FlaskIcon f={f} size={36} />
               {buff && <div className="flask-timer" style={{ width: `${(buff.remainingMs / buff.durationMs) * 100}%` }} />}
-              <span className="flask-key">{i + 1}</span>
+              <kbd>{i + 1}</kbd>
               {f.instill && <span className="flask-auto">AUTO</span>}
-              <span className="flask-charges">
+              <span className="bottle-count">
                 {Math.floor(f.charges)}/{flaskCapacity(s, f)}
               </span>
             </button>
@@ -863,7 +796,7 @@ function Matchup({ s, d, target }: { s: GameState; d: Derived; target?: MonsterI
         {target && rarity ? (
           <>
             <div className="portrait tiny">
-              <Art src={`monsters/${target.defId}`} alt="" cover fallback={<GameIcon name="skull" size={18} />} />
+              <EnemyIcon id={target.defId} />
             </div>
             <h3 className={`rarity-${rarity}`}>{target.name}</h3>
             <ProgressBar value={Math.max(0, target.life) / target.maxLife} color="linear-gradient(90deg, var(--life), var(--life-2))" label={`${fmt(Math.max(0, target.life))} / ${fmt(target.maxLife)} Life`} />
@@ -878,63 +811,70 @@ function Matchup({ s, d, target }: { s: GameState; d: Derived; target?: MonsterI
   );
 }
 
-/**
- * Phones: everything you act on mid-fight in one strip held at the bottom of the screen, so nobody has to scroll
- * to see whether to drink, guard or interrupt. Your target's life and any wind-up, your Life, Energy Shield and
- * Mana, then your skills and flasks. Tap to use; press and hold for the tooltip. Hidden on wider screens.
- */
-function CombatDock({ s, d, fx }: { s: GameState; d: Derived; fx: Fx }) {
-  const c = s.combat!;
-  const alive = aliveMonsters(c);
-  const focus = focusTarget(s);
-  const caster = alive.find((m) => m.casting >= 0 && m.castKind);
-  return (
-    <div className="combat-dock" aria-label="Fight controls">
-      {caster ? (
-        <div className="dock-row dock-warning">
-          <span className="dock-name bad">
-            ⚠ {caster.name}: {caster.casts[caster.castKind!].name}
-          </span>
-          <ProgressBar className="cast-bar" value={1 - caster.casting / caster.castTotal} />
+type GlobeProps = {
+  label: 'Life' | 'Mana';
+  value: number;
+  max: number;
+  energy?: { value: number; max: number };
+  barrier?: number;
+  manaShare?: number;
+};
+
+function Globe({label,value,max,energy,barrier=0,manaShare=0}: GlobeProps) {
+  const ratio = (v:number,cap:number) => cap ? Math.max(0,Math.min(1,v/cap)) : 0;
+  const shield = energy && energy.max > 0 ? energy : null;
+  const description = [
+    label+' '+fmt(value)+' / '+fmt(max),
+    shield && 'Energy Shield '+fmt(shield.value)+' / '+fmt(shield.max),
+    barrier>0 && 'Temporary barrier '+fmt(barrier),
+    manaShare>0 && 'Mind over Flesh · '+manaShare+'% of damage taken from Mana before Life',
+  ].filter(Boolean).join(' · ');
+  return <div className="vital" title={description} aria-label={description} role="img">
+    <div className={'vital-globe '+label}>
+      <div className="orb-glass">
+        <div className="orb-liquid" style={{height:ratio(value,max)*100+'%'}}>
+          <OrbSurface life={label==='Life'}/>
         </div>
-      ) : null}
-      <div className="dock-row">
-        {focus ? (
-          <>
-            <span className={`dock-name rarity-${rarityOf(focus)}`}>
-              {focus.name}
-              {alive.length > 1 && <span className="dim"> +{alive.length - 1}</span>}
-            </span>
-            <span className="dock-bars">
-              {(focus.maxEs ?? 0) > 0 && <ProgressBar className="thin" value={(focus.es ?? 0) / focus.maxEs!} color="var(--es)" />}
-              <ProgressBar
-                value={Math.max(0, focus.life) / focus.maxLife}
-                color="linear-gradient(90deg, var(--life), var(--life-2))"
-                label={`${fmt(Math.max(0, focus.life))} / ${fmt(focus.maxLife)}`}
-              />
-            </span>
-          </>
-        ) : (
-          <span className="dock-name dim">{alive.length ? `${alive.length} on the field` : 'Searching for monsters…'}</span>
-        )}
       </div>
-      <div className="dock-row dock-vitals">
-        <span className="dock-bars">
-          {d.maxEs > 0 && <ProgressBar className="thin" value={s.es / d.maxEs} color="linear-gradient(90deg, var(--es), var(--es-2))" />}
-          <ProgressBar value={s.life / d.maxLife} color="linear-gradient(90deg, var(--life), var(--life-2))" label={`${fmt(s.life)} / ${fmt(d.maxLife)}${c.shield > 0 ? ` +${fmt(c.shield)}` : ''}`} ghost />
-        </span>
-        <span className="dock-bars mana">
-          <ProgressBar value={d.maxMana ? s.mana / d.maxMana : 0} color="linear-gradient(90deg, var(--mana), var(--mana-2))" label={fmt(s.mana)} />
-        </span>
-      </div>
-      <SkillBar s={s} d={d} fx={fx} />
-      <div className="dock-row dock-controls">
-        <TargetingSelector targeting={s.settings.targeting} />
-        <CombatAutomation s={s} />
-      </div>
-      <FlaskBelt s={s} />
+      {shield && <i className="energy-veil" style={{['--charge' as string]:ratio(shield.value,shield.max)*174+'deg'}}/>}
     </div>
-  );
+    <div className="orb-reading">
+      <div className="orb-plate">
+        <span>{label}</span>
+        <strong>{fmt(value)}<small> / {fmt(max)}</small></strong>
+      </div>
+      {shield && <div className="orb-extra energy-label">Energy Shield <b>{fmt(shield.value)} / {fmt(shield.max)}</b></div>}
+      {barrier>0 && <div className="orb-extra">Barrier <b>{fmt(barrier)}</b></div>}
+      {manaShare>0 && <div className="orb-extra">Mind over Flesh <b>{manaShare}%</b></div>}
+    </div>
+  </div>;
+}
+
+function CombatDock({s,d,fx,edit}: {s:GameState;d:Derived;fx:Fx;edit:()=>void}) {
+  const c = s.combat!;
+  const casting = c.using && aliveMonsters(c).length ? (c.using===DEFAULT_ATTACK.id ? DEFAULT_ATTACK : activeGemDef(c.using)) : null;
+  return <section className="battle-console" aria-label="Fight controls">
+    <div className="vital-rail">
+      <Globe label="Life" value={s.life} max={d.maxLife} energy={{value:s.es,max:d.maxEs}} barrier={c.shield}/>
+      <div className="cast-meter" title="Current action and time until it completes">
+        <div>{casting && <GemIcon def={casting} size={26}/>}
+          <strong>{c.fleeing ? 'Fleeing' : casting?.name ?? 'Watching for enemies'}</strong>
+        </div>
+        <ProgressBar value={casting && c.actionTotal ? 1-Math.max(0,c.actionMs)/c.actionTotal : 0} color="linear-gradient(90deg,#a66d32,#ffe19e)" />
+      </div>
+      <Globe label="Mana" value={s.mana} max={d.maxMana} manaShare={d.raw.mindOverFlesh}/>
+    </div>
+    <div className="battle-keys">
+      <section><h3>Rotation</h3><SkillBar s={s} d={d} fx={fx} reactions={false} edit={edit}/></section>
+      <section><h3>Reactions</h3><SkillBar s={s} d={d} fx={fx} reactions edit={edit}/></section>
+      <section><h3>Flasks</h3><FlaskBelt s={s}/></section>
+    </div>
+    <div className="battle-options">
+      <MovementBar s={s}/><TargetingSelector targeting={s.settings.targeting}/>
+      <button className="btn" onClick={edit}>Edit skills</button>
+      <CombatAutomation s={s}/>
+    </div>
+  </section>;
 }
 
 function MapCombatBanner() {
@@ -1030,7 +970,7 @@ export function CombatPage({ go }: { go: (p: Page) => void }) {
   }
 
   const zone = zoneDef(c.zoneId);
-  const zoneArt = zoneBackdrop(zone);
+
   // Once this zone's boss is down, offer the zones it opened.
   const nexts = s.bossesDefeated.includes(zone.id) ? nextZones(zone.id).filter((z) => s.unlockedZones.includes(z.id)) : [];
   const kills = s.zoneKills[zone.id] ?? 0;
@@ -1042,30 +982,15 @@ export function CombatPage({ go }: { go: (p: Page) => void }) {
   const arrival = nextArrival(s);
   return (
     <div className="page combat-page">
-      <PageHeader
-        title={zone.name}
-        kicker="Fighting"
-        actions={
-          <>
-            {nexts.map((z) => (
-              <button key={z.id} className="btn primary" title={`Zone level ${z.levelRange[0]}–${z.levelRange[1]}`} onClick={() => game.act((st, ctx) => startCombat(st, ctx, z.id))}>
-                Next zone: {z.name} →
-              </button>
-            ))}
+      <header className="battle-heading">
+        <div>
+          <h1>{zone.name}</h1>
+          <div>Zone level {zone.levelRange[0]}–{zone.levelRange[1]} · {areaXp && `${areaXp} · `}{s.maps.run ? `${s.maps.run.packsLeft}/${s.maps.run.packsTotal} packs left before ${zone.boss.name}` : c.bossFarm ? `Boss farm: ${zone.boss.name}` : bossHere ? `Fighting ${zone.boss.name}` : bossComing ? `Clear the field for ${zone.boss.name}` : bossReady ? `${zone.boss.name} is ready to fight` : `${kills}/${zone.bossEvery} until ${zone.boss.name}`}</div>
+        </div>
+        <nav>
             {canBossFarm(s, zone.id) && (
               <button className="btn" title={`Fight only ${zone.boss.name}, who comes back 5 seconds after each kill`} onClick={() => game.act((st) => toggleBossFarm(st))}>
                 {c.bossFarm ? 'Stop boss farm' : 'Boss farm'}
-              </button>
-            )}
-            {!s.maps.run && !c.bossFarm && (
-              <button
-                className="btn primary challenge"
-                data-tut="challenge-boss"
-                disabled={!bossReady || bossComing || bossHere}
-                title={bossReady ? `Fight ${zone.boss.name} once the field is clear` : `${zone.boss.name} comes out after ${zone.bossEvery} kills here`}
-                onClick={() => game.act((st) => challengeBoss(st))}
-              >
-                {bossHere ? 'Boss fight' : !bossReady ? `Challenge boss (${kills}/${zone.bossEvery})` : bossComing ? `${zone.boss.name} is coming…` : `Challenge ${zone.boss.name}`}
               </button>
             )}
             <button className="btn" onClick={() => go('campaign')}>
@@ -1074,50 +999,36 @@ export function CombatPage({ go }: { go: (p: Page) => void }) {
             <button className="btn danger" onClick={() => game.act((st) => retreat(st))}>
               Retreat to Hideout
             </button>
-          </>
-        }
-      >
-        Zone level {zone.levelRange[0]}–{zone.levelRange[1]} · {areaXp && `${areaXp} · `}{s.maps.run ? `${s.maps.run.packsLeft}/${s.maps.run.packsTotal} packs left before ${zone.boss.name}` : c.bossFarm ? `Boss farm: ${zone.boss.name}` : bossReady ? `${zone.boss.name} is ready to fight` : `${kills}/${zone.bossEvery} until ${zone.boss.name}`}
-      </PageHeader>
+        </nav>
+      </header>
       {zone.debuff && !s.maps.run && <div className="callout small">{hazardText(zone.debuff, zoneDebuffEffect(s))}</div>}
 
       <MapCombatBanner />
 
-      <div className={`card arena2 ${zoneArt ? 'has-art' : ''}`} style={{ ['--zone' as string]: zone.color, ['--zone-art' as string]: zoneArt ? `url(${zoneArt})` : undefined }}>
-        <div className="arena-side">
-          <PlayerCard s={s} d={d} fx={fx} />
-          <Matchup s={s} d={d} target={focus} />
-        </div>
+      <div className="combat-stage warfront">
         <div className="bf-wrap">
-          <MovementBar s={s} />
           <ChainedNotice c={c} />
-          <Battlefield s={s} c={c} fx={fx} arrival={arrival} />
-          <FieldSummary c={c} arrival={arrival} focus={focus} />
-          <div className="action-bar">
-            <div className="action-bar-group">
-              <div className="action-bar-label">
-                Skills
-                <TargetingSelector targeting={s.settings.targeting} />
-                <button className="btn sm ghost" onClick={() => go('skills')}>
-                  Edit skills & rules
-                </button>
-              </div>
-              <SkillBar s={s} d={d} fx={fx} />
+          <div className="stage-frame">
+            <Battlefield s={s} c={c} d={d} fx={fx} arrival={arrival} />
+            <div className="field-prompt">
+              {!s.maps.run && !c.bossFarm && !bossHere && !bossComing && <>
+                {bossReady && <button className="btn primary challenge" data-tut="challenge-boss" onClick={() => game.act(st => challengeBoss(st))}>Challenge Boss · {zone.boss.name}</button>}
+                {nexts.map(z => <button key={z.id} className="btn primary" onClick={() => game.act((st, ctx) => startCombat(st, ctx, z.id))}>Continue to Next Zone · {z.name} →</button>)}
+              </>}
             </div>
-            <div className="action-bar-group flasks">
-              <div className="action-bar-label">
-                Flasks <span className="card-hint">keys 1–5</span>
-              </div>
-              <FlaskBelt s={s} />
-              <CombatAutomation s={s} />
-            </div>
+          {c.monsters.filter(m => m.casting >= 0 && m.castKind).map(m =>
+            <div key={m.uid} className="cast-warning field-warning">{m.name} · {m.casts[m.castKind!].name} in {(m.casting / 1000).toFixed(1)}s</div>)}
           </div>
+          <CombatDock s={s} d={d} fx={fx} edit={() => go('skills')} />
+          <details className="battle-details">
+            <summary>Character and target details</summary>
+            <div className="arena-side"><PlayerCard s={s} d={d} fx={fx} /><Matchup s={s} d={d} target={focus} /></div>
+          </details>
         </div>
       </div>
 
       {s.offlineHaul.length > 0 && <LootPile s={s} pile="offlineHaul" />}
       <LootPile s={s} pile="ground" />
-      <CombatDock s={s} d={d} fx={fx} />
     </div>
   );
 }

@@ -217,7 +217,7 @@ export function SkillSets({ s }: { s: GameState }) {
   return (
     <SetsCard
       title="Skill loadouts"
-      hint="Saves each skill's supports, rules and priority"
+      hint="Saves the rotation, reactions, support links, Mana reservations and rules"
       placeholder={`Loadout ${s.loadouts.skills.length + 1}`}
       onSave={(name) => game.act((st) => saveSkillSet(st, name))}
     >

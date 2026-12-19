@@ -1947,6 +1947,7 @@ export function supportGemDef(id: string): SupportGemDef {
 }
 
 export const SKILL_BAR_SLOTS = 6;
+export const RESERVE_PCT = 15;
 export const MAX_GEM_LEVEL = 20;
 export const MAX_SUPPORT_SLOTS = 5;
 

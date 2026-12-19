@@ -1,3 +1,4 @@
+import { manaLabel } from '../../engine/gems';
 import { activeGemDef, ACTIVE_GEMS, DEFAULT_ATTACK, gemReqLevel, gemWeapons, RULE_LABELS, SKILL_AIMS, supportGemDef, TARGET_STATUSES, type ActiveGemDef, type TacticRule } from '../../data/gems';
 import { facetLabel } from '../../data/gemFacets';
 import { WEAPON_FAMILIES } from '../../data/bases';
@@ -136,12 +137,7 @@ export function GemTip({ gem, state, def: given }: { gem?: SkillGemInstance | nu
         <div className="small muted">{def.effect.ailmentChance}% chance: fire burns, cold chills, lightning shocks</div>
       )}
       <div className="delta-list">
-        {nums.manaCost > 0 && (
-          <>
-            <span className="muted">Mana cost</span>
-            <span style={{ color: 'var(--mana-2)' }}>{nums.manaCost}</span>
-          </>
-        )}
+        <span className="muted">Mana cost</span><span>{manaLabel(nums)}</span>
         {nums.lifeCost > 0 && (
           <>
             <span className="muted">Life cost</span>

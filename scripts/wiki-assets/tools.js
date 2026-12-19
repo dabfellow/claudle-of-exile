@@ -207,8 +207,6 @@
       var skill = select(data.skills.map(function (s, i) { return [i, s.n]; }));
       var table_ = select(data.levels.map(function (l) { return [l.level, 'Level ' + l.level + ': ' + l.text]; }));
       table_.value = data.levels[data.levels.length - 1].level;
-      var prio = select([['high', 'High'], ['normal', 'Normal'], ['low', 'Low']]);
-      prio.value = 'normal';
       var ruleOpts = [['', 'No rule']].concat(data.rules.map(function (r, i) { return [i, r.label]; }));
       var rows = [0, 1, 2].map(function (i) {
         var when = select(ruleOpts), value = number(0, 0), extra = h('select');
@@ -221,7 +219,7 @@
         });
         return row;
       });
-      var out = shell([field('Skill', skill), field('War Table', table_), field('Priority', prio)]);
+      var out = shell([field('Skill', skill), field('War Table', table_)]);
       rows.forEach(function (r) { out.before(r); });
       function setSuggested() {
         var s = data.skills[skill.value];
@@ -233,7 +231,7 @@
       }
       skill.addEventListener('change', setSuggested);
       setSuggested();
-      var inputs = [skill, table_, prio];
+      var inputs = [skill, table_];
       rows.forEach(function (r) { inputs.push(r.when, r.value, r.extra); });
       watch(inputs, function () {
         var s = data.skills[skill.value], lvl = +table_.value, warn = [], parts = [];
@@ -264,8 +262,8 @@
         if (!chosen.length) lines.push('With no rule set, this skill won\'t have a rule to run on. Every skill keeps at least one.');
         else if (has('manual')) lines.push(s.n + ' never fires by itself. It only fires when you press it.');
         else lines.push(s.n + ' fires ' + (has('always') && chosen.length === 1 ? 'as soon as it\'s ready.' : parts.join(', and ') + '.'));
-        lines.push('It also needs ' + s.mana + ' mana' + (s.cd ? ' and its ' + s.cd + ' cooldown' : '') + (s.melee ? ', and a target it can reach.' : '.'));
-        lines.push(prio.value === 'normal' ? 'At Normal priority it\'s tried after any High skills.' : prio.value === 'high' ? 'At High priority it\'s tried before everything else.' : 'At Low priority it waits until all other skills have had their turn.');
+        lines.push(s.mana + '.' + (s.cd ? ' Cooldown ' + s.cd + '.' : '') + (s.melee ? ' Needs a target in reach.' : ''));
+        lines.push('Reactions interrupt the rotation. Your next available rotation skill follows.');
         show(out, [h('p', { class: 'tool-big', text: lines[0] }), note(lines[1]), note(lines[2])].concat(warn.map(function (w) { return note(w, 'bad'); })).concat(warn.length ? [] : [note('No problems found.', 'good')]));
       });
     },
@@ -276,9 +274,9 @@
       var cls = select(data.classes.map(function (c) { return [c.id, c.n]; })), level = number(30, 1, 100);
       var skillOpts = [['', 'Empty']].concat(data.skills.slice().sort(function (a, b) { return a.n.localeCompare(b.n); }).map(function (s) { return [s.id, s.n + ' (level ' + s.lvl + ')']; }));
       var bar = [];
-      for (var i = 0; i < data.bar; i++) bar.push({ skill: select(skillOpts), gem: number(1, 1, 20), expand: h('input', { type: 'checkbox' }), box: h('div', { class: 'tool-sockets' }), sup: [] });
+      for (var i = 0; i < data.bar; i++) bar.push({ skill: select(skillOpts.filter(function (opt) { return !opt[0] || data.skills[byId[opt[0]]].reaction === (i >= 4); })), gem: number(1, 1, 20), expand: h('input', { type: 'checkbox' }), box: h('div', { class: 'tool-sockets' }), sup: [] });
       var slots = bar.map(function (b, n) {
-        return h('div', { class: 'tool-slot' }, [h('h3', { text: 'Skill ' + (n + 1) }), h('div', { class: 'tool-form' }, [field('Skill gem', b.skill), field('Gem level', b.gem), field('Orb of Expansion', b.expand)]), b.box]);
+        return h('div', { class: 'tool-slot' }, [h('h3', { text: n < 4 ? 'Rotation ' + (n + 1) : 'Reaction ' + (n - 3) }), h('div', { class: 'tool-form' }, [field('Skill gem', b.skill), field('Gem level', b.gem), field('Orb of Expansion', b.expand)]), b.box]);
       });
       var out = shell([field('Class', cls), field('Character level', level)]);
       slots.forEach(function (s) { out.before(s); });

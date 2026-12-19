@@ -166,6 +166,18 @@
 .wt-rules-note { margin: -4px 0 10px; }
 
 .war-table-page .wt-bar { gap: 10px; }
+.rotation-layout { display:grid; grid-template-columns:2fr 1fr; gap:18px; }
+.rotation-layout section { min-width:0 }
+.rotation-layout h3 { color:var(--wt-brass-hi); margin:8px 0; }
+.rotation-layout .muted { min-height:2.6em; margin-bottom:6px; }
+.app .rotation-layout .skill-bar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.app .war-table-page .wt-inspector { position:static; }
+.skill-storage,.skill-advanced { border-top:1px solid var(--line); margin-top:12px; }
+.skill-detail .gem-card small { display:block; white-space:normal; margin-top:4px; color:var(--muted); }
+.skill-detail .gem-card { height:auto; white-space:normal; text-align:left; }
+.app .skill-detail .gem-bag { grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr)); }
+@media(max-width:1000px) { .rotation-layout { grid-template-columns:1fr } }
+@media(max-width:650px) { .app .rotation-layout .skill-bar { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 
 .war-table-page .skill-btn.wt-pedestal {
   --wt-attr: #6b6f7a;
@@ -297,6 +309,12 @@
   white-space: nowrap;
 }
 .wt-rule-pill.locked { color: var(--life-2); }
+.app .wt-pedestal .wt-rule-pill { white-space:normal; line-height:1.2; padding:3px 5px; border-radius:8px; }
+.app .wt-pedestal .skill-meta { white-space:normal; }
+.app .wt-pedestal .skill-name { white-space:normal; line-height:1.15 }
+.app .wt-pedestal-wrap:has(.wt-pedestal.filled) { cursor:grab }
+.app .war-table-page .rotation-layout .wt-pedestal { min-height:218px; }
+.app .skill-detail .r2-gem-text small { display:block; overflow:visible; text-overflow:clip; }
 .wt-inspector .wt-rule-pill { margin-top: 0; text-align: left; white-space: normal; }
 
 /* cast-order timeline */
@@ -440,58 +458,6 @@
 }
 .wt-link-targets { display: flex; flex-wrap: wrap; gap: 5px; }
 
-/* ---------- Collection tab: brass-and-leather racks ---------- */
-.war-table-page .collection-card { border-top: 2px solid var(--wt-brass-lo); }
-.war-table-page .collection-group h3 {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid #5e442466;
-  color: var(--wt-ink);
-}
-.war-table-page .collection-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-.war-table-page .collection-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border: 1px solid #3b2a1a;
-  border-radius: 6px;
-  background:
-    repeating-linear-gradient(176deg, #ffffff05 0 1px, transparent 1px 5px),
-    linear-gradient(180deg, #2a1d14, #1a120c);
-  box-shadow: inset 0 0 0 1px #00000070, 0 2px 6px #0007;
-}
-.war-table-page .collection-item.found {
-  border-color: var(--wt-brass);
-  box-shadow: inset 0 0 0 1px #00000070, 0 0 10px #c9a06340;
-}
-.war-table-page .collection-item.found b { color: var(--wt-brass-hi); }
-.war-table-page .collection-item.unfound { color: #7b6b5b; }
-.collection-mount {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 2px solid transparent;
-  border-radius: 6px;
-  background:
-    radial-gradient(circle at 50% 40%, #2b2118, #0c0907 80%) padding-box,
-    linear-gradient(160deg, #6a5132, #3a2a17 60%, #6a5132) border-box;
-  box-shadow: inset 0 2px 6px #000c;
-  image-rendering: pixelated;
-}
-.war-table-page .collection-item.found .collection-mount {
-  background:
-    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--skill, #c9a063) 25%, #2b2118), #0c0907 80%) padding-box,
-    linear-gradient(160deg, var(--wt-brass-hi), var(--wt-brass) 45%, var(--wt-brass-lo)) border-box;
-}
-/* an engraved silhouette: the icon pressed dark into the mount */
-.war-table-page .collection-item.unfound .collection-mount > * { opacity: .85; filter: drop-shadow(0 1px 0 #ffffff1a); }
-.collection-text { min-width: 0; }
-
 /* ---------- narrow screens ---------- */
 @media (max-width: 1100px) {
   .wt-workbench { grid-template-columns: minmax(0, 1fr); }
@@ -511,3 +477,32 @@
   .war-table-page .wt-tile .r2-gem-text { padding-right: 0; }
   .war-table-page .wt-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.skill-heading,.order-wrap,.order-button {display:flex;align-items:center;gap:12px}
+.skill-heading {justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #624b32;padding-bottom:14px}
+.skill-heading h1 {font:small-caps 700 30px Georgia;color:#f6d39a;margin:0}
+.skill-heading p {margin:4px 0 0;color:#b1b6bf;font-size:14px}
+.skill-workspace {display:grid;grid-template-columns:minmax(295px,37%) minmax(0,1fr);gap:24px;align-items:start}
+.order-list,.order-rows {display:grid;gap:7px;min-width:0}
+.order-list section+section {margin-top:14px}
+.order-list h3 {font:small-caps 700 21px Georgia;color:#f5d39a;margin:0}
+.order-list section+section h3 {color:#94dbce}
+.order-list p {margin:4px 0 12px;color:#9facbb}
+.order-line,.order-list section {min-width:0}
+.order-wrap {position:relative}
+.app .order-button {width:100%;text-align:left;padding:10px 14px;border:1px solid #464344;border-radius:6px;background:linear-gradient(105deg,#2c2e38,#191c24);color:#f6efe3;cursor:pointer;min-height:62px}
+.order-button kbd {font:600 12px Georgia;border:1px solid #575562;padding:4px 6px;border-radius:4px;background:#101218;color:#d5caba}
+.order-button .order-copy {display:grid;gap:3px;flex:1}
+.order-button em {font-style:normal;color:#e7bb7b}
+.order-button small {font-size:12px;color:#b1becd}
+.order-button .wt-links {max-width:72px;flex-wrap:wrap}
+.order-button .wt-links.none {display:none}
+.app .order-button.vacant {min-height:46px;background:#13161d;color:#a3afbf;border-style:dashed;font-size:13px}
+.add-gem {font-size:20px;width:38px;text-align:center}
+.app .selected .order-button,.app .order-button:hover {border-color:#c59b5c;background:linear-gradient(105deg,#433324,#222028);box-shadow:inset 3px 0 #dbb376}
+.app .skill-workspace .wt-inspector {border:none;min-width:0}
+.app .skill-workspace .skill-detail,.choose-skill {background:linear-gradient(145deg,#242834,#17191e 62%);border:1px solid #68553c;padding:22px;border-radius:8px;min-width:0}
+.skill-workspace .skill-detail>.card-title {font:600 22px Georgia;color:#ffe2b0;flex-wrap:wrap}
+.skill-workspace .skill-detail p {line-height:1.55}
+.skill-workspace .skill-detail .section-label {color:#dab980;letter-spacing:1px;margin:18px 0 8px}
+.skill-workspace .skill-advanced summary {padding:14px 0}
+@media(max-width:950px){.skill-workspace {grid-template-columns:minmax(0,1fr);gap:16px}.app .skill-workspace .skill-detail{padding:14px}}

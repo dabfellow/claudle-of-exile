@@ -1,10 +1,12 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useEffect, useRef, useContext, useState } from 'react';
+import { facetLabel } from '../../data/gemFacets';
+const VisitCut = createContext<(id: string) => void>(() => {});
 import {
   activeGemDef,
+  gemReqLevel,
   RULE_LABELS,
   SKILL_AIMS,
   SKILL_BAR_SLOTS,
-  SKILL_PRIORITIES,
   SUPPORT_GEMS,
   supportGemDef,
   TARGET_STATUSES,
@@ -16,7 +18,7 @@ import { actOpen } from '../../data/zones';
 import { GEM_ALT_QUALITY_BONUSES } from '../../data/skillingCraft';
 import { applyContainmentPrism, applyFacetDust } from '../../engine/skillingCraft';
 import { gemArrived } from '../../engine/progress';
-import { aimLockReason, castOrder, GROUND_IN_PLAY, ruleLockReason, ruleSlots, suggestedRule } from '../../engine/automation';
+import { aimLockReason, GROUND_IN_PLAY, ruleLockReason, ruleSlots, suggestedRule } from '../../engine/automation';
 import { GROUND } from '../../engine/battlefield';
 import type { GroundKind } from '../../engine/types';
 import {
@@ -32,7 +34,7 @@ import {
   removeFromBar,
   removeRule,
   setAim,
-  setPriority,
+  reactionGem, manaLabel, skillSummary, RESERVE_PCT, RESERVE_DAMAGE,
   setRule,
   socketSupport,
   supportFits,
@@ -50,7 +52,6 @@ import '../round2-session3.css';
 import { GemIcon, GemTip, rulesLabel, ruleText, SupportTip } from '../components/GemView';
 import { Icon } from '../components/Icon';
 import { SkillLoadoutTray, SkillSets } from '../components/Loadouts';
-import { CollectionPanel } from '../components/CollectionPanel';
 import type { Page } from '../Layout';
 import '../components/station-hero.css';
 import '../components/war-table.css';
@@ -396,38 +397,12 @@ function RuleEditor({ s, slot, gem }: { s: GameState; slot: number; gem: SkillGe
   );
 }
 
-/** Who gets tried first, once priority, cooldowns and slots are all counted. */
-function CastOrder({ s }: { s: GameState }) {
-  const order = castOrder(s);
-  if (order.length < 2) return null;
-  return (
-    <div className="cast-order wt-timeline small">
-      <span className="wt-timeline-label">Cast order</span>
-      {order.map((slot, i) => {
-        const def = activeGemDef(s.skillBar[slot]!.gemId);
-        return (
-          <span key={slot} className="wt-timeline-step" style={attrStyle(def.attr)}>
-            {i > 0 && <span className="wt-timeline-arrow" aria-hidden="true">➔</span>}
-            <span className="wt-timeline-node">
-              <b className="num">{i + 1}</b> {def.name}
-            </span>
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-/**
- * The supports for the skill being set up, always in view under its sockets: the loose ones that fit, one click to
- * socket, then the ones that would fit if you found them.
- */
 function SupportsForSkill({ s, gem, socket }: { s: GameState; gem: SkillGemInstance; socket: number | null }) {
   const act = activeGemDef(gem.gemId);
   const owned = s.storage.supportGems.filter((g) => !supportReason(gem, g.supportId));
-  // one entry per kind, even when several copies are in the bag
-  const ownedKinds = [...new Map(owned.map((g) => [g.supportId, g])).values()].sort((a, b) => supportGemDef(a.supportId).name.localeCompare(supportGemDef(b.supportId).name));
-  const copies = (id: string) => s.storage.supportGems.filter((g) => g.supportId === id).length;
+  const goCut = useContext(VisitCut);
+  const d = deriveStats(s, []);
+  const ownedKinds = owned.sort((a,b) => supportGemDef(a.supportId).name.localeCompare(supportGemDef(b.supportId).name));
   const missing = SUPPORT_GEMS.filter((d) => supportFits(d, act) && gemArrived(s, d.id) && !s.storage.supportGems.some((g) => g.supportId === d.id) && !gem.supports.some((x) => x?.supportId === d.id));
   const slots = supportSlots(gem);
   const firstEmpty = Array.from({ length: slots }, (_, i) => i).find((i) => !gem.supports[i]);
@@ -442,14 +417,22 @@ function SupportsForSkill({ s, gem, socket }: { s: GameState; gem: SkillGemInsta
       <div className="gem-bag r2-gem-grid">
         {ownedKinds.map((g) => {
           const def = supportGemDef(g.supportId);
-          const n = copies(g.supportId);
+          const lockedLevel = gemReqLevel(g.supportId) > d.combatLevel;
+          const links = [...gem.supports];
+          if (target !== undefined) links[target] = g;
+          const after = skillSummary(d, { ...gem, supports: links });
+          const before = skillSummary(d, gem);
           return (
             <Tooltip key={g.uid} content={<SupportTip supportId={g.supportId} />}>
-              <button className="gem-card" disabled={target === undefined} onClick={() => game.act((st) => socketSupport(st, gem.uid, g.uid, target!))}>
+              <button className="gem-card" disabled={target === undefined || lockedLevel} onClick={() => game.act((st) => socketSupport(st, gem.uid, g.uid, target!))}>
                 <GemIcon def={def} size={26} support />
                 <span className="r2-gem-text">
                   <b>{def.name}</b>
-                  {(def.signatureFor || n > 1) && <span className="dim small">{[def.signatureFor && 'Signature', n > 1 && `×${n}`].filter(Boolean).join(' · ')}</span>}
+                  {lockedLevel && <small>Requires level {gemReqLevel(g.supportId)}</small>}
+                  <small>{def.desc}</small>
+                  {g.facets?.map((f, i) => <small key={i}>{facetLabel(f)?.name} · {facetLabel(f)?.effect}</small>)}
+                  {before.perUse !== after.perUse && <small>Damage per use {before.perUse.toFixed(1)} → {after.perUse.toFixed(1)}</small>}
+                  <small>{manaLabel(after.nums)}</small>
                 </span>
               </button>
             </Tooltip>
@@ -458,14 +441,14 @@ function SupportsForSkill({ s, gem, socket }: { s: GameState; gem: SkillGemInsta
       </div>
       {missing.length > 0 && (
         <details className="r2-missing">
-          <summary className="dim small">Also fits, not found yet ({missing.length})</summary>
+          <summary>Discover more supports ({missing.length})</summary>
           <div className="socket-picker-list">
             {missing.map((def) => (
               <Tooltip key={def.id} content={<SupportTip supportId={def.id} />}>
-                <span className="gem-card missing">
+                <button className="gem-card" onClick={() => goCut(def.id)}>
                   <GemIcon def={def} size={22} support dim />
-                  <span className="dim">{def.name}</span>
-                </span>
+                  <span>{def.name}<small>{def.desc}</small><small>View in Gemcutting →</small></span>
+                </button>
               </Tooltip>
             ))}
           </div>
@@ -532,12 +515,19 @@ function GemFacetCraft({ s, gem }: { s: GameState; gem: SkillGemInstance }) {
 }
 
 /** One slot of the bar, drawn like the combat skill bar: click to set it up, or to drop a picked gem in. */
-type SlotProps = { s: GameState; slot: number; pickedGem: number | null; rank: number; onOpen: () => void; onPlaced: () => void; onInspect: () => void };
+type SlotProps = { s: GameState; slot: number; pickedGem: number | null; rank: number; onOpen: () => void; onPlaced: () => void; };
 
 function SlotTile(props: SlotProps) {
   const gem = props.s.skillBar[props.slot];
   return (
-    <div className="slot-wrap wt-pedestal-wrap" onMouseEnter={gem ? props.onInspect : undefined} onFocus={gem ? props.onInspect : undefined}>
+    <div className="order-wrap" draggable={!!gem}
+      onDragStart={e => gem && e.dataTransfer.setData('application/x-skill', String(gem.uid))}
+      onDragOver={e => e.preventDefault()}
+      onDrop={e => {
+        e.preventDefault();
+        const uid = Number(e.dataTransfer.getData('application/x-skill'));
+        if (uid && !game.act(st => placeOnBar(st, uid, props.slot))) props.onOpen();
+      }}>
       <SlotButton {...props} />
       {gem && <UpgradeButton s={props.s} gem={gem} />}
     </div>
@@ -574,10 +564,9 @@ function SlotButton({ s, slot, pickedGem, rank, onOpen, onPlaced }: SlotProps) {
   };
   if (!gem) {
     return (
-      <button className={`skill-btn empty setup wt-pedestal ${pickedGem !== null ? 'target' : ''}`} onClick={click}>
-        <span className="slot-key">{SKILL_KEYS[slot]}</span>
-        <span className="wt-empty-well" aria-hidden="true" />
-        <span className="dim small">{pickedGem !== null ? 'Place here' : 'Empty · click to add'}</span>
+      <button className="order-button vacant" onClick={click}>
+        <kbd>{SKILL_KEYS[slot]}</kbd><span className="add-gem">+</span>
+        {pickedGem !== null ? 'Place here' : rank>=0 ? 'Add skill' : 'Add reaction'}
       </button>
     );
   }
@@ -587,32 +576,18 @@ function SlotButton({ s, slot, pickedGem, rank, onOpen, onPlaced }: SlotProps) {
   const nums = skillNumbers(stats, gem);
   const locked = gemUseReason(stats.combatLevel, stats.attributes, gem);
   return (
-    <Tooltip content={<GemTip gem={gem} state={s} />}>
-      <button className={`skill-btn setup wt-pedestal filled ${pickedGem !== null ? 'target' : ''}`} style={attrStyle(def.attr)} onClick={click}>
-        <span className="slot-key">{SKILL_KEYS[slot]}</span>
-        {rank >= 0 && (
-          <span className="wt-crest num" title={`${ordinal(rank + 1)} in cast order`}>
-            #{rank + 1}
-          </span>
-        )}
-        <span className="skill-gem wt-gem-well">
-          <GemIcon def={def} size={40} />
-        </span>
-        <span className="skill-name">{def.name}</span>
-        <span className="skill-meta">
-          Lv {gem.level} ·{' '}
-          {nums.lifeCost > 0 && <span style={{ color: 'var(--life-2)' }}>{nums.lifeCost} life </span>}
-          {nums.manaCost > 0 && <span style={{ color: 'var(--mana-2)' }}>{nums.manaCost} mana</span>}
-          {!nums.lifeCost && !nums.manaCost && <span className="dim">free</span>}
+      <button className="order-button filled" style={attrStyle(def.attr)} onClick={click}>
+        <kbd>{SKILL_KEYS[slot]}</kbd>
+        <GemIcon def={def} size={38} />
+        <span className="order-copy">
+          <b>{rank>=0 && <em>{rank+1}. </em>}{def.name}</b>
+          <small>{locked ?? (rank<0 ? rulesLabel(s,gem.rules) : 'Level '+gem.level+' · '+(nums.manaMode==='empower' ? 'Mana boost' : manaLabel(nums)))}</small>
         </span>
         <LinkedSockets gem={gem} />
-        <span className={`skill-rule wt-rule-pill ${locked ? 'locked' : ''}`}>{locked ?? rulesLabel(s, gem.rules)}</span>
       </button>
-    </Tooltip>
   );
 }
 
-const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 
 /** The support sockets of one skill: click a filled one to take it out, an empty one to see what fits. */
 function Sockets({ s, gem, pickedSupport, onPlaced }: { s: GameState; gem: SkillGemInstance; pickedSupport: number | null; onPlaced: () => void }) {
@@ -660,13 +635,12 @@ function Sockets({ s, gem, pickedSupport, onPlaced }: { s: GameState; gem: Skill
           </button>
         )}
       </div>
-      <SupportsForSkill s={s} gem={gem} socket={openSocket} />
+      {openSocket !== null && !gem.supports[openSocket] && <SupportsForSkill s={s} gem={gem} socket={openSocket} />}
     </>
   );
 }
 
-/** Set up one bar slot: its supports, when it fires, and its place in the priority order. */
-function SlotModal({
+function SkillCard({
   s,
   slot,
   setSlot,
@@ -683,11 +657,16 @@ function SlotModal({
 }) {
   const gem = s.skillBar[slot];
   const d = deriveStats(s, []);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (panel.current && panel.current.getBoundingClientRect().top > window.innerHeight * .7) panel.current.scrollIntoView({block:'start'});
+  }, [slot, gem?.uid]);
+  const summary = gem && skillSummary(d, gem);
   const [choosing, setChoosing] = useState(!gem);
-  const usable = [...s.storage.gems].sort((a, b) => b.level - a.level || activeGemDef(a.gemId).name.localeCompare(activeGemDef(b.gemId).name));
+  const usable = s.storage.gems.filter(g => reactionGem(g.gemId) === (slot >= 4)).sort((a, b) => b.level - a.level || activeGemDef(a.gemId).name.localeCompare(activeGemDef(b.gemId).name));
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="card modal slot-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="wt-inspector" ref={panel}>
+      <div className="card skill-detail">
         <div className="card-title">
           <span className="slot-key">{SKILL_KEYS[slot]}</span>
           {gem ? (
@@ -711,22 +690,25 @@ function SlotModal({
         </div>
         {gem && <ProgressBar value={gemProgress(gem)} color="var(--gem)" className="thin" />}
         {gem && <UpgradeButton s={s} gem={gem} />}
-        {gem && <GemFacetCraft key={gem.uid} s={s} gem={gem} />}
 
         {gem && !choosing && (
           <>
-            <div className="section-label">Priority</div>
+            <p>{activeGemDef(gem.gemId).desc}</p>
+            {summary && <p className="card-hint">
+              {manaLabel(summary.nums)} · {rulesLabel(s, gem.rules)} · {summary.perUse > 0 && <>~{summary.perUse.toFixed(1)} damage per use · </>}{(summary.nums.actionMs / 1000).toFixed(2)}s per use
+            </p>}
+            <div className="section-label">Supports</div>
+            <Sockets key={gem.uid} s={s} gem={gem} pickedSupport={pickedSupport} onPlaced={onPlaced} />
+            <details className="skill-advanced">
+              <summary>Advanced · order, rules and crafting</summary>
+              {activeGemDef(gem.gemId).tags.includes('hit') && !d.raw.bloodPact && (
+                <label><input type="checkbox" checked={!!gem.reserveMana} onChange={() => game.act(() => { gem.reserveMana = !gem.reserveMana; })} />
+                Reserve {RESERVE_PCT}% Mana for +{RESERVE_DAMAGE}% damage on this skill</label>
+              )}
+              <GemFacetCraft key={gem.uid} s={s} gem={gem} />
+            <div className="section-label">Move to slot</div>
             <div className="prio-pick">
-              {SKILL_PRIORITIES.map((p) => (
-                <button key={p.id} className={`gem-chip ${gem.priority === p.id ? 'active' : ''}`} onClick={() => game.act((st) => setPriority(st, slot, p.id))}>
-                  {p.label}
-                </button>
-              ))}
-            </div>
-            <div className="dim small">High skills are tried before Normal, Normal before Low. Within one, cooldown and area skills go first, then by bar slot.</div>
-            <div className="section-label">Bar slot</div>
-            <div className="prio-pick">
-              {Array.from({ length: SKILL_BAR_SLOTS }, (_, i) => (
+              {Array.from({ length: SKILL_BAR_SLOTS }, (_, i) => (i >= 4) === (slot >= 4) && (
                 <button
                   key={i}
                   className={`gem-chip ${i === slot ? 'active' : ''}`}
@@ -745,8 +727,7 @@ function SlotModal({
             <div className="section-label">Rules</div>
             <RuleEditor s={s} slot={slot} gem={gem} />
 
-            <div className="section-label">Supports</div>
-            <Sockets s={s} gem={gem} pickedSupport={pickedSupport} onPlaced={onPlaced} />
+            </details>
 
             <div className="row" style={{ justifyContent: 'flex-end', gap: 6, marginTop: 4 }}>
               <button className="btn sm" onClick={() => setChoosing(true)}>
@@ -805,146 +786,8 @@ function SlotModal({
   );
 }
 
-/** The banner over both Skills tabs: Kivshenko's council of war, the crest, the title and whatever docks on the right. */
-function WarTableBanner({ subtitle, children }: { subtitle: ReactNode; children?: ReactNode }) {
-  return (
-    <header className="card wt-hero station-hero">
-      <div className="wt-crest-emblem" aria-hidden="true">
-        <span className="wt-crest-gem str" />
-        <span className="wt-crest-gem dex" />
-        <span className="wt-crest-gem int" />
-      </div>
-      <div className="wt-hero-text">
-        <h1>
-          Skills <small>The War Table</small>
-        </h1>
-        <p>{subtitle}</p>
-      </div>
-      {children && <div className="wt-hero-dock">{children}</div>}
-    </header>
-  );
-}
-
-/**
- * The live inspector beside the gem bag: a picked spare gem with one-click equip/link buttons, or else the bar skill
- * last hovered, with its numbers, rules and links. The full rule editor stays in the slot window.
- */
-function SkillInspector({
-  s,
-  pickedGem,
-  pickedSupport,
-  inspectSlot,
-  onOpen,
-  onPlaced,
-}: {
-  s: GameState;
-  pickedGem: number | null;
-  pickedSupport: number | null;
-  inspectSlot: number | null;
-  onOpen: (slot: number) => void;
-  onPlaced: () => void;
-}) {
-  const d = deriveStats(s, []);
-  const spare = pickedGem !== null ? s.storage.gems.find((g) => g.uid === pickedGem) : undefined;
-  const sup = pickedSupport !== null ? s.storage.supportGems.find((g) => g.uid === pickedSupport) : undefined;
-  const slotGem = inspectSlot !== null ? s.skillBar[inspectSlot] : null;
-
-  let body: ReactNode;
-  if (spare) {
-    const reason = gemUseReason(d.combatLevel, d.attributes, spare);
-    body = (
-      <>
-        <GemTip gem={spare} state={s} />
-        <div className="wt-insp-actions">
-          <span className="wt-insp-label">Equip to</span>
-          <div className="wt-key-row">
-            {SKILL_KEYS.map((k, i) => {
-              const there = s.skillBar[i];
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  className="wt-key-btn"
-                  disabled={!!reason}
-                  title={reason ?? (there ? `Swap with ${activeGemDef(there.gemId).name}` : `Put it on ${k}`)}
-                  onClick={() => {
-                    if (!game.act((st) => placeOnBar(st, spare.uid, i))) onPlaced();
-                  }}
-                >
-                  {k}
-                  {there && <span className="wt-key-dot" aria-hidden="true" />}
-                </button>
-              );
-            })}
-          </div>
-          {reason && <span className="chip bad xs">{reason}</span>}
-        </div>
-      </>
-    );
-  } else if (sup) {
-    const targets = s.skillBar.flatMap((b, i) => (b && !supportReason(b, sup.supportId) ? [i] : []));
-    body = (
-      <>
-        <SupportTip supportId={sup.supportId} />
-        <div className="wt-insp-actions">
-          <span className="wt-insp-label">Link to</span>
-          {targets.length === 0 && <span className="dim small">It doesn't fit any skill on your bar.</span>}
-          <div className="wt-link-targets">
-            {targets.map((i) => {
-              const b = s.skillBar[i]!;
-              const open = Array.from({ length: supportSlots(b) }, (_, j) => j).find((j) => !b.supports[j]);
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  className="btn sm"
-                  disabled={open === undefined}
-                  title={open === undefined ? 'All its sockets are full: open the skill to swap one out' : `Socket into ${activeGemDef(b.gemId).name}`}
-                  onClick={() => {
-                    game.act((st) => socketSupport(st, b.uid, sup.uid, open!));
-                    onPlaced();
-                  }}
-                >
-                  <span className="r2-key">{SKILL_KEYS[i]}</span> {activeGemDef(b.gemId).name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </>
-    );
-  } else if (slotGem && inspectSlot !== null) {
-    body = (
-      <>
-        <GemTip gem={slotGem} state={s} />
-        <div className="wt-insp-actions">
-          <span className="wt-insp-label">Links</span>
-          <LinkedSockets gem={slotGem} />
-          <span className="wt-insp-label">Trigger</span>
-          <span className="wt-rule-pill">{rulesLabel(s, slotGem.rules)}</span>
-          <button type="button" className="btn sm primary" onClick={() => onOpen(inspectSlot)}>
-            Edit {SKILL_KEYS[inspectSlot]} · rules, supports, priority
-          </button>
-        </div>
-      </>
-    );
-  } else {
-    body = <div className="wt-insp-empty dim small">Hover a skill on the bar, or pick a gem from the bag, to see its numbers here.</div>;
-  }
-
-  return (
-    <aside className="card wt-inspector" aria-label="Skill inspector">
-      <div className="card-title">
-        Inspector
-        <span className="grow" />
-        <span className="card-hint">{spare || sup ? 'Picked gem' : slotGem && inspectSlot !== null ? `Slot ${SKILL_KEYS[inspectSlot]}` : ''}</span>
-      </div>
-      {body}
-    </aside>
-  );
-}
-
-function SkillGemsBody({ tabs, go }: { tabs: ReactNode; go: (p: Page) => void }) {
+/** The Skills banner: Kivshenko's council of war, the crest, the title and whatever docks on the right. */
+export function SkillGemsPage({ go }: { go: (p: Page) => void }) {
   const s = useGame();
   const [pickedGem, setPickedGem] = useState<number | null>(null);
   const [pickedSupport, setPickedSupport] = useState<number | null>(null);
@@ -957,13 +800,8 @@ function SkillGemsBody({ tabs, go }: { tabs: ReactNode; go: (p: Page) => void })
   /** '' for any skill, or the bar slot a support has to fit */
   const [supFit, setSupFit] = useState('');
   const [bagTab, setBagTab] = useState<'skills' | 'supports'>('skills');
-  const [openSlot, setOpenSlot] = useState<number | null>(null);
+  const [openSlot, setOpenSlot] = useState<number | null>(() => Math.max(0,s.skillBar.findIndex(Boolean)));
   const [managing, setManaging] = useState(false);
-  const [inspectSlot, setInspectSlot] = useState<number | null>(() => {
-    const first = s.skillBar.findIndex(Boolean);
-    return first >= 0 ? first : null;
-  });
-  const order = castOrder(s);
   const clear = () => {
     setPickedGem(null);
     setPickedSupport(null);
@@ -989,51 +827,43 @@ function SkillGemsBody({ tabs, go }: { tabs: ReactNode; go: (p: Page) => void })
 
   return (
     <div className="page war-table-page">
-      <WarTableBanner
-        subtitle={
-          <>
-            Runs in cast order; reactive rules taught at the Hideout's War Table. Press <b>Q–Y</b> to cast manually.
-          </>
-        }
-      >
-        <SkillLoadoutTray s={s} managing={managing} onManage={() => setManaging(!managing)} />
-      </WarTableBanner>
-      {tabs}
+      <header className="skill-heading">
+        <div><h1>Skills</h1><p>Drag skills to change their order. Press a skill’s key in combat to cast it yourself.</p></div>
+        {managing || s.loadouts.skills.length > 0 ?
+          <SkillLoadoutTray s={s} managing={managing} onManage={() => setManaging(!managing)} /> :
+          <button className="btn sm" onClick={() => setManaging(true)}>Loadouts</button>}
+      </header>
       {managing && <SkillSets s={s} />}
 
-      <div className="card wt-bar-card">
-        <div className="card-title">
-          Skill bar
-          <span className="grow" />
-          {(pickedGem !== null || pickedSupport !== null) && (
-            <button className="btn sm" onClick={clear}>
-              Cancel selection
-            </button>
-          )}
-          <span className="card-hint">{pickedSupport !== null ? 'Click a skill to socket the picked support' : 'Click a skill to set its supports, trigger and priority'}</span>
-        </div>
-        <p className="wt-rules-note dim small">
-          The first skill whose rules all pass and that you can pay for fires (rules keep 40% of your Life back), otherwise a free Default Attack.
-        </p>
-        <div className="skill-bar wt-bar">
-          {Array.from({ length: SKILL_BAR_SLOTS }, (_, i) => (
+      {(pickedGem!==null || pickedSupport!==null) && <div className="row">
+        {pickedSupport!==null ? 'Choose a skill for this support' : 'Choose a slot for this skill'}
+        <button className="btn sm" onClick={clear}>Cancel selection</button>
+      </div>}
+      <div className="skill-workspace">
+        <div className="order-list">
+        {[false, true].map(reactions => <section key={String(reactions)}>
+          <h3>{reactions ? 'Reactions' : 'Rotation'}</h3>
+          <p className="muted small">{reactions ? 'Interrupt when needed, then resume the rotation.' : 'Repeat in order. Skip skills that aren’t ready.'}</p>
+          <div className="order-rows">
+          {Array.from({ length: SKILL_BAR_SLOTS }, (_, i) => (i >= 4) === reactions && (
+            <div className={openSlot===i ? 'order-line selected' : 'order-line'} key={i}>
             <SlotTile
-              key={i}
               s={s}
               slot={i}
               pickedGem={pickedGem}
-              rank={order.indexOf(i)}
+              rank={i < 4 ? i : -1}
               onOpen={() => setOpenSlot(i)}
-              onPlaced={clear}
-              onInspect={() => setInspectSlot(i)}
+              onPlaced={() => { clear(); setOpenSlot(i); }}
             />
+            </div>
           ))}
         </div>
-        <CastOrder s={s} />
-      </div>
+        </section>)}
+        </div>
+      <VisitCut.Provider value={id => { game.requestedCut = 'cut_exact_' + id; go('gemcutting'); }}>
       {openSlot !== null && (
-        <SlotModal
-          key={openSlot}
+        <SkillCard
+          key={openSlot + '-' + (s.skillBar[openSlot]?.uid ?? 'empty')}
           s={s}
           slot={openSlot}
           setSlot={setOpenSlot}
@@ -1042,8 +872,10 @@ function SkillGemsBody({ tabs, go }: { tabs: ReactNode; go: (p: Page) => void })
           onClose={() => setOpenSlot(null)}
         />
       )}
-
-      <div className="wt-workbench">
+      </VisitCut.Provider>
+      {openSlot===null && <div className="choose-skill">Choose a skill to view its effects and link supports.</div>}
+      </div>
+      <details className="skill-storage"><summary>Gem bag · {s.storage.gems.length} skills · {s.storage.supportGems.length} supports</summary>
       <div className="card r2-gem-bag wt-bag">
         <div className="card-title">
           Gem bag
@@ -1078,11 +910,11 @@ function SkillGemsBody({ tabs, go }: { tabs: ReactNode; go: (p: Page) => void })
             {s.storage.gems.length === 0 && (
               <EmptyState small>
                 No spare skill gems. Buy them at the Town's Gem shop.
-                <div style={{ marginTop: 8 }}>
+                <span style={{ marginTop: 8 }}>
                   <button type="button" className="btn sm primary" onClick={() => go('vendor')}>
                     Go to the Town
                   </button>
-                </div>
+                </span>
               </EmptyState>
             )}
             {s.storage.gems.length > 0 && gems.length === 0 && <div className="dim small">No gems match these filters.</div>}
@@ -1103,7 +935,12 @@ function SkillGemsBody({ tabs, go }: { tabs: ReactNode; go: (p: Page) => void })
                           <button
                             className={`gem-card wt-tile ${pickedGem === g.uid ? 'selected' : ''} ${reason ? 'nofit' : ''}`}
                             style={attrStyle(def.attr)}
-                            onClick={() => (setPickedSupport(null), setPickedGem(pickedGem === g.uid ? null : g.uid))}
+                            onClick={() => {
+                              const slot = s.skillBar.findIndex((x,i) => !x && (i >= 4) === reactionGem(g.gemId));
+                              if (slot >= 0 && !game.act(st => placeOnBar(st, g.uid, slot))) {
+                                clear(); setOpenSlot(slot);
+                              } else { setPickedSupport(null); setPickedGem(pickedGem === g.uid ? null : g.uid); }
+                            }}
                           >
                             <span className="wt-tile-socket">
                               <GemIcon def={def} size={30} />
@@ -1188,35 +1025,7 @@ function SkillGemsBody({ tabs, go }: { tabs: ReactNode; go: (p: Page) => void })
           </>
         )}
       </div>
-      <SkillInspector
-        s={s}
-        pickedGem={pickedGem}
-        pickedSupport={pickedSupport}
-        inspectSlot={inspectSlot}
-        onOpen={setOpenSlot}
-        onPlaced={clear}
-      />
-      </div>
-    </div>
-  );
-}
-
-/** The Skills screen: your gems and skill bar, and the Collection of hidden skilling finds. */
-export function SkillGemsPage({ go }: { go: (p: Page) => void }) {
-  const [tab, setTab] = useState<'gems' | 'collection'>('gems');
-  const tabs = (
-    <Tabs
-      tabs={[{ id: 'gems', label: 'Skill gems' }, { id: 'collection', label: 'Collection' }]}
-      value={tab}
-      onChange={setTab}
-    />
-  );
-  if (tab === 'gems') return <SkillGemsBody tabs={tabs} go={go} />;
-  return (
-    <div className="page war-table-page">
-      <WarTableBanner subtitle="Hidden finds from every skilling zone, racked like trophies." />
-      {tabs}
-      <CollectionPanel />
+      </details>
     </div>
   );
 }

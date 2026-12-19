@@ -19,7 +19,7 @@ import {
 import { WEAPON_FAMILIES, type WeaponFamily } from '../data/bases';
 import { materialDef } from '../data/materials';
 import { canAfford, payCost } from './bank';
-import { aimLockReason, ruleLockReason, ruleSlots } from './automation';
+import { aimLockReason, ruleLockReason, ruleSlots, suggestedRule } from './automation';
 import { characterLevel } from './character';
 import type { Ctx } from './context';
 import { accountUid } from './items';
@@ -216,8 +216,18 @@ export function gemProgress(gem: SkillGemInstance): number {
 // ---------- creation & sockets ----------
 
 /** New gems are Manual only: nothing casts itself until you give it a rule (its suggested one is a click away). */
+export function reactionGem(id: string) {
+  const def = activeGemDef(id);
+  return def.role === 'guard' || (def.role === 'sustain' && !def.tags.includes('hit'));
+}
+
+export function automaticRule(s: GameState, id: string): TacticRule {
+  const def = activeGemDef(id);
+  return reactionGem(id) || ['buff', 'curse', 'summon'].includes(def.role) ? suggestedRule(s, def) : { when: 'always' };
+}
+
 export function createSkillGem(s: GameState, gemId: string, level = 1): SkillGemInstance {
-  return { uid: accountUid(s), gemId, level, xp: gemXpForLevel(level), facets: [], supports: [null], extraSlots: 0, rules: [{ when: 'manual' }], priority: 'normal' };
+  return { uid: accountUid(s), gemId, level, xp: gemXpForLevel(level), facets: [], supports: [null], extraSlots: 0, rules: [automaticRule(s, gemId)], priority: 'normal' };
 }
 
 export function createSupportGem(s: GameState, supportId: string): SupportGemInstance {
@@ -252,12 +262,22 @@ export function findSkillGem(s: GameState, uid: number): SkillGemInstance | unde
 
 export function placeOnBar(s: GameState, gemUid: number, slot: number): string | null {
   if (slot < 0 || slot >= SKILL_BAR_SLOTS) return 'Invalid slot';
+  const moving = findSkillGem(s, gemUid);
+  if (!moving) return 'Gem not found';
+  if (reactionGem(moving.gemId) !== (slot >= 4)) return reactionGem(moving.gemId) ? 'Choose a Reaction slot' : 'Choose a Rotation slot';
+  if (!moving.rules.length) moving.rules = [automaticRule(s, moving.gemId)];
   const fromBar = s.skillBar.findIndex((g) => g?.uid === gemUid);
   if (fromBar >= 0) {
     // moving within the bar swaps the two slots
     const other = s.skillBar[slot];
     s.skillBar[slot] = s.skillBar[fromBar];
     s.skillBar[fromBar] = other;
+    const c = s.combat;
+    if (c) {
+      [c.cooldowns[slot], c.cooldowns[fromBar]] = [c.cooldowns[fromBar], c.cooldowns[slot]];
+      if (c.queued === slot) c.queued = fromBar;
+      else if (c.queued === fromBar) c.queued = slot;
+    }
     return null;
   }
   const fromBag = s.storage.gems.findIndex((g) => g.uid === gemUid);
@@ -268,6 +288,7 @@ export function placeOnBar(s: GameState, gemUid: number, slot: number): string |
   const current = s.skillBar[slot];
   if (current) s.storage.gems.push(current);
   s.skillBar[slot] = gem;
+  if (s.combat?.queued === slot) s.combat.queued = null;
   return null;
 }
 
@@ -275,6 +296,7 @@ export function removeFromBar(s: GameState, slot: number): void {
   const gem = s.skillBar[slot];
   if (!gem) return;
   s.skillBar[slot] = null;
+  if (s.combat?.queued === slot) s.combat.queued = null;
   s.storage.gems.push(gem);
 }
 
@@ -449,7 +471,26 @@ export function combineMods(list: SupportMods[]): CombinedMods {
   return out;
 }
 
+export { RESERVE_PCT } from '../data/gems';
+export const RESERVE_DAMAGE = 12;
+export const EMPOWER_DAMAGE = 20;
+export const MELEE_MANA = 4;
+
+export function manaMode(def: ActiveGemDef) {
+  if (def.id === DEFAULT_ATTACK.id) return 'free';
+  if (def.tags.includes('attack') && def.role !== 'burst' && !def.tags.includes('heavy')) return def.tags.includes('melee') ? 'generate' : 'free';
+  if (def.role === 'main' && def.tags.includes('spell') && def.effect.base) return 'empower';
+  return def.manaCost ? 'required' : 'free';
+}
+
+export function manaLabel(nums: SkillNumbers): string {
+  if (nums.manaMode === 'generate') return '+' + MELEE_MANA + ' Mana';
+  if (nums.manaMode === 'empower' && nums.manaCost) return 'Free · ' + nums.manaCost + ' Mana for +' + EMPOWER_DAMAGE + '% damage';
+  return nums.manaCost ? nums.manaCost + ' Mana' : nums.lifeCost ? nums.lifeCost + ' Life' : 'Free';
+}
+
 export interface SkillNumbers {
+  manaMode?: ReturnType<typeof manaMode>;
   def: ActiveGemDef;
   level: number;
   mods: CombinedMods;
@@ -507,7 +548,9 @@ export function skillNumbers(d: Derived, gem: SkillGemInstance | null): SkillNum
   if (tags.includes('minion')) mods.minionCount += r.minionMax;
   if (tags.includes('shield')) mods.shieldMore += r.moreShield;
   const archetypeDuration = (tags.includes('curse') ? r.curseDuration : 0) + (tags.includes('storm') ? r.stormDuration : 0);
-  const paidInMana = Math.round(
+  if (gem?.reserveMana && !r.bloodPact) mods.moreDamage += RESERVE_DAMAGE;
+  const mode = r.bloodPact || mods.specials.has('bloodprice') ? 'required' : manaMode(def);
+  const paidInMana = mode === 'generate' || mode === 'free' ? 0 : Math.round(
     def.manaCost * (1 + 0.04 * (level - 1)) * mods.manaMult * (1 - r.manaCostReduction / 100) * (r.arcaneRecursion ? 1.5 : 1),
   );
   // supports raise a Life cost as they raise a mana cost; Blood Price turns the mana cost into Life
@@ -521,6 +564,7 @@ export function skillNumbers(d: Derived, gem: SkillGemInstance | null): SkillNum
     mods,
     facets,
     manaCost: bloodPrice ? 0 : Math.max(0, paidInMana),
+    manaMode: mode,
     lifeCost,
     // nothing — stats, keystones, resets — ever takes a cooldown below the minimum
     cooldownMs: r.overclock ? MIN_COOLDOWN_MS : Math.max(MIN_COOLDOWN_MS, (def.cooldownMs * (1 - mods.cooldownPct / 100)) / cooldownSpeed),

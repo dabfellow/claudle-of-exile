@@ -1,11 +1,10 @@
 import { perkTotals } from '../data/achievements';
-import { activeGemDef, RULE_LABELS, RULE_UNLOCK_NAMES, type ActiveGemDef, type RuleCondition, type RuleUnlock, type SkillAim, type SkillPriority, type TacticRule } from '../data/gems';
+import { activeGemDef, RULE_LABELS, RULE_UNLOCK_NAMES, type ActiveGemDef, type RuleCondition, type RuleUnlock, type SkillAim, type TacticRule } from '../data/gems';
 import { STATIONS, stationDef, type StationGrant } from '../data/hideout';
 import { actOpen, ZONES, type BossMechanic, type ZoneDef } from '../data/zones';
 import { monsterGround } from './battlefield';
 import type { GameState, GroundKind, SkillGemInstance } from './types';
 
-const PRIORITY_RANK: Record<SkillPriority, number> = { high: 0, normal: 1, low: 2 };
 
 /** Ground some monster can put under you: a caster's spell, or a boss's nova or scorch. The rest stay greyed out until an act that lays them opens. */
 export const GROUND_IN_PLAY: ReadonlySet<GroundKind> = new Set(
@@ -131,17 +130,8 @@ export function suggestedRule(s: GameState, def: ActiveGemDef): TacticRule {
   return ruleLockReason(s, def.defaultRule.when) ? { when: 'always' } : { ...def.defaultRule };
 }
 
-/**
- * The order skills are tried in, as bar slots: by priority, then skills with a cooldown (guards, buffs, spells), area
- * skills, which wait on their rule for a pack, and stacking skills, which wait on theirs until the stacks are full,
- * before the other cooldown-free skills, which would otherwise crowd out everything below them, then by slot.
- */
+/** Reactions interrupt without consuming the next turn in the rotation. */
 export function castOrder(s: GameState): number[] {
-  const goesFirst = (slot: number) => {
-    const def = activeGemDef(s.skillBar[slot]!.gemId);
-    return def.cooldownMs > 0 || def.role === 'area' || !!def.effect.buff?.maxStacks || !!def.effect.rend;
-  };
-  return s.skillBar
-    .flatMap((gem, slot) => (gem ? [slot] : []))
-    .sort((a, b) => PRIORITY_RANK[s.skillBar[a]!.priority] - PRIORITY_RANK[s.skillBar[b]!.priority] || Number(goesFirst(b)) - Number(goesFirst(a)) || a - b);
+  const next = s.combat?.rotationNext ?? 0;
+  return [4, 5, next, (next + 1) % 4, (next + 2) % 4, (next + 3) % 4].filter(i => s.skillBar[i]);
 }

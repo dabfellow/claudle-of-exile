@@ -41,7 +41,7 @@ function arena(gems: string[], pack: MonsterInstance[], classId: 'warrior' | 'ra
   s.skills.combat = charXpForLevel(20);
   s.skillBar = s.skillBar.map(() => null);
   unlockEverything(s);
-  // gems start Manual only; these fights want each skill on its suggested rule
+  // These fixtures explicitly use the suggested conditions.
   gems.forEach((id, i) => (s.skillBar[i] = { ...createSkillGem(s, id), rules: [{ ...activeGemDef(id).defaultRule }] }));
   gems.forEach((id) => armFor(s, id));
   const c = ctx();
@@ -67,7 +67,7 @@ function run(s: GameState, c: ReturnType<typeof ctx>, ms: number) {
 
 describe('skill gems', () => {
   it('starter classes come with their skills on the bar', () => {
-    expect(newGame(1, { name: 'a', classId: 'warrior' }).skillBar.map((g) => g?.gemId)).toEqual(['heavy_strike', 'ground_slam', 'iron_guard', undefined, undefined, undefined].map((x) => x ?? undefined));
+    expect(newGame(1, { name: 'a', classId: 'warrior' }).skillBar.map((g) => g?.gemId)).toEqual(['heavy_strike', 'ground_slam', undefined, undefined, 'iron_guard', undefined].map((x) => x ?? undefined));
     expect(newGame(1, { name: 'a', classId: 'mage' }).skillBar[0]?.gemId).toBe('frost_needle');
   });
 
@@ -134,14 +134,15 @@ describe('skill gems', () => {
     expect(s.storage.supportGems).toHaveLength(0);
   });
 
-  it('supports raise mana cost and change numbers', () => {
+  it('speed supports still speed up a free melee attack', () => {
     const s = veteran(newGame(1));
     const strike = s.skillBar[0]!;
     const d = deriveStats(s);
     const before = skillNumbers(d, strike);
     strike.supports[0] = createSupportGem(s, 'faster_attacks');
     const after = skillNumbers(d, strike);
-    expect(after.manaCost).toBeGreaterThan(before.manaCost);
+    expect(after.manaCost).toBe(0);
+    expect(after.manaMode).toBe('generate');
     expect(after.actionMs).toBeLessThan(before.actionMs);
   });
 
@@ -161,10 +162,10 @@ describe('skill gems', () => {
 });
 
 describe('tactics', () => {
-  it('new skill gems start Manual only', () => {
+  it('new skill gems start automatic with reactive guards', () => {
     const s = newGame(1, { name: 'T', classId: 'warrior' });
-    expect(createSkillGem(s, 'heavy_strike').rules).toEqual([{ when: 'manual' }]);
-    expect(s.skillBar.filter(Boolean).every((g) => g!.rules[0].when === 'manual')).toBe(true);
+    expect(createSkillGem(s, 'heavy_strike').rules).toEqual([{ when: 'always' }]);
+    expect(s.skillBar.filter(Boolean).every((g) => g!.rules[0].when !== 'manual')).toBe(true);
   });
 
 
@@ -178,14 +179,14 @@ describe('tactics', () => {
     expect(ruleAllows({ when: 'notActive' }, rc, true)).toBe(false);
   });
 
-  it('slot order is priority; out-of-mana skills fall back to a default attack', () => {
+  it('skips failed conditions and keeps free attacks running without Mana', () => {
     const { s } = arena(['ground_slam', 'heavy_strike'], [dummy(), dummy(), dummy()]);
     const d = deriveStats(s);
     expect(chooseSkill(s, d).nums.def.id).toBe('ground_slam');
     s.combat!.monsters = [dummy()];
     expect(chooseSkill(s, d).nums.def.id).toBe('heavy_strike');
     s.mana = 0;
-    expect(chooseSkill(s, d).nums.def.id).toBe('default_attack');
+    expect(chooseSkill(s, d).nums.def.id).toBe('heavy_strike');
   });
 
   it('manual casts jump the queue', () => {
@@ -361,7 +362,7 @@ describe('combat 2.0', () => {
   });
 
   it('skills spend mana', () => {
-    const { s, c } = arena(['heavy_strike'], [dummy()]);
+    const { s, c } = arena(['frost_needle'], [dummy()], 'mage');
     let spent = false;
     for (let t = 0; t < 4000 && !spent; t += 50) {
       const before = s.mana;

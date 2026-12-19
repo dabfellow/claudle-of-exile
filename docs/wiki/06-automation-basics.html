@@ -1,6 +1,6 @@
 <!-- checked 0.4.2 -->
 <h1>Automation basics</h1>
-<p>A skill on your bar only fires by itself if you give it a rule. Gems start on Manual only, so a new skill does nothing until you set one on the Skills page. Your Default Attack needs no rule: it's what you do when nothing else is ready.</p>
+<p>Your skills run automatically. Open Skills to drag attacks into the order you want. Select a gem to link supports or open Advanced to customize its triggers.</p>
 
 <h2 id="first-rules">Your first rules</h2>
 <ul>
@@ -22,13 +22,11 @@
 <h2 id="order">Which skill goes first</h2>
 <ol>
   <li>A skill you pressed yourself goes next, ignoring its rule.</li>
-  <li>Then skills are tried by priority: High, Normal, then Low.</li>
-  <li>Within a priority, skills with a cooldown and area skills go before other cooldown-free skills.</li>
-  <li>After that, bar order breaks the tie, left to right.</li>
+  <li>Ready reactions interrupt when their conditions pass. They leave the rotation in place.</li>
+  <li>Your four rotation slots repeat from left to right, skipping unavailable skills.</li>
   <li>If nothing can fire, you use your Default Attack.</li>
 </ol>
-<p>This is why a cooldown-free attack doesn't crowd out your guard. If two cooldown skills compete, raise the one that matters to High.</p>
-<p>Filler skills also preserve Mana for eligible higher-priority skills coming off cooldown within 1.5 seconds. A skill can therefore wait even when it could afford its own cost.</p>
+<p>Some skills require Mana. Others cast for free and spend Mana when available for extra damage. You can also reserve Mana in Advanced to boost a specific damage skill.</p>
 
 <h2 id="examples">Examples</h2>
 <ul>

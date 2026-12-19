@@ -1,3 +1,4 @@
+import { bossCalled, bossIsNext } from '../../engine/combat';
 import { useEffect, useRef, useState } from 'react';
 import { PAGE_TUTORIALS, TUTORIAL_MODES, type TutorialStep } from '../../data/tutorial';
 import { nextOnTour, setTutorialMode, tutorialPending, tutorialSeen } from '../../engine/tutorial';
@@ -187,6 +188,17 @@ export function TutorialCoach({ page, go }: { page: Page; go: (p: Page) => void 
   const tut = PAGE_TUTORIALS[page];
   const waiting = !!tut?.when && !tut.when(s);
   if (tutorialPending(s, page) && !noTutorialHere(s, page) && !waiting) return <PageCoach key={page} page={page} />;
+  if (page === 'combat' && s.combat && (s.tutorial.mode === 'guided' || s.tutorial.mode === 'popups')) {
+    const c = s.combat;
+    const hints = [
+      { id: 'first-boss-ready', show: !s.maps.run && !c.bossFarm && bossIsNext(s,c.zoneId) && !bossCalled(s,c.zoneId) && !c.monsters.some(m => m.isBoss), text: 'Challenge the boss to open the next zone, or keep farming here.', at: '[data-tut="challenge-boss"]' },
+      { id: 'first-drop', show: s.ground.length > 0, text: 'Select a drop to compare, equip or collect it. Salvage unlocks at the Bench.', at: '.loot-tray' },
+      { id: 'first-support', show: s.storage.supportGems.length > 0, text: 'Open Skills and select a skill’s empty socket to link a compatible support.', at: '[data-tut="nav-skills"]' },
+    ];
+    const hint = hints.find(h => h.show && !s.tutorial.seen.includes(h.id));
+    if (hint) return <Coach id={hint.id} title="Combat" step={{text:hint.text, at:[hint.at]}}
+      next={{label:'Got it', run:() => game.act(st => tutorialSeen(st,hint.id))}} />;
+  }
   if (s.tutorial.mode !== 'guided') return null;
 
   const next = nextOnTour(s, (p) => noTutorialHere(s, p)) as Page | null;

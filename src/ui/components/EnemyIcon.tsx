@@ -1,0 +1,183 @@
+import atlas from '../../assets/enemies.webp';
+
+// One entry per cell, left to right. The first enemy wears the original colors.
+const families = [
+  'crab rockback obsidiancrab frostshell sandback',
+  'rat gutterrat dockrat',
+  'zombie burnwalker queuer tarwalker frozenhusk namelessone',
+  'wisp firesprite hangingdrop flotsam dimfire voidlight skywisp stairspark',
+  'gorger hallgiant',
+  'crawler',
+  'brinebat oilbat pagebat',
+  'sailor lureman helmsman',
+  'siren',
+  'harrow vane',
+  'cinderhound',
+  'treant',
+
+  'harpy skarra',
+  'emberkin keyshaman stokerpriest',
+  'lurker passtroll glacierogre',
+  'stalker skater shoalstalker blindhunter edgeskater',
+  'toad',
+  'fenwitch grainwitch tarry hearthwitch meadwitch squallwife bloomwife',
+  'ghoul firstdrowned wagonghast',
+  'frostwraith windwraith wintervoice rainwraith currentshade whisperer coinghost ashofcourt',
+  'skeleton siegehusk barrowwight hollowthane tombguardian',
+  'lich moundpriest bonecantor kingsrime abyssherald scriptorghast',
+  'brute coralbrute',
+  'gunner wreckgunner fleetgunner',
+
+  'gulls frostshrike stormgull ashgull emberpetrel',
+  'coralgolem',
+  'eel deepeel blackeel',
+  'ravager stairgargoyle',
+  'ashmane',
+  'mirage grasscat crevasse',
+  'fortmastiff wardog banishedhound kingshound',
+  'ashjackal',
+  'blackrook roadcrow',
+  'warhawk thunderhawk stonehawk',
+  'vulture',
+  'scarecrowlord',
+
+  'garrisonman vaultwarden templeguard gatesentry splitguard choir_wall',
+  'wallarcher loftguard',
+  'brandt sunguard ansel crusader stairknight',
+  'bannerman signalman noherald',
+  'outrider lancer stormrider spoutrider',
+  'dervish vaultthief informant',
+  'raider ropecutter pressganger',
+  'cato harl bonecutter brimstonekeeper flenser',
+  'fortchaplain sunpriest hedgepreacher confessor hierophant avalanchepriest linekeeper',
+  'hexmerchant lamplighter almscollector anglerpriest',
+  'pettifogger tollinquisitor tollmaster inquisitor sacristan eyepriest stargazer',
+  'tithereaper redactor',
+
+  'ivarra tamsin qara',
+  'stormcaller glass currentcaller vanterre',
+  'horselord haldane oldking',
+  'ysolde ilse solenne',
+  'snowwolf direwolf stairwolf',
+  'fellbear',
+  'snowlynx',
+  'mammoth',
+  'rhino',
+  'horseskel',
+  'bonecamel',
+  'frostmoth',
+
+  'frostgiant stormgiant thronegiant',
+  'hillgiant boulderthrower quarrygiant steadgiant',
+  'vaultyeti',
+  'khorun hrolf fenrik gravethane herdsman jarl',
+  'moundguard archgolem screegolem',
+  'bronzeguard',
+  'pyregolem brimstonehulk',
+  'wyrmling',
+  'lanternmaw',
+  'undertow trenchhorror deepthing',
+  'reefdart',
+  'polypmother',
+
+  'hullbreaker frostmite goldbeetle crownmite',
+  'gardenwasp',
+  'oldhedge',
+  'reefmother',
+  'galeborn dustdevil steamkin tempestkeeper maelstromkin',
+  'skysliver cracked_fault',
+  'azhar oren',
+  'fieldsurgeon sewerpriest tryworker assayer',
+  'sluicekeeper bellcaster coinstriker',
+  'relichunter thorngroom riftclimber',
+  'dowager courtier',
+  'kingsfool',
+
+  'juror flagellant unanointed martyr',
+  'zealot pilgrimzealot lightbringer trenchburner choir_haste',
+  'yardmaster',
+  'penitentbrute clapperboy',
+  'wreckshaman ozar eyestorm fracturepriest',
+  'oathwitness chorister gatecantor kingsvoice choir_mending',
+  'morrow sarn roadreeve lastarchivist chamberlain',
+  'vosk hask',
+  'harbourwatch fleetmarine footman',
+  'stormrigger icefisher steersman',
+  'sulphurman towermason',
+  'gall saltcaulker powdermonkey',
+
+  'wolfshaman tuskseer queensgardener',
+  'vossa asa ulfhild borghild',
+  'flensemaster crewless',
+  'lanternsister',
+  'boss_ossuar',
+  'liselle choirdeep boss_mother_vael',
+  'boss_undertow',
+  'boss_twin_regents',
+  'unshriven riftwarden ninthguard boss_crownless',
+  'odile aurelane boss_first_exile',
+  'boss_architect_ruin',
+  'boss_void_sovereign',
+
+  'gildedknight mintmaster boss_umap_vaults',
+  'lastreaper boss_umap_cowards',
+  'milestonewalker boss_umap_olmecs',
+  'tidecaller caller boss_umap_maelstrom',
+  'boss_umap_grandmasters',
+  'altarguard crownbearer thronewatcher boss_artisans_reliquary',
+  'mirrawen sigrun astrologer boss_regent_luna',
+  'skaldi hollowking',
+  'firebrand marrowhound',
+  'sineater',
+  'saltcrawler icespider ribcrawler',
+  'aune',
+
+  'oldtusk',
+  'lampfish',
+  'gunnvor',
+  'creel',
+  'kneelingknight hallvard',
+  'ashmonk streetzealot ascendedzealot',
+  'stairrunner sealclerk indexer',
+  'maren',
+  'priest lashpriest railpriest precentor royalconfessor',
+  'gatewarden hallguard',
+  'bailiff stairguard corvane',
+  'acolyte lampbearer censerboy lastpage',
+
+  'rimecaller hoarfrost skald',
+  'grassseer skyshaman reefspeaker',
+  'pyre ashseer',
+  'sedge saltwitch',
+];
+
+const tones = [
+  '', 'sepia(.45) saturate(1.35)', 'saturate(.45) brightness(1.2)',
+  'sepia(.4) hue-rotate(165deg)', 'saturate(1.45) brightness(.9)',
+  'sepia(.5) hue-rotate(290deg)', 'grayscale(.85)', 'sepia(.65) hue-rotate(90deg)',
+];
+const elements: Record<string, string> = {
+  firesprite: 'hue-rotate(205deg)', flotsam: 'hue-rotate(185deg)',
+  frostshell: 'hue-rotate(190deg) brightness(1.45)', obsidiancrab: 'grayscale(.8) brightness(.7)',
+  dustdevil: 'sepia(.9)', steamkin: 'grayscale(.85)',
+  voidlight: 'hue-rotate(110deg)', ashofcourt: 'hue-rotate(160deg)',
+  pyre: 'saturate(1.25)', blackeel: 'saturate(.45) brightness(.75)',
+};
+
+export const enemyIcons = new Map<string, { cell: number; filter: string }>();
+families.forEach((family, cell) => {
+  family.split(' ').forEach((id, variant) => {
+    enemyIcons.set(id, { cell, filter: elements[id] ?? tones[variant % tones.length] });
+  });
+});
+
+export function EnemyIcon({ id, alt = '' }: { id: string; alt?: string }) {
+  const { cell, filter } = enemyIcons.get(id) ?? { cell: 20, filter: '' };
+  return <span role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={!alt}
+    className="enemy-icon" style={{
+      display: 'block', width: '100%', aspectRatio: '1',
+      backgroundImage: `url(${atlas})`, backgroundSize: '1200% 1200%',
+      backgroundPosition: `${(cell % 12) * 100 / 11}% ${Math.floor(cell / 12) * 100 / 11}%`,
+      filter: filter || undefined,
+    }} />;
+}

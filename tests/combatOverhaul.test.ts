@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { newGame } from '../src/engine/state';
+import { deserialize, serialize } from '../src/engine/save';
+import { createSupportGem, placeOnBar, skillNumbers } from '../src/engine/gems';
+import { deriveStats } from '../src/engine/stats';
+import { lootComparison } from '../src/engine/lootComparison';
+import { saveGearSet, saveSkillSet } from '../src/engine/loadouts';
+import { combatStep, makeMonster, startCombat } from '../src/engine/combat';
+import { makeCtx } from '../src/engine/context';
+import { seeded } from '../src/engine/rng';
+import { zoneDef } from '../src/data/zones';
+
+describe('automatic rotation', () => {
+  it('resets legacy bars once, preserving owned gems, XP, supports and gear sets', () => {
+    const s = newGame(1);
+    delete s.rotationReady;
+    const gem = s.skillBar[0]!;
+    gem.xp = 13;
+    gem.facets = ['edge'];
+    const link = createSupportGem(s, 'faster_attacks');
+    gem.supports[0] = link;
+    saveSkillSet(s, 'old');
+    saveGearSet(s, 'keep');
+    const loaded = deserialize(serialize(s));
+    expect(loaded.skillBar.every(x => !x)).toBe(true);
+    expect(loaded.loadouts.skills).toEqual([]);
+    expect(loaded.loadouts.gear).toEqual(s.loadouts.gear);
+    expect(loaded.storage.supportGems).toEqual([link]);
+    expect(loaded.storage.gems[0]).toMatchObject({uid:gem.uid, xp:13, facets:['edge']});
+    expect(placeOnBar(loaded, gem.uid, 4)).toBeTruthy();
+    expect(placeOnBar(loaded, gem.uid, 0)).toBeNull();
+    const again = deserialize(serialize(loaded));
+    expect(again.skillBar[0]?.uid).toBe(gem.uid);
+    expect(again.storage.gems).toHaveLength(2);
+    expect(again.storage.supportGems).toHaveLength(1);
+  });
+  it('casts both starting spells repeatedly, even on an empty Mana pool', () => {
+    const s = newGame(2, {classId:'mage',name:'Test'});
+    const ctx = makeCtx(seeded(4));
+    startCombat(s, ctx, 'mudflats');
+    const m = makeMonster(zoneDef('mudflats').monsters[0], false, 1);
+    m.life = m.maxLife = 1e6;
+    m.attackMs = 1e8;
+    m.cell = 1;
+    s.combat!.monsters = [m];
+    s.combat!.spawnMs = 1e8;
+    s.mana = 0;
+    const d = { ...deriveStats(s), manaRegen: 0 };
+    for (let i = 0; i < 160; i++) combatStep(s, ctx, 50, d);
+    expect(ctx.events.filter(e => e.t === 'skill').slice(0,4).map(e => e.slot)).toEqual([0,1,0,1]);
+    expect(s.mana).toBe(0);
+  });
+  it('reserves Mana for the selected skill only', () => {
+    const s = newGame(1);
+    const before = deriveStats(s);
+    s.skillBar[0]!.reserveMana = true;
+    const after = deriveStats(s);
+    expect(after.maxMana).toBe(Math.floor(before.maxMana * .85));
+    expect(skillNumbers(after,s.skillBar[0]).mods.moreDamage).toBe(12);
+    expect(skillNumbers(after,s.skillBar[1]).mods.moreDamage).toBe(0);
+  });
+  it('distinguishes better rolls from traded mods', () => {
+    const s = newGame(1);
+    const worn = s.equipment.weapon!;
+    const mod = (affixId:string, n:number) => ({affixId,tier:0,values:[n]});
+    worn.prefixes = [mod('spell_damage', 10)];
+    worn.suffixes = [mod('attack_speed', 5)];
+    const next = structuredClone(worn);
+    next.prefixes[0].values[0] = 15;
+    expect(lootComparison(s,next)).toMatchObject({kind:'solid',direction:'up'});
+    next.suffixes = [mod('mana_regen', 10)];
+    expect(lootComparison(s,next)).toMatchObject({kind:'alternative',direction:'up'});
+    next.rune = 'rune';
+    expect(lootComparison(s,next)).toBeNull();
+  });
+});

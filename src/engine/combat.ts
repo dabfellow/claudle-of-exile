@@ -113,7 +113,7 @@ import { flaskStats } from './flasks';
 import { FISHING_FLASK } from '../data/fishing';
 import { hasFishingPrize } from './fishing';
 import { FLASK_SLOT_TYPES } from '../data/flasks';
-import { ailmentNumbers, BURN_MS, BURN_SHARE, chainFalloff, gemChains, gemUseReason, IGNITE_MS, IGNITE_SHARE, grantGemXp, LIFE_RESERVE_PCT, MIN_COOLDOWN_MS, minionStats, skillNumbers, stormStats, SPELL_ADDED_EFFECTIVENESS, spellBaseAt, weaponPctAt, type SkillNumbers } from './gems';
+import { EMPOWER_DAMAGE, MELEE_MANA, ailmentNumbers, BURN_MS, BURN_SHARE, chainFalloff, gemChains, gemUseReason, IGNITE_MS, IGNITE_SHARE, grantGemXp, LIFE_RESERVE_PCT, MIN_COOLDOWN_MS, minionStats, skillNumbers, stormStats, SPELL_ADDED_EFFECTIVENESS, spellBaseAt, weaponPctAt, type SkillNumbers } from './gems';
 import { newUid } from './items';
 import { isKeyedBossZone, TIER_MOD_RULES } from '../data/maps';
 import { rollLoot } from './loot';
@@ -197,8 +197,6 @@ export const SPAWN_DELAY_MS = 900;
 export const CLOSE_IN_MS = 500;
 /** with nothing in reach and no way in, the player waits this long before looking again */
 const IDLE_MS = 250;
-/** Lower-priority skills preserve Mana for a higher-priority skill this close to ready. */
-export const MANA_LOOKAHEAD_MS = 1500;
 export const DEATH_LIFE_FRACTION = 0.25;
 /** each monster in a pack of 2+ is weaker; xp and loot scale with it */
 export const PACK_LIFE_SCALE = 0.6;
@@ -1393,6 +1391,7 @@ function skillCost(s: GameState, d: Derived, nums: SkillNumbers): number {
   if (d.raw.spellRepeatFree && spellIsFree(s, d, nums)) return 0;
   if (surgeWaiting(s, d, nums)) return 0;
   if (s.life < d.maxLife / 2 && hasAscNode(s, 'flagellant_ecstasy')) return 0;
+  if (nums.manaMode === 'empower' && !d.raw.bloodPact && s.mana < nums.manaCost) return 0;
   return nums.manaCost;
 }
 
@@ -1474,25 +1473,11 @@ export function chooseSkill(s: GameState, d: Derived): SkillChoice {
     }
   }
   const rc = ruleContext(s, d);
-  const order = castOrder(s);
-  const reservedBefore = (position: number) => {
-    if (d.raw.overclock || d.raw.bloodPact) return 0;
-    let reserved = 0;
-    for (const slot of order.slice(0, position)) {
-      const gem = s.skillBar[slot]!;
-      if (c.cooldowns[slot] > MANA_LOOKAHEAD_MS || skillBlockedReason(d, gem)) continue;
-      const nums = skillNumbers(d, gem);
-      if (triggered(nums) || stackedUp(c, gem.gemId) || !rulesPass(s, gem.rules, (r) => ruleAllows(r, rc, skillIsActive(c, gem.gemId)))) continue;
-      reserved += skillCost(s, d, nums);
-    }
-    return reserved;
-  };
-  for (const [position, i] of order.entries()) {
+  for (const i of castOrder(s)) {
     const gem = s.skillBar[i]!;
     if (skillBlockedReason(d, gem)) continue;
     const nums = skillNumbers(d, gem);
     if (triggered(nums) || !ready(s, d, i, nums) || stackedUp(c, gem.gemId) || !rulesPass(s, gem.rules, (r) => ruleAllows(r, rc, skillIsActive(c, gem.gemId)))) continue;
-    if (!d.raw.overclock && !d.raw.bloodPact && s.mana - skillCost(s, d, nums) < reservedBefore(position)) continue;
     const got = consider(i, nums, false);
     if (got) return got;
   }
@@ -2989,6 +2974,8 @@ function paySkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: SkillN
   const { def, mods } = nums;
   const r = d.raw;
   const cost = skillCost(s, d, nums);
+  if (nums.manaMode === 'empower' && (cost || !nums.manaCost || r.overclock || s.mana >= nums.manaCost)) mods.moreDamage += EMPOWER_DAMAGE;
+  if (nums.manaMode === 'generate') s.mana = Math.min(d.maxMana, s.mana + MELEE_MANA);
   if (surgeWaiting(s, d, nums)) startSurge(s, ctx, d);
   // Overclock: no costs, and cooldowns at the minimum
   if (!r.overclock) {
@@ -3651,7 +3638,7 @@ function onMonsterDeath(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance
   if (mon.weakPoint) return onWeakPointDeath(c, ctx, mon);
   if (mon.choir) return onChoirDeath(c, ctx, mon);
   if (mon.isTwin) return;
-  ctx.emit({ t: 'kill', name: mon.name, boss: mon.isBoss });
+  ctx.emit({ t: 'kill', name: mon.name, boss: mon.isBoss, cell: mon.cell });
   c.hungerMs = HUNGER_MS;
   // Candle Between Breaths: at 1 Life every kill thickens your guard
   if (d.raw.candleKills > 0 && s.life <= 1) {
@@ -5647,6 +5634,7 @@ export function combatStep(s: GameState, ctx: Ctx, dt: number, d: Derived): bool
         c.actionMs = Math.max(c.actionMs + IDLE_MS, IDLE_MS * 0.5);
         break;
       }
+      if (!choice.manual && choice.slot >= 0 && choice.slot < 4) c.rotationNext = (choice.slot + 1) % 4;
       if (choice.nums.def.tags.includes('heavy')) {
         startWindup(s, ctx, d, choice);
         break;

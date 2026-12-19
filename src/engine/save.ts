@@ -14,7 +14,7 @@ import { legacyMasteryForAction, legacyMasteryForHeist, weaponMasteryId } from '
 import { FLASK_SLOTS } from '../data/flasks';
 import { UNIQUE_MAPS } from '../data/maps';
 import { ZONES } from '../data/zones';
-import { settleGems } from './gems';
+import { automaticRule, settleGems } from './gems';
 import { settleItemMarks } from './items';
 import { newExpeditionState, settleExpedition } from './expedition';
 import { convertLegacyArchaeology } from './deciphering';
@@ -778,6 +778,7 @@ export function deserialize(json: string): GameState {
   }
   raw.version = SAVE_VERSION;
   // fill any fields added since the save was written
+  const legacyBar = raw.rotationReady !== true;
   const fresh = newGame(1) as unknown as Record<string, unknown>;
   for (const [k, val] of Object.entries(fresh)) {
     if (raw[k] === undefined) raw[k] = val;
@@ -804,6 +805,26 @@ export function deserialize(json: string): GameState {
   settleCampaignQuests(s);
   settlePrepState(s);
   settleAccountSkillLevels(s);
+  if (legacyBar) {
+    for (const gem of s.skillBar) {
+      if (!gem) continue;
+      for (const support of gem.supports) if (support) s.storage.supportGems.push(support);
+      gem.supports.fill(null);
+      s.storage.gems.push(gem);
+    }
+    for (const gem of s.storage.gems) {
+      gem.rules = [automaticRule(s, gem.gemId)];
+      gem.priority = 'normal';
+    }
+    s.skillBar = Array(SKILL_BAR_SLOTS).fill(null);
+    s.loadouts.skills = [];
+    if (s.combat) {
+      s.combat.queued = null;
+      delete s.combat.windup;
+      s.combat.cooldowns.fill(0);
+    }
+    s.rotationReady = true;
+  }
   settleGems(s);
   settleMaps(s);
   settleHeist(s);

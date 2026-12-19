@@ -1,0 +1,161 @@
+import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import type { ZoneTerrain } from '../../data/zones';
+import { paintTerrain } from './fieldTerrain';
+import { fieldAudio } from './fieldAudio';
+import { battlefield } from './battlefields';
+import { CELLS } from '../../engine/battlefield';
+import { itemName } from '../../engine/items';
+import type { GameState, MonsterInstance } from '../../engine/types';
+import { game, useGameEvent } from '../../game';
+import { EnemyIcon } from './EnemyIcon';
+import './field-scene.css';
+
+// Fan each engine ring around an isometric ellipse, keeping adjacent gates in order.
+const points = CELLS.map((cell, i) => {
+  const ring = cell.ring;
+  const count = 3 * ring + 1;
+  const angle = ((i - CELLS.findIndex(p => p.ring === ring) + .5) / count) * Math.PI * 2;
+  const r = .31 + (ring - 1) * .195;
+  return { x: 50 - Math.sin(angle) * r * 45, y: 49 + Math.cos(angle) * r * 35 };
+});
+export function position(cell?: number) {
+  const { x, y } = points[cell ?? -1] ?? { x: 50, y: 49 };
+  return { left: x + '%', top: y + '%' };
+}
+
+export const Landscape = memo(function Landscape({ id, terrain }: { id:string; terrain?: ZoneTerrain }) {
+  const scene = battlefield(id,terrain);
+  const [kind] = scene;
+  const foam = useRef<HTMLCanvasElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const el = canvas.current!, overlay = foam.current!;
+    const field = el.parentElement!.parentElement!;
+    const seed = Math.floor(Math.random()*100000);
+    const sound = fieldAudio(kind);
+    const draw = () => {
+      if (!el.clientWidth || !el.clientHeight) return;
+      const width = Math.min(1400,Math.round(360*el.clientWidth/el.clientHeight));
+      if (el.width === width && el.dataset.ready) return;
+      el.width = overlay.width = width;
+      paintTerrain(el,overlay,scene,seed);
+      el.dataset.ready='true';
+    };
+    let last = -Infinity;
+    const touch = (event:PointerEvent) => {
+      if(event.button!==0||performance.now()-last<320||
+        (event.target as Element).closest('button,.bf-unit,.field-player,.field-drop'))return;
+      last=performance.now();
+      sound.tap();
+      if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+      const box=el.getBoundingClientRect();
+      const ripple=document.createElement('i');
+      ripple.className='field-ripple';
+      ripple.style.left=event.clientX-box.left+'px';
+      ripple.style.top=event.clientY-box.top+'px';
+      el.parentElement!.append(ripple);
+      ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
+    };
+    field.addEventListener('pointerdown',touch);
+    const observer = new ResizeObserver(draw);
+    delete el.dataset.ready;
+    observer.observe(el);
+    return () => { observer.disconnect(); field.removeEventListener('pointerdown',touch); sound.dispose(); };
+  }, [id,kind,scene]);
+  return <div className={'landscape '+kind} aria-hidden>
+    <canvas ref={canvas} height={360} className="terrain-plane" />
+    <canvas ref={foam} height={360} className="terrain-plane surf-light"/>
+    {['grove','farm','chapel','beach'].includes(kind) && <div className="sunbeams"/>}
+    {['fen','kiln','rift','laboratory','cavern'].includes(kind) && Array.from({length:14},(_,i) =>
+      <i key={i} className="mote" style={{left:((i*37)%96+2)+'%', top:((i*53)%80+12)+'%',animationDelay:-i*1.37+'s'}}/>)}
+  </div>;
+});
+
+const heroCells: Record<GameState['character']['classId'], number> = {
+  mage: 0, warrior: 1, ranger: 2, duelist: 3, templar: 4, shadow: 5, exile: 6,
+};
+
+export function Hero({ s }: { s: GameState }) {
+  const cell = heroCells[s.character.classId] ?? heroCells.exile;
+  return <div className="field-hero">
+    <div className="field-model class-model" aria-hidden style={{
+      backgroundPosition: `${cell % 4 * 100 / 3}% ${cell < 4 ? 0 : 100}%`,
+    }} />
+  </div>;
+}
+
+// Separate weapon, mantle and body geometry so attacks can swing independently.
+function Knight({mage=false,bow=false,enemy=false,boss=false}: {mage?:boolean;bow?:boolean;enemy?:boolean;boss?:boolean}) {
+  return <svg aria-hidden viewBox="0 0 80 96" className="field-model">
+    <ellipse cx="37" cy="87" rx="31" ry="7" fill="#120e1d" opacity=".44"/>
+    <path fill="#100f1b" d="M28 34 3 83 14 80 12 89 36 79 61 88 51 36Z"/>
+    <path fill="currentColor" d="M29 32 9 82 22 72 16 86 42 63 57 81 50 31Z"/>
+    <path fill="#131421" d="M28 56 20 84 15 89 30 89 36 68 42 89 56 89 50 82 45 56Z"/>
+    <path fill="#3b3c4c" d="M25 68 33 67 26 84 21 84ZM40 68 48 68 50 84 46 84Z"/>
+    <path fill="#222335" d="M20 32 35 25 52 31 48 52 55 76 39 70 35 77 20 73 25 51Z"/>
+    <path fill="currentColor" d="M22 33 36 42 52 31 45 49 33 58 27 50ZM28 54 34 57 23 72ZM40 57 46 55 51 72Z"/>
+    <path fill="#171622" d="M20 32 11 55 18 63 29 36ZM49 32 51 53 64 55 64 46 58 45 55 35Z"/>
+    <path fill="#9f8769" d="M16 46 22 50 19 57 12 53ZM51 46 60 46 58 54 51 52ZM25 51 46 51 46 55 25 55Z"/>
+    <path fill="#636479" d="M12 40 18 30 28 28 34 39 23 38ZM42 30 52 28 60 38 48 36 40 40Z"/>
+    <path fill="#eed29b" d="M12 40 17 30 28 27 30 30 19 32ZM43 29 52 27 60 37 51 31ZM31 52 36 48 40 53 36 58Z"/>
+    <path fill="#181927" d="M21 28 24 12 34 4 46 12 50 28 36 40Z"/>
+    <path fill="currentColor" d="M20 30 23 12 34 3 46 10 50 28 36 17Z"/>
+    <path fill="#fff" opacity=".45" d="M20 30 23 12 34 3 28 13Z"/>
+    <path fill="#080810" d="M26 26 35 16 45 25 37 35Z"/>
+    <path className="eye-light" fill={enemy?'#ff8044':'#a6ffff'} d="M28 23 35 25 34 28 30 27ZM38 25 44 23 41 27 38 28Z"/>
+    {boss && <path fill="#dcb475" d="M27 19 11 13 5 0 7 19 25 28ZM42 18 57 13 63 0 61 19 46 28Z"/>}
+    <g className="held">
+      {mage ? <>
+        <path fill="#382424" d="M59 84 62 21 54 9 64 16 74 8 66 24 62 84Z"/>
+        <path fill="#e4bf77" d="M61 24 66 25 65 31 61 29ZM54 9 62 17 73 8 66 22 61 22Z"/>
+        <path className="eye-light" fill="#a4ffff" d="M59 10 64 1 69 10 64 16Z"/>
+      </> : bow ? <>
+        <path fill="none" stroke="#e7ba75" strokeWidth="3" d="M55 13Q83 48 55 83"/>
+        <path fill="none" stroke="#fff7" d="M55 13V83"/>
+      </> : <>
+        <path fill="#bf9557" d="M57 59 64 34 68 35 61 60ZM52 33 78 40 76 44 52 37Z"/>
+        <path fill="#dce9f4" d="M61 35 76 1 69 37Z"/><path fill="#64758a" d="M66 36 76 1 70 37Z"/>
+      </>}
+    </g>
+  </svg>;
+}
+export function Creature({ m }: { m?: MonsterInstance }) {
+  if (!m) return <div className="creature ally-sprite" style={{color:'#68dbea'}}><Knight /></div>;
+  return <div className="creature">
+    <div className="field-model"><EnemyIcon id={m.defId} /></div>
+  </div>;
+}
+
+type Effect = { id: number; cell: number; color?: string; label?: string; rarity?: string; incoming?: boolean };
+export function FieldEffects() {
+  const [effects, setEffects] = useState<Effect[]>([]);
+  const last = useRef<number>();
+  const serial = useRef(0);
+  useGameEvent(e => {
+    const c = game.state.combat;
+    if (!c) return;
+    const show = (effect: Omit<Effect, 'id'>) => {
+      const id = ++serial.current;
+      setEffects(list => [...list.slice(-23), { ...effect, id }]);
+      setTimeout(() => setEffects(list => list.filter(x => x.id !== id)), effect.label ? 2050 : 600);
+    };
+    if (e.t === 'kill') last.current = e.cell;
+    if (e.t === 'loot' && e.item && !e.hidden && !e.salvaged) {
+      show({ cell:last.current ?? -1, label:itemName(e.item), rarity:e.item.rarity });
+    }
+    if (e.t === 'hit' && !e.dot && e.target !== 'minion') {
+      const unit = c.monsters.find(m => m.uid === e.monsterUid);
+      if (unit) show({ cell:unit.cell, incoming:e.target === 'player', color:e.dmgType === 'phys' ? '#ffdf9d' : 'var(--' + e.dmgType + ',#97cfff)' });
+    }
+  });
+  return <>{effects.map(e => {
+    const end = position(e.cell);
+    return e.label ? <span key={e.id} className={'field-drop rarity-' + e.rarity} style={end}>{e.rarity} · {e.label}</span> :
+      <span key={e.id} className="spell-path" style={{color:e.color}}>
+        {[0,1,2,3,4].map(i => <i key={i} className="field-shot" style={{...end,
+          animationDelay:(4-i)*24+'ms', transform:'scale('+(i+1)/5+')',
+          animationDirection:e.incoming ? 'reverse' : 'normal'} as CSSProperties}/>)}
+        <i className="strike-burst" style={e.incoming ? position() : end}/>
+      </span>;
+  })}</>;
+}

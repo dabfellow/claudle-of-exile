@@ -48,7 +48,7 @@ export function ItemMenuHost() {
   const actions: { label: string; reason: string | null; run: () => string | null; danger?: boolean }[] = [
     { label: 'Equip', reason: equipFromReason(s, uid), run: () => game.act((st, ctx) => equipFrom(st, ctx, uid)) },
     {
-      label: place.at === 'equipped' ? 'Take off to bag' : 'Send to bag',
+      label: place.at === 'equipped' ? 'Take off to bag' : place.at === 'ground' ? 'Collect' : 'Send to bag',
       reason: toBagReason(s, uid),
       run: () => game.act((st, ctx) => moveToBag(st, ctx, uid)),
     },

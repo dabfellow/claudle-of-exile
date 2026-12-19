@@ -26,7 +26,7 @@ function gearOf(s: GameState): GearSet['items'] {
 }
 
 function barOf(s: GameState): (SkillSetSlot | null)[] {
-  return s.skillBar.map((g) => g && { gem: g.uid, supports: g.supports.map((x) => x?.uid ?? null), rules: g.rules.map((r) => ({ ...r })), priority: g.priority });
+  return s.skillBar.map((g) => g && { gem: g.uid, supports: g.supports.map((x) => x?.uid ?? null), rules: g.rules.map((r) => ({ ...r })), priority: g.priority, reserveMana: g.reserveMana });
 }
 
 export function saveGearSet(s: GameState, name: string): void {
@@ -74,7 +74,7 @@ export function skillSetActive(s: GameState, set: SkillSet): boolean {
   return s.skillBar.every((g, i) => {
     const want = set.slots[i] ?? null;
     if (!g || !want) return !g && !want;
-    return g.uid === want.gem && g.supports.every((x, n) => (x?.uid ?? null) === (want.supports[n] ?? null));
+    return g.uid === want.gem && !!g.reserveMana === !!want.reserveMana && g.supports.every((x, n) => (x?.uid ?? null) === (want.supports[n] ?? null));
   });
 }
 
@@ -154,6 +154,7 @@ export function applySkillSet(s: GameState, id: number): string | null {
     const [gem] = s.storage.gems.splice(idx, 1);
     gem.rules = want.rules.map((r) => ({ ...r }));
     gem.priority = want.priority;
+    gem.reserveMana = want.reserveMana;
     s.skillBar[slot] = gem;
   });
   // every socket that holds the wrong support empties first, so supports can trade places between skills

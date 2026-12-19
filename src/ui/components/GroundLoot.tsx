@@ -11,7 +11,7 @@ import { openItemMenu } from './ItemMenu';
 
 const PILES: Record<Pile, { title: string; hint: (cap: number) => string; empty: string }> = {
   ground: {
-    title: 'On the ground',
+    title: 'Loot tray',
     hint: (cap) => `Newest first. Past ${cap}, the oldest drop is lost. Stays when you leave a zone. Once Maps are open, die twice without picking it up and it is lost.`,
     empty: 'Gear that drops shows up here for you to pick up.',
   },
@@ -42,7 +42,7 @@ export function LootPile({ s, pile }: { s: GameState; pile: Pile }) {
     game.act((st, ctx) => void salvagePile(st, ctx, pile));
   };
   return (
-    <div className="card">
+    <div className={pile === 'ground' ? 'card loot-tray' : 'card'}>
       <div className="card-title">
         {info.title}
         <span className="muted num" style={{ fontFamily: 'var(--font)', fontSize: 12 }}>

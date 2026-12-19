@@ -337,9 +337,10 @@ function Recycling({ s, notify, onGoLoupe }: { s: GameState; notify: (message: s
 export function LapidaryBench() {
   const s = useGame();
   const [tab, setTab] = useState<LapidaryTab>('loupe');
-  const [category, setCategory] = useState<GemcuttingCategory>('general');
-  const [showLocked, setShowLocked] = useState(false);
-  const [id, setId] = useState('cut_skill');
+  const [category, setCategory] = useState<GemcuttingCategory>(game.requestedCut ? 'exact_support' : 'general');
+  const [showLocked, setShowLocked] = useState(!!game.requestedCut);
+  const [id, setId] = useState(game.requestedCut ?? 'cut_skill');
+  useEffect(() => { game.requestedCut = undefined; }, []);
   const [previewId, setPreviewId] = useState<string>();
   const facetingTray = useRef<HTMLElement>(null);
   const [rough, setRough] = useState<RoughGem>();

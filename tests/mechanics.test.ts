@@ -5,7 +5,7 @@ import { PASSIVE_NODES } from '../src/data/passiveTree';
 import { zoneDef } from '../src/data/zones';
 import { chooseSkill, combatStep, makeMonster, startCombat } from '../src/engine/combat';
 import { makeCtx } from '../src/engine/context';
-import { createSkillGem, gemWeaponReason, MIN_COOLDOWN_MS, skillNumbers } from '../src/engine/gems';
+import { createSkillGem, gemWeaponReason, MIN_COOLDOWN_MS } from '../src/engine/gems';
 import { manaFraction, manaPowerMore, mechanicOf, meterMax, recordManaSpent } from '../src/engine/mechanics';
 import { startNode } from '../src/engine/passives';
 import { seeded } from '../src/engine/rng';
@@ -153,20 +153,17 @@ describe('class mechanics', () => {
     expect(manaFraction(s, d)).toBe(0);
   });
 
-  it('holds Mana for a higher-priority skill that is about to be ready', () => {
+  it('keeps casting the free version while a reaction is unavailable', () => {
     const { s } = arena('mage', 'spark');
-    s.skillBar[0] = createSkillGem(s, 'frost_ward');
-    s.skillBar[0]!.rules = [{ when: 'always' }];
-    s.skillBar[1] = createSkillGem(s, 'spark');
-    s.skillBar[1]!.rules = [{ when: 'always' }];
+    s.skillBar[4] = createSkillGem(s, 'frost_ward');
+    s.skillBar[4].rules = [{ when: 'always' }];
     const d = deriveStats(s);
-    const ward = skillNumbers(d, s.skillBar[0]).manaCost;
-    const filler = skillNumbers(d, s.skillBar[1]).manaCost;
-    s.mana = ward + filler - 1;
-    s.combat!.cooldowns[0] = 1000;
-    expect(chooseSkill(s, d).slot).toBe(-1);
-    s.combat!.cooldowns[0] = 2000;
-    expect(chooseSkill(s, d).slot).toBe(1);
+    s.mana = 0;
+    expect(chooseSkill(s, d).slot).toBe(0);
+    s.mana = d.maxMana;
+    expect(chooseSkill(s, d).slot).toBe(4);
+    s.combat!.cooldowns[4] = 1000;
+    expect(chooseSkill(s, d).slot).toBe(0);
   });
 
   it('Riposte counter-attacks when the Duelist blocks or evades', () => {
@@ -253,20 +250,17 @@ describe('forbidden keystones', () => {
     expect(base.s.passives).not.toContain('forbidden_knifes_edge');
   });
 
-  it('an attack with no cooldown on top of the bar still lets a buff below it fire, and falls back to a default attack once mana runs out', () => {
+  it('an attack with no cooldown on top of the bar still lets a buff below it fire and sustains more attacks through natural mana recovery', () => {
     const { s, ctx } = arena('warrior', 'heavy_strike');
     s.skillBar[1] = createSkillGem(s, 'war_cry');
     s.skillBar[1].rules = [{ when: 'always' }];
-    s.mana = 40; // a small pool so it runs dry inside the minute
+    s.mana = 40;
     run(s, ctx, 60_000);
     const used = (id: string) => ctx.events.filter((e) => e.t === 'skill' && e.gemId === id).length;
     expect(used('war_cry')).toBeGreaterThan(0);
     expect(used('heavy_strike')).toBeGreaterThan(1);
-    // the buff went first even though the attack sits above it
-    expect(ctx.events.find((e) => e.t === 'skill' && e.gemId !== 'default_attack')).toMatchObject({ gemId: 'war_cry' });
-    // no regen in a fight: once the mana is gone it's free default attacks (which emit no skill event)
-    expect(used('heavy_strike')).toBeLessThan(deriveStats(s).maxMana);
-    expect(hits(ctx.events).length).toBeGreaterThan(used('heavy_strike') + used('war_cry'));
+    expect(ctx.events.filter(e => e.t === 'skill').slice(0, 2).map(e => e.gemId)).toEqual(['heavy_strike', 'war_cry']);
+    expect(used('heavy_strike')).toBeGreaterThan(40);
   });
 
   it('faster Cooldowns shortens the cooldown a skill starts in a fight', () => {

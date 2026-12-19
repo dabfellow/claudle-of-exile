@@ -634,29 +634,3 @@
   margin: 2px 0;
   font-size: 13px;
 }
-
-/* ---- Skills > Collection ---- */
-.collection-group {
-  margin-bottom: 14px;
-}
-.collection-grid {
-  display: grid;
-  gap: 8px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-}
-.collection-item {
-  padding: 8px 10px;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius, 6px);
-}
-.collection-item.found {
-  border-color: var(--accent-line);
-}
-.collection-item.unfound {
-  color: var(--muted);
-}
-.collection-item p {
-  margin: 3px 0 0;
-  font-size: 12px;
-}
