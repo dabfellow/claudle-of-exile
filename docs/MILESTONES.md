@@ -4,6 +4,12 @@ Last updated 2026-12-22. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
+**0.7.2 - The Roaming Front** went live 2026-12-22. Real combat scrolls a 3.18-screen-wide terrain during searches; all seven classes have locomotion sheets, ordinary groups wait for the previous group to clear, and attacks face actual targets. Ordinary search timing is 2.4 seconds walking and 1.6 seconds sprinting; original boss entry timing and scripted adds are preserved. The full suite passed 2,244 of 2,252 before eight old timing assumptions were addressed; all 121 affected tests passed on rerun, including every prior failure, maps, offline and hard/uber boss mechanics. A live disposable demo confirmed animated travel, camera pan, no ordinary reinforcements during an active pack, and a left-facing hit. Local disposable demo confirmed left and right hits.
+
+Five-minute seeded Warrior test (died before end in both): walking kills 19 to 18, sprinting 11 to 21; maximum concurrent enemies 5/8 to 3/3. Existing monster stats and rewards unchanged.
+
+**0.7.1 - The Living Battlefield** went live 2026-12-22. New combat HUD/effects, 370 enemies using 169 walk/attack pairs (115 individually reviewed), seven animated hero classes and combat pacing updates. All 2,248 tests passed, guarded deployment confirmed live version and login, and a real live demo rendered the new normal enemy models.
+
 Roaming battlefield: the wide terrain, route easing and movement sheets from the moving battlefield preview are integrated with the real game search timer. Real encounters, auto/offline combat and saved state remain the engine’s responsibility. Ordinary packs now wait for the current group to clear, then the real search timer completes (2.4 seconds walking, 1.6 seconds sprinting); scripted boss adds retain their own behavior. This deliberately changes ordinary encounter cadence, not damage or rewards.
 
 Battlefield model integration: 370 registered enemy IDs now resolve to 169 walk/attack sprite pairs. Individually reviewed models take precedence (115); remaining variants share a family model with their existing tint. Continue individual review; the packaged family fallbacks are not individually approved.
