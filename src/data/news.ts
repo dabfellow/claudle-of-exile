@@ -10,13 +10,19 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [
+export const UPCOMING: string[] = [];
+
+export const NEWS: NewsEntry[] = [
+  {
+    version: '0.7.4',
+    date: '23 Dec 2026',
+    title: 'Walkable Worlds',
+    items: [
   'The battlefield is back to the smaller, wider original camera scale. The extra battlefield space and smooth scrolling are retained.',
   'Heroes, monsters and minions now walk over legal ground tiles and route around water, cliffs, lava and other blocked terrain. Incoming foes enter from connected dry offscreen routes rather than wandering through hazards.',
   'If the last enemy dies while a distant group is approaching, the hero and group close the remaining distance sooner. Melee creatures pursue the moving hero instead of staying stranded at an old combat position.',
-];
-
-export const NEWS: NewsEntry[] = [
+    ],
+  },
   {
     version: '0.7.3',
     date: '22 Dec 2026',
