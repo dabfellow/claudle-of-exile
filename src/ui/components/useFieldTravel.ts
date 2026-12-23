@@ -42,12 +42,13 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
   const arena=field.current;if(!arena)return;
   const tour=createTour(),clock=createTravelClock(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const strip=arena.querySelector<HTMLElement>('.world-strip'),player=arena.querySelector<HTMLElement>('.field-player'),hero=player?.querySelector<HTMLElement>('.field-hero');
+  const sceneryLayer=arena.querySelector<HTMLElement>('.battle-actors'),distant=arena.querySelector<HTMLElement>('.field-parallax.distant'),near=arena.querySelector<HTMLElement>('.field-parallax.near');
   const actors=new Map<string,Walker>(),groups=new Map<string,ReservedWorldPack>(),memberGroups=new Map<string,string>(),usedSites=new Set<string>();
   let retainedKey='',rendezvous:Rendezvous|undefined;
   const cells=Array.from(arena.querySelectorAll<HTMLElement>('[data-field-cell]'));
   let projectedCells=new Map<number,NavPoint>(),cellRevision=-1,cellAnchor:NavPoint|undefined;
   let heroWalker:Walker|undefined,width=arena.clientWidth,height=arena.clientHeight,raf=0,last=0,camera=0,lastChunk=0,lastPan=NaN,packKey='',anchoredKey='',bossAnchored=false,hadActor=false,activeAnchor=tour.stop*W;
-  let sizeDirty=true,navRevision=-1,plateAt=-Infinity;
+  let sizeDirty=true,navRevision=-1,plateAt=-Infinity,lastScenePan=NaN,lastSceneReduced:boolean|undefined;
   const plateOffsets=new WeakMap<HTMLElement,{x:number;y:number}>();
   let pursuitId:string|undefined,pursuitKind='',pursuitAt=-Infinity,pursuitRevision=-1,exploreGoal:NavPoint|undefined,heading:1|-1=1;
   const resize=new ResizeObserver(entries=>{width=entries[0].contentRect.width;height=entries[0].contentRect.height;sizeDirty=true;});resize.observe(arena);
@@ -65,7 +66,7 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
    if(a.node.style.transform!==transform)a.node.style.transform=transform;
    a.node.dataset.positioned='true';a.node.dataset.visualX=String(x/width*100);a.node.dataset.visualY=String(a.point.y/H*100);
    a.node.dataset.worldX=String(a.point.x);a.node.dataset.worldY=String(a.point.y);a.node.dataset.navMoving=String(moving);a.node.dataset.navFacing=String(a.facing);
-   a.node.style.zIndex=String(Math.round(a.point.y));
+   a.node.style.zIndex=String(Math.round(a.point.y));a.node.style.setProperty('--field-depth',String(Math.round(a.point.y)));
   };
   const foot=(node:HTMLElement)=>node===player?(hero?.offsetHeight??node.offsetHeight)*.924-node.offsetHeight/2:node.offsetHeight/2;
   const frame=(time:number)=>{
@@ -87,7 +88,7 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
     const bossTravel=!alive.length&&!incoming&&c.spawnMs>0&&c.spawnMs<60000;
     const data=advanceTour(tour,roaming||bossTravel,roaming?remaining:c.spawnMs,!!c.fleeing,dt);
     if(!hadActor&&!heroWalker){
-     const initial=nav.nearest({x:alive.length?W*.5:data.hero*W,y:H*.52},undefined,{left:0,right:W,top:20,bottom:H-20});
+     const initial=nav.nearest({x:alive.length?W*.5:limit(data.hero,.16,.65)*W,y:H*.52},undefined,{left:W*.08,right:W*.88,top:20,bottom:H-20});
      if(initial){heroWalker=walker(player,initial,foot(player));activeAnchor=initial.x;hadActor=true;}
     }
     if(heroWalker){
@@ -293,12 +294,25 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
       // unprojected target. Initial approach retains the original left framing.
       const desiredCamera=h.point.x-W*.5;
       const movingLeft=heading<0&&(moving||!!foe);
-      const wantedCamera=camera===0&&desiredCamera<0&&!c.fleeing&&!movingLeft?0:desiredCamera;
+      const [minCamera,maxCamera]=nav.cameraRange(h.point.x);
+      const wantedCamera=limit(camera===0&&desiredCamera<0&&!c.fleeing&&!movingLeft?0:desiredCamera,minCamera,maxCamera);
       camera=less?wantedCamera:camera+(wantedCamera-camera)*(1-Math.exp(-dt*5.8));
+      camera=limit(camera,minCamera,maxCamera);
       if(Math.abs(camera-wantedCamera)<.02)camera=wantedCamera;
       const pan=-camera/W*100,chunk=Math.floor(camera/W);
       if(strip&&chunk!==lastChunk){strip.dispatchEvent(new CustomEvent('worldchunk',{detail:chunk}));lastChunk=chunk;}
       if(strip&&(Math.abs(pan-lastPan)>.0001||Number.isNaN(lastPan))){strip.style.transform=`translate3d(${pan}%,0,0)`;lastPan=pan;}
+      // Props share the exact camera displacement and feet-based stacking order
+      // with actors. Only non-solid atmospheric layers move at a slower ratio.
+      const sceneryPan=-camera/W*width;
+      if(sceneryPan!==lastScenePan||less!==lastSceneReduced){
+       lastScenePan=sceneryPan;lastSceneReduced=less;
+       sceneryLayer?.style.setProperty('--prop-pan',sceneryPan+'px');
+       arena.dataset.reducedScenery=String(less);
+       const layerPan=(ratio:number)=>less?0:-(((camera*ratio%W)+W)%W)/W*100/3;
+       if(distant)distant.style.transform=`translate3d(${layerPan(.22)}%,0,0)`;
+       if(near)near.style.transform=`translate3d(${layerPan(.43)}%,0,0)`;
+      }
       // Reproject already planned actor positions after the camera update.
       // One transform per actor, no CSS movement that could cross a wall.
       for(const a of actors.values())if(a.node.isConnected&&nav.isWalkable(a.point))visual(a,a.node.dataset.navMoving==='true');
@@ -316,22 +330,22 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
        }).sort((a,b)=>b.bottom-a.bottom);
        const placed:typeof plates=[],bounds=arena.getBoundingClientRect();
        for(const plate of plates){
-        const maxLift=Math.max(0,plate.top-bounds.top-3),center=(plate.left+plate.right)/2;
-        // Lift above a neighbor only as far as the visible field permits.
-        // In a tight crowd, stagger sideways by at most one nameplate instead
-        // of sending a name and its health bar beyond the top edge.
+        const maxLift=plate.top-bounds.top-3,center=(plate.left+plate.right)/2;
+        // If the natural label is already above the field, move the paired
+        // name/life bar inward. Otherwise lift only as far as the edge permits.
+        // Crowded labels may stagger sideways instead of clipping.
         const shifts=[0,-40,40,-80,80,-120,120];
         let best:{x:number;y:number;score:number}|undefined;
         for(const raw of shifts){
          const x=center>=bounds.left&&center<=bounds.right?limit(raw,bounds.left+3-plate.left,bounds.right-3-plate.right):raw;
-         let y=0;
+         let y=Math.min(0,maxLift);
          for(let pass=0;pass<placed.length;pass++){
           const conflicts=placed.filter(p=>plate.left+x<p.right+4&&plate.right+x>p.left-4&&plate.top-y<p.bottom+3&&plate.bottom-y>p.top-3);
           if(!conflicts.length)break;
           y=Math.min(maxLift,Math.max(y,...conflicts.map(p=>plate.bottom-p.top+4)));
          }
          const overlap=placed.reduce((n,p)=>n+Math.max(0,Math.min(plate.right+x,p.right)-Math.max(plate.left+x,p.left))*Math.max(0,Math.min(plate.bottom-y,p.bottom)-Math.max(plate.top-y,p.top)),0);
-         const score=overlap*100+Math.abs(x)*1.6+y;
+         const score=overlap*100+Math.abs(x)*1.6+Math.abs(y);
          if(!best||score<best.score)best={x,y,score};
         }
         const actual={x:Math.round(best?.x??0),y:Math.round(best?.y??0)},prior=plateOffsets.get(plate.token);
@@ -361,6 +375,6 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
    last=time;raf=requestAnimationFrame(frame);
   };
   frame(performance.now());
-  return ()=>{cancelAnimationFrame(raf);resize.disconnect();strip?.style.removeProperty('transform');player?.style.removeProperty('transform');delete arena.dataset.exploring;delete arena.dataset.navigation;};
+  return ()=>{cancelAnimationFrame(raf);resize.disconnect();strip?.style.removeProperty('transform');player?.style.removeProperty('transform');delete arena.dataset.exploring;delete arena.dataset.navigation;delete arena.dataset.reducedScenery;sceneryLayer?.style.removeProperty('--prop-pan');};
  },[field,zoneId]);
 }

@@ -12,6 +12,13 @@ const legal=(nav:FieldNavigation,route:NavPoint[])=>{
   return route;
 };
 describe('terrain navigation',()=>{
+  it('limits the camera viewport to contiguous painted chunks without revealing gaps',()=>{
+    const nav=new FieldNavigation();nav.setChunk(0,all);nav.setChunk(2,all);
+    expect(nav.cameraRange(1100)).toEqual([0,0]);
+    nav.setChunk(-1,all);expect(nav.cameraRange(300)).toEqual([-1200,0]);
+    nav.setChunk(1,all);expect(nav.cameraRange(1300)).toEqual([-1200,2400]);
+    nav.removeChunk(0);expect(nav.cameraRange(1300)).toEqual([1200,2400]);
+  });
   it('keeps a direct route on ground and samples it by arc length',()=>{
     const nav=new FieldNavigation();nav.setChunk(0,all);
     const a=point(1,3),b=point(9,7),route=legal(nav,nav.route(a,b));
