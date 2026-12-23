@@ -10,14 +10,20 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [
+export const UPCOMING: string[] = [];
+
+export const NEWS: NewsEntry[] = [
+  {
+    version: '0.7.6',
+    date: '23 Dec 2026',
+    title: 'The Living Encounter',
+    items: [
   'Reduced motion no longer stops your hero or battlefield camera. Your hero and enemies keep their original walk and attack animations, while decorative flashes and screen shake are reduced.',
   'Every member of an approaching pack now meets your hero at a real contact point on connected ground instead of marching through the player to an old rally location.',
   'Crowded enemy nameplates and Life bars shift together to stay readable, and enemies approach separate contact positions.',
   'Switching to Fleeing keeps your chosen slower pace without trapping an already approaching pack; the battle status clearly shows the selected pace.',
-];
-
-export const NEWS: NewsEntry[] = [
+    ],
+  },
   {
     version: '0.7.5',
     date: '23 Dec 2026',
