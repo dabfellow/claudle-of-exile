@@ -29,6 +29,7 @@ import { AwayMaps } from './components/CartographyBoard';
 import { clearArrivals } from '../engine/deciphering';
 import { ChallengeTag, Crest } from './screens/Screens';
 import { APP_VERSION } from '../platform/errors';
+import { TorchMark, useMyTier } from './components/Torchbearers';
 import { isClassic } from '../engine/challenge';
 import { MARKET_OPEN } from '../platform/market';
 import { marketInNav } from './marketWindDown';
@@ -150,6 +151,7 @@ export function Sidebar({ page, go, openJournal }: { page: Page; go: (p: Page) =
   const harvestReady = s.foraging.plots.some((plot) => plot && plot.readyAt <= now);
   const points = pointsLeft(s) + (choiceWaiting(s) ? 1 : canAscend(s) ? Math.max(0, ascendancyPointsLeft(s)) : 0);
   const masterworkRunning = s.action?.kind === 'project' && s.professionProgress.activeProject?.project.category === 'masterwork';
+  const torch = useMyTier();
   return (
     <nav className="sidebar">
       <div className="brand">
@@ -195,9 +197,18 @@ export function Sidebar({ page, go, openJournal }: { page: Page; go: (p: Page) =
       ))}
       <div className="sidebar-foot">
         <div className="char-foot">
-          <Crest classId={s.character.classId} size={34} />
+          {torch === 'gold' ? (
+            <span className="torch-frame">
+              <Crest classId={s.character.classId} size={34} />
+            </span>
+          ) : (
+            <Crest classId={s.character.classId} size={34} />
+          )}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="char-foot-name">{s.character.name}</div>
+            <div className={`char-foot-name ${torch === 'gold' ? 'torch-gold' : ''}`}>
+              {s.character.name}
+              <TorchMark tier={torch} />
+            </div>
             <div className="dim small">
               Lv {characterLevel(s)} {classDef(s.character.classId).name}
             </div>

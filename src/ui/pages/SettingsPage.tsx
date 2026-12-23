@@ -9,6 +9,7 @@ import { cloudConfigured } from '../../platform/supabase';
 import { fmt, PageHeader, Tabs } from '../components/common';
 import { FeedbackCard } from '../components/FeedbackCard';
 import { LootFilterManager } from '../components/LootFilterManager';
+import { SupportCard, TorchbearersList } from '../components/Torchbearers';
 import { useMusicPrefs } from '../music';
 import { AccountBadge, leaveAccount } from '../screens/Screens';
 import '../round2-session3.css';
@@ -272,6 +273,8 @@ function AccountTab() {
           </p>
         )}
       </div>
+      <SupportCard />
+      <TorchbearersList />
       <div className="card">
         <div className="card-title">About</div>
         <p className="muted" style={{ marginTop: 0 }}>
@@ -281,7 +284,7 @@ function AccountTab() {
         <p className="dim small" style={{ marginBottom: 0 }}>
           <b>Privacy:</b> the demo isn't saved anywhere, and guest saves stay in this browser. With an account, our sign-in service (Supabase) stores your
           email and player name (Google or Discord also share your name and avatar), and we store your character saves there so you can play anywhere.
-          That's all: no ads, no analytics, no tracking. Signing out keeps your cloud saves. Feedback and reviews you send are stored there too, and if the
+          That's all: no ads, no analytics, no tracking. Signing out keeps your cloud saves. Feedback and reviews you send are stored there too. If you support the game on Ko-fi, we keep what Ko-fi sends us about the payment (amount, the name, email and message you gave Ko-fi) so we can give you your perks. If the
           game crashes, an error report (what went wrong, your browser and game version, never your name or email) goes to our error tracker, Sentry.
         </p>
         <p className="dim small" style={{ marginBottom: 0 }}>

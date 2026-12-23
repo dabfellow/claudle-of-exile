@@ -1,0 +1,88 @@
+/* Torchbearers: Ko-fi supporter perks (src/ui/components/Torchbearers.tsx). Cosmetic only. */
+.torch-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.torch-mark.gold {
+  color: #f2c15b;
+  background: color-mix(in srgb, #f2c15b 18%, transparent);
+}
+.torch-mark.bronze {
+  color: #c98a52;
+  background: color-mix(in srgb, #c98a52 16%, transparent);
+}
+
+.char-foot-name.torch-gold {
+  color: #f2c15b;
+  text-shadow: 0 0 6px color-mix(in srgb, #f2a23b 45%, transparent);
+}
+
+/* the ember frame on a monthly Torchbearer's portrait */
+.torch-frame {
+  position: relative;
+  display: inline-grid;
+  border-radius: 50%;
+}
+.torch-frame::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid #f2a23b;
+  box-shadow: 0 0 8px #f2a23b, inset 0 0 6px color-mix(in srgb, #f2a23b 50%, transparent);
+  pointer-events: none;
+  animation: torch-ember 2.4s ease-in-out infinite;
+}
+@keyframes torch-ember {
+  0%,
+  100% {
+    opacity: 0.75;
+    box-shadow: 0 0 6px #f2a23b, inset 0 0 4px color-mix(in srgb, #f2a23b 40%, transparent);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 12px #ff7a2f, inset 0 0 8px color-mix(in srgb, #ff7a2f 55%, transparent);
+  }
+}
+
+.torch-steps {
+  margin: 4px 0 10px;
+  padding-left: 20px;
+}
+.torch-code {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, #f2c15b 50%, transparent);
+  font-size: var(--fs-md, 15px);
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+.torch-optin {
+  margin-top: 12px;
+  display: grid;
+  gap: 6px;
+}
+.torch-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.torch-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.torch-name.gold {
+  color: #f2c15b;
+}
+.torch-payment {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+}

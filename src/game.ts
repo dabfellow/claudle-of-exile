@@ -30,6 +30,7 @@ import { readAdminMail, recordDemo, sandboxState, type AdminMail } from './platf
 import { fetchEventRows, saveEventRow } from './platform/events';
 import { activeEvents, eventBoost, eventCalendar, type EventRow, type LiveEvent } from './data/events';
 import { getSupabase } from './platform/supabase';
+import { mySupporterStatus, type SupporterStatus } from './platform/supporters';
 import { supabaseCharacters } from './platform/supabaseTable';
 import { errorText } from './platform/feedback';
 import { isRefusal, marketApi, marketStandIn, type MarketApi, type MarketMode } from './platform/market';
@@ -136,6 +137,8 @@ class GameStore {
   account: Account | null = null;
   /** listed in the `admins` table: sees the Admin page */
   isAdmin = false;
+  /** Ko-fi supporter perks (cosmetic only), or null */
+  supporter: SupporterStatus | null = null;
   characters: CharacterSummary[] = [];
   /** true right after creating a character, until the intro is dismissed */
   rev = 0;
@@ -332,6 +335,7 @@ class GameStore {
     await this.accounts.signOut();
     this.account = null;
     this.adminMail = [];
+    this.supporter = null;
     this.setAdmin(false);
     setErrorUser(null);
     this.saves = null;
@@ -339,6 +343,15 @@ class GameStore {
     this.characters = [];
     await this.checkGuestProgress();
     this.setScreen('title');
+  }
+
+  /** Re-reads the signed-in player's supporter perks (after sign-in, and from Settings after they support). */
+  async refreshSupporter() {
+    const account = this.account;
+    const status = account && isCloudAccount(account) ? await mySupporterStatus(account.id) : null;
+    if (this.account?.id !== account?.id) return;
+    this.supporter = status;
+    this.notify();
   }
 
   /** Admins also get the dev-only Maps preview on the live site. */
@@ -349,6 +362,7 @@ class GameStore {
 
   private async openAccount(account: Account) {
     this.adminMail = [];
+    this.supporter = null;
     const supabase = getSupabase();
     setErrorUser(account.id);
     this.setAdmin(false);
@@ -363,6 +377,7 @@ class GameStore {
         this.setAdmin(yes && this.account?.id === account.id);
         this.notify();
       });
+      void this.refreshSupporter();
       const cloud = new CloudSaveStore(supabaseCharacters(supabase), new LocalSaveStore(localStorage, `cloud-${account.id}`, false), account.id);
       cloud.onStatus = (st) => {
         this.sync = st;

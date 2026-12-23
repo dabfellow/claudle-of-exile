@@ -9,6 +9,7 @@ import { PlayerInspector } from '../components/AdminOperations';
 import { AdminFeedback } from '../components/AdminFeedback';
 import { AdminEvents } from '../components/AdminEvents';
 import { AdminTestLab } from '../components/AdminTestLab';
+import { AdminSupporters } from '../components/Torchbearers';
 import { APP_VERSION, errorReportingConfigured, sentryIssuesUrl } from '../../platform/errors';
 import { marketAdminBan, marketAdminList, marketAdminRemove, marketRulesVersion, uploadMarketRules, type MarketAdminRow } from '../../platform/market';
 import {
@@ -24,7 +25,7 @@ import { game, useGame } from '../../game';
 import { fishingOpen } from '../../engine/fishing';
 import { isClassic } from '../../engine/challenge';
 
-type Tab = 'test' | 'players' | 'overview' | 'events' | 'market' | 'feedback' | 'reviews' | 'errors';
+type Tab = 'test' | 'players' | 'overview' | 'events' | 'market' | 'feedback' | 'reviews' | 'supporters' | 'errors';
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -53,6 +54,7 @@ export function AdminPage() {
           { id: 'market', label: 'Market' },
           { id: 'feedback', label: 'Feedback', count: stats?.feedback_open, hot: !!stats?.feedback_open },
           { id: 'reviews', label: 'Reviews', count: stats?.reviews.count },
+          { id: 'supporters', label: 'Supporters' },
           { id: 'errors', label: 'Errors' },
         ]}
         value={tab}
@@ -74,6 +76,7 @@ export function AdminPage() {
         {tab === 'market' && <MarketTab />}
         {tab === 'feedback' && <AdminFeedback onChange={loadStats} onInspect={(id) => { setInspectId(id); setTab('players'); }} />}
         {tab === 'reviews' && <ReviewsTab />}
+        {tab === 'supporters' && <AdminSupporters />}
         {tab === 'errors' && <ErrorsTab />}
       </PageErrorBoundary>
     </div>

@@ -269,6 +269,17 @@ The Player Market is implemented. A fresh environment needs the admin step above
 2. Sign in to the game as an admin, open **Admin → Market**, and press **Upload from this build**. Nothing can be listed until this is done.
 3. Press it again after any release that changes modifiers, bases, uniques or runes.
 
+### Supporters (Ko-fi Torchbearers)
+
+Players support on Ko-fi and get cosmetic perks: a torch by their name, a gold name and ember portrait frame while a monthly member, a permanent bronze torch for any payment of $3 or more, and an opt-in thanks list. Nothing affects gameplay. Code: `src/platform/supporters.ts`, `src/ui/components/Torchbearers.tsx`, `supabase/functions/kofi-webhook`.
+
+1. Run [supporters.sql](supporters.sql) in the SQL Editor after `admin.sql` (safe to rerun).
+2. Deploy `supabase/functions/kofi-webhook` with JWT verification **off** (Ko-fi can't sign in; the token is the check).
+3. On Ko-fi, open **Settings → API**, copy the **Verification Token**, and add it in Supabase as the Edge Function secret `KOFI_VERIFICATION_TOKEN`. Paste the function's address (`https://<project>.supabase.co/functions/v1/kofi-webhook`) into Ko-fi's **Webhook URL** and use Ko-fi's test buttons; each test shows up under **Admin → Supporters**.
+4. Set `KOFI_URL` in `src/platform/supporters.ts` to the Ko-fi page. The Support card in **Settings → Account** stays hidden until then. Add a line to `UPCOMING` in the same change.
+
+How matching works: a player presses **Get my supporter code** (TORCH-XXXXXX) and pastes it into their Ko-fi message. If there's no code, the payer's Ko-fi email is matched to a sign-in email. Anything left over shows as **Not matched** in **Admin → Supporters**, where you can give it to a player by account id. Each monthly payment keeps the gold perks on for 35 days, since Ko-fi doesn't report cancellations.
+
 ### 3. Sentry (crash reports)
 
 1. Sign up at https://sentry.io (free tier is plenty), create a project, platform **Browser JavaScript**.
