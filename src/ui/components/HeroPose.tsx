@@ -26,8 +26,9 @@ const heavyMeleeClip=buildClip(true,42);
 
 export const HeroPose = memo(function HeroPose({id}:{id:ClassId}) {
   const base = '../../assets/attacks/' + id;
-  return <div className="field-hero" data-rig={id}>
+  return <div className="field-hero" data-rig={id} data-facing="1">
     <div className="field-model class-model" aria-hidden>
+      {sheets[base+'-run.webp'] && <div className="hero-travel" style={{backgroundImage:'url('+sheets[base+'-run.webp']+')'}} />}
       <div className="hero-facing">
         <img className="hero-normal" alt="" draggable={false} src={sheets[base+'.webp']}/>
         <img className="hero-heavy" alt="" draggable={false} src={sheets[base+'-heavy.webp']}/>
@@ -36,9 +37,15 @@ export const HeroPose = memo(function HeroPose({id}:{id:ClassId}) {
   </div>;
 });
 
+export function faceHero(hero:HTMLElement,direction:1|-1){
+  hero.dataset.facing=String(direction);
+  hero.style.setProperty('--hero-direction',String(direction));
+  const facing=hero.querySelector<HTMLElement>('.hero-facing');
+  if(facing)facing.style.transform=direction<0?'scaleX(-1)':'none';
+}
 export function poseAttack(hero: HTMLElement, dx:number, heavy:boolean, kind:StrikeKind) {
   const facing=hero.querySelector<HTMLElement>('.hero-facing')!;
-  facing.style.transform=dx<0?'scaleX(-1)':'none';
+  faceHero(hero, dx<0?-1:1);
   const normal=facing.querySelector<HTMLImageElement>('.hero-normal')!;
   const strong=facing.querySelector<HTMLImageElement>('.hero-heavy')!;
   const sprite=heavy && strong.naturalWidth ? strong : normal;

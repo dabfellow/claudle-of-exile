@@ -10,6 +10,8 @@ from collections import defaultdict
 
 args=sys.argv[sys.argv.index('--')+1:]
 # --study exports one separate 2D motion study per class without replacing game sheets.
+run_only='--run-only' in args
+if run_only:args.remove('--run-only')
 entry='--entry' in args
 if entry:args.remove('--entry')
 departure='--departure' in args
@@ -888,7 +890,7 @@ def figure(id,t,heavy,clip=''):
 
 for name in (() if '--library' in args else args[1:] or robes):
     for heavy in ([True] if study else [True,False]):
-      for clip in (['departure'] if departure else ['entry'] if entry else ['ready','run'] if motion else ['']):
+      for clip in (['departure'] if departure else ['entry'] if entry else (['run'] if run_only else ['ready','run']) if motion else ['']):
         mesh.clear();coords.clear();bind.clear()
         for t in range(6*rows_per_sheet):
             origin=X*((t%6-2.5)*cell-.48)+up*(((rows_per_sheet-1)/2-t//6)*cell-1.81)

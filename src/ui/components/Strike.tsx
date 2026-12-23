@@ -20,10 +20,10 @@ export function contactMs(kind:StrikeKind, element:DamageType, heavy:boolean, in
 
 // Coordinates follow the battlefield's percentage anchors. Weapon silhouettes
 // stay the same size regardless of how far the target is from the caster.
-export function Strike({kind,element,x,y,incoming,heavy,source}:{
-  kind:StrikeKind; element:DamageType; x:number; y:number; incoming?:boolean; heavy?:boolean; source?:number[];
+export function Strike({kind,element,x,y,incoming,heavy,source,origin}:{
+  kind:StrikeKind; element:DamageType; x:number; y:number; incoming?:boolean; heavy?:boolean; source?:number[]; origin?:number[];
 }) {
-  const [sx,sy,tx,ty]=incoming?[x,y,500,245]:[source?.[0]??500,source?.[1]??245,x,y];
+  const [sx,sy,tx,ty]=incoming?[x,y,origin?.[0]??500,origin?.[1]??245]:[source?.[0]??origin?.[0]??500,source?.[1]??origin?.[1]??245,x,y];
   const dx=tx-sx,dy=ty-sy;
   const length=Math.hypot(dx,dy);
   const projectile=['bow','wand','spell','staff'].includes(kind);

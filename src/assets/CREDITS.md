@@ -2,6 +2,8 @@
 
 - **enemy-motion/*.webp** — Existing local Blender Bestiary walk and attack sheets, packed into 6 × 4 atlases using `scripts/pack_battlefield_models.py`. Reviewed per-enemy models take precedence over the family models.
 
+- **attacks/*-run.webp** — Full-body locomotion sheets using the existing Blender class models in `scripts/class_attacks.py --motion --run-only`; Duelist from the existing moving battlefield prototype.
+
 - **attacks/*.webp** — Class models and animation sheets rendered with Blender from `scripts/class_attacks.py` and packed with `scripts/pack_attacks.mjs`. The head and limb geometry in `scripts/character-head.json` and `scripts/character-limbs.json` is adapted from [MakeHuman's CC0 core assets](https://static.makehumancommunity.org/about/license.html), [MPFB revision 23232145](https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data). Source files include `3dobjs/base.obj`, `rigs/standard/weights.mixamo.json` and the `caucasian-male-young` and `universal-male-young-maxmuscle-averageweight` morphs in `targets/macrodetails`. The limbs are stored in local joint coordinates.
 
 - **monsters/kenney-dungeon.png** — [Tiny Dungeon 1.0](https://kenney.nl/assets/tiny-dungeon) by Kenney, CC0 1.0. Packed character, monster, prop and weapon sprites for the battlefield.

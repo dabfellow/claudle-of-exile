@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { EnemyIcon, enemyIcons } from './EnemyIcon';
 import type { MonsterInstance } from '../../engine/types';
 import manifest from './enemyMotion.json';
+import { facingDirection } from './fieldTravel';
 type Motion = {key:string;cycle:number;size:number;gap:number;reviewed:boolean;recolor:boolean};
 const models: Record<string,Motion> = manifest;
 const sheets = import.meta.glob('../../assets/enemy-motion/*.webp', {eager:true,import:'default',query:'?url'}) as Record<string,string>;
@@ -35,6 +36,12 @@ export function EnemyMotion({monster}:{monster:MonsterInstance}) {
     const draw=(now:number)=>{
       const m=state.current;
       const isMoving=now<moving.current;
+      const unit=el.closest<HTMLElement>('.bf-unit'),arena=unit?.closest<HTMLElement>('.field-scene');
+      const tip=arena?.querySelector<HTMLElement>('.field-player');
+      if(unit&&tip){
+        const face=facingDirection(parseFloat(unit.style.left),parseFloat(getComputedStyle(tip).left)/(arena?.clientWidth||1)*100,el.dataset.facing==='-1'?-1:1);
+        if(el.dataset.facing!==String(face)){el.dataset.facing=String(face);el.style.setProperty('--enemy-facing',String(face));}
+      }
       const remain=m.casting>=0?m.casting:m.attackMs-m.attackTimer;
       if(previous>m.attackTimer || previousCasting>=0&&m.casting<0)recover=now;
       previous=m.attackTimer;previousCasting=m.casting;
@@ -57,6 +64,6 @@ export function EnemyMotion({monster}:{monster:MonsterInstance}) {
   return <span className="enemy-icon motion-enemy" ref={node} aria-hidden="true" data-model={model.key}
     style={{display:'block',width:'100%',aspectRatio:'1',backgroundImage:'url("'+attack+'")',
       backgroundSize:'600% 400%',backgroundPosition:'0% 0%',
-      transform:'translateY('+(50-22.27*model.size)+'%) scale('+model.size+')',
+      transform:'translateY('+(50-22.27*model.size)+'%) scale(calc(var(--enemy-facing,1) * '+model.size+'),'+model.size+')',
       filter:model.recolor?enemyIcons.get(monster.defId)?.filter:undefined}}/>;
 }

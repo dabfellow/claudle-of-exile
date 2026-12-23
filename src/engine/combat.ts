@@ -192,7 +192,7 @@ import { deathBursts, doomBurst, doublePoisons, markEcho, markGain, markSplash, 
 import { avoidsAilments, dotScale, dotTaken, isSlamSkill, killRecovery, skillIncreased, slamPhys, treePen } from './treeRules/stacking';
 import { blockWard, deathWard, exertionFloor, rampartAdded, rampartEnd, rampartSoak, spellIsFree, storeBlade, thornsAnswer, thornsHit, thornsPhys, throwBlades, tickTreeEvents, treeCrit, treeKill, treeMinionDeath, treePaid, warcryExtra, warDrumCount } from './treeRules/events';
 
-export const SPAWN_DELAY_MS = 900;
+export const SPAWN_DELAY_MS = 2400;
 /** closing in on a monster out of reach takes this long, shortened by movement speed */
 export const CLOSE_IN_MS = 500;
 /** with nothing in reach and no way in, the player waits this long before looking again */
@@ -787,11 +787,11 @@ function spawnBoss(s: GameState, ctx: Ctx): void {
 }
 
 /**
- * Every edge hex is a gate with its own timer, sped up by how fast the player is moving -- even mid-fight, so a slow
- * kill means more monsters walking in. A gate that's due waits while it's blocked or the field is as full as the pace
- * allows. An empty field fills after a short search. The boss waits for the field to clear, and nothing else arrives
- * while it's alive. A farmed boss is all that comes. Emergency flee pauses arrivals, and
- * offline without wind-up rules it stays in hiding like any other boss.
+ * Explore between real encounters: ordinary packs arrive only after the current
+ * group has been cleared and the search timer completes. Sprinting shortens
+ * that timer and retains the existing pack-size cap. Scripted boss adds and
+ * mechanics remain on their own paths. Older saves retain their gate timers
+ * for compatibility, but these no longer replenish ordinary enemies mid-fight.
  */
 function advanceSpawns(s: GameState, ctx: Ctx, dt: number): void {
   const c = s.combat!;
@@ -806,51 +806,26 @@ function advanceSpawns(s: GameState, ctx: Ctx, dt: number): void {
     return;
   }
   const boss = bossCanSpawn(s, ctx, zone.id);
-  if (boss && alive) return;
+  if (alive) return;
   // a map sends a set number of packs: past those, offline without wind-up rules, the boss stays in hiding and the run waits
   if (!boss && s.maps.run && !mapPackLeft(s)) {
     if (!alive) ctx.emit({ t: 'bossWaiting', name: zone.boss.name });
     return;
   }
   const pace = MOVEMENT[currentMovement(s)];
-  if (!alive && c.spawnMs <= 0) c.spawnMs = SPAWN_DELAY_MS;
-  if (c.spawnMs > 0) {
-    if (!alive && !boss) {
-      const field = bodies(c);
-      if (c.spawnCell === undefined || field.some((m) => m.cell === c.spawnCell && m.life > 0)) {
-        const free = freeEdge(field);
-        c.spawnCell = free.length ? pick(ctx.rng, free) : undefined;
-      }
+  if (c.spawnMs <= 0) c.spawnMs = SPAWN_DELAY_MS;
+  if (!boss) {
+    const field = bodies(c);
+    if (c.spawnCell === undefined || field.some((m) => m.cell === c.spawnCell && m.life > 0)) {
+      const free = freeEdge(field);
+      c.spawnCell = free.length ? pick(ctx.rng, free) : undefined;
     }
-    c.spawnMs = Math.max(0, c.spawnMs - dt * pace.spawnRate);
-    if (c.spawnMs > 0 || alive) return;
-    // the search is over: the first monsters walk in straight away
-    if (boss) spawnBoss(s, ctx);
-    else if (c.spawnCell !== undefined) spawnPack(s, ctx, c.spawnCell);
-    c.spawnCell = undefined;
-    return;
   }
-  c.gates ??= EDGE_CELLS.map(() => gateTimer(ctx, zone.id) * ctx.rng.next());
-  const gates = c.gates;
-  const elapsed = dt * pace.spawnRate;
-  for (let k = 0; k < gates.length; k++) gates[k] -= elapsed;
-  while (gates.some((ms) => ms <= 0) && aliveMonsters(c).length < pace.maxField && mapPackLeft(s)) {
-    const entry = nextFreeGate(c);
-    if (!entry || entry.ms > 0) break;
-    gates[entry.index] = gateTimer(ctx, zone.id);
-    spawnPack(s, ctx, entry.cell);
-  }
-  for (let k = 0; k < gates.length; k++) gates[k] = Math.max(0, gates[k]);
-}
-
-function nextFreeGate(c: CombatRuntime): { cell: number; ms: number; index: number } | undefined {
-  const free = new Set(freeEdge(bodies(c)));
-  let next: ReturnType<typeof nextFreeGate>;
-  EDGE_CELLS.forEach((cell, index) => {
-    const ms = c.gates?.[index] ?? 0;
-    if (free.has(cell) && (!next || ms < next.ms)) next = { cell, ms, index };
-  });
-  return next;
+  c.spawnMs = Math.max(0, c.spawnMs - dt * pace.spawnRate);
+  if (c.spawnMs > 0) return;
+  if (boss) spawnBoss(s, ctx);
+  else if (c.spawnCell !== undefined) spawnPack(s, ctx, c.spawnCell);
+  c.spawnCell = undefined;
 }
 
 /** The next arrival visible to a player in live combat, on the hex that will receive it. */
@@ -858,15 +833,13 @@ export function nextArrival(s: GameState): { cell: number; ms: number } | null {
   const c = s.combat;
   if (!c || c.fleeing || c.monsters.some((m) => m.isBoss && !m.dead)) return null;
   const alive = aliveMonsters(c).length;
-  if (c.bossFarm) return alive ? null : { cell: BOSS_ENTRY, ms: c.bossRespawnMs ?? 0 };
+  if (alive) return null;
+  if (c.bossFarm) return { cell: BOSS_ENTRY, ms: c.bossRespawnMs ?? 0 };
   const pace = MOVEMENT[currentMovement(s)];
-  const searchMs = (c.spawnMs > 0 || alive ? c.spawnMs : SPAWN_DELAY_MS) / pace.spawnRate;
-  if (bossCalled(s, c.zoneId)) return alive ? null : { cell: BOSS_ENTRY, ms: searchMs };
-  if (alive >= pace.maxField || !mapPackLeft(s)) return null;
-  if (!alive) return c.spawnCell === undefined ? null : { cell: c.spawnCell, ms: searchMs };
-  const entry = nextFreeGate(c);
-  if (!entry || c.spawnMs > 0) return null;
-  return { cell: entry.cell, ms: entry.ms / pace.spawnRate };
+  const searchMs = (c.spawnMs > 0 ? c.spawnMs : SPAWN_DELAY_MS) / pace.spawnRate;
+  if (bossCalled(s, c.zoneId)) return { cell: BOSS_ENTRY, ms: searchMs };
+  if (!mapPackLeft(s)) return null;
+  return c.spawnCell === undefined ? null : { cell: c.spawnCell, ms: searchMs };
 }
 
 /** Fleeing outpaces the field: every so often the monster furthest behind loses track of you. Bosses keep up. */

@@ -12,12 +12,11 @@ import {
   FLEE_SHAKE_MS,
   inReach,
   MONSTER_RANGE,
-  MOVEMENT,
   neighbors,
   PLAYER_SPOT,
   RINGS,
 } from '../src/engine/battlefield';
-import { aliveMonsters, combatStep, currentMovement, damageMonster, DPS_WINDOW_MS, focusTarget, liveDps, lockTarget, makeMonster, monsterDps, nextArrival, setMovement, skillBlockedReason, skillRange, startCombat } from '../src/engine/combat';
+import { aliveMonsters, combatStep, currentMovement, SPAWN_DELAY_MS, damageMonster, DPS_WINDOW_MS, focusTarget, liveDps, lockTarget, makeMonster, monsterDps, nextArrival, setMovement, skillBlockedReason, skillRange, startCombat } from '../src/engine/combat';
 import { activeGemDef, DEFAULT_ATTACK } from '../src/data/gems';
 import { createSkillGem, createSupportGem, gemUseReason } from '../src/engine/gems';
 import { createItem } from '../src/engine/items';
@@ -70,74 +69,83 @@ describe('battlefield', () => {
     expect(neighbors(0).length).toBeLessThan(6);
   });
 
-  it('keeps sending monsters while you fight, up to what the pace allows, one per hex', () => {
+  it('finishes the current group before searching for another, one enemy per hex', () => {
     const { s, c } = idler('walk');
+    run(s, c, SPAWN_DELAY_MS);
+    const current = aliveMonsters(s.combat!).map(m=>m.uid);
+    expect(current.length).toBeGreaterThanOrEqual(zoneDef('mudflats').packSize[0]);
+    expect(current.length).toBeLessThanOrEqual(zoneDef('mudflats').packSize[1]);
     run(s, c, 2 * 60_000);
-    const n = aliveMonsters(s.combat!).length;
-    expect(n).toBeGreaterThan(zoneDef('mudflats').packSize[1]);
-    expect(n).toBeLessThanOrEqual(MOVEMENT.walk.maxField);
-    expect(new Set(s.combat!.monsters.map((m) => m.cell)).size).toBe(s.combat!.monsters.length);
-  });
-
-  it('monsters walk in through the edge hexes', () => {
-    const { s, c } = idler('run');
-    const seen = new Map<number, number>();
-    for (let t = 0; t < 30_000; t += 50) {
-      run(s, c, 50);
-      for (const m of s.combat!.monsters) if (!seen.has(m.uid)) seen.set(m.uid, m.cell);
-    }
-    expect(seen.size).toBeGreaterThan(3);
-    expect([...seen.values()].every((cell) => cellRing(cell) === RINGS)).toBe(true);
-  });
-
-  it('sprinting fills the field faster than fleeing', () => {
-    const count = (mv: Movement) => {
-      const { s, c } = idler(mv);
-      run(s, c, 30_000);
-      return aliveMonsters(s.combat!).length;
-    };
-    expect(count('run')).toBeGreaterThan(count('flee'));
-  });
-
-  it('caps ordinary arrivals at three while fleeing without shedding existing enemies', () => {
-    const { s, c } = idler('flee');
-    run(s, c, 60_000);
-    expect(aliveMonsters(s.combat!)).toHaveLength(3);
+    expect(aliveMonsters(s.combat!).map(m=>m.uid)).toEqual(current);
     expect(nextArrival(s)).toBeNull();
-    const def = zoneDef('mudflats').monsters[0];
-    const field = s.combat!;
-    const fillInner = (n: number) => {
-      field.monsters = CELLS.slice(0, n).map((_, cell) => Object.assign(makeMonster(def, false, 100 + cell), { cell, stepMs: 1e9 }));
-      field.gates!.fill(0);
-    };
-    setMovement(s, 'walk');
-    fillInner(15);
-    run(s, c, 50);
-    expect(aliveMonsters(s.combat!)).toHaveLength(CELLS.length / 2);
-    setMovement(s, 'flee');
-    run(s, c, FLEE_SHAKE_MS * 2 + 100);
-    expect(aliveMonsters(s.combat!)).toHaveLength(CELLS.length / 2);
-    setMovement(s, 'run');
-    fillInner(21);
-    run(s, c, 50);
-    expect(aliveMonsters(s.combat!)).toHaveLength(CELLS.length);
+    expect(new Set(s.combat!.monsters.map((m) => m.cell)).size).toBe(s.combat!.monsters.length);
+    // The next real group cannot arrive until every member of the current one is gone
+    // and the full search interval has elapsed.
+    s.combat!.monsters = [];
+    run(s,c,50);
+    const arrival=nextArrival(s)!;
+    expect(arrival.ms).toBe(SPAWN_DELAY_MS-50);
+    run(s,c,arrival.ms-50);
+    expect(aliveMonsters(s.combat!)).toHaveLength(0);
+    run(s,c,50);
+    expect(aliveMonsters(s.combat!).length).toBeGreaterThan(0);
+    expect(aliveMonsters(s.combat!).every(m=>!current.includes(m.uid))).toBe(true);
   });
 
-  it('shows the vacant entry hex that will receive the next pack', () => {
-    const { s, c } = idler();
-    run(s, c, 50);
-    const opening = nextArrival(s)!;
-    run(s, c, opening.ms);
-    expect(s.combat!.monsters.some((m) => m.cell === opening.cell)).toBe(true);
-    const field = s.combat!;
-    const occupied = field.monsters[0].cell;
-    field.gates!.fill(9000);
-    field.gates![EDGE_CELLS.indexOf(occupied)] = 0;
-    const vacant = EDGE_CELLS.find((cell) => field.monsters.every((m) => m.cell !== cell))!;
-    field.gates![EDGE_CELLS.indexOf(vacant)] = 100;
-    expect(nextArrival(s)).toEqual({ cell: vacant, ms: 100 });
-    run(s, c, 100);
-    expect(field.monsters.some((m) => m.cell === vacant)).toBe(true);
+  it('monsters walk in together through edge hexes', () => {
+    const { s,c }=idler('run');
+    const seen=new Map<number,number>();
+    for(let t=0;t<30_000;t+=50){
+      run(s,c,50);
+      for(const m of s.combat!.monsters)if(!seen.has(m.uid))seen.set(m.uid,m.cell);
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(zoneDef('mudflats').packSize[0]);
+    expect(seen.size).toBeLessThanOrEqual(zoneDef('mudflats').packSize[1]);
+    expect([...seen.values()].every(cell=>cellRing(cell)===RINGS)).toBe(true);
+  });
+
+  it('sprinting searches faster than fleeing without adding enemies mid-fight', () => {
+    const first = (mv:Movement) => {
+      const {s,c}=idler(mv);
+      let t=0;
+      while(t<SPAWN_DELAY_MS*3&&!aliveMonsters(s.combat!).length){run(s,c,50);t+=50;}
+      return t;
+    };
+    expect(first('run')).toBeLessThan(first('walk'));
+    expect(first('walk')).toBeLessThan(first('flee'));
+  });
+
+  it('caps fleeing packs at three without shedding existing enemies when switching pace', () => {
+    const {s,c}=idler('flee');
+    run(s,c,60_000);
+    expect(aliveMonsters(s.combat!).length).toBeGreaterThan(0);
+    expect(aliveMonsters(s.combat!).length).toBeLessThanOrEqual(3);
+    expect(nextArrival(s)).toBeNull();
+    const def=zoneDef('mudflats').monsters[0];
+    const field=s.combat!;
+    setMovement(s,'walk');
+    field.monsters=CELLS.slice(0,15).map((_,cell)=>Object.assign(makeMonster(def,false,100+cell),{cell,stepMs:1e9}));
+    run(s,c,50);
+    expect(aliveMonsters(s.combat!)).toHaveLength(15);
+    setMovement(s,'flee');
+    run(s,c,FLEE_SHAKE_MS*2+100);
+    expect(aliveMonsters(s.combat!)).toHaveLength(15);
+    setMovement(s,'run');
+    run(s,c,50);
+    expect(aliveMonsters(s.combat!)).toHaveLength(15);
+  });
+
+  it('shows the vacant entry hex during the search, and no further arrivals during a fight', () => {
+    const {s,c}=idler();
+    run(s,c,50);
+    const opening=nextArrival(s)!;
+    run(s,c,opening.ms);
+    expect(s.combat!.monsters.some(m=>m.cell===opening.cell)).toBe(true);
+    s.combat!.gates!.fill(0);
+    expect(nextArrival(s)).toBeNull();
+    const ids=aliveMonsters(s.combat!).map(m=>m.uid);
+    run(s,c,5000);
+    expect(aliveMonsters(s.combat!).map(m=>m.uid)).toEqual(ids);
   });
 
   it('loads an old cautious save at the slower pace and honors a new selection', () => {

@@ -1,4 +1,5 @@
-import { HeroPose, poseAttack } from './HeroPose';
+import { HeroPose, poseAttack, faceHero } from './HeroPose';
+import { WORLD_WIDTH, facingDirection } from './fieldTravel';
 import { contactMs, Strike, type StrikeKind } from './Strike';
 import { memo, useLayoutEffect, useRef, useState } from 'react';
 import type { ZoneTerrain } from '../../data/zones';
@@ -37,9 +38,10 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
     const sound = fieldAudio(kind);
     const draw = () => {
       if (!el.clientWidth || !el.clientHeight) return;
-      const width = Math.min(1400,Math.round(360*el.clientWidth/el.clientHeight));
+      const width = Math.min(3220,Math.round(420*field.clientWidth/field.clientHeight*WORLD_WIDTH));
       if (el.width === width && el.dataset.ready) return;
       el.width = overlay.width = width;
+      el.height=overlay.height=420;
       paintTerrain(el,overlay,scene,seed);
       el.dataset.ready='true';
     };
@@ -50,11 +52,10 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
       last=performance.now();
       sound.tap();
       if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-      const box=el.getBoundingClientRect();
       const ripple=document.createElement('i');
       ripple.className='field-ripple';
-      ripple.style.left=event.clientX-box.left+'px';
-      ripple.style.top=event.clientY-box.top+'px';
+      ripple.style.left=event.clientX-field.getBoundingClientRect().left+'px';
+      ripple.style.top=event.clientY-field.getBoundingClientRect().top+'px';
       el.parentElement!.append(ripple);
       ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
     };
@@ -65,8 +66,8 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
     return () => { observer.disconnect(); field.removeEventListener('pointerdown',touch); sound.dispose(); };
   }, [id,kind,scene]);
   return <div className={'landscape '+kind} aria-hidden>
-    <canvas ref={canvas} height={360} className="terrain-plane" />
-    <canvas ref={foam} height={360} className="terrain-plane surf-light"/>
+    <canvas ref={canvas} height={420} className="terrain-plane roaming-terrain" />
+    <canvas ref={foam} height={420} className="terrain-plane roaming-terrain surf-light"/>
     {['grove','farm','chapel','beach'].includes(kind) && <div className="sunbeams"/>}
     {['fen','kiln','rift','laboratory','cavern'].includes(kind) && Array.from({length:14},(_,i) =>
       <i key={i} className="mote" style={{left:((i*37)%96+2)+'%', top:((i*53)%80+12)+'%',animationDelay:-i*1.37+'s'}}/>)}
@@ -119,12 +120,12 @@ export function Creature({ m }: { m?: MonsterInstance }) {
   </div>;
 }
 
-type Effect = { id: number; cell: number; kind?:StrikeKind; element?:DamageType; heavy?:boolean; label?: string; rarity?: string; incoming?: boolean; source?:number[] };
+type Effect = { id: number; cell: number; kind?:StrikeKind; element?:DamageType; heavy?:boolean; label?: string; rarity?: string; incoming?: boolean; source?:number[]; targetPoint?:number[]; heroPoint?:number[] };
 export function FieldEffects() {
   const [effects, setEffects] = useState<Effect[]>([]);
   const last = useRef<number>();
   const anchor=useRef<HTMLSpanElement>(null);
-  const gesture=useRef(0);
+  const gesture=useRef(-Infinity);
   const serial = useRef(0);
   useGameEvent(e => {
     const c = game.state.combat;
@@ -144,15 +145,25 @@ export function FieldEffects() {
       if(cell===undefined)return;
       const incoming=e.target==='player';
       const kind=incoming?(unit?.attackKind==='spell'?'spell':'claw'):e.strike??'impact';
-      if(e.blocked || e.evaded || e.amount<=0)return;
+
       const heavy=!incoming && !!(e.heavyHit || e.crit || e.mega);
       const element=e.element??e.dmgType;
       if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
       const field=anchor.current?.parentElement;
       const delay=contactMs(kind,element,heavy,incoming);
       const target=field?.querySelector(incoming?'.class-model':`[data-fighter="${e.monsterUid}"] .enemy-icon`);
-      const p=position(cell), dx=parseFloat(p.left)-50, dy=parseFloat(p.top)-49;
+      const p=position(cell);
       const hero=field?.querySelector<HTMLElement>('.field-hero');
+      const fighter=field?.querySelector<HTMLElement>('[data-fighter="'+e.monsterUid+'"]');
+      const rect=field?.getBoundingClientRect(), hr=hero?.getBoundingClientRect(), fr=fighter?.getBoundingClientRect();
+      const heroPoint=rect&&hr&&rect.width&&rect.height?[(hr.left+hr.width/2-rect.left)/rect.width*1000,(hr.top+hr.height/2-rect.top)/rect.height*500]:[500,245];
+      const targetPoint=rect&&fr&&rect.width&&rect.height?[(fr.left+fr.width/2-rect.left)/rect.width*1000,(fr.top+fr.height/2-rect.top)/rect.height*500]:[parseFloat(p.left)*10,parseFloat(p.top)*5];
+      const dx=(targetPoint[0]-heroPoint[0])/10,dy=(targetPoint[1]-heroPoint[1])/5;
+      const primary=!incoming&&!!e.strike&&(c.targetUid==null||c.targetUid===e.monsterUid);
+      const direction=facingDirection(heroPoint[0],targetPoint[0],hero?.dataset.facing==='-1'?-1:1);
+      const turned=hero?.dataset.facing!==String(direction);
+      if(primary&&hero)faceHero(hero,direction);
+      if(e.blocked || e.evaded || e.amount<=0)return;
       // Project the bow grip or staff tip at frame 10 into the effect viewBox.
       let source:number[]|undefined;
       if(!incoming && hero && field?.clientWidth && field.clientHeight && ['bow','staff','wand','spell'].includes(kind)){
@@ -161,11 +172,11 @@ export function FieldEffects() {
           // Projected distances from the hero centre in units of model width.
           const [x,y]=mage ? (heavy?[.643,.477]:[.598,.515]) : (heavy?[.468,.222]:[.459,.239]);
           const width=hero.offsetWidth;
-          source=[500+(dx<0?-1:1)*width*x*1000/field.clientWidth,
-            245-width*y*500/field.clientHeight];
+          source=[heroPoint[0]+direction*width*x*1000/field.clientWidth,
+            heroPoint[1]-width*y*500/field.clientHeight];
         }
       }
-      show({cell,kind,incoming,element,heavy,source});
+      show({cell,kind,incoming,element,heavy,source,targetPoint,heroPoint});
       const force=(incoming?-1:1)*(heavy?7:3)/Math.max(1,Math.hypot(dx,dy));
       // Keep the contact pose for a few frames. Only the struck sprite moves.
       if(target && !target.getAnimations().some(a=>a.id==='hit-reaction')){
@@ -180,9 +191,9 @@ export function FieldEffects() {
           {filter:tint,translate:'0px 0px'}
         ],{id:'hit-reaction',duration:heavy?330:205,delay});
       }
-      if(!incoming && e.strike && performance.now()-gesture.current>140){
+      if(primary && (turned||performance.now()-gesture.current>140)){
         gesture.current=performance.now();
-        if(hero)poseAttack(hero,dx,heavy,kind);
+        if(hero)poseAttack(hero,direction,heavy,kind);
         if(heavy)field?.animate([
           {translate:'0px 0px'},{translate:'2px -1px'},{translate:'-2px 1px'},
           {translate:'1px 0px'},{translate:'0px 0px'}
@@ -194,6 +205,6 @@ export function FieldEffects() {
     const end = position(e.cell);
     return e.label ? <span key={e.id} className={'field-drop rarity-' + e.rarity} style={end}>{e.rarity} · {e.label}</span> :
       <Strike key={e.id} kind={e.kind??'impact'} element={e.element??'phys'} incoming={e.incoming} heavy={e.heavy}
-        source={e.source} x={parseFloat(end.left)*10} y={parseFloat(end.top)*5}/>;
+        source={e.source} origin={e.heroPoint} x={e.targetPoint?.[0]??parseFloat(end.left)*10} y={e.targetPoint?.[1]??parseFloat(end.top)*5}/>;
   })}</>;
 }

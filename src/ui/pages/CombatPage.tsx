@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { OrbSurface } from '../components/OrbSurface';
 import { Landscape, Hero, Creature, position, FieldEffects } from '../components/FieldScene';
 import { contactMs } from '../components/Strike';
+import { useFieldTravel } from '../components/useFieldTravel';
 import { EnemyIcon } from '../components/EnemyIcon';
 import { autoChallengeUnlocked, autoFleeUnlocked, autoNextZoneUnlocked } from '../../engine/hideout';
 import { mealDef } from '../../data/cooking';
@@ -499,6 +500,7 @@ function ArrivalTimer({ ms }: { ms: number }) {
 function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime; fx: Fx; d: Derived; arrival: ReturnType<typeof nextArrival> }) {
   const alive = aliveMonsters(c);
   const field=useRef<HTMLDivElement>(null);
+  useFieldTravel(field,c.zoneId);
   const formation=alive.map(m=>m.uid+'-'+m.cell).join(',');
   useLayoutEffect(()=>{
     const arena=field.current!;
@@ -564,7 +566,7 @@ function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime;
           </div>
         );
       })}
-      <div className="field-player" style={position()}>
+      <div className="field-player" style={{...position(),left:'var(--hero-x,50%)'}}>
         <Hero s={s} />
         <Floaters list={fx.floaters.filter(f => f.owner === 'player')} />
         <ProgressBar value={s.life/d.maxLife} color="var(--life-2)" />
@@ -583,6 +585,8 @@ function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime;
               transitionDuration: `${m.uid === c.closingUid ? 535 : Math.max(380, Math.min(980, m.moveMs * .92))}ms`,
               ['--dx' as string]: (parseFloat(p.left) - 50) * .21 + 'px',
               ['--dy' as string]: (parseFloat(p.top) - 49) * .18 + 'px',
+              ['--entry-x' as string]: (parseFloat(p.left) - 50) * 4 + 'px',
+              ['--entry-y' as string]: (parseFloat(p.top) - 49) * 2.6 + 'px',
             }}
             onClick={() => game.act((st) => lockTarget(st, m.uid))}
           >
@@ -902,7 +906,7 @@ function CombatDock({s,d,fx,edit,travel,actions}: {travel:ReactNode;actions:Reac
       <Globe label="Life" value={s.life} max={d.maxLife} energy={{value:s.es,max:d.maxEs}} barrier={c.shield}/>
       <div className="cast-meter" title="Current action and time until it completes">
         <div>{casting && <GemIcon def={casting} size={26}/>}
-          <strong>{c.fleeing ? 'Fleeing' : casting===DEFAULT_ATTACK ? (d.weaponFamily ? d.weaponFamily[0].toUpperCase()+d.weaponFamily.slice(1)+' attack' : 'Unarmed strike') : casting?.name ?? 'Watching for enemies'}</strong>
+          <strong>{c.fleeing ? 'Fleeing' : casting===DEFAULT_ATTACK ? (d.weaponFamily ? d.weaponFamily[0].toUpperCase()+d.weaponFamily.slice(1)+' attack' : 'Unarmed strike') : casting?.name ?? (aliveMonsters(c).length?'Watching enemies':'Exploring for the next group')}</strong>
         </div>
         <ProgressBar value={casting && c.actionTotal ? 1-Math.max(0,c.actionMs)/c.actionTotal : 0} color="linear-gradient(90deg,#a66d32,#ffe19e)" />
       </div>

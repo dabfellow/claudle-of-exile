@@ -10,7 +10,11 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [];
+export const UPCOMING: string[] = [
+  'Your hero now walks or sprints across a scrolling battlefield between real encounters, and the camera follows the route through each area before settling for combat.',
+  'All seven classes have full-body travel animations. New ordinary enemy groups approach together after the current pack is defeated; scripted boss mechanics still summon adds.',
+  'Heroes and enemies turn to face their actual targets, including attacks from the left, and attack effects track the on-screen fighters.',
+];
 
 export const NEWS: NewsEntry[] = [
   {

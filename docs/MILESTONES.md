@@ -4,6 +4,8 @@ Last updated 2026-12-22. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
+Roaming battlefield: the wide terrain, route easing and movement sheets from the moving battlefield preview are integrated with the real game search timer. Real encounters, auto/offline combat and saved state remain the engine’s responsibility. Ordinary packs now wait for the current group to clear, then the real search timer completes (2.4 seconds walking, 1.6 seconds sprinting); scripted boss adds retain their own behavior. This deliberately changes ordinary encounter cadence, not damage or rewards.
+
 Battlefield model integration: 370 registered enemy IDs now resolve to 169 walk/attack sprite pairs. Individually reviewed models take precedence (115); remaining variants share a family model with their existing tint. Continue individual review; the packaged family fallbacks are not individually approved.
 
 Continue the local Bestiary one enemy at a time. Check output/studies/reviewed.txt for completed IDs. Render one ID with Blender and output/studies/models.py, run python output/ashwood/check.py output/studies <id>, inspect all 48 poses on the resulting board, then append the ID, cycle time, size and nameplate offset to reviewed.txt. Keep the existing gallery entry until both sheets pass.
@@ -1268,6 +1270,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
   - The other salvage commits are superseded (old trash-monster damage tuning, the gem shelf already on main) or are early-November playtest notes.
 
 ## Done
+
+- [x] Bring camera travel, all seven class locomotion cycles and actual left/right attack facing into real combat - done 2026-12-22.
 
 - [x] Connect the local battlefield model library to the game: 370 registered enemy IDs, 169 walk/attack pairs, all seven hero attack sheets. - done 2026-12-22
 

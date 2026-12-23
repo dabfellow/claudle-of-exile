@@ -411,3 +411,21 @@
 @media(prefers-reduced-motion:reduce){.app .field-scene .bf-unit .bf-token .bf-token-head{transition:none}}
 .field-scene .creature:has(.motion-enemy) { animation:none; }
 .motion-enemy { background-repeat:no-repeat; transform-origin:center center; }
+/* Continuous world-space terrain, adapted from the local moving battlefield. The actual combat engine supplies every encounter. */
+.field-scene .roaming-terrain { inset:-14% auto auto 0; width:318%; height:128%; max-width:none; transform:translate3d(var(--world-pan,0%),0,0) }
+.field-scene .roaming-terrain.surf-light { animation:none }
+.field-scene .landscape .sunbeams { opacity:.18 }
+.field-scene[data-exploring="true"] .bf-cell:not([class*="ground-"]):not(.storm):not(.incoming) {opacity:0}
+.field-scene .field-player {width:clamp(49px,min(10vw,8.3vh),98px)}
+.field-scene .bf-unit {width:clamp(45px,min(9vw,7.75vh),91px)}
+.field-scene .bf-unit.boss {width:clamp(58px,min(12vw,10vh),120px)}
+.field-scene .bf-unit[data-fighter] { animation:pack-arrive .65s ease-out both }
+@keyframes pack-arrive {from {translate:var(--entry-x,0px) var(--entry-y,0px);opacity:.12}to{translate:0 0;opacity:1}}
+.field-scene .east .creature:has(.motion-enemy) .field-model {transform:none}
+.hero-travel {display:none;position:absolute;width:218%;height:218%;left:-46%;top:-65%;background-position:var(--run-x,0%) var(--run-y,0%);background-size:600% 400%;transform-origin:44.11% 72.21%;transform:scaleX(var(--hero-direction,1));pointer-events:none}
+.field-hero.traveling:has(.hero-travel) .hero-facing {visibility:hidden}
+.field-hero.traveling:has(.hero-travel) .hero-facing img {visibility:hidden!important}
+.field-hero.traveling .hero-travel {display:block}
+.field-hero.traveling:not(:has(.hero-travel)) .class-model {animation:travel-bob .35s ease-in-out infinite alternate}
+@keyframes travel-bob {from{translate:0 0}to{translate:0 -5px}}
+@media(prefers-reduced-motion:reduce){.field-scene .bf-unit[data-fighter],.field-hero.traveling .class-model{animation:none}}
