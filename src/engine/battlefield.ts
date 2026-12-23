@@ -56,6 +56,12 @@ export const MOVEMENT: Record<Movement, { name: string; spawnRate: number; maxFi
   walk: { name: 'Walking', spawnRate: 1, maxField: Math.floor(CELLS.length / 2), desc: 'Walk toward encounters. Up to half the field occupied.' },
   run: { name: 'Sprinting', spawnRate: 1.5, maxField: CELLS.length, desc: '50% faster approach. More enemies can enter from all sides.' },
 };
+/** A pre-existing distant encounter closes faster once the last active enemy
+ * falls: the hero walks toward it instead of waiting in an empty field. Fresh
+ * packs and midfight arrivals retain their authored pace. Fleeing never gets a boost. */
+export function incomingApproachRate(pace:number,hasEnemies:boolean,distance:number):number {
+  return pace*(pace>=1&&!hasEnemies&&distance>.34?3.5:1);
+}
 /** Emergency flee loses the furthest monster this often. */
 export const FLEE_SHAKE_MS = 1500;
 /** auto-flee kicks in below this fraction of life and walks on again above the second */

@@ -3,7 +3,9 @@ import { facingDirection } from './fieldTravel';
 import { contactMs, Strike, type StrikeKind } from './Strike';
 import { memo, useLayoutEffect, useRef, useState } from 'react';
 import type { ZoneTerrain } from '../../data/zones';
-import { paintTerrain } from './fieldTerrain';
+import { paintTerrain, type TerrainNav } from './fieldTerrain';
+import { FieldNavigation } from './fieldNavigation';
+export const landscapeNavigation = new WeakMap<HTMLElement, FieldNavigation>();
 import { fieldAudio } from './fieldAudio';
 import { battlefield } from './battlefields';
 import { CELLS } from '../../engine/battlefield';
@@ -32,15 +34,16 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
   const track=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
     const strip=track.current!,field=strip.closest<HTMLElement>('.field-scene')!;
-    const seed=Math.floor(Math.random()*100000),sound=fieldAudio(kind);
+    const seed=Array.from(id).reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,5381)%100000,sound=fieldAudio(kind);
+    const nav=new FieldNavigation();landscapeNavigation.set(field,nav);
     const tiles=new Map<number,HTMLCanvasElement>();
     let worker:Worker|null=null,closed=false;
     try{
       if(typeof OffscreenCanvas!=='undefined'){
         worker=new Worker(new URL('./terrainWorker.ts',import.meta.url),{type:'module'});
-        worker.onmessage=({data}:{data:{index:number;image:ImageBitmap}})=>{
+        worker.onmessage=({data}:{data:{index:number;image:ImageBitmap;nav?:TerrainNav}})=>{
           const canvas=tiles.get(data.index);
-          if(canvas&&!closed)canvas.getContext('2d')?.drawImage(data.image,0,0);
+          if(canvas&&!closed){canvas.getContext('2d')?.drawImage(data.image,0,0);if(data.nav){nav.setChunk(data.index,data.nav);canvas.dataset.ready='true';}}
           data.image.close();
         };
       }
@@ -55,12 +58,12 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
       else setTimeout(()=>{
         if(closed||!tiles.has(index))return;
         const wash=document.createElement('canvas');wash.width=1200;wash.height=640;
-        paintTerrain(canvas,wash,scene,seed,index*1200);canvas.getContext('2d')?.drawImage(wash,0,0);
+        const mask=paintTerrain(canvas,wash,scene,seed,index*1200);canvas.getContext('2d')?.drawImage(wash,0,0);if(mask){nav.setChunk(index,mask);canvas.dataset.ready='true';}
       },0);
     };
     const prefetch=(index:number)=>{
       for(const i of [index,index+1,index-1,index+2,index-2])ensure(i);
-      for(const [i,tile] of tiles)if(Math.abs(i-index)>3){tile.remove();tiles.delete(i);}
+      for(const [i,tile] of tiles)if(Math.abs(i-index)>3){tile.remove();tiles.delete(i);nav.removeChunk(i);}
     };
     const onCamera=(e:Event)=>prefetch((e as CustomEvent<number>).detail);
     strip.addEventListener('worldchunk',onCamera);prefetch(0);
@@ -79,7 +82,7 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
       ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
     };
     field.addEventListener('pointerdown',touch);
-    return ()=>{closed=true;worker?.terminate();strip.removeEventListener('worldchunk',onCamera);field.removeEventListener('pointerdown',touch);sound.dispose();for(const tile of tiles.values())tile.remove();};
+    return ()=>{closed=true;nav.clear();landscapeNavigation.delete(field);worker?.terminate();strip.removeEventListener('worldchunk',onCamera);field.removeEventListener('pointerdown',touch);sound.dispose();for(const tile of tiles.values())tile.remove();};
   }, [id,kind,scene]);
   return <div className={'landscape '+kind} aria-hidden>
     <div className="world-strip" ref={track} />
@@ -139,6 +142,7 @@ type Effect = { id: number; cell: number; kind?:StrikeKind; element?:DamageType;
 export function FieldEffects() {
   const [effects, setEffects] = useState<Effect[]>([]);
   const last = useRef<number>();
+  const lastPoint=useRef<number[]>();
   const anchor=useRef<HTMLSpanElement>(null);
   const gesture=useRef(-Infinity);
   const serial = useRef(0);
@@ -150,9 +154,9 @@ export function FieldEffects() {
       setEffects(list => [...list.slice(-23), { ...effect, id }]);
       setTimeout(() => setEffects(list => list.filter(x => x.id !== id)), effect.label ? 2050 : 1000+(effect.timing?.contact??0));
     };
-    if (e.t === 'kill') last.current = e.cell;
+    if (e.t === 'kill'){last.current=e.cell;const cell=anchor.current?.parentElement?.querySelector<HTMLElement>(`[data-field-cell="${e.cell}"]`);lastPoint.current=cell?.dataset.visualX?[Number(cell.dataset.visualX)*10,Number(cell.dataset.visualY)*5]:undefined;}
     if (e.t === 'loot' && e.item && !e.hidden && !e.salvaged) {
-      show({ cell:last.current ?? -1, label:itemName(e.item), rarity:e.item.rarity });
+      show({ cell:last.current ?? -1, label:itemName(e.item), rarity:e.item.rarity,targetPoint:lastPoint.current });
     }
     if (e.t === 'hit' && !e.dot && e.target !== 'minion') {
       const unit = c.monsters.find(m => m.uid === e.monsterUid);
@@ -166,9 +170,20 @@ export function FieldEffects() {
       if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
       const field=anchor.current?.parentElement;
       const target=field?.querySelector(incoming?'.class-model':`[data-fighter="${e.monsterUid}"] .enemy-icon`);
-      const p=position(cell);
+      const raw=position(cell),cellNode=field?.querySelector<HTMLElement>(`[data-field-cell="${cell}"]`);
+      const p=cellNode?.dataset.visualX?{left:cellNode.dataset.visualX+'%',top:cellNode.dataset.visualY+'%'}:raw;
       const hero=field?.querySelector<HTMLElement>('.field-hero');
       const fighter=field?.querySelector<HTMLElement>('[data-fighter="'+e.monsterUid+'"]');
+      // Combat remains engine-authoritative; suppress impossible visual strikes
+      // while a real actor is still offscreen or traversing obstructed terrain.
+      const arena=field?.closest<HTMLElement>('.field-scene'),player=field?.querySelector<HTMLElement>('.field-player');
+      if(arena?.dataset.navigation==='true'){
+        if(!player?.dataset.positioned||!fighter?.dataset.positioned)return;
+        const from={x:Number(player.dataset.worldX),y:Number(player.dataset.worldY)},to={x:Number(fighter.dataset.worldX),y:Number(fighter.dataset.worldY)};
+        const ranged=['staff','bow','wand','spell'].includes(kind);
+        const nav=landscapeNavigation.get(arena);
+        if(!ranged&&(!nav?.segmentWalkable(from,to)||Math.hypot(to.x-from.x,to.y-from.y)>160))return;
+      }
       const rect=field?.getBoundingClientRect(), hr=hero?.getBoundingClientRect(), fr=fighter?.getBoundingClientRect();
       const heroPoint=rect&&hr&&rect.width&&rect.height?[(hr.left+hr.width/2-rect.left)/rect.width*1000,(hr.top+hr.height/2-rect.top)/rect.height*500]:[500,245];
       const targetPoint=rect&&fr&&rect.width&&rect.height?[(fr.left+fr.width/2-rect.left)/rect.width*1000,(fr.top+fr.height/2-rect.top)/rect.height*500]:[parseFloat(p.left)*10,parseFloat(p.top)*5];
@@ -217,7 +232,7 @@ export function FieldEffects() {
     }
   });
   return <><span hidden ref={anchor}/>{effects.map(e => {
-    const end = position(e.cell);
+    const end = e.targetPoint?{left:e.targetPoint[0]/10+'%',top:e.targetPoint[1]/5+'%'}:position(e.cell);
     return e.label ? <span key={e.id} className={'field-drop rarity-' + e.rarity} style={end}>{e.rarity} · {e.label}</span> :
       <Strike key={e.id} kind={e.kind??'impact'} element={e.element??'phys'} incoming={e.incoming} heavy={e.heavy}
         source={e.source} origin={e.heroPoint} approvedTiming={e.timing} x={e.targetPoint?.[0]??parseFloat(end.left)*10} y={e.targetPoint?.[1]??parseFloat(end.top)*5}/>;

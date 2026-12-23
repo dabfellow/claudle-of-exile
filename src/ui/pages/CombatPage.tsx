@@ -521,6 +521,7 @@ function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime;
         return (
           <div
             key={i}
+            data-field-cell={i}
             className={`bf-cell ring-${cell.ring} ${m ? 'occupied' : ''} ${m && m === focus ? 'target' : ''} ${m?.isBoss ? 'boss' : ''} ${ground ? `ground-${ground.kind}` : ''} ${storm ? `storm storm-${stormDef!.effect.type ?? 'phys'}` : ''} ${flash} ${arriving ? 'incoming' : ''}`}
             style={position(i)}
             title={storm ? `${stormDef!.name} (${(storm.remainingMs / 1000).toFixed(1)}s)` : ground ? `${GROUND[ground.kind].name} (${(ground.remainingMs / 1000).toFixed(1)}s): ${GROUND[ground.kind].desc}` : undefined}
@@ -562,7 +563,7 @@ function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime;
       })}
       {army(c).map((x) => {
         return (
-          <div key={x.uid} className="bf-unit ally" style={{ ...position(x.cell), transitionDuration: '450ms' }}>
+          <div key={x.uid} data-ally={x.uid} data-cell={x.cell} className="bf-unit ally" style={{ ...position(x.cell), transitionDuration: '450ms' }}>
             <MinionToken x={x} fx={fx} />
           </div>
         );

@@ -1,8 +1,12 @@
 # Roadmap and decisions
 
-Last updated 2026-12-22. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
+Last updated 2026-12-23. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
 
 ## Next steps
+
+**Upcoming ground navigation correction:** restore the smaller actor proportions from the approved Signature and Shore previews while preserving the wider field and smooth camera. Deterministic 20px ground tiles come from the actual projected terrain raster, with water, lava, cliffs and void blocked. Actors follow connected, corner-safe world paths and real offscreen ground gates; melee enemies follow their physical target, and named combat/loot effects track projected positions. Existing engine IDs, field caps, map counters, rewards and saves remain authoritative. When the field is empty, a distant previously reserved encounter closes at 3.5× rate until it reaches 0.34 distance; fresh packs, midfight arrivals and boss mechanics retain their pace. Tested 350 terrain masks across 70 zones, both true offscreen sides in all 70 zones, and a worst-case boss-ready Vault Warden reaching legal melee contact in 5.12s and taking a real hit in 6.20s; no blocked frames in real Shore/Vault/lava/mobile checks. All 2,270 tests pass.
+
+**0.7.3 - The Living World** went live 2026-12-22. Restored the reviewed original full-resolution enemy and seven class motion sheet art, one red nameplate Life bar, smooth world camera, wider battlefield and optional Journal instead of the fixed sidebar. Ordinary packs persisted and approached while combat was active. Both full 2,255-test suites passed and the deployment confirmed version and login. The subsequent ground navigation correction fixes terrain crossing, over-zoomed actors and long empty-field approaches.
 
 **Upcoming roaming battlefield correction:** restore the exact Signature class animation atlas and the individually reviewed enemy gallery models, including one Life bar beneath each enemy name. Smooth the camera with frame interpolation and asynchronously generated world terrain chunks; widen and enlarge the battlefield, move the feed into the optional Journal. Ordinary packs now persist as spatial approaches from the perimeter, enter at field capacity, and may arrive during combat. This supersedes the clear-first rule and the ordinary timer described in 0.7.2 below. Maps count a real encounter only when it enters; offline simulation and scripted boss mechanics use the same engine.
 

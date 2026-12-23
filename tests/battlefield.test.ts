@@ -86,6 +86,24 @@ describe('battlefield', () => {
     expect(ids.every(id=>active.some(m=>m.uid===id))).toBe(true);
     expect(new Set(active.map(m=>m.cell)).size).toBe(active.length);
   });
+  it('closes a distant reserved Warden when the empty Vault has a ready but uncalled boss, identically offline',()=>{
+    const simulate=(offline:boolean)=>{
+      const {s}=idler('walk'),c={...ctx(85),offline},z=zoneDef('crypt');
+      s.unlockedZones.push('crypt');startCombat(s,c,'crypt');
+      s.zoneKills.crypt=z.bossEvery;s.settings.autoBoss=false;s.combat!.challenged=false;
+      const m=makeMonster(z.monsters.find(m=>m.id==='skeleton')!,false,991);
+      const gate=EDGE_CELLS[0];m.cell=gate;m.attackMs=1e9;
+      s.combat!.incomingPack={members:[m],gate,distance:1.25,totalDistance:1.25,gearCheck:false};
+      s.combat!.actionMs=1e12;s.combat!.spawnMs=0;
+      let elapsed=0;
+      while(elapsed<13000&&!aliveMonsters(s.combat!).length){run(s,c,50);elapsed+=50;}
+      expect(elapsed).toBeLessThan(6000);expect(elapsed).toBeGreaterThan(3000);
+      expect(aliveMonsters(s.combat!).map(m=>m.uid)).toEqual([991]);
+      expect(s.zoneKills.crypt).toBe(z.bossEvery);expect(s.combat!.challenged).toBe(false);
+      return elapsed;
+    };
+    expect(simulate(false)).toBe(simulate(true));
+  });
   it('starts groups at real edge gates, including either side of the field',()=>{
     const sides=new Set<number>();
     for(let seed=1;seed<=14;seed++){

@@ -417,9 +417,9 @@
 .field-scene .field-player {will-change:transform;}
 .field-scene .landscape .sunbeams { opacity:.18 }
 .field-scene[data-exploring="true"] .bf-cell:not([class*="ground-"]):not(.storm):not(.incoming) {opacity:0}
-.field-scene .field-player {width:clamp(49px,min(12vw,12vh),145px)}
-.field-scene .bf-unit {width:clamp(45px,min(12vw,11.6vh),136px)}
-.field-scene .bf-unit.boss {width:clamp(58px,min(15vw,15vh),165px)}
+.field-scene .field-player {width:clamp(49px,min(10vw,8.3vh),98px)}
+.field-scene .bf-unit {width:clamp(45px,min(9vw,7.75vh),91px)}
+.field-scene .bf-unit.boss {width:clamp(58px,min(12vw,10vh),120px)}
 /* Incoming creatures traverse the real approach ray; never fade in or pop. */
 .field-scene .bf-unit.approaching:not([data-positioned]) {visibility:hidden}
 .field-scene .bf-unit.approaching {pointer-events:none;transition:none!important;will-change:transform}
@@ -467,3 +467,7 @@
 
 .signature-impact {opacity:0;transform-box:fill-box;transform-origin:center;animation:signature-impact .255s ease-out var(--impact-delay) both;}
 @keyframes signature-impact {0%{opacity:1;transform:scale(.25)}45%{opacity:.75;transform:scale(.8)}100%{opacity:0;transform:scale(1.15)}}
+
+/* Paths are driven by ground-space coordinates, not interpolated through obstacles by CSS. */
+.field-scene[data-navigation="true"] .bf-unit {transition:none!important;will-change:transform;}
+.field-scene .bf-unit:not([data-positioned]),.field-scene .field-player:not([data-positioned]) {visibility:hidden}

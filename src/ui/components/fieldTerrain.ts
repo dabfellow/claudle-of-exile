@@ -25,6 +25,29 @@ function perlin(x:number,y:number) {
     + v*((1-u)*gradient(i,j+1,a,b-1)+u*gradient(i+1,j+1,a-1,b-1));
 }
 const sat=(n:number)=>Math.max(0,Math.min(1,n));
+const mod=(n:number,d:number)=>((n%d)+d)%d;
+
+/** Walkable tiles sampled from the exact projected terrain pixels. Row-major, 1 = ground. */
+export interface TerrainNav { cols:number; rows:number; cells:Uint8Array }
+const NAV_TILE=20;
+function navigation(raster:Uint8Array,w:number,h:number):TerrainNav {
+  const cols=Math.ceil(w/NAV_TILE),rows=Math.ceil(h/NAV_TILE),cells=new Uint8Array(cols*rows);
+  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+    const x0=col*NAV_TILE,y0=row*NAV_TILE,x1=Math.min(x0+NAV_TILE,w),y1=Math.min(y0+NAV_TILE,h);
+    let open=1;
+    for(let y=y0;y<y1&&open;y++)for(let x=x0;x<x1;x++)if(!raster[y*w+x]){open=0;break;}
+    cells[row*cols+col]=open;
+  }
+  return {cols,rows,cells};
+}
+
+// A smooth bounded coordinate for the large contours keeps actual ground in
+// every scrolling chunk. Fine surface detail still samples absolute world X.
+// Shore's broad cliff-and-sand composition gets slightly more dry land, with
+// the angle mirrored by seed just as in the original preview.
+function macroX(raw:number,shore:boolean){
+  return shore ? .43+.31*Math.sin((raw-.43)*3.2) : .5+.36*Math.sin((raw-.5)*2.6);
+}
 
 // Distance between the two nearest Voronoi sites produces stone seams and ice fissures.
 function seam(x:number,y:number) {
@@ -39,15 +62,26 @@ function seam(x:number,y:number) {
 
 export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:HTMLCanvasElement|OffscreenCanvas, [kind,light,motif]: Scene, seed:number, world=0) {
   const ctx=canvas.getContext('2d'), fx=overlay.getContext('2d');
-  if(!ctx||!fx)return;
   const {width:w,height:h}=canvas;
+  if(!ctx||!fx){
+    // A failed canvas cannot imply ground: publish a fully blocked mask.
+    const cols=Math.ceil(w/NAV_TILE),rows=Math.ceil(h/NAV_TILE);
+    return {cols,rows,cells:new Uint8Array(cols*rows)};
+  }
   const frame=ctx.createImageData(w,h), wash=fx.createImageData(w,h);
+  const raster=new Uint8Array(w*h);
   const [ground,accent]=lighting[light];
   const previous=new Float32Array(w);
   const phase=seed%763, flip=seed%2===1;
   const offset=hash(phase,7)*.07;
   const snow=light==='frost'||light==='ice';
   const tufts:number[]=[];
+  const macroU=new Float64Array(w),macroA=new Float64Array(w);
+  for(let x=0;x<w;x++){
+    const raw=(x+world)/w;
+    macroU[x]=macroX(raw,kind==='beach');
+    macroA[x]=macroX(flip?1-raw:raw,kind==='beach');
+  }
   // Sample in world space, then project each height column back-to-front.
   // Geometry is independent of the simulation and never advances the combat RNG.
   for(let y=0;y<h+106;y++){
@@ -55,12 +89,12 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
     const v=y/h;
     for(let x=0;x<w;x++){
       const wx=x+world;
-        const u=wx/w, a=flip?1-u:u;
+      const u=macroU[x], a=macroA[x];
       const X=wx+phase*13,Y=y+phase*7;
       const n=perlin(X/114,Y/67), fine=noise(X/14,Y/8)-.5, grain=hash(X,Y);
       const rough=n*.078+fine*.022+(grain-.5)*.003;
       let r:number=ground[0],g:number=ground[1],b:number=ground[2];
-      let z=2*n+fine+.19*grain, shade=1, pulse=0, glow=0, water=-1, grass=0, cliff=0;
+      let z=2*n+fine+.19*grain, shade=1, pulse=0, glow=0, water=-1, grass=0, cliff=0, blocked=false;
       const axis=v+.42*(a-.5);
       const bank=axis+rough;
       const px=wx+2*y+2400, py=wx-2*y+2400;
@@ -95,14 +129,14 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
             // Split planks run down to the water. The incoming tide creeps
             // unevenly between courses, leaving darker waterlogged ends.
             const line=y+.26*wx, course=Math.floor(line/15);
-            const joint=(wx-1.1*y+1200+hash(course,phase)*95)%113;
+            const joint=mod(wx-1.1*y+1200+hash(course,phase)*95,113);
             const end=.85+.14*(1-v)+.07*hash(course,phase);
             water=Math.max(a-end, .09-a+.065*Math.sin(v*6)+rough);
             const damp=sat(1+water*5);
             const grainLine=noise(X/55,line*.6);
             r=123-51*damp;g=92-23*damp;b=67+7*damp;
             shade=.72+.25*hash(course,phase)+.26*grainLine;
-            if(line%15<1.4||joint<1.8){shade*=.58;z-=1;}
+            if(mod(line,15)<1.4||joint<1.8){shade*=.58;z-=1;}
             if(water<0)z+=3+hash(course,phase);
             break;
           }
@@ -111,8 +145,8 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
           water=-d;
           const lip=Math.abs(d-.022);
           z+=d>0?(d<.046?11:6):0;
-          shade+=lip<.023?.31:((Math.floor(px/32)+Math.floor(py/63))%2)*.06;
-          if(d>0&&(px%32<1.6||py%63<1.6))shade-=.25;
+          shade+=lip<.023?.31:mod(Math.floor(px/32)+Math.floor(py/63),2)*.06;
+          if(d>0&&(mod(px,32)<1.6||mod(py,63)<1.6))shade-=.25;
           break;
         }
         case 'grove': case 'farm': case 'road': {
@@ -152,7 +186,7 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
         }
         case 'laboratory': {
           // Riveted metal panels, bevelled joins and inset coolant conduits.
-          const section=(px+phase)%154, panel=(py+phase)%102;
+          const section=mod(px+phase,154), panel=mod(py+phase,102);
           const edge=Math.min(section,154-section,panel,102-panel);
           const bolt=Math.hypot(Math.min(section,154-section)-9,Math.min(panel,102-panel)-9);
           shade+=.11*hash(Math.floor((px+phase)/154),Math.floor((py+phase)/102))+.07*Math.sin(py/17);
@@ -167,7 +201,7 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
             z+=rib<.009?5:2;
             shade+=rib<.004?.31:-.23;
             if(distance<.027&&distance>.008){
-              glow=.88+.17*Math.sin((x-y)/19);
+              glow=.88+.17*Math.sin((wx-y)/19);
               pulse=.52;
             }
           }
@@ -182,18 +216,18 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
           const horizontal=Math.min(across+.05+offset,.75-across);
           const d=motif==='crossing'?Math.min(vertical,horizontal):motif==='cascade'?
             Math.min(v-.13-offset,.85-v):horizontal;
-          const row=Math.floor(py/22), joint=Math.min(py%22,(px+row%2*23)%47);
+          const row=Math.floor(py/22), joint=Math.min(mod(py,22),mod(px+mod(row,2)*23,47));
           const soot=sat(.44+n*.8+fine*.27);
-          shade+=hash(row,Math.floor((px+row%2*23)/47))*.19-.1-.22*soot;
+          shade+=hash(row,Math.floor((px+mod(row,2)*23)/47))*.19-.1-.22*soot;
           if(joint<1.8){z-=.64*(1-soot);shade-=.25*(1-soot);}
           if(d<.045){
             const rim=Math.abs(d+.045);
-            const grate=px%74;
+            const grate=mod(px,74);
             if(d>0||rim>.048||grate<9){
               z+=5; shade=grate<9?.52:.8;
               if(grate<2||Math.abs(d-.035)<.004)shade+=.5;
             } else {
-              z=-3; const heat=sat(.68+n+fine*.64+grain*.2);
+              blocked=true;z=-3; const heat=sat(.68+n+fine*.64+grain*.2);
               r=248;g=51+151*heat;b=20*heat;
               pulse=.65*heat;
             }
@@ -219,10 +253,10 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
             const fissure=sat(1-line*23)*sat(1.32-split*4);
             glow=sat(1-Math.abs(split)*8)+fissure;
             pulse=glow*.42;
-            if(split<0){r=18;g=11;b=39;z=-12;shade=.62+grain*.15;glow*=.36;}
+            if(split<0){blocked=true;r=18;g=11;b=39;z=-12;shade=.62+grain*.15;glow*=.36;}
             else z+=sat(1-split*9)*9;
           }else{
-            const beam=sat(1-Math.abs((px%220)-110)/64);
+            const beam=sat(1-Math.abs(mod(px,220)-110)/64);
             glow=beam*.4;shade+=beam*.24;
           }
           break;
@@ -232,8 +266,8 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
             // Submerged outer stairs and incised limestone.
             water=Math.max(v-.86+.105*(a-.5),.11-v-.14*(a-.5))+rough*.7;
             const ledge=Math.max(0,Math.floor((.09+water)*39));
-            const row=Math.floor(py/54), seam=Math.min(py%54,(px+row%2*42)%84);
-            const mark=Math.abs(((px+9)%84)-42)+Math.abs(py%54-27);
+            const row=Math.floor(py/54), seam=Math.min(mod(py,54),mod(px+mod(row,2)*42,84));
+            const mark=Math.abs(mod(px+9,84)-42)+Math.abs(mod(py,54)-27);
             const damp=sat(1+water*6);
             shade=.98+.14*hash(row,Math.floor(px/84))-.37*damp;
             z+=Math.max(0,10-ledge*3);
@@ -242,14 +276,14 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
             glow+=damp*.6;
             break;
           }
-          const row=Math.floor(px/38), joint=Math.min(px%38,(py+row%2*35)%71);
+          const row=Math.floor(px/38), joint=Math.min(mod(px,38),mod(py+mod(row,2)*35,71));
           if(joint<2){z-=.9;shade-=.22;}
           shade+=.15*hash(row,Math.floor(py/71));
           if(kind==='stair'){
-            const step=(y+.27*wx)%39;
+            const step=mod(y+.27*wx,39);
             z+=step*.22;shade+=step<4?.26:0;
           }else if(kind==='crypt'){
-            const vault=px%223;
+            const vault=mod(px,223);
             z+=vault<24?6:0;shade*=.74+.38*Math.sin(vault/72);
             glow=sat(1-Math.abs(vault-25)/45)*.52;
           }else{
@@ -284,13 +318,19 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
         b=(fen?70:165)-depth*(fen?29:80)+foam*78;
         shade=.83+.23*wave+.14*grain;
       }
+      // Classify the surface before projection and copy the classification
+      // in the identical writes as the color pixel. Water, lava and void,
+      // as well as visibly raised cliff faces, are never traversable. Low
+      // floor seams, steps, grass and walkway bevels remain ground.
+      const walkable=!blocked&&water<0&&cliff===0;
       const back=previous[x];
       const slope=(z-(x?left:z))*.4+(z-back)*.35;
       previous[x]=left=z;
       shade*=Math.max(.32,Math.min(1.64,1+.24*n+.18*fine+.13*(grain-.5)+slope));
       const end=Math.min(h,Math.round(y-z)+1);
       for(let j=Math.max(0,Math.round(y-Math.max(z,back)));j<end;j++){
-        const i=(j*w+x)*4;
+        const pi=j*w+x,i=pi*4;
+        raster[pi]=walkable?1:0;
         const value=j<end-1?shade*.72:shade;
         frame.data[i]=r*value+accent[0]*glow;
         frame.data[i+1]=g*value+accent[1]*glow;
@@ -315,4 +355,5 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+j*2-4,y-size*hash(i,j));ctx.stroke();
     }
   }
+  return navigation(raster,w,h);
 }

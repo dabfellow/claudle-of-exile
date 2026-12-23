@@ -39,10 +39,11 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
     images[0].src=attack;images[1].src=walk;
     const draw=(now:number)=>{
       const m=state.current;
-      const isMoving=pending.current||now<moving.current;
+      const navigated=arena?.dataset.navigation==='true';
+      const isMoving=navigated?unit?.dataset.navMoving==='true':pending.current||now<moving.current;
       if(isMoving&&lastTime)phase=(phase+Math.min(60,now-lastTime)/model.cycle)%1;lastTime=now;
       if(unit){
-        const face=facingDirection(parseFloat(unit.dataset.visualX??unit.style.left),Number(arena?.dataset.heroX??50),el.dataset.facing==='-1'?-1:1);
+        const face=facingDirection(parseFloat(unit.dataset.visualX??unit.style.left),isMoving&&unit.dataset.navFacing ? parseFloat(unit.dataset.visualX??unit.style.left)+Number(unit.dataset.navFacing)*10 : Number(arena?.dataset.heroX??50),el.dataset.facing==='-1'?-1:1);
         if(el.dataset.facing!==String(face)){el.dataset.facing=String(face);el.style.setProperty('--enemy-facing',String(face));}
       }
       const remain=m.casting>=0?m.casting:m.attackMs-m.attackTimer;
@@ -54,7 +55,7 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
       const clip=isMoving?'walk':'attack';if(el.dataset.motion!==clip)el.dataset.motion=clip;
       if(token&&unit&&arena){
         let lungeX=0,lungeY=0;
-        if(!isMoving&&!reduced.matches&&model.reach&&m.attackKind!=='spell'&&frame>=8){
+        if(!navigated&&!isMoving&&!reduced.matches&&model.reach&&m.attackKind!=='spell'&&frame>=8){
           const pct=frame<=15?Math.max(0,Math.min(1,1-(remain-82)/500)):Math.max(0,1-(now-recover)/692);
           const mix=pct*pct*(3-2*pct),wx=arena.clientWidth,hy=arena.clientHeight;
           const heroX=Number(arena.dataset.heroX??50)*wx/100,heroY=Number(arena.dataset.heroY??49)*hy/100;
