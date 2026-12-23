@@ -395,12 +395,12 @@ h3 {
 .app {
   --topbar-height: 64px;
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr) 300px;
+  grid-template-columns: 232px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) 40px;
   grid-template-areas:
-    'side top top'
-    'side main feed'
-    'xp xp xp';
+    'side top'
+    'side main'
+    'xp xp';
   height: 100vh;
   height: 100dvh;
 }
@@ -412,9 +412,9 @@ h3 {
 @media (min-width: 861px) {
   .app.hideout-app {
     grid-template-areas:
-      'side content feed'
-      'side content feed'
-      'xp xp xp';
+      'side content'
+      'side content'
+      'xp xp';
   }
 
   .hideout-app .game-content {
@@ -7818,7 +7818,7 @@ img.art.mat-art {
 /* ============ responsive ============ */
 @media (max-width: 1440px) {
   .app {
-    grid-template-columns: 220px minmax(0, 1fr) 260px;
+    grid-template-columns: 220px minmax(0, 1fr);
   }
 }
 
@@ -9718,3 +9718,11 @@ button.hx-mat:hover {
   line-height: 1.45;
   color: var(--text);
 }
+
+/* Optional history, never an always-on right rail. */
+.journal-dialog {width:min(760px,92vw);height:min(640px,82dvh);max-width:92vw;max-height:82dvh;padding:0;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;overflow:hidden;}
+.journal-dialog::backdrop {background:#08080cc4}
+.journal-inner {height:100%;display:flex;flex-direction:column;min-height:0}
+.journal-heading {padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.journal-dialog .feed {display:flex;grid-area:auto;border:none;flex:1;min-height:0}
+.journal-dialog .feed-list {overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}

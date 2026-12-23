@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { OrbSurface } from '../components/OrbSurface';
 import { Landscape, Hero, Creature, position, FieldEffects } from '../components/FieldScene';
@@ -413,7 +413,7 @@ function MonsterCard({ m, target, fx }: { m: MonsterInstance; target: boolean; f
 }
 
 /** A monster as it stands on the battlefield: just enough to read the fight at a glance. Hover for the full card. */
-function MonsterToken({ m, c, target, locked, fx }: { m: MonsterInstance; c: CombatRuntime; target: boolean; locked: boolean; fx: Fx }) {
+function MonsterToken({ m, c, target, locked, fx,approaching=false }: { m: MonsterInstance; c: CombatRuntime; target: boolean; locked: boolean; fx: Fx;approaching?:boolean }) {
   const pips: [string, string][] = [];
   if (m.stunMs > 0) pips.push(['Stunned', 'var(--text)']);
   if (m.frozenMs > 0 || m.chillMs > 0) pips.push([m.frozenMs > 0 ? 'Frozen' : 'Chilled', 'var(--cold)']);
@@ -432,7 +432,7 @@ function MonsterToken({ m, c, target, locked, fx }: { m: MonsterInstance; c: Com
     <Tooltip content={<MonsterCard m={m} target={target} fx={fx} />}>
       <div className={`bf-token monster-rarity-${rarityOf(m)} ${m.isBoss ? 'boss' : ''} ${m.martyr ? 'martyr' : ''} ${m.chained ? 'chained' : ''} ${target ? 'targeted' : ''} ${locked ? 'locked' : ''} ${m.casting >= 0 ? 'casting' : ''}`}>
         <Floaters list={fx.floaters.filter((f) => f.owner === m.uid)} />
-        <Creature m={m} />
+        <Creature m={m} approaching={approaching} />
         <div className="bf-token-head">
           <span className={`bf-token-name rarity-${rarityOf(m)}`}>{m.name}</span>
           {m.rarity && m.rarity !== 'normal' && !m.isBoss && (
@@ -501,52 +501,15 @@ function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime;
   const alive = aliveMonsters(c);
   const field=useRef<HTMLDivElement>(null);
   useFieldTravel(field,c.zoneId);
-  const formation=alive.map(m=>m.uid+'-'+m.cell).join(',');
-  useLayoutEffect(()=>{
-    const arena=field.current!;
-    // Place names at their destination so they travel with the unit, without
-    // reflowing the whole field for every animation frame or target change.
-    const place=()=>{
-      const w=arena.clientWidth,h=arena.clientHeight;
-      const units=Array.from(arena.querySelectorAll<HTMLElement>('.bf-unit,.field-player'));
-      const boxes=units.map(unit=>{
-        const x=parseFloat(unit.style.left)*w/100,y=parseFloat(unit.style.top)*h/100;
-        return {x,y,rx:unit.offsetWidth/2,ry:unit.offsetHeight/2};
-      });
-      units.forEach((unit,i)=>{
-        const label=unit.querySelector<HTMLElement>('.bf-token-head');
-        if(!label)return;
-        const body=boxes[i],rx=label.offsetWidth/2,ry=label.offsetHeight/2;
-        let best=Infinity,dx=0,dy=0;
-        for(const side of [-1,1]){
-          for(const shift of [0,-rx*.55,rx*.55,-rx,rx]){
-            const x=Math.max(rx+2,Math.min(w-rx-2,body.x+shift));
-            const y=body.y+side*(body.ry+ry+2);
-            let cost=Math.abs(x-body.x)+(side>0?12:0);
-            if(y<ry||y>h-ry-32)cost+=5000;
-            for(const b of boxes){
-              const overlapX=Math.max(0,b.rx+rx+2-Math.abs(b.x-x));
-              const overlapY=Math.max(0,b.ry+ry+1-Math.abs(b.y-y));
-              cost+=overlapX*overlapY;
-            }
-            if(cost<best){best=cost; dx=x-body.x;dy=y-body.y;}
-          }
-        }
-        label.style.translate=`calc(-50% + ${dx}px) calc(-50% + ${dy}px)`;
-        boxes.push({x:body.x+dx,y:body.y+dy,rx,ry});
-      });
-    };
-    const observer=new ResizeObserver(place);
-    observer.observe(arena);
-    place();
-    return ()=>observer.disconnect();
-  },[formation]);
+  const incoming=c.incomingPack?.members??[];
+  const pendingIds=new Set(incoming.map(m=>m.uid));
   const byCell = new Map(alive.map((m) => [m.cell, m]));
   const focus = focusTarget(s);
   const stormOn = (i: number) => c.storms?.find((st) => st.cells.includes(i));
   return (
     <div ref={field} className="battlefield field-scene">
       <Landscape id={c.zoneId} terrain={zoneDef(c.zoneId).terrain} />
+      <div className="battle-actors">
       <FieldEffects key={c.zoneId} />
       {CELLS.map((cell, i) => {
         const m = byCell.get(i);
@@ -566,31 +529,34 @@ function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime;
           </div>
         );
       })}
-      <div className="field-player" style={{...position(),left:'var(--hero-x,50%)'}}>
+      <div className="field-player" style={position()}>
         <Hero s={s} />
         <Floaters list={fx.floaters.filter(f => f.owner === 'player')} />
         <ProgressBar value={s.life/d.maxLife} color="var(--life-2)" />
         <ProgressBar value={d.maxMana ? s.mana/d.maxMana : 0} color="var(--mana-2)" />
       </div>
-      {alive.map((m) => {
+      {[...incoming,...alive].map((m) => {
         const p = position(m.cell);
+        const pending=pendingIds.has(m.uid);
         return (
           <div
             key={m.uid}
-            data-fighter={m.uid}
-            className={`bf-unit ${parseFloat(p.left)<23?'west':parseFloat(p.left)>77?'east':''} ${m.isBoss ? 'boss' : ''}`}
+            data-fighter={pending?undefined:m.uid}
+            data-incoming={pending?m.uid:undefined}
+            data-cell={m.cell}
+            className={`bf-unit ${pending?'approaching':''} ${parseFloat(p.left)<23?'west':parseFloat(p.left)>77?'east':''} ${m.isBoss ? 'boss' : ''}`}
             style={{
               ...p,
               zIndex: Math.round(parseFloat(p.top)),
-              transitionDuration: `${m.uid === c.closingUid ? 535 : Math.max(380, Math.min(980, m.moveMs * .92))}ms`,
+              transitionDuration: pending?'0ms':`${m.uid === c.closingUid ? 535 : Math.max(480, Math.min(1450, m.moveMs * 1.12))}ms`,
               ['--dx' as string]: (parseFloat(p.left) - 50) * .21 + 'px',
               ['--dy' as string]: (parseFloat(p.top) - 49) * .18 + 'px',
               ['--entry-x' as string]: (parseFloat(p.left) - 50) * 4 + 'px',
               ['--entry-y' as string]: (parseFloat(p.top) - 49) * 2.6 + 'px',
             }}
-            onClick={() => game.act((st) => lockTarget(st, m.uid))}
+            onClick={pending?undefined:() => game.act((st) => lockTarget(st, m.uid))}
           >
-            <MonsterToken m={m} c={c} target={m === focus} locked={m.uid === c.lockedUid} fx={fx} />
+            <MonsterToken m={m} c={c} target={m === focus} locked={m.uid === c.lockedUid} fx={fx} approaching={pending}/>
           </div>
         );
       })}
@@ -601,6 +567,7 @@ function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime;
           </div>
         );
       })}
+      </div>
     </div>
   );
 }
@@ -906,7 +873,7 @@ function CombatDock({s,d,fx,edit,travel,actions}: {travel:ReactNode;actions:Reac
       <Globe label="Life" value={s.life} max={d.maxLife} energy={{value:s.es,max:d.maxEs}} barrier={c.shield}/>
       <div className="cast-meter" title="Current action and time until it completes">
         <div>{casting && <GemIcon def={casting} size={26}/>}
-          <strong>{c.fleeing ? 'Fleeing' : casting===DEFAULT_ATTACK ? (d.weaponFamily ? d.weaponFamily[0].toUpperCase()+d.weaponFamily.slice(1)+' attack' : 'Unarmed strike') : casting?.name ?? (aliveMonsters(c).length?'Watching enemies':'Exploring for the next group')}</strong>
+          <strong>{c.fleeing ? 'Fleeing' : casting===DEFAULT_ATTACK ? (d.weaponFamily ? d.weaponFamily[0].toUpperCase()+d.weaponFamily.slice(1)+' attack' : 'Unarmed strike') : casting?.name ?? (aliveMonsters(c).length?'Moving toward enemy':'Exploring')}</strong>
         </div>
         <ProgressBar value={casting && c.actionTotal ? 1-Math.max(0,c.actionMs)/c.actionTotal : 0} color="linear-gradient(90deg,#a66d32,#ffe19e)" />
       </div>
@@ -1022,25 +989,6 @@ export function CombatPage({ go }: { go: (p: Page) => void }) {
   const d = deriveStats(s);
   const c = s.combat;
   const fx = useCombatFx();
-  const page=useRef<HTMLDivElement>(null);
-  const zoneId=c?.zoneId;
-  useLayoutEffect(()=>{
-    const root=page.current, main=root?.closest<HTMLElement>('.main');
-    if(!root||!main)return;
-    const field=root.querySelector<HTMLElement>('.field-scene')!;
-    const frame=root.querySelector<HTMLElement>('.stage-frame')!;
-    const dock=root.querySelector<HTMLElement>('.battle-console')!;
-    const summary=root.querySelector<HTMLElement>('.battle-details summary')!;
-    const fit=()=>{
-      const top=frame.getBoundingClientRect().top-main.getBoundingClientRect().top+main.scrollTop;
-      const available=main.clientHeight-top-dock.offsetHeight-summary.offsetHeight-8;
-      field.style.height=Math.max(main.clientWidth<760?242:278,Math.floor(available))+'px';
-    };
-    const resize=new ResizeObserver(fit);
-    for(const el of [main,dock,summary,...root.children,...main.children])if(el!==root&&!el.classList.contains('warfront'))resize.observe(el);
-    fit();
-    return ()=>resize.disconnect();
-  },[zoneId]);
   const [loot,setLoot]=useState(false);
   const close=useCallback(()=>setLoot(false),[]);
   useEffect(()=>{if(!c)close();},[c,close]);
@@ -1080,7 +1028,7 @@ export function CombatPage({ go }: { go: (p: Page) => void }) {
   const focus = focusTarget(s);
   const arrival = nextArrival(s);
   return (
-    <div ref={page} className="page combat-page">
+    <div className="page combat-page">
       <header className="battle-heading">
         <div>
           <h1>{zone.name}</h1>

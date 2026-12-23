@@ -37,7 +37,7 @@ function seam(x:number,y:number) {
   return second-first;
 }
 
-export function paintTerrain(canvas:HTMLCanvasElement, overlay:HTMLCanvasElement, [kind,light,motif]: Scene, seed:number) {
+export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:HTMLCanvasElement|OffscreenCanvas, [kind,light,motif]: Scene, seed:number, world=0) {
   const ctx=canvas.getContext('2d'), fx=overlay.getContext('2d');
   if(!ctx||!fx)return;
   const {width:w,height:h}=canvas;
@@ -54,15 +54,16 @@ export function paintTerrain(canvas:HTMLCanvasElement, overlay:HTMLCanvasElement
     let left=0;
     const v=y/h;
     for(let x=0;x<w;x++){
-      const u=x/w, a=flip?1-u:u;
-      const X=x+phase*13,Y=y+phase*7;
+      const wx=x+world;
+        const u=wx/w, a=flip?1-u:u;
+      const X=wx+phase*13,Y=y+phase*7;
       const n=perlin(X/114,Y/67), fine=noise(X/14,Y/8)-.5, grain=hash(X,Y);
       const rough=n*.078+fine*.022+(grain-.5)*.003;
       let r:number=ground[0],g:number=ground[1],b:number=ground[2];
       let z=2*n+fine+.19*grain, shade=1, pulse=0, glow=0, water=-1, grass=0, cliff=0;
       const axis=v+.42*(a-.5);
       const bank=axis+rough;
-      const px=x+2*y+2400, py=x-2*y+2400;
+      const px=wx+2*y+2400, py=wx-2*y+2400;
       switch(kind){
         case 'beach': {
           // A continuous headland and a tidal shelf running out of frame.
@@ -93,8 +94,8 @@ export function paintTerrain(canvas:HTMLCanvasElement, overlay:HTMLCanvasElement
           if(motif==='warehouse'){
             // Split planks run down to the water. The incoming tide creeps
             // unevenly between courses, leaving darker waterlogged ends.
-            const line=y+.26*x, course=Math.floor(line/15);
-            const joint=(x-1.1*y+1200+hash(course,phase)*95)%113;
+            const line=y+.26*wx, course=Math.floor(line/15);
+            const joint=(wx-1.1*y+1200+hash(course,phase)*95)%113;
             const end=.85+.14*(1-v)+.07*hash(course,phase);
             water=Math.max(a-end, .09-a+.065*Math.sin(v*6)+rough);
             const damp=sat(1+water*5);
@@ -245,7 +246,7 @@ export function paintTerrain(canvas:HTMLCanvasElement, overlay:HTMLCanvasElement
           if(joint<2){z-=.9;shade-=.22;}
           shade+=.15*hash(row,Math.floor(py/71));
           if(kind==='stair'){
-            const step=(y+.27*x)%39;
+            const step=(y+.27*wx)%39;
             z+=step*.22;shade+=step<4?.26:0;
           }else if(kind==='crypt'){
             const vault=px%223;

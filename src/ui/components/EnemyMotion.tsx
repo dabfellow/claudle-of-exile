@@ -3,20 +3,22 @@ import { EnemyIcon, enemyIcons } from './EnemyIcon';
 import type { MonsterInstance } from '../../engine/types';
 import manifest from './enemyMotion.json';
 import { facingDirection } from './fieldTravel';
-type Motion = {key:string;cycle:number;size:number;gap:number;reviewed:boolean;recolor:boolean};
+type Motion = {key:string;family:string;cycle:number;size:number;stride:number;gap:number;reach:number;reviewed:boolean;recolor:boolean};
 const models: Record<string,Motion> = manifest;
 const sheets = import.meta.glob('../../assets/enemy-motion/*.webp', {eager:true,import:'default',query:'?url'}) as Record<string,string>;
 export function motionSheet(id: string, clip: 'walk'|'attack') {
   const model = models[id];
   return model && sheets['../../assets/enemy-motion/'+model.key+'-'+clip+'.webp'];
 }
-export function EnemyMotion({monster}:{monster:MonsterInstance}) {
+export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance;approaching?:boolean}) {
   const node=useRef<HTMLSpanElement>(null);
   const state=useRef(monster);
+  const pending=useRef(approaching);pending.current=approaching;
   const moving=useRef(0);
   state.current=monster;
   const model=models[monster.defId];
   const cell=monster.cell;
+  useLayoutEffect(()=>{const token=node.current?.closest<HTMLElement>('.bf-token');if(token&&model)token.style.setProperty('--gap',model.gap+'%');return ()=>{token?.style.removeProperty('--gap');};},[model]);
   const attack=motionSheet(monster.defId,'attack');
   const walk=motionSheet(monster.defId,'walk');
   useLayoutEffect(()=>{
@@ -30,30 +32,45 @@ export function EnemyMotion({monster}:{monster:MonsterInstance}) {
     const el=node.current;
     if(!el||!attack||!walk||!model)return;
     const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-    let raf=0, previous=state.current.attackTimer, previousCasting=state.current.casting, recover=-Infinity;
+    let raf=0, previous=state.current.attackTimer, previousCasting=state.current.casting, recover=-Infinity,lastFrame=-1;
+    const unit=el.closest<HTMLElement>('.bf-unit'),arena=unit?.closest<HTMLElement>('.field-scene'),token=el.closest<HTMLElement>('.bf-token');
+    let lastLunge=NaN,previousY=NaN,phase=0,lastTime=0;
     const images=[new Image(),new Image()];
     images[0].src=attack;images[1].src=walk;
     const draw=(now:number)=>{
       const m=state.current;
-      const isMoving=now<moving.current;
-      const unit=el.closest<HTMLElement>('.bf-unit'),arena=unit?.closest<HTMLElement>('.field-scene');
-      const tip=arena?.querySelector<HTMLElement>('.field-player');
-      if(unit&&tip){
-        const face=facingDirection(parseFloat(unit.style.left),parseFloat(getComputedStyle(tip).left)/(arena?.clientWidth||1)*100,el.dataset.facing==='-1'?-1:1);
+      const isMoving=pending.current||now<moving.current;
+      if(isMoving&&lastTime)phase=(phase+Math.min(60,now-lastTime)/model.cycle)%1;lastTime=now;
+      if(unit){
+        const face=facingDirection(parseFloat(unit.dataset.visualX??unit.style.left),Number(arena?.dataset.heroX??50),el.dataset.facing==='-1'?-1:1);
         if(el.dataset.facing!==String(face)){el.dataset.facing=String(face);el.style.setProperty('--enemy-facing',String(face));}
       }
       const remain=m.casting>=0?m.casting:m.attackMs-m.attackTimer;
       if(previous>m.attackTimer || previousCasting>=0&&m.casting<0)recover=now;
       previous=m.attackTimer;previousCasting=m.casting;
-      const frame=reduced.matches?0:isMoving?Math.floor(now/model.cycle*24)%24:
+      const frame=reduced.matches?0:isMoving?Math.floor(phase*24)%24:
         remain<=800?Math.min(15,8+Math.max(0,Math.floor((800-remain)/100))):
         now-recover<760?Math.min(23,16+Math.floor((now-recover)/95)):Math.floor(now/175)%8;
+      const clip=isMoving?'walk':'attack';if(el.dataset.motion!==clip)el.dataset.motion=clip;
+      if(token&&unit&&arena){
+        let lungeX=0,lungeY=0;
+        if(!isMoving&&!reduced.matches&&model.reach&&m.attackKind!=='spell'&&frame>=8){
+          const pct=frame<=15?Math.max(0,Math.min(1,1-(remain-82)/500)):Math.max(0,1-(now-recover)/692);
+          const mix=pct*pct*(3-2*pct),wx=arena.clientWidth,hy=arena.clientHeight;
+          const heroX=Number(arena.dataset.heroX??50)*wx/100,heroY=Number(arena.dataset.heroY??49)*hy/100;
+          const direction=Number(el.dataset.facing??1),x=parseFloat(unit.style.left)*wx/100,y=parseFloat(unit.style.top)*hy/100;
+          const desired=heroX-direction*model.reach*model.size*unit.offsetWidth;
+          lungeX=Math.max(-50,Math.min(50,(desired-x)*mix));lungeY=Math.max(-35,Math.min(35,(heroY-y)*mix));
+        }
+        if(Math.abs(lungeX-lastLunge)>.1||Math.abs(lungeY-previousY)>.1||Number.isNaN(lastLunge)){
+          token.style.translate=lungeX+'px '+lungeY+'px';lastLunge=lungeX;previousY=lungeY;
+        }
+      }
       const image=images[isMoving&&!reduced.matches?1:0];
       if(image.complete&&image.naturalWidth){
         const sheet=image.src;
-        if(el.dataset.sheet!==sheet){el.style.backgroundImage='url("'+sheet+'")';el.dataset.sheet=sheet;}
-        el.style.backgroundPosition=(frame%6*20)+'% '+Math.floor(frame/6)*100/3+'%';
-        el.dataset.frame=String(frame);
+        if(el.dataset.sheet!==sheet){el.style.backgroundImage='url("'+sheet+'")';el.dataset.sheet=sheet;lastFrame=-1;}
+        if(lastFrame!==frame){el.style.backgroundPosition=(frame%6*20)+'% '+Math.floor(frame/6)*100/3+'%';el.dataset.frame=String(frame);lastFrame=frame;}
       }
       raf=requestAnimationFrame(draw);
     };
@@ -61,7 +78,7 @@ export function EnemyMotion({monster}:{monster:MonsterInstance}) {
     return ()=>cancelAnimationFrame(raf);
   },[attack,walk,model]);
   if(!model||!attack||!walk)return <EnemyIcon id={monster.defId}/>;
-  return <span className="enemy-icon motion-enemy" ref={node} aria-hidden="true" data-model={model.key}
+  return <span className="enemy-icon motion-enemy" ref={node} aria-hidden="true" data-model={model.key} data-family={model.family} data-reviewed={model.reviewed}
     style={{display:'block',width:'100%',aspectRatio:'1',backgroundImage:'url("'+attack+'")',
       backgroundSize:'600% 400%',backgroundPosition:'0% 0%',
       transform:'translateY('+(50-22.27*model.size)+'%) scale(calc(var(--enemy-facing,1) * '+model.size+'),'+model.size+')',

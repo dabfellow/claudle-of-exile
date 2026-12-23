@@ -448,7 +448,7 @@ describe('combat 2.0', () => {
     const s = newGame(1);
     const c = ctx();
     startCombat(s, c, 'mudflats');
-    tick(s, c, s.combat!.spawnMs + 100);
+    for(let t=0;t<30000&&!s.combat!.monsters.length;t+=50)tick(s,c,50);
     // the first wave can lose a member to the opening hit before we look
     const killed = s.zoneKills.mudflats ?? 0;
     const n = s.combat!.monsters.length;

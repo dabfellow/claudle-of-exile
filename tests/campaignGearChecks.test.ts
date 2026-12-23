@@ -22,8 +22,10 @@ import type { GameState } from '../src/engine/types';
 function spawnNextPack(s: GameState, ctx: ReturnType<typeof makeCtx>) {
   const c = s.combat!;
   c.monsters = [];
-  c.spawnMs = 1;
+  c.incomingPack=undefined;c.spawnMs=0;
   combatStep(s, ctx, 50, deriveStats(s));
+  const incoming=(c as import('../src/engine/types').CombatRuntime).incomingPack;if(incoming)incoming.distance=0;
+  combatStep(s,ctx,50,deriveStats(s));
   return c.monsters;
 }
 

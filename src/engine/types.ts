@@ -702,12 +702,16 @@ export interface CombatRuntime {
   playerShockMs?: number;
   playerBuild?: { burn: number; chill: number; shock: number };
   monsters: MonsterInstance[];
+  /** Real monsters approaching from outside the playable field. IDs, rarity
+   * and remaining world distance persist across save/load; the pack counts
+   * toward the map and becomes targetable only when it reaches a free gate. */
+  incomingPack?: { members: MonsterInstance[]; gate: number; distance: number; totalDistance: number; gearCheck: boolean; gearCheckName?: string };
   /** the player has sent for the boss; it comes once the field is clear */
   challenged?: boolean;
   /** farming this area's beaten boss: it alone comes back, and bossRespawnMs is the wait until it does */
   bossFarm?: boolean;
   bossRespawnMs?: number;
-  /** ms before the gates open: the pause while you search for monsters (tests hold it high to stop spawns) */
+  /** Boss entry delay, and legacy pre-roaming saves/test fixtures. Ordinary mobs approach by world distance. */
   spawnMs: number;
   /** The randomly chosen entry hex for the next opening pack. */
   spawnCell?: number;

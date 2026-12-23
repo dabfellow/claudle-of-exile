@@ -311,7 +311,7 @@ function newRuntime(zoneId: string): CombatRuntime {
   return {
     zoneId,
     monsters: [],
-    spawnMs: SPAWN_DELAY_MS,
+    spawnMs: 0,
     actionMs: 0,
     actionTotal: 1,
     using: null,
@@ -635,75 +635,76 @@ function gateTimer(ctx: Ctx, zoneId: string): number {
   return zoneDef(zoneId).spawnEveryMs * EDGE_CELLS.length * (0.6 + 0.8 * ctx.rng.next());
 }
 
-/** A pack walks in through a gate: the first monster at the gate, the rest at the free gates nearest it. */
-function spawnPack(s: GameState, ctx: Ctx, gate: number): void {
-  const c = s.combat!;
-  const zone = zoneDef(c.zoneId);
-  if (!mapPackLeft(s)) return;
-  // Grave Pact: each new pack, the minions can rise once more
-  for (const x of c.minions ?? []) x.risen = undefined;
-  if (c.bossFarm || bossIsNext(s, zone.id)) ctx.emit({ t: 'bossWaiting', name: zone.boss.name });
-  const [lo, hi] = zone.packSize;
-  const n = rInt(ctx.rng, lo, hi);
-  const scale = n > 1 ? PACK_LIFE_SCALE : 1;
-  const room = MOVEMENT[currentMovement(s)].maxField - aliveMonsters(c).length;
-  const others = freeEdge(bodies(c))
-    .filter((i) => i !== gate)
-    .sort((a, b) => cellDistance(a, gate) - cellDistance(b, gate));
-  const cells = [gate, ...others].slice(0, Math.min(n, room));
-  const gearCheck = !s.maps.run && cells.length ? CAMPAIGN_GEAR_CHECKS[zone.id] : undefined;
-  const campaignPack = c.campaignPacks ?? 0;
-  const checkLeader = gearCheck && campaignPack % 3 === 0 ? zone.monsters.find((m) => m.id === gearCheck.monsterId) : undefined;
-  if (gearCheck) c.campaignPacks = campaignPack + 1;
-  const packNum = cells.length ? onMapPack(s) : 0;
-  const mapMods = s.maps.run ? runModifiers(s) : null;
-  const isElitePack = !!(s.maps.run?.elitePacks && packNum > 0 && s.maps.run.elitePacks.includes(packNum));
-  const isPermEnraged = mapMods?.tierMod === 'enrage' || mapMods?.tierMod === 'pinnacle';
-  const isRevenantPack = !!mapMods?.doomedMods.has('revenant_packs') && packNum > 0 && packNum % 3 === 0;
-  const isHulkingSurge = !!mapMods?.doomedMods.has('hulking_surge') && packNum > 0 && packNum % 4 === 0;
-  const magic = ctx.rng.next() < MONSTER_RARITY.magicPackChance;
-  const rare = !magic && cells.length && ctx.rng.next() < MONSTER_RARITY.rareChance ? rInt(ctx.rng, 0, cells.length - 1) : -1;
-  const sharedMagicMod = magic ? [pick(ctx.rng, MONSTER_MODS.filter((m) => (m.minLevel ?? 1) <= zone.levelRange[1])).id] : [];
-  const hulk = isHulkingSurge ? 0 : !magic && rare < 0 && zone.act >= HULKING.fromAct && ctx.rng.next() < HULKING.chance ? 0 : -1;
-  cells.forEach((cell, i) => {
-    const regular = pick(ctx.rng, zone.monsters);
-    const leader = checkLeader && i < (gearCheck?.major && cells.length >= 4 ? 2 : 1) ? checkLeader : undefined;
-    const m = makeMonster(leader ?? regular, false, newUid(s), scale);
-    if (gearCheck && leader) applyCampaignGearCheck(m, gearCheck);
-    else {
-      if (magic) makeMonsterRarity(m, 'magic', ctx.rng, sharedMagicMod);
-      else if (i === rare) makeMonsterRarity(m, 'rare', ctx.rng);
-      if (i === hulk) makeHulking(m);
+/** Plan the actual pack outside the field, without counting a map pack or
+ * triggering kills/loot/pack-start effects before it becomes targetable. */
+function planPack(s:GameState,ctx:Ctx,gate:number):CombatRuntime['incomingPack'] {
+  const c=s.combat!,zone=zoneDef(c.zoneId);
+  if(!mapPackLeft(s))return undefined;
+  const [lo,hi]=zone.packSize,n=rInt(ctx.rng,lo,hi),scale=n>1?PACK_LIFE_SCALE:1;
+  const alive=aliveMonsters(c).length;
+  const room=MOVEMENT[currentMovement(s)].maxField-alive;
+  const others=freeEdge(bodies(c)).filter(i=>i!==gate).sort((a,b)=>cellDistance(a,gate)-cellDistance(b,gate));
+  const cells=[gate,...others].slice(0,Math.min(n,room));
+  if(!cells.length)return undefined;
+  const gearCheck=!s.maps.run?CAMPAIGN_GEAR_CHECKS[zone.id]:undefined;
+  const checkLeader=gearCheck&&(c.campaignPacks??0)%3===0?zone.monsters.find(m=>m.id===gearCheck.monsterId):undefined;
+  const magic=ctx.rng.next()<MONSTER_RARITY.magicPackChance;
+  const rare=!magic&&ctx.rng.next()<MONSTER_RARITY.rareChance?rInt(ctx.rng,0,cells.length-1):-1;
+  const sharedMagicMod=magic?[pick(ctx.rng,MONSTER_MODS.filter(m=>(m.minLevel??1)<=zone.levelRange[1])).id]:[];
+  const hulk=!magic&&rare<0&&zone.act>=HULKING.fromAct&&ctx.rng.next()<HULKING.chance?0:-1;
+  const members=cells.map((cell,i)=>{
+    const regular=pick(ctx.rng,zone.monsters);
+    const leader=checkLeader&&i<(gearCheck?.major&&cells.length>=4?2:1)?checkLeader:undefined;
+    const m=makeMonster(leader??regular,false,newUid(s),scale);
+    if(gearCheck&&leader)applyCampaignGearCheck(m,gearCheck);
+    else{
+      if(magic)makeMonsterRarity(m,'magic',ctx.rng,sharedMagicMod);
+      else if(i===rare)makeMonsterRarity(m,'rare',ctx.rng);
+      if(i===hulk)makeHulking(m);
     }
-    if (mapMods) {
-      if (mapMods.monsterLifeMult !== 1 || mapMods.monsterDmgMult !== 1) {
-        scaleMonsterPools(m, mapMods.monsterLifeMult, mapMods.monsterDmgMult);
-      }
-      if (mapMods.monsterXpDropMult !== 1) {
-        m.xpMult = (m.xpMult ?? 1) * mapMods.monsterXpDropMult;
-        m.lootMult = (m.lootMult ?? 1) * mapMods.monsterXpDropMult;
-      }
+    m.cell=cell;
+    return m;
+  });
+  // A spatial lead-in, not a spawn countdown. Travel speed is relative to
+  // the area's established encounter density, with the same movement caps.
+  const distance=alive ? .80+ctx.rng.next()*.45 : .22+ctx.rng.next()*.12;
+  return {members,gate,distance,totalDistance:distance,gearCheck:!!gearCheck,gearCheckName:checkLeader?gearCheck?.name:undefined};
+}
+
+/** Only now has a real group crossed the field boundary. Map mods and the
+ * encounter counter use the actual entering pack number (including retreats). */
+function enterPack(s:GameState,ctx:Ctx,incoming:NonNullable<CombatRuntime['incomingPack']>):boolean{
+  const c=s.combat!,zone=zoneDef(c.zoneId),members=incoming.members;
+  if(!mapPackLeft(s))return false;
+  const available=freeEdge(bodies(c));
+  const room=MOVEMENT[currentMovement(s)].maxField-aliveMonsters(c).length;
+  if(room<members.length||available.length<members.length)return false;
+  const cells=available.sort((a,b)=>cellDistance(a,incoming.gate)-cellDistance(b,incoming.gate)).slice(0,members.length);
+  for(const x of c.minions??[])x.risen=undefined;
+  if(c.bossFarm||bossIsNext(s,zone.id))ctx.emit({t:'bossWaiting',name:zone.boss.name});
+  if(incoming.gearCheck)c.campaignPacks=(c.campaignPacks??0)+1;
+  const packNum=onMapPack(s),mapMods=s.maps.run?runModifiers(s):null;
+  const isElitePack=!!(s.maps.run?.elitePacks&&packNum>0&&s.maps.run.elitePacks.includes(packNum));
+  const isPermEnraged=mapMods?.tierMod==='enrage'||mapMods?.tierMod==='pinnacle';
+  const isRevenantPack=!!mapMods?.doomedMods.has('revenant_packs')&&packNum>0&&packNum%3===0;
+  const isHulkingSurge=!!mapMods?.doomedMods.has('hulking_surge')&&packNum>0&&packNum%4===0;
+  members.forEach((m,i)=>{
+    if(isHulkingSurge&&i===0&&!m.hulking)makeHulking(m);
+    if(mapMods){
+      if(mapMods.monsterLifeMult!==1||mapMods.monsterDmgMult!==1)scaleMonsterPools(m,mapMods.monsterLifeMult,mapMods.monsterDmgMult);
+      if(mapMods.monsterXpDropMult!==1){m.xpMult=(m.xpMult??1)*mapMods.monsterXpDropMult;m.lootMult=(m.lootMult??1)*mapMods.monsterXpDropMult;}
     }
-    if (isElitePack) {
-      m.elite = true;
-      scaleMonsterPools(m, TIER_MOD_RULES.eliteLife, TIER_MOD_RULES.eliteDamage);
-      m.xpMult = (m.xpMult ?? 1) * TIER_MOD_RULES.eliteXp;
-      m.lootMult = (m.lootMult ?? 1) * TIER_MOD_RULES.eliteLoot;
-    }
-    if (isPermEnraged) {
-      m.enraged = true;
-      m.permEnrage = true;
-    }
-    if (isRevenantPack) m.revenant = true;
-    m.cell = cell;
+    if(isElitePack){m.elite=true;scaleMonsterPools(m,TIER_MOD_RULES.eliteLife,TIER_MOD_RULES.eliteDamage);m.xpMult=(m.xpMult??1)*TIER_MOD_RULES.eliteXp;m.lootMult=(m.lootMult??1)*TIER_MOD_RULES.eliteLoot;}
+    if(isPermEnraged){m.enraged=true;m.permEnrage=true;}
+    if(isRevenantPack)m.revenant=true;
+    // Reassign uniquely if a scripted add occupied a reserved gate.
+    m.cell=cells[i];
     c.monsters.push(m);
   });
-  if (cells.length) {
-    const name = checkLeader && gearCheck && cells.length > 1 ? `${gearCheck.name} pack`
-      : cells.length > 1 ? `${cells.length} monsters` : c.monsters[c.monsters.length - 1].name;
-    ctx.emit({ t: 'spawn', name, boss: false });
-    triggerInstilled(s, ctx, 'packStart');
-  }
+  const name=members.length>1?(incoming.gearCheckName?incoming.gearCheckName+' pack':members.length+' monsters'):members[0].name;
+  ctx.emit({t:'spawn',name,boss:false});
+  triggerInstilled(s,ctx,'packStart');
+  return true;
 }
 
 /** The boss walks in through the top gate with its adds at its side. */
@@ -788,61 +789,56 @@ function spawnBoss(s: GameState, ctx: Ctx): void {
   triggerInstilled(s, ctx, 'bossCast');
 }
 
-/**
- * Explore between real encounters: ordinary packs arrive only after the current
- * group has been cleared and the search timer completes. Sprinting shortens
- * that timer and retains the existing pack-size cap. Scripted boss adds and
- * mechanics remain on their own paths. Older saves retain their gate timers
- * for compatibility, but these no longer replenish ordinary enemies mid-fight.
- */
-function advanceSpawns(s: GameState, ctx: Ctx, dt: number): void {
-  const c = s.combat!;
-  const zone = zoneDef(c.zoneId);
-  if (c.fleeing) return;
-  // a boss on 0 life still counts until it's reaped, or a farmed one would come back in the same tick
-  if (c.monsters.some((m) => m.isBoss && !m.dead)) return;
-  const alive = aliveMonsters(c).length;
-  if (c.bossFarm && (!ctx.offline || bossLeftToRules(s, zone))) {
-    c.bossRespawnMs = Math.max(0, (c.bossRespawnMs ?? 0) - dt);
-    if (!c.bossRespawnMs && !alive) spawnBoss(s, ctx);
+/** Real roaming packs walk in from outside the field, including while the
+ * hero is fighting. Distance, not a visible spawn clock, controls entry. */
+function advanceSpawns(s:GameState,ctx:Ctx,dt:number):void{
+  const c=s.combat!,zone=zoneDef(c.zoneId);
+  if(c.fleeing)return;
+  if(c.monsters.some(m=>m.isBoss&&!m.dead)){c.incomingPack=undefined;return;}
+  const alive=aliveMonsters(c).length;
+  if(c.bossFarm&&(!ctx.offline||bossLeftToRules(s,zone))){
+    c.incomingPack=undefined;
+    c.bossRespawnMs=Math.max(0,(c.bossRespawnMs??0)-dt);
+    if(!c.bossRespawnMs&&!alive)spawnBoss(s,ctx);
     return;
   }
-  const boss = bossCanSpawn(s, ctx, zone.id);
-  if (alive) return;
-  // a map sends a set number of packs: past those, offline without wind-up rules, the boss stays in hiding and the run waits
-  if (!boss && s.maps.run && !mapPackLeft(s)) {
-    if (!alive) ctx.emit({ t: 'bossWaiting', name: zone.boss.name });
+  const boss=bossCanSpawn(s,ctx,zone.id),pace=MOVEMENT[currentMovement(s)];
+  if(boss){
+    c.incomingPack=undefined;
+    if(alive)return;
+    if(c.spawnMs<=0)c.spawnMs=BOSS_ENTRY_DELAY_MS;
+    c.spawnMs=Math.max(0,c.spawnMs-dt*pace.spawnRate);
+    if(!c.spawnMs)spawnBoss(s,ctx);
     return;
   }
-  const pace = MOVEMENT[currentMovement(s)];
-  if (c.spawnMs <= 0) c.spawnMs = boss ? BOSS_ENTRY_DELAY_MS : SPAWN_DELAY_MS;
-  if (!boss) {
-    const field = bodies(c);
-    if (c.spawnCell === undefined || field.some((m) => m.cell === c.spawnCell && m.life > 0)) {
-      const free = freeEdge(field);
-      c.spawnCell = free.length ? pick(ctx.rng, free) : undefined;
-    }
+  if(s.maps.run&&!mapPackLeft(s)){c.incomingPack=undefined;if(!alive)ctx.emit({t:'bossWaiting',name:zone.boss.name});return;}
+  // Preserve explicit disabled-spawn legacy fixtures and harmless old save
+  // fields. Normal gameplay never sets a countdown for ordinary packs.
+  if(c.spawnMs>=60000)return;
+  c.spawnMs=0;c.spawnCell=undefined;
+  if(!c.incomingPack&&alive<pace.maxField){
+    const free=freeEdge(bodies(c));
+    if(free.length)c.incomingPack=planPack(s,ctx,pick(ctx.rng,free));
   }
-  c.spawnMs = Math.max(0, c.spawnMs - dt * pace.spawnRate);
-  if (c.spawnMs > 0) return;
-  if (boss) spawnBoss(s, ctx);
-  else if (c.spawnCell !== undefined) spawnPack(s, ctx, c.spawnCell);
-  c.spawnCell = undefined;
+  const incoming=c.incomingPack;
+  if(!incoming)return;
+  const room=pace.maxField-alive;
+  if(room<incoming.members.length)return;
+  incoming.distance=Math.max(0,incoming.distance-dt*pace.spawnRate/Math.max(800,zone.spawnEveryMs));
+  if(incoming.distance===0&&enterPack(s,ctx,incoming))c.incomingPack=undefined;
 }
 
-/** The next arrival visible to a player in live combat, on the hex that will receive it. */
-export function nextArrival(s: GameState): { cell: number; ms: number } | null {
-  const c = s.combat;
-  if (!c || c.fleeing || c.monsters.some((m) => m.isBoss && !m.dead)) return null;
-  const alive = aliveMonsters(c).length;
-  if (alive) return null;
-  if (c.bossFarm) return { cell: BOSS_ENTRY, ms: c.bossRespawnMs ?? 0 };
-  const pace = MOVEMENT[currentMovement(s)];
-  const boss = bossCalled(s, c.zoneId);
-  const searchMs = (c.spawnMs > 0 ? c.spawnMs : boss ? BOSS_ENTRY_DELAY_MS : SPAWN_DELAY_MS) / pace.spawnRate;
-  if (boss) return { cell: BOSS_ENTRY, ms: searchMs };
-  if (!mapPackLeft(s)) return null;
-  return c.spawnCell === undefined ? null : { cell: c.spawnCell, ms: searchMs };
+/** Ordinary groups are shown approaching in world space, never as a timer.
+ * Only the existing scripted boss entry/farm countdown is returned. */
+export function nextArrival(s:GameState):{cell:number;ms:number}|null{
+  const c=s.combat;
+  if(!c||c.fleeing||c.monsters.some(m=>m.isBoss&&!m.dead))return null;
+  const alive=aliveMonsters(c).length;
+  if(alive)return null;
+  if(c.bossFarm)return {cell:BOSS_ENTRY,ms:c.bossRespawnMs??0};
+  if(!bossCalled(s,c.zoneId))return null;
+  const pace=MOVEMENT[currentMovement(s)];
+  return {cell:BOSS_ENTRY,ms:(c.spawnMs>0?c.spawnMs:BOSS_ENTRY_DELAY_MS)/pace.spawnRate};
 }
 
 /** Fleeing outpaces the field: every so often the monster furthest behind loses track of you. Bosses keep up. */

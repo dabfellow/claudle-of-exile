@@ -4,6 +4,8 @@ Last updated 2026-12-22. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
+**Upcoming roaming battlefield correction:** restore the exact Signature class animation atlas and the individually reviewed enemy gallery models, including one Life bar beneath each enemy name. Smooth the camera with frame interpolation and asynchronously generated world terrain chunks; widen and enlarge the battlefield, move the feed into the optional Journal. Ordinary packs now persist as spatial approaches from the perimeter, enter at field capacity, and may arrive during combat. This supersedes the clear-first rule and the ordinary timer described in 0.7.2 below. Maps count a real encounter only when it enters; offline simulation and scripted boss mechanics use the same engine.
+
 **0.7.2 - The Roaming Front** went live 2026-12-22. Real combat scrolls a 3.18-screen-wide terrain during searches; all seven classes have locomotion sheets, ordinary groups wait for the previous group to clear, and attacks face actual targets. Ordinary search timing is 2.4 seconds walking and 1.6 seconds sprinting; original boss entry timing and scripted adds are preserved. The full suite passed 2,244 of 2,252 before eight old timing assumptions were addressed; all 121 affected tests passed on rerun, including every prior failure, maps, offline and hard/uber boss mechanics. A live disposable demo confirmed animated travel, camera pan, no ordinary reinforcements during an active pack, and a left-facing hit. Local disposable demo confirmed left and right hits.
 
 Five-minute seeded Warrior test (died before end in both): walking kills 19 to 18, sprinting 11 to 21; maximum concurrent enemies 5/8 to 3/3. Existing monster stats and rewards unchanged.

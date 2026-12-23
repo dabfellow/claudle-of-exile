@@ -1,5 +1,5 @@
-import { HeroPose, poseAttack, faceHero } from './HeroPose';
-import { WORLD_WIDTH, facingDirection } from './fieldTravel';
+import { HeroPose, poseAttack, faceHero, type AttackPoseTiming } from './HeroPose';
+import { facingDirection } from './fieldTravel';
 import { contactMs, Strike, type StrikeKind } from './Strike';
 import { memo, useLayoutEffect, useRef, useState } from 'react';
 import type { ZoneTerrain } from '../../data/zones';
@@ -29,22 +29,41 @@ export function position(cell?: number) {
 export const Landscape = memo(function Landscape({ id, terrain }: { id:string; terrain?: ZoneTerrain }) {
   const scene = battlefield(id,terrain);
   const [kind] = scene;
-  const foam = useRef<HTMLCanvasElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => {
-    const el = canvas.current!, overlay = foam.current!;
-    const field = el.parentElement!.parentElement!;
-    const seed = Math.floor(Math.random()*100000);
-    const sound = fieldAudio(kind);
-    const draw = () => {
-      if (!el.clientWidth || !el.clientHeight) return;
-      const width = Math.min(3220,Math.round(420*field.clientWidth/field.clientHeight*WORLD_WIDTH));
-      if (el.width === width && el.dataset.ready) return;
-      el.width = overlay.width = width;
-      el.height=overlay.height=420;
-      paintTerrain(el,overlay,scene,seed);
-      el.dataset.ready='true';
+  const track=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    const strip=track.current!,field=strip.closest<HTMLElement>('.field-scene')!;
+    const seed=Math.floor(Math.random()*100000),sound=fieldAudio(kind);
+    const tiles=new Map<number,HTMLCanvasElement>();
+    let worker:Worker|null=null,closed=false;
+    try{
+      if(typeof OffscreenCanvas!=='undefined'){
+        worker=new Worker(new URL('./terrainWorker.ts',import.meta.url),{type:'module'});
+        worker.onmessage=({data}:{data:{index:number;image:ImageBitmap}})=>{
+          const canvas=tiles.get(data.index);
+          if(canvas&&!closed)canvas.getContext('2d')?.drawImage(data.image,0,0);
+          data.image.close();
+        };
+      }
+    }catch{worker=null;}
+    const ensure=(index:number)=>{
+      if(tiles.has(index))return;
+      const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=640;
+      canvas.className='terrain-plane roaming-terrain';
+      canvas.style.left=index*100+'%';canvas.dataset.chunk=String(index);
+      strip.append(canvas);tiles.set(index,canvas);
+      if(worker)worker.postMessage({index,scene,seed});
+      else setTimeout(()=>{
+        if(closed||!tiles.has(index))return;
+        const wash=document.createElement('canvas');wash.width=1200;wash.height=640;
+        paintTerrain(canvas,wash,scene,seed,index*1200);canvas.getContext('2d')?.drawImage(wash,0,0);
+      },0);
     };
+    const prefetch=(index:number)=>{
+      for(const i of [index,index+1,index-1,index+2,index-2])ensure(i);
+      for(const [i,tile] of tiles)if(Math.abs(i-index)>3){tile.remove();tiles.delete(i);}
+    };
+    const onCamera=(e:Event)=>prefetch((e as CustomEvent<number>).detail);
+    strip.addEventListener('worldchunk',onCamera);prefetch(0);
     let last = -Infinity;
     const touch = (event:PointerEvent) => {
       if(event.button!==0||performance.now()-last<320||
@@ -56,19 +75,15 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
       ripple.className='field-ripple';
       ripple.style.left=event.clientX-field.getBoundingClientRect().left+'px';
       ripple.style.top=event.clientY-field.getBoundingClientRect().top+'px';
-      el.parentElement!.append(ripple);
+      field.querySelector('.landscape')?.append(ripple);
       ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
     };
     field.addEventListener('pointerdown',touch);
-    const observer = new ResizeObserver(draw);
-    delete el.dataset.ready;
-    observer.observe(el);
-    return () => { observer.disconnect(); field.removeEventListener('pointerdown',touch); sound.dispose(); };
+    return ()=>{closed=true;worker?.terminate();strip.removeEventListener('worldchunk',onCamera);field.removeEventListener('pointerdown',touch);sound.dispose();for(const tile of tiles.values())tile.remove();};
   }, [id,kind,scene]);
   return <div className={'landscape '+kind} aria-hidden>
-    <canvas ref={canvas} height={420} className="terrain-plane roaming-terrain" />
-    <canvas ref={foam} height={420} className="terrain-plane roaming-terrain surf-light"/>
-    {['grove','farm','chapel','beach'].includes(kind) && <div className="sunbeams"/>}
+    <div className="world-strip" ref={track} />
+
     {['fen','kiln','rift','laboratory','cavern'].includes(kind) && Array.from({length:14},(_,i) =>
       <i key={i} className="mote" style={{left:((i*37)%96+2)+'%', top:((i*53)%80+12)+'%',animationDelay:-i*1.37+'s'}}/>)}
   </div>;
@@ -113,14 +128,14 @@ function Knight({mage=false,bow=false,enemy=false,boss=false}: {mage?:boolean;bo
     </g>
   </svg>;
 }
-export function Creature({ m }: { m?: MonsterInstance }) {
+export function Creature({m,approaching=false}:{m?:MonsterInstance;approaching?:boolean}) {
   if (!m) return <div className="creature ally-sprite" style={{color:'#68dbea'}}><Knight /></div>;
   return <div className="creature">
-    <div className="field-model"><EnemyMotion monster={m} /></div>
+    <div className="field-model"><EnemyMotion monster={m} approaching={approaching}/> </div>
   </div>;
 }
 
-type Effect = { id: number; cell: number; kind?:StrikeKind; element?:DamageType; heavy?:boolean; label?: string; rarity?: string; incoming?: boolean; source?:number[]; targetPoint?:number[]; heroPoint?:number[] };
+type Effect = { id: number; cell: number; kind?:StrikeKind; element?:DamageType; heavy?:boolean; label?: string; rarity?: string; incoming?: boolean; source?:number[]; targetPoint?:number[]; heroPoint?:number[]; timing?:AttackPoseTiming };
 export function FieldEffects() {
   const [effects, setEffects] = useState<Effect[]>([]);
   const last = useRef<number>();
@@ -133,7 +148,7 @@ export function FieldEffects() {
     const show = (effect: Omit<Effect, 'id'>) => {
       const id = ++serial.current;
       setEffects(list => [...list.slice(-23), { ...effect, id }]);
-      setTimeout(() => setEffects(list => list.filter(x => x.id !== id)), effect.label ? 2050 : 960);
+      setTimeout(() => setEffects(list => list.filter(x => x.id !== id)), effect.label ? 2050 : 1000+(effect.timing?.contact??0));
     };
     if (e.t === 'kill') last.current = e.cell;
     if (e.t === 'loot' && e.item && !e.hidden && !e.salvaged) {
@@ -150,7 +165,6 @@ export function FieldEffects() {
       const element=e.element??e.dmgType;
       if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
       const field=anchor.current?.parentElement;
-      const delay=contactMs(kind,element,heavy,incoming);
       const target=field?.querySelector(incoming?'.class-model':`[data-fighter="${e.monsterUid}"] .enemy-icon`);
       const p=position(cell);
       const hero=field?.querySelector<HTMLElement>('.field-hero');
@@ -164,7 +178,12 @@ export function FieldEffects() {
       const turned=hero?.dataset.facing!==String(direction);
       if(primary&&hero)faceHero(hero,direction);
       if(e.blocked || e.evaded || e.amount<=0)return;
-      // Project the bow grip or staff tip at frame 10 into the effect viewBox.
+      let timing:AttackPoseTiming|undefined;
+      if(primary&&hero&&(turned||performance.now()-gesture.current>140)){
+        gesture.current=performance.now();timing=poseAttack(hero,direction,heavy,kind,c.actionTotal);
+      }
+      const delay=timing?.contact??contactMs(kind,element,heavy,incoming);
+      // Project the original class release point to the effect viewBox.
       let source:number[]|undefined;
       if(!incoming && hero && field?.clientWidth && field.clientHeight && ['bow','staff','wand','spell'].includes(kind)){
         const mage=hero.dataset.rig==='mage';
@@ -176,7 +195,8 @@ export function FieldEffects() {
             heroPoint[1]-width*y*500/field.clientHeight];
         }
       }
-      show({cell,kind,incoming,element,heavy,source,targetPoint,heroPoint});
+      show({cell,kind,incoming,element,heavy,source,targetPoint,heroPoint,timing});
+      if(timing?.first!==undefined&&timing.first!==timing.contact)show({cell,kind:'impact',incoming:false,element,heavy:false,targetPoint,heroPoint,timing:{release:timing.first,contact:timing.first}});
       const force=(incoming?-1:1)*(heavy?7:3)/Math.max(1,Math.hypot(dx,dy));
       // Keep the contact pose for a few frames. Only the struck sprite moves.
       if(target && !target.getAnimations().some(a=>a.id==='hit-reaction')){
@@ -191,20 +211,15 @@ export function FieldEffects() {
           {filter:tint,translate:'0px 0px'}
         ],{id:'hit-reaction',duration:heavy?330:205,delay});
       }
-      if(primary && (turned||performance.now()-gesture.current>140)){
-        gesture.current=performance.now();
-        if(hero)poseAttack(hero,direction,heavy,kind);
-        if(heavy)field?.animate([
-          {translate:'0px 0px'},{translate:'2px -1px'},{translate:'-2px 1px'},
-          {translate:'1px 0px'},{translate:'0px 0px'}
-        ],{duration:145,delay});
-      }
+      if(timing&&heavy)field?.animate([
+        {translate:'0px 0px'},{translate:'2px -1px'},{translate:'-2px 1px'},{translate:'1px 0px'},{translate:'0px 0px'}
+      ],{duration:145,delay});
     }
   });
   return <><span hidden ref={anchor}/>{effects.map(e => {
     const end = position(e.cell);
     return e.label ? <span key={e.id} className={'field-drop rarity-' + e.rarity} style={end}>{e.rarity} · {e.label}</span> :
       <Strike key={e.id} kind={e.kind??'impact'} element={e.element??'phys'} incoming={e.incoming} heavy={e.heavy}
-        source={e.source} origin={e.heroPoint} x={e.targetPoint?.[0]??parseFloat(end.left)*10} y={e.targetPoint?.[1]??parseFloat(end.top)*5}/>;
+        source={e.source} origin={e.heroPoint} approvedTiming={e.timing} x={e.targetPoint?.[0]??parseFloat(end.left)*10} y={e.targetPoint?.[1]??parseFloat(end.top)*5}/>;
   })}</>;
 }

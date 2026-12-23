@@ -52,9 +52,9 @@ export const MONSTER_STEP_MS = 1100;
 
 /** How the player moves through an area: how fast the gates send monsters, and how crowded the field may get before they stop. */
 export const MOVEMENT: Record<Movement, { name: string; spawnRate: number; maxField: number; desc: string }> = {
-  flee: { name: 'Fleeing', spawnRate: 0.5, maxField: 3, desc: 'Half-speed searches. Up to 3 enemies per pack.' },
-  walk: { name: 'Walking', spawnRate: 1, maxField: Math.floor(CELLS.length / 2), desc: 'Normal searches. Fight up to half the field per pack.' },
-  run: { name: 'Sprinting', spawnRate: 1.5, maxField: CELLS.length, desc: '50% faster searches. Fight full packs.' },
+  flee: { name: 'Fleeing', spawnRate: 0.5, maxField: 3, desc: 'Move away slowly; up to 3 ordinary enemies on the field.' },
+  walk: { name: 'Walking', spawnRate: 1, maxField: Math.floor(CELLS.length / 2), desc: 'Walk toward encounters. Up to half the field occupied.' },
+  run: { name: 'Sprinting', spawnRate: 1.5, maxField: CELLS.length, desc: '50% faster approach. More enemies can enter from all sides.' },
 };
 /** Emergency flee loses the furthest monster this often. */
 export const FLEE_SHAKE_MS = 1500;

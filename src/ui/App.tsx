@@ -4,7 +4,7 @@ import { PinDock } from './components/common';
 import { ItemMenuHost } from './components/ItemMenu';
 import { TutorialChoice, TutorialCoach } from './components/TutorialCoach';
 import { PinnedCurrencies } from './components/CurrencyPins';
-import { Feed, OfflineModal, Sidebar, Toasts, useFlaskHotkeys, usePage, XpBar, type Page } from './Layout';
+import { JournalDialog, OfflineModal, Sidebar, Toasts, useFlaskHotkeys, usePage, XpBar, type Page } from './Layout';
 import { CampaignPage } from './pages/CampaignPage';
 import { CombatPage } from './pages/CombatPage';
 import { SkillGemsPage } from './pages/SkillGemsPage';
@@ -87,6 +87,7 @@ function GameScreen() {
   const [questMapZone, setQuestMapZone] = useState<string | null>(null);
   const [guildCategory, setGuildCategory] = useState<GuildStashCategory>('gear');
   const [focusStash, setFocusStash] = useState(false);
+  const [journalOpen,setJournalOpen]=useState(false);
   // the Stash and Crafting Bench pages became the Inventory screen: send old links there so the sidebar lights up
   const go = (p: Page) => {
     setQuestMapZone(null);
@@ -111,7 +112,7 @@ function GameScreen() {
   }, [page]);
   return (
     <div className={`app ${page === 'hideout' ? 'hideout-app' : ''} ${s.settings.reducedMotion ? 'reduced-motion' : ''}`}>
-      <Sidebar page={page} go={go} />
+      <Sidebar page={page} go={go} openJournal={()=>setJournalOpen(true)} />
       <div className="game-content">
         <PinnedCurrencies s={s} />
         <main className="main" ref={mainRef}>
@@ -123,9 +124,7 @@ function GameScreen() {
           </PageErrorBoundary>
         </main>
       </div>
-      <PageErrorBoundary where="feed">
-        <Feed />
-      </PageErrorBoundary>
+      {journalOpen&&<PageErrorBoundary where="journal" onLeave={()=>setJournalOpen(false)}><JournalDialog onClose={()=>setJournalOpen(false)}/></PageErrorBoundary>}
       <XpBar />
       <PinDock />
       <ItemMenuHost />

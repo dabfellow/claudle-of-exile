@@ -412,14 +412,17 @@
 .field-scene .creature:has(.motion-enemy) { animation:none; }
 .motion-enemy { background-repeat:no-repeat; transform-origin:center center; }
 /* Continuous world-space terrain, adapted from the local moving battlefield. The actual combat engine supplies every encounter. */
-.field-scene .roaming-terrain { inset:-14% auto auto 0; width:318%; height:128%; max-width:none; transform:translate3d(var(--world-pan,0%),0,0) }
-.field-scene .roaming-terrain.surf-light { animation:none }
+.field-scene .world-strip {position:absolute;inset:0 auto auto 0;width:100%;height:100%;max-width:none;transform:translate3d(0,0,0);will-change:transform;overflow:visible;}
+.field-scene .roaming-terrain {inset:0;width:100%;height:100%;max-width:none;}
+.field-scene .field-player {will-change:transform;}
 .field-scene .landscape .sunbeams { opacity:.18 }
 .field-scene[data-exploring="true"] .bf-cell:not([class*="ground-"]):not(.storm):not(.incoming) {opacity:0}
-.field-scene .field-player {width:clamp(49px,min(10vw,8.3vh),98px)}
-.field-scene .bf-unit {width:clamp(45px,min(9vw,7.75vh),91px)}
-.field-scene .bf-unit.boss {width:clamp(58px,min(12vw,10vh),120px)}
-.field-scene .bf-unit[data-fighter] { animation:pack-arrive .65s ease-out both }
+.field-scene .field-player {width:clamp(49px,min(12vw,12vh),145px)}
+.field-scene .bf-unit {width:clamp(45px,min(12vw,11.6vh),136px)}
+.field-scene .bf-unit.boss {width:clamp(58px,min(15vw,15vh),165px)}
+/* Incoming creatures traverse the real approach ray; never fade in or pop. */
+.field-scene .bf-unit.approaching:not([data-positioned]) {visibility:hidden}
+.field-scene .bf-unit.approaching {pointer-events:none;transition:none!important;will-change:transform}
 @keyframes pack-arrive {from {translate:var(--entry-x,0px) var(--entry-y,0px);opacity:.12}to{translate:0 0;opacity:1}}
 .field-scene .east .creature:has(.motion-enemy) .field-model {transform:none}
 .hero-travel {display:none;position:absolute;width:218%;height:218%;left:-46%;top:-65%;background-position:var(--run-x,0%) var(--run-y,0%);background-size:600% 400%;transform-origin:44.11% 72.21%;transform:scaleX(var(--hero-direction,1));pointer-events:none}
@@ -429,3 +432,38 @@
 .field-hero.traveling:not(:has(.hero-travel)) .class-model {animation:travel-bob .35s ease-in-out infinite alternate}
 @keyframes travel-bob {from{translate:0 0}to{translate:0 -5px}}
 @media(prefers-reduced-motion:reduce){.field-scene .bf-unit[data-fighter],.field-hero.traveling .class-model{animation:none}}
+
+/* The reclaimed rail belongs to the battlefield, not an empty page gutter. */
+.app .combat-page {max-width:none}
+.app .combat-page .warfront .field-scene {height:clamp(360px,calc(100dvh - 390px),1200px);min-height:360px;flex-shrink:0;}
+@media(max-width:760px){
+ .app .combat-page .warfront .field-scene {height:clamp(330px,55dvh,580px);min-height:330px;}
+}
+
+/* Exact reviewed WoW-style enemy plates from the moving battlefield gallery. */
+.field-scene .battle-actors {position:absolute;inset:0;will-change:transform;pointer-events:none}
+.app .field-scene .battle-actors .bf-unit {pointer-events:auto;animation:none!important;opacity:1!important}
+.field-scene .battle-actors .bf-unit.approaching {pointer-events:none}
+.field-scene .bf-unit .bf-token {--plate:clamp(94px,8.2vw,120px);--rim:#261c19;--gap:6px}
+.field-scene .bf-unit .bf-token.boss {--plate:clamp(122px,10vw,158px);--rim:#ca9751}
+.field-scene .bf-unit .bf-token.targeted {--rim:#f2c677}
+.app .field-scene .bf-unit .bf-token .bf-token-head {
+ inset:auto auto calc(100% + var(--gap) + 10px) 50%;translate:-50% 0!important;
+ width:max-content;max-width:none;justify-content:center;padding:0;background:none;box-shadow:none;transition:none;line-height:18px;
+}
+.app .field-scene .bf-unit .bf-token .bf-token-head .bf-token-name {
+ font:600 clamp(13px,1vw,16px)/1.25 Georgia,serif;letter-spacing:.015em;text-align:center;max-width:none;color:#fff4dc;white-space:nowrap;text-shadow:-1px 0 1px #18110c,1px 0 1px #18110c,0 -1px 1px #18110c,0 1px 1px #18110c,0 2px 4px #000;
+}
+.app .field-scene .bf-unit .boss .bf-token-head .bf-token-name {color:#ffda87}
+.app .field-scene .bf-unit .bf-token:not(.minion)>.bar:not(.thin) {
+ position:absolute;bottom:calc(100% + var(--gap));left:50%;translate:-50% 0;width:var(--plate);height:8px;border:1px solid var(--rim);border-radius:3px;background:#271313;box-shadow:0 0 0 1px #160f0b,0 2px 4px #130906aa;
+}
+.app .field-scene .bf-unit .bf-token:not(.minion)>.bar:not(.thin) .bar-fill {background:linear-gradient(#f26955 0%,#cd3633 34%,#a91d23 80%,#811821)!important;transition:width .13s linear}
+.app .field-scene .bf-unit .bf-token>.thin,.app .field-scene .bf-unit .bf-approach,.app .field-scene .bf-unit .bf-ranged,.app .field-scene .bf-unit .target-pip {display:none!important}
+.field-scene .bf-unit .bf-token.targeted .creature:before {box-shadow:0 0 5px #e4b45e;opacity:.65}
+.hero-facing {width:218%;height:218%;left:-46%;top:-65%;transform-origin:44.11% 72.21%;overflow:visible}
+.hero-sprite {position:absolute;inset:0;display:block;background-size:600% 400%;background-repeat:no-repeat}
+@media(max-width:700px){.field-scene .bf-unit .bf-token{--plate:78px}.field-scene .bf-unit .bf-token.boss{--plate:94px}.app .field-scene .bf-unit .bf-token .bf-token-head .bf-token-name{font-size:12px}}
+
+.signature-impact {opacity:0;transform-box:fill-box;transform-origin:center;animation:signature-impact .255s ease-out var(--impact-delay) both;}
+@keyframes signature-impact {0%{opacity:1;transform:scale(.25)}45%{opacity:.75;transform:scale(.8)}100%{opacity:0;transform:scale(1.15)}}

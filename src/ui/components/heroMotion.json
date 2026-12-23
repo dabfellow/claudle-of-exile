@@ -1,0 +1,149 @@
+{
+  "origin": [
+    112.92,
+    184.85
+  ],
+  "classes": {
+    "ranger": {
+      "id": "ranger",
+      "fps": 30,
+      "runFps": 41,
+      "frames": [
+        0,
+        8,
+        12,
+        15,
+        20
+      ],
+      "holdMs": {
+        "7": 42,
+        "8": 64,
+        "9": 84,
+        "10": 65,
+        "11": 38
+      }
+    },
+    "exile": {
+      "id": "exile",
+      "fps": 28,
+      "runFps": 33,
+      "frames": [
+        0,
+        8,
+        12,
+        16,
+        20
+      ]
+    },
+    "mage": {
+      "id": "mage",
+      "fps": 27,
+      "runFps": 34,
+      "frames": [
+        0,
+        9,
+        13,
+        16,
+        20
+      ]
+    },
+    "shadow": {
+      "id": "shadow",
+      "fps": 36,
+      "runFps": 47,
+      "frames": [
+        0,
+        6,
+        8,
+        11,
+        20
+      ]
+    },
+    "warrior": {
+      "id": "warrior",
+      "fps": 29,
+      "runFps": 36,
+      "frames": [
+        0,
+        7,
+        10,
+        13,
+        20
+      ]
+    },
+    "duelist": {
+      "id": "duelist",
+      "fps": 33,
+      "runFps": 43,
+      "frames": [
+        0,
+        5,
+        8,
+        12,
+        20
+      ]
+    },
+    "templar": {
+      "id": "templar",
+      "fps": 23,
+      "runFps": 31,
+      "frames": [
+        0,
+        9,
+        13,
+        16,
+        20
+      ]
+    }
+  },
+  "clips": {
+    "idle": [
+      "-ready.png",
+      0,
+      11,
+      7
+    ],
+    "pushOff": [
+      "-ready.png",
+      12,
+      17,
+      26
+    ],
+    "guard": [
+      "-ready.png",
+      18,
+      23,
+      32
+    ],
+    "run": [
+      "-run.png",
+      0,
+      23,
+      "class runFps"
+    ],
+    "entry": [
+      "-entry.png",
+      0,
+      11,
+      "class runFps"
+    ],
+    "resume": [
+      "-departure.png",
+      0,
+      11,
+      "class runFps"
+    ],
+    "stop": [
+      "-departure.png",
+      12,
+      23,
+      "class runFps"
+    ],
+    "attack": [
+      ".png",
+      0,
+      23,
+      "class fps"
+    ]
+  }
+}

@@ -204,12 +204,31 @@ describe('maps', () => {
     const s9 = newGame(3);
     addMaps(s9, 9, 1);
     startMap(s9, c, 9, 'mudflats');
-    s9.combat!.spawnMs = 50;
-    tick(s9, c, 100);
+    s9.combat!.actionMs = 1e12;
+    for (let t = 0; t < 30000 && !s9.combat!.monsters.length; t += 50) tick(s9, c, 50);
     expect(s9.combat!.monsters.length).toBeGreaterThan(0);
     expect(s9.combat!.monsters.every((m) => m.enraged && m.permEnrage)).toBe(true);
   });
 
+  it('preserves an offscreen map encounter across a save and counts it once on entry', () => {
+    const s = newGame(20), c = ctx();
+    addMaps(s, 1, 1);
+    startMap(s, c, 1, 'mudflats');
+    s.combat!.actionMs = 1e12;
+    tick(s, c, 50);
+    const pending = s.combat!.incomingPack!;
+    expect(pending).toBeDefined();
+    const ids = pending.members.map(m => m.uid).sort();
+    const before = s.maps.run!.packsLeft;
+    const restored = deserialize(serialize(s));
+    expect(restored.maps.run!.packsLeft).toBe(before);
+    expect(restored.combat!.incomingPack!.members.map(m => m.uid).sort()).toEqual(ids);
+    for (let t = 0; t < 30000 && !restored.combat!.monsters.length; t += 50) tick(restored, c, 50);
+    expect(restored.combat!.monsters.map(m => m.uid).sort()).toEqual(ids);
+    expect(restored.maps.run!.packsLeft).toBe(before - 1);
+    tick(restored, c, 50);
+    expect(restored.maps.run!.packsLeft).toBe(before - 1);
+  });
   it('rolls Sextants onto Map Device slots, consumes 1 charge per run, and awards Atlas points', () => {
     const s = newGame(1);
     const c = ctx();

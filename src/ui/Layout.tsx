@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { classDef } from '../data/classes';
 import { isMaterial, materialDef } from '../data/materials';
 import { actionDef, SKILLS } from '../data/skills';
@@ -143,7 +143,7 @@ function Ring({ value, color }: { value: number; color: string }) {
   );
 }
 
-export function Sidebar({ page, go }: { page: Page; go: (p: Page) => void }) {
+export function Sidebar({ page, go, openJournal }: { page: Page; go: (p: Page) => void;openJournal?:()=>void }) {
   const s = useGame();
   const active = activeSkill(s);
   const now = Date.now();
@@ -213,6 +213,7 @@ export function Sidebar({ page, go }: { page: Page; go: (p: Page) => void }) {
           </span>
           <span className="nav-name">Switch character</span>
         </button>
+        {openJournal&&<button className="nav-item" onClick={openJournal} aria-haspopup="dialog"><span className="nav-icon"><GameIcon name="book" size={16}/></span><span className="nav-name">Journal</span></button>}
         <a className="nav-item" href="/path-of-idle/wiki/" target="_blank" rel="noopener" style={{ textDecoration: 'none' }}>
           <span className="nav-icon">
             <GameIcon name="book" size={16} />
@@ -409,6 +410,22 @@ export function Feed() {
       </ul>
     </aside>
   );
+}
+
+/** Activity history is optional; it must not reserve a permanent column. */
+export function JournalDialog({onClose}:{onClose:()=>void}){
+  const dialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    const el=dialog.current;
+    el?.showModal();
+    return ()=>{if(el?.open)el.close();};
+  },[]);
+  return <dialog ref={dialog} className="journal-dialog" aria-labelledby="journal-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===dialog.current)onClose();}}>
+    <div className="journal-inner">
+      <header className="journal-heading"><h2 id="journal-title">Journal</h2><button className="btn sm" onClick={onClose} autoFocus>Close</button></header>
+      <Feed/>
+    </div>
+  </dialog>;
 }
 
 /** Level-ups, unlocks and warnings, tucked in a corner (the top of a phone screen). Click one to clear it. */

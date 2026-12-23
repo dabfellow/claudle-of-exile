@@ -1,61 +1,70 @@
 import { memo } from 'react';
 import type { GameState } from '../../engine/types';
-import { releaseMs, type StrikeKind } from './Strike';
-
-type ClassId = GameState['character']['classId'];
-const sheets = import.meta.glob('../../assets/attacks/*.webp', {
-  eager: true, import: 'default', query: '?url',
-}) as Record<string, string>;
-
-// One row-major, six by four atlas per move. Sample whole cells, including
-// the transparent margin for the trailing blade and overhead hammer.
-function buildClip(heavy:boolean, holdMs=0) {
-  const step=releaseMs(heavy)/10;
-  const duration=step*23+holdMs;
-  const frames: Keyframe[] = Array.from({length:24}, (_,i) => ({
-    transform: `translate(${-(i%6)*100/6}%,${-Math.floor(i/6)*25}%)`,
-    offset:(i*step+(i>10 ? holdMs : 0))/duration,
-    easing:'steps(1, end)',
-  }));
-  return {frames,duration};
+import type { StrikeKind } from './Strike';
+import metadata from './heroMotion.json';
+type ClassId=GameState['character']['classId'];
+type Clip='ready'|'run'|'entry'|'departure'|'attack';
+type ClassMotion={id:string;fps:number;runFps:number;frames:number[];holdMs?:Record<string,number>};
+const classes:Record<string,ClassMotion>=metadata.classes;
+const sheets=import.meta.glob('../../assets/class-motion/*.webp',{eager:true,import:'default',query:'?url'}) as Record<string,string>;
+export function heroSheet(id:string,clip:Clip){return sheets['../../assets/class-motion/'+id+(clip==='attack'?'':'-'+clip)+'.webp'];}
+type Pose={clip:Clip;n:number;ms:number};
+type Animator={mode:'idle'|'start'|'run'|'entry'|'attack'|'resume'|'stop';started:number;sequence:Pose[];wasMoving:boolean;lastClip?:Clip;lastFrame?:number;attackUntil:number;class:ClassMotion};
+const animators=new WeakMap<HTMLElement,Animator>();
+const part=(clip:Clip,start:number,end:number,fps:number,holds?:Record<string,number>):Pose[]=>Array.from({length:end-start+1},(_,i)=>({clip,n:start+i,ms:1000/fps+(holds?.[String(start+i)]??0)}));
+const duration=(seq:Pose[])=>seq.reduce((sum,p)=>sum+p.ms,0);
+function stateFor(hero:HTMLElement):Animator{
+  let state=animators.get(hero);
+  if(!state){const cls=classes[hero.dataset.rig??'warrior']??classes.warrior;state={mode:'idle',started:performance.now(),sequence:[],wasMoving:false,attackUntil:0,class:cls};animators.set(hero,state);}
+  return state;
 }
-
-const normalClip=buildClip(false);
-const heavyClip=buildClip(true);
-const heavyMeleeClip=buildClip(true,42);
-
-export const HeroPose = memo(function HeroPose({id}:{id:ClassId}) {
-  const base = '../../assets/attacks/' + id;
-  return <div className="field-hero" data-rig={id} data-facing="1">
-    <div className="field-model class-model" aria-hidden>
-      {sheets[base+'-run.webp'] && <div className="hero-travel" style={{backgroundImage:'url('+sheets[base+'-run.webp']+')'}} />}
-      <div className="hero-facing">
-        <img className="hero-normal" alt="" draggable={false} src={sheets[base+'.webp']}/>
-        <img className="hero-heavy" alt="" draggable={false} src={sheets[base+'-heavy.webp']}/>
-      </div>
-    </div>
-  </div>;
+function draw(hero:HTMLElement,state:Animator,clip:Clip,n:number){
+  const sprite=hero.querySelector<HTMLElement>('.hero-sprite');if(!sprite)return;
+  if(state.lastClip!==clip){sprite.style.backgroundImage='url("'+heroSheet(state.class.id,clip)+'")';sprite.style.backgroundSize=clip==='entry'?'600% 200%':'600% 400%';state.lastClip=clip;state.lastFrame=-1;}
+  if(state.lastFrame!==n){sprite.style.backgroundPosition=(n%6*20)+'% '+Math.floor(n/6)*(clip==='entry'?100:100/3)+'%';state.lastFrame=n;sprite.dataset.frame=String(n);sprite.dataset.clip=clip;}
+}
+function select(seq:Pose[],elapsed:number){for(const p of seq){if(elapsed<p.ms)return p;elapsed-=p.ms;}return seq.at(-1);}
+export const HeroPose=memo(function HeroPose({id}:{id:ClassId}){
+  return <div className="field-hero" data-rig={id} data-facing="1"><div className="field-model class-model" aria-hidden><div className="hero-facing"><span className="hero-sprite" style={{backgroundImage:'url("'+heroSheet(id,'ready')+'")'}}/></div></div></div>;
 });
-
 export function faceHero(hero:HTMLElement,direction:1|-1){
-  hero.dataset.facing=String(direction);
-  hero.style.setProperty('--hero-direction',String(direction));
-  const facing=hero.querySelector<HTMLElement>('.hero-facing');
-  if(facing)facing.style.transform=direction<0?'scaleX(-1)':'none';
+  if(hero.dataset.facing!==String(direction)){hero.dataset.facing=String(direction);const facing=hero.querySelector<HTMLElement>('.hero-facing');if(facing)facing.style.transform=direction<0?'scaleX(-1)':'none';}
 }
-export function poseAttack(hero: HTMLElement, dx:number, heavy:boolean, kind:StrikeKind) {
-  const facing=hero.querySelector<HTMLElement>('.hero-facing')!;
-  faceHero(hero, dx<0?-1:1);
-  const normal=facing.querySelector<HTMLImageElement>('.hero-normal')!;
-  const strong=facing.querySelector<HTMLImageElement>('.hero-heavy')!;
-  const sprite=heavy && strong.naturalWidth ? strong : normal;
-  for (const img of [normal,strong]) {
-    for (const a of img.getAnimations()) if (a.id==='combat-pose') a.cancel();
-    img.style.visibility=img===sprite?'visible':'hidden';
+export function heroBusy(hero:HTMLElement,time=performance.now()){return time<stateFor(hero).attackUntil;}
+/** Exact approved entry, departure, run, idle and attack sheets; only presentation timing is interpolated. */
+export function advanceHeroPose(hero:HTMLElement,time:number,moving:boolean,walking:boolean,approaching:boolean,reduced=false){
+  const st=stateFor(hero),cls=st.class;
+  if(reduced){draw(hero,st,'ready',0);return;}
+  if(st.mode==='attack'&&time<st.attackUntil){
+    const p=select(st.sequence,time-st.started);if(p)draw(hero,st,p.clip,p.n);
+    return;
   }
-  // A melee impact holds the contact pose while the target flashes.
-  // Projectiles continue through release. Only the sprite's recovery is delayed.
-  const casting=kind==='staff'||kind==='wand'||kind==='spell'||kind==='bow';
-  const clip=!heavy ? normalClip : casting ? heavyClip : heavyMeleeClip;
-  sprite.animate(clip.frames,{id:'combat-pose',duration:clip.duration});
+  if(st.mode==='attack'){st.mode=moving?'resume':'idle';st.started=time;st.sequence=moving?part('departure',0,11,cls.runFps):[];}
+  if(moving&&!st.wasMoving&&st.mode!=='resume'){st.mode='start';st.started=time;st.sequence=part('ready',12,17,26);}
+  else if(!moving&&st.wasMoving){st.mode=approaching?'entry':'stop';st.started=time;st.sequence=approaching?part('entry',0,11,cls.runFps):part('departure',12,23,cls.runFps);}
+  st.wasMoving=moving;
+  if(st.mode==='start'||st.mode==='resume'||st.mode==='entry'||st.mode==='stop'){
+    if(time-st.started<duration(st.sequence)){const p=select(st.sequence,time-st.started);if(p)draw(hero,st,p.clip,p.n);return;}
+    st.mode=moving?'run':'idle';st.started=time;
+  }
+  if(moving){if(st.mode!=='run'){st.mode='run';st.started=time;}draw(hero,st,'run',Math.floor((time-st.started)*cls.runFps/(walking?2350:1000))%24);}
+  else{st.mode='idle';draw(hero,st,'ready',Math.floor(time*7/1000)%12);}
+}
+export type AttackPoseTiming={contact:number;release:number;first?:number};
+export function poseAttack(hero:HTMLElement,dx:number,heavy:boolean,_kind:StrikeKind,actionMs?:number):AttackPoseTiming{
+  const st=stateFor(hero),cls=st.class;faceHero(hero,dx<0?-1:1);
+  const now=performance.now(),windup=cls.frames[1],releaseFrame=cls.frames[2],follow=cls.id==='shadow'?14:cls.frames[3];
+  const ranged=cls.id==='mage'||cls.id==='ranger',hitFrame=releaseFrame+(ranged?3:cls.id==='shadow'?4:cls.id==='templar'?-1:0);
+  const entry=st.mode==='entry'?st.sequence.filter((_,i)=>i>=Math.floor((now-st.started)*cls.runFps/1000)):st.wasMoving?part('entry',0,11,cls.runFps):[];
+  // Preserve the approved foot plant, class-specific strike and aftermath. No
+  // invented attack atlas: these are the original Codex pose sheets.
+  const attack=part('attack',windup,Math.max(follow,hitFrame,23),cls.fps,cls.holdMs);
+  if(heavy){const hit=attack.find(p=>p.n===hitFrame);if(hit)hit.ms+=76;}
+  // A fast real build may complete a skill before the default preview pose.
+  // Keep every original frame but fit the sequence to the real action window.
+  const rate=actionMs&&actionMs>0?Math.max(.25,Math.min(1,actionMs/duration([...entry,...attack]))):1;
+  for(const p of [...entry,...attack])p.ms*=rate;
+  const timing={release:duration(entry)+duration(attack.filter(p=>p.n<releaseFrame)),contact:duration(entry)+duration(attack.filter(p=>p.n<hitFrame)),first:cls.id==='shadow'?duration(entry)+duration(attack.filter(p=>p.n<releaseFrame)):undefined};
+  st.mode='attack';st.started=now;st.sequence=[...entry,...attack];st.attackUntil=now+duration(st.sequence);st.wasMoving=false;
+  return timing;
 }
