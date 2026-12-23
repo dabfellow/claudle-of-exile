@@ -49,3 +49,52 @@ export function nextExplorationGoal(nav:FieldNavigation,hero:NavPoint,priorGoal:
   const goal=nav.nearest(desired,hero,ahead);
   return goal&&connectedRoute(nav,hero,goal)?goal:null;
 }
+
+/** True when a segment intrudes into the protected disk (or moves deeper
+ * inside it). An already-overlapping actor may always step directly out. */
+export function segmentApproachesCenter(a:NavPoint,b:NavPoint,center:NavPoint,radius:number):boolean{
+  const x=a.x-center.x,y=a.y-center.y,dx=b.x-a.x,dy=b.y-a.y;
+  const length2=dx*dx+dy*dy, r2=radius*radius, start2=x*x+y*y;
+  if(radius<=0||length2<1e-10)return false;
+  // From inside the disk, permit tangent/outward movement, not a step through
+  // the center that happens to have a more distant endpoint.
+  const dot=x*dx+y*dy;
+  if(start2<r2-1e-6)return dot< -1e-6;
+  const t=Math.max(0,Math.min(1,-dot/length2));
+  return (x+t*dx)**2+(y+t*dy)**2<r2-1e-6;
+}
+
+/** Choose a dry, reachable contact point rather than walking to a stale
+ * rally position on the far side of the player. Sample the actual route
+ * toward the hero where it first reaches the contact ring. If that slot is
+ * occupied or obstructed, search a small deterministic fan around that side;
+ * never accept a route that crosses the inner protected radius. */
+export function contactSlot(nav:FieldNavigation,hero:NavPoint,actor:NavPoint,radius:number,occupied:readonly NavPoint[]=[]):NavPoint|null{
+  if(!Number.isFinite(radius)||radius<=0)return null;
+  const route=connectedRoute(nav,actor,hero);if(!route)return null;
+  let base:NavPoint|undefined;
+  // Exact segment-circle intersection, including routes that bend around
+  // terrain. Only use a point from which the player is accessible directly.
+  for(let i=1;i<route.length&&!base;i++){
+    const a=route[i-1],b=route[i],dx=b.x-a.x,dy=b.y-a.y,x=a.x-hero.x,y=a.y-hero.y;
+    const aa=dx*dx+dy*dy,bb=x*dx+y*dy,cc=x*x+y*y-radius*radius,disc=bb*bb-aa*cc;
+    if(aa<1e-8||disc<0)continue;
+    const t=(-bb-Math.sqrt(disc))/aa;
+    if(t>=0&&t<=1){const p={x:a.x+t*dx,y:a.y+t*dy};if(nav.segmentWalkable(p,hero))base=p;}
+  }
+  const x=(base??actor).x-hero.x,y=(base??actor).y-hero.y;
+  const angle=Math.atan2(y,x),inner=Math.min(40,radius*.6),spacing=Math.min(45,radius*.5);
+  const check=(p:NavPoint):NavPoint|null=>{
+    if(separation(p,hero)<inner||occupied.some(q=>separation(p,q)<spacing)||!nav.segmentWalkable(p,hero))return null;
+    const r=connectedRoute(nav,actor,p);
+    return r&&r.every((b,i)=>i===0||!segmentApproachesCenter(r[i-1],b,hero,inner))?p:null;
+  };
+  if(base){const p=check(base);if(p)return p;}
+  // Search same side first; a broader fan permits narrow corridors and
+  // multiple members of a pack sharing an approach lane.
+  for(const scale of [1,1.2,.8,1.4])for(const offset of [0,Math.PI/12,-Math.PI/12,Math.PI/6,-Math.PI/6,Math.PI/4,-Math.PI/4,Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2]){
+    const a=angle+offset,p={x:hero.x+Math.cos(a)*radius*scale,y:hero.y+Math.sin(a)*radius*scale};
+    const valid=check(p);if(valid)return valid;
+  }
+  return null;
+}

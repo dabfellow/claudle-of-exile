@@ -672,13 +672,20 @@ function planPack(s:GameState,ctx:Ctx,gate:number):CombatRuntime['incomingPack']
   return {members,gate,distance,totalDistance:distance,gearCheck:!!gearCheck,gearCheckName:checkLeader?gearCheck?.name:undefined};
 }
 
+/** A pack reserved before a pace change may exceed the new field cap. Let
+ * that single already-generated group enter the empty field intact; do not
+ * admit excess monsters alongside an existing fight or reroll its members. */
+function incomingPackRoom(maxField:number,alive:number,reserved:number):number {
+  return alive ? maxField-alive : Math.max(maxField,reserved);
+}
+
 /** Only now has a real group crossed the field boundary. Map mods and the
  * encounter counter use the actual entering pack number (including retreats). */
 function enterPack(s:GameState,ctx:Ctx,incoming:NonNullable<CombatRuntime['incomingPack']>):boolean{
   const c=s.combat!,zone=zoneDef(c.zoneId),members=incoming.members;
   if(!mapPackLeft(s))return false;
   const available=freeEdge(bodies(c));
-  const room=MOVEMENT[currentMovement(s)].maxField-aliveMonsters(c).length;
+  const room=incomingPackRoom(MOVEMENT[currentMovement(s)].maxField,aliveMonsters(c).length,members.length);
   if(room<members.length||available.length<members.length)return false;
   const cells=available.sort((a,b)=>cellDistance(a,incoming.gate)-cellDistance(b,incoming.gate)).slice(0,members.length);
   for(const x of c.minions??[])x.risen=undefined;
@@ -823,7 +830,7 @@ function advanceSpawns(s:GameState,ctx:Ctx,dt:number):void{
   }
   const incoming=c.incomingPack;
   if(!incoming)return;
-  const room=pace.maxField-alive;
+  const room=incomingPackRoom(pace.maxField,alive,incoming.members.length);
   if(room<incoming.members.length)return;
   incoming.distance=Math.max(0,incoming.distance-dt*incomingApproachRate(pace.spawnRate,alive>0,incoming.totalDistance??incoming.distance)/Math.max(800,zone.spawnEveryMs));
   if(incoming.distance===0&&enterPack(s,ctx,incoming))c.incomingPack=undefined;

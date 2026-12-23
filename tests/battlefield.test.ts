@@ -149,6 +149,33 @@ describe('battlefield', () => {
     field.incomingPack=undefined;run(s,c,50);expect(aliveMonsters(field)).toHaveLength(15);
     setMovement(s,'flee');run(s,c,FLEE_SHAKE_MS*2+100);expect(aliveMonsters(field)).toHaveLength(15);
   });
+  it('admits a reserved pack larger than a newly selected cap intact only after the old fight clears, including after reload and offline',()=>{
+    const simulate=(offline:boolean)=>{
+      const {s}=idler('run'),c={...ctx(99),offline},field=s.combat!,def=zoneDef('mudflats').monsters[0];
+      // A pack planned while sprinting, now too large for the flee field.
+      const old=Object.assign(makeMonster(def,false,900),{cell:0,attackMs:1e9});
+      const members=EDGE_CELLS.slice(0,5).map((cell,i)=>Object.assign(makeMonster(def,false,901+i),{cell,attackMs:1e9}));
+      field.monsters=[old];field.incomingPack={members,gate:members[0].cell,distance:.10,totalDistance:1.25,gearCheck:false};
+      setMovement(s,'flee');
+      const loaded=deserialize(serialize(s)),f=loaded.combat!;
+      run(loaded,c,1000);
+      expect(f.incomingPack!.distance).toBe(.10);
+      expect(aliveMonsters(f).map(m=>m.uid)).toEqual([900]);
+      damageMonster(loaded,f.monsters[0],f.monsters[0].life+1,true);
+      let elapsed=0;
+      while(elapsed<10000&&!aliveMonsters(f).length){run(loaded,c,50);elapsed+=50;}
+      expect(elapsed).toBeGreaterThanOrEqual(zoneDef('mudflats').spawnEveryMs*.10/.5);
+      expect(aliveMonsters(f).map(m=>m.uid)).toEqual(members.map(m=>m.uid));
+      expect(new Set(aliveMonsters(f).map(m=>m.uid)).size).toBe(5);
+      expect(f.incomingPack).toBeUndefined();
+      run(loaded,c,2000);
+      // The exceptional admission cannot authorize any further overflow.
+      expect(aliveMonsters(f)).toHaveLength(5);expect(f.incomingPack).toBeUndefined();
+      return elapsed;
+    };
+    expect(simulate(false)).toBe(simulate(true));
+  });
+
   it('migrates a 0.7.2 saved fight and resumes the exact pending mob IDs without rerolling or duplication',()=>{
     const {s,c}=idler();const legacy=JSON.parse(serialize(s));
     delete legacy.combat.incomingPack;legacy.combat.spawnMs=900;

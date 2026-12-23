@@ -78,7 +78,7 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
         (event.target as Element).closest('button,.bf-unit,.field-player,.field-drop'))return;
       last=performance.now();
       sound.tap();
-      if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+      if(matchMedia('(prefers-reduced-motion:reduce)').matches||!!game.state.settings.reducedMotion)return;
       const ripple=document.createElement('i');
       ripple.className='field-ripple';
       ripple.style.left=event.clientX-field.getBoundingClientRect().left+'px';
@@ -172,7 +172,7 @@ export function FieldEffects() {
 
       const heavy=!incoming && !!(e.heavyHit || e.crit || e.mega);
       const element=e.element??e.dmgType;
-      if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+      const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches||!!game.state.settings.reducedMotion;
       const field=anchor.current?.parentElement;
       const target=field?.querySelector(incoming?'.class-model':`[data-fighter="${e.monsterUid}"] .enemy-icon`);
       const raw=position(cell),cellNode=field?.querySelector<HTMLElement>(`[data-field-cell="${cell}"]`);
@@ -202,6 +202,7 @@ export function FieldEffects() {
       if(primary&&hero&&(turned||performance.now()-gesture.current>140)){
         gesture.current=performance.now();timing=poseAttack(hero,direction,heavy,kind,c.actionTotal);
       }
+      if(reduced)return; // Keep actual locomotion and attacks; suppress decorative recoil, flashes and particles.
       const delay=timing?.contact??contactMs(kind,element,heavy,incoming);
       // Project the original class release point to the effect viewBox.
       let source:number[]|undefined;

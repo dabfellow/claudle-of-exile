@@ -6,25 +6,26 @@ import { position, landscapeNavigation } from './FieldScene';
 import { advanceTour,createTour,facingDirection,createTravelClock,sampleTravelClock } from './fieldTravel';
 import { advanceHeroPose,faceHero,heroBusy,releaseHeroAttack } from './HeroPose';
 import { advanceRoute, nextRouteStep, routeLength, NAV_CHUNK_WIDTH as W, NAV_HEIGHT as H, type NavPoint, type FieldNavigation } from './fieldNavigation';
-import { chooseIncoming } from './fieldPursuit';
+import { chooseIncoming, contactSlot, segmentApproachesCenter } from './fieldPursuit';
 import { placeWorldPack, nextWorldTile, type WorldMember, type WorldPack } from './fieldWorld';
 
 const dist=(a:NavPoint,b:NavPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
 const same=(a:NavPoint,b:NavPoint)=>dist(a,b)<.05;
 const limit=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
-type Walker={point:NavPoint;goal:NavPoint;path:NavPoint[];length:number;travel:number;revision:number;cell?:number;entering?:boolean;fraction?:number;foot:number;node:HTMLElement;facing:1|-1;home?:NavPoint;anchor?:NavPoint;pack?:string;aggro?:boolean;intercepted?:boolean};
+type Walker={point:NavPoint;goal:NavPoint;path:NavPoint[];length:number;travel:number;revision:number;cell?:number;entering?:boolean;fraction?:number;foot:number;contactTarget?:NavPoint;node:HTMLElement;facing:1|-1;home?:NavPoint;anchor?:NavPoint;pack?:string;aggro?:boolean;intercepted?:boolean};
 type ReservedWorldPack={key:string;members:WorldMember[];side:1|-1;placement?:WorldPack;lastTry:number;revision:number;engage?:NavPoint};
-type Rendezvous={uid:string;hero:NavPoint;foe:NavPoint};
+type Rendezvous={uid:string;key:string;hero:NavPoint;foe:NavPoint;fraction:number;goals:Map<string,NavPoint>};
 function walker(node:HTMLElement,point:NavPoint,foot:number):Walker{return{point,goal:point,path:[point],length:0,travel:0,revision:-1,foot,node,facing:1};}
 function plan(nav:FieldNavigation,a:Walker,goal:NavPoint,force=false){
- if(!force&&a.revision===nav.revision&&dist(a.goal,goal)<20)return;
+ if(!force&&a.revision>=0&&dist(a.goal,goal)<20&&nav.isWalkable(a.goal)&&nav.segmentWalkable(a.point,advanceRoute(a.path,Math.min(a.length,a.travel+20))??a.point))return;
  a.goal=goal;a.revision=nav.revision;a.path=nav.route(a.point,goal);a.travel=0;a.length=routeLength(a.path);
 }
 /** Even on a corner, two rendered frames must not take a shortcut through a blocked tile. */
-function step(nav:FieldNavigation,a:Walker,distance:number,stop=0){
+function step(nav:FieldNavigation,a:Walker,distance:number,stop=0,protect?:NavPoint){
  const previous=a.point;
  const {point,travel}=nextRouteStep(a.path,a.travel,distance,stop);
  if(!point||!nav.isWalkable(point)||!nav.segmentWalkable(previous,point)){a.revision=-1;return false;}
+ if(protect&&segmentApproachesCenter(previous,point,protect,40)){a.revision=-1;return false;}
  a.travel=travel;a.point=point;
  if(Math.abs(point.x-previous.x)>.05)a.facing=point.x<previous.x?-1:1;
  return !same(previous,point);
@@ -46,7 +47,8 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
   const cells=Array.from(arena.querySelectorAll<HTMLElement>('[data-field-cell]'));
   let projectedCells=new Map<number,NavPoint>(),cellRevision=-1,cellAnchor:NavPoint|undefined;
   let heroWalker:Walker|undefined,width=arena.clientWidth,height=arena.clientHeight,raf=0,last=0,camera=0,lastChunk=0,lastPan=NaN,packKey='',anchoredKey='',bossAnchored=false,hadActor=false,activeAnchor=tour.stop*W;
-  let sizeDirty=true,navRevision=-1;
+  let sizeDirty=true,navRevision=-1,plateAt=-Infinity;
+  const plateOffsets=new WeakMap<HTMLElement,{x:number;y:number}>();
   let pursuitId:string|undefined,pursuitKind='',pursuitAt=-Infinity,pursuitRevision=-1,exploreGoal:NavPoint|undefined,heading:1|-1=1;
   const resize=new ResizeObserver(entries=>{width=entries[0].contentRect.width;height=entries[0].contentRect.height;sizeDirty=true;});resize.observe(arena);
   // A zone change can reuse the player DOM node before the new terrain worker
@@ -83,7 +85,7 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
     const remaining=incoming?sampleTravelClock(clock,incoming.distance*scale,time,incomingApproachRate(pace.spawnRate,alive.length>0,incoming.totalDistance??incoming.distance),true)/scale:sampleTravelClock(clock,0,time,1,false);
     const fraction=incoming?limit(remaining/incoming.totalDistance,0,1):0;
     const bossTravel=!alive.length&&!incoming&&c.spawnMs>0&&c.spawnMs<60000;
-    const data=advanceTour(tour,roaming||bossTravel,roaming?remaining:c.spawnMs,!!c.fleeing,dt,less);
+    const data=advanceTour(tour,roaming||bossTravel,roaming?remaining:c.spawnMs,!!c.fleeing,dt);
     if(!hadActor&&!heroWalker){
      const initial=nav.nearest({x:alive.length?W*.5:data.hero*W,y:H*.52},undefined,{left:0,right:W,top:20,bottom:H-20});
      if(initial){heroWalker=walker(player,initial,foot(player));activeAnchor=initial.x;hadActor=true;}
@@ -143,17 +145,13 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
       // unavailable, hold its original point rather than relocating the actor.
       if(!nav.isWalkable(a.point)){node.removeAttribute('data-positioned');node.removeAttribute('data-nav-legal');continue;}
       const monster=node.dataset.fighter?alive.find(m=>String(m.uid)===uid):undefined;
+      if(a.entering&&monster&&a.aggro&&dist(a.point,h.point)<=175){a.entering=false;a.contactTarget=undefined;a.revision=-1;}
       if(a.entering&&!a.aggro&&(!pending||dist(h.point,a.point)<W*1.25)){
        a.aggro=true;a.fraction=Math.max(fraction,.001);
-       const site=group?.placement,approach=site?.approach??h.point;
-       const anchor=nav.nearest(approach,h.point)??h.point;
-       // Rally toward the actual player along the map's ground, not the old
-       // outer hex radius (which could leave a whole pack at the horizon).
-       // Keep the preplaced group's formation without its full engine radius.
        a.anchor={...h.point};
-       const spread=site&&a.home?{x:(a.home.x-site.anchor.x)*.48,y:(a.home.y-site.anchor.y)*.48}:{x:0,y:0};
-       const end=nav.nearest({x:anchor.x+spread.x,y:anchor.y+spread.y},h.point)??anchor;
-       plan(nav,a,end,true);
+       const occupied=[...actors.values()].filter(b=>b!==a&&b.aggro).map(b=>b.goal);
+       const end=contactSlot(nav,h.point,a.point,110,occupied)??a.point;
+       a.contactTarget={...h.point};plan(nav,a,end,true);
       }
       const desired=authoredAround(cell,a.anchor??{x:activeAnchor,y:H*.49});
       if(a.aggro){
@@ -161,6 +159,15 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
         // Engine activation retains the same physical route, actor and world
         // coordinate, rather than resetting to the newly assigned hex cell.
         a.cell=cell;
+        const meet=pending&&rendezvous?.key===key?rendezvous:undefined;
+        const contact=meet?.hero??h.point;
+        // Replan only for a changed physical encounter or obstructed route.
+        // Every member aims for the near side of the same moving player, never a stale rally.
+        if(pending&&(!a.contactTarget||dist(a.contactTarget,contact)>35||a.revision<0)){
+         const occupied=[...actors.values()].filter(b=>b!==a&&b.aggro).map(b=>b.goal);
+         const end=meet?.goals.get(uid)??contactSlot(nav,contact,a.point,meet?68:110,occupied)??a.point;
+         a.contactTarget={...contact};a.fraction=Math.max(fraction,.001);plan(nav,a,end,true);
+        }
         if(a.revision<0||a.revision!==nav.revision&&!nav.segmentWalkable(a.point,advanceRoute(a.path,Math.min(a.length,a.travel+20))??a.point)){
          const goal=a.goal;plan(nav,a,goal,true);a.fraction=Math.max(fraction,.001);
         }
@@ -176,12 +183,13 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
        // In a populated world, activated real enemies keep their world
        // coordinates. Approach the moving hero from their original side;
        // differing contact offsets prevent a pack collapsing to one sprite.
-       const home=a.home??a.point,anchor=a.anchor??h.point;
-       const angle=Math.atan2(home.y-anchor.y,home.x-anchor.x)+(Number(uid)%5-2)*.23;
        const radius=monster.attackKind==='spell'?W*.145:68;
-       const contact={x:h.point.x+Math.cos(angle)*radius,y:h.point.y+Math.sin(angle)*radius*.7};
-       const end=nav.nearest(contact,h.point)??h.point;
-       plan(nav,a,end);stop=0;a.cell=cell;
+       if(!a.contactTarget||dist(a.contactTarget,h.point)>25||a.revision<0){
+        const occupied=[...actors.values()].filter(b=>b!==a&&b.aggro).map(b=>b.goal);
+        const end=contactSlot(nav,h.point,a.point,radius,occupied)??a.point;
+        a.contactTarget={...h.point};plan(nav,a,end,true);
+       }
+       stop=0;a.cell=cell;
       }else if(!a.entering&&monster&&!monster.isBoss&&monster.attackKind!=='spell'&&(inReach(monster)||a.intercepted)){
        plan(nav,a,h.point);stop=68;
       }
@@ -190,7 +198,7 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
        const wanted=a.length*limit(progress,0,1);
        speed=pending?Math.max(0,(wanted-a.travel)/Math.max(dt,.001)):Math.max(300,(a.length-a.travel)*2);
       }
-      const moving=step(nav,a,Math.min(speed,600)*dt,stop);
+      const moving=step(nav,a,Math.min(speed,600)*dt,stop,pending?h.point:undefined);
       if(a.entering&&a.aggro&&!pending&&a.travel>=a.length-.1){a.entering=false;a.revision=-1;}
       a.node.dataset.navLegal='true';a.node.dataset.navMoving=String(moving);if(import.meta.env.DEV){a.node.dataset.navDistance=String(a.travel);a.node.dataset.navLength=String(a.length);a.node.dataset.navRemaining=String(fraction);a.node.dataset.navGoal=JSON.stringify(a.goal);a.node.dataset.navPath=JSON.stringify(a.path);}
      }
@@ -218,6 +226,7 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
        const chosen=chooseIncoming(nav,h.point,options,kind===pursuitKind?pursuitId:undefined,view);
        pursuitId=chosen?.id;pursuitAt=time;pursuitRevision=nav.revision;pursuitKind=kind;
       }
+      if(kind==='incoming'&&rendezvous?.key===key&&actors.has(rendezvous.uid))pursuitId=rendezvous.uid;
       foe=pursuitId?actors.get(pursuitId):undefined;
      }else if(foe){pursuitId=String(target!.uid);pursuitKind='active';}
      else{pursuitId=undefined;pursuitKind=kind;}
@@ -227,14 +236,21 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
       // Meet partway along the actual connected path. Both actors walk toward
       // distinct contact points for the real remaining encounter distance;
       // the crab never marches through the warrior to an obsolete anchor.
-      if(rendezvous?.uid!==pursuitId){
-       const old=rendezvous?actors.get(rendezvous.uid):undefined;
-       if(old&&old!==foe&&old.entering){old.intercepted=false;const end=nav.nearest(old.pack?groups.get(old.pack)?.placement?.approach??h.point:authoredAround(old.cell??0,old.anchor??h.point),h.point);if(end){plan(nav,old,end,true);old.fraction=Math.max(.001,fraction);}}
+      if(rendezvous?.key!==key||!actors.has(rendezvous.uid)){
        const path=nav.route(h.point,foe.point),end=path.at(-1),length=routeLength(path);
        if(end&&dist(end,foe.point)<.05){
         const heroShare=Math.max(0,length-reach)*.55;
         const hp=advanceRoute(path,heroShare),fp=advanceRoute(path,Math.min(length,heroShare+reach));
-        if(hp&&fp){rendezvous={uid:pursuitId,hero:hp,foe:fp};foe.aggro=true;foe.intercepted=true;foe.fraction=Math.max(.001,fraction);plan(nav,foe,fp,true);h.revision=-1;}
+        if(hp&&fp){
+         const goals=new Map<string,NavPoint>([[pursuitId,fp]]),start=Math.max(.001,fraction);
+         rendezvous={uid:pursuitId,key,hero:hp,foe:fp,fraction:start,goals};
+         for(const member of incoming!.members){
+          const id=String(member.uid),a=actors.get(id);if(!a)continue;
+          const end=goals.get(id)??contactSlot(nav,hp,a.point,reach,[...goals.values()])??a.point;
+          goals.set(id,end);a.aggro=true;a.intercepted=true;a.contactTarget={...hp};a.fraction=start;plan(nav,a,end,true);
+         }
+         plan(nav,h,hp,true);
+        }
        }
       }
      }else rendezvous=undefined;
@@ -253,13 +269,17 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
      if(!alive.length)releaseHeroAttack(hero,time);
      const busy=heroBusy(hero,time);
      let moving=false;
-     if(!busy||less){
-      plan(nav,h,goal);
-      let speed=less?0:c.fleeing||s.settings.movement==='run'?510:335;
+     if(!busy){
+      const oldPath=h.path;plan(nav,h,goal);
+      if(rendezvous&&kind==='incoming'&&oldPath!==h.path)rendezvous.fraction=Math.max(.001,fraction);
+      let speed=c.fleeing||s.settings.movement==='run'?510:s.settings.movement==='flee'?230:335;
       // Keep an approaching hero and incoming foe meeting at roughly the real
       // arrival event, rather than sprinting to its old cell and standing there.
       // This is presentation-only; the engine advances the same distance offline.
-      if(foe&&kind==='incoming'&&remaining>.001&&speed>0){
+      if(rendezvous&&kind==='incoming'){
+       const wanted=h.length*limit(1-fraction/rendezvous.fraction,0,1);
+       speed=Math.max(0,Math.min(600,(wanted-h.travel)/Math.max(dt,.001)));
+      }else if(foe&&kind==='incoming'&&remaining>.001&&speed>0){
        const seconds=remaining*scale/1000/incomingApproachRate(pace.spawnRate,false,incoming?.totalDistance??remaining);
        const drawable=Math.max(0,h.length-h.travel-stop);
        speed=Math.min(speed,Math.max(45,drawable/Math.max(.15,seconds)));
@@ -274,8 +294,8 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
       const desiredCamera=h.point.x-W*.5;
       const movingLeft=heading<0&&(moving||!!foe);
       const wantedCamera=camera===0&&desiredCamera<0&&!c.fleeing&&!movingLeft?0:desiredCamera;
-      if(!less)camera+=(wantedCamera-camera)*(1-Math.exp(-dt*5.8));
-      if(Math.abs(camera-wantedCamera)<.02&&!less)camera=wantedCamera;
+      camera=less?wantedCamera:camera+(wantedCamera-camera)*(1-Math.exp(-dt*5.8));
+      if(Math.abs(camera-wantedCamera)<.02)camera=wantedCamera;
       const pan=-camera/W*100,chunk=Math.floor(camera/W);
       if(strip&&chunk!==lastChunk){strip.dispatchEvent(new CustomEvent('worldchunk',{detail:chunk}));lastChunk=chunk;}
       if(strip&&(Math.abs(pan-lastPan)>.0001||Number.isNaN(lastPan))){strip.style.transform=`translate3d(${pan}%,0,0)`;lastPan=pan;}
@@ -283,9 +303,45 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
       // One transform per actor, no CSS movement that could cross a wall.
       for(const a of actors.values())if(a.node.isConnected&&nav.isWalkable(a.point))visual(a,a.node.dataset.navMoving==='true');
       h.node.dataset.navLegal='true';visual(h,moving);
+      // Keep each approved name/red-bar pair together. Only nudge vertically
+      // when actual screen rectangles clash; never relocate a world actor.
+      // Read all labels then write offsets, eight times per second, not per RAF.
+      if(time-plateAt>=125){
+       plateAt=time;
+       const plates=[...actors.values()].flatMap(a=>{
+        const token=a.node.querySelector<HTMLElement>('.bf-token:not(.minion)'),head=token?.querySelector<HTMLElement>('.bf-token-head'),bar=token?.querySelector<HTMLElement>(':scope > .bar:not(.thin)');
+        if(!token||!head||!bar||!a.node.isConnected||a.point.x<camera-100||a.point.x>camera+W+100)return [];
+        const previous=plateOffsets.get(token)??{x:0,y:0},hr=head.getBoundingClientRect(),br=bar.getBoundingClientRect();
+        return [{token,left:Math.min(hr.left,br.left)-previous.x,right:Math.max(hr.right,br.right)-previous.x,top:Math.min(hr.top,br.top)+previous.y,bottom:Math.max(hr.bottom,br.bottom)+previous.y}];
+       }).sort((a,b)=>b.bottom-a.bottom);
+       const placed:typeof plates=[],bounds=arena.getBoundingClientRect();
+       for(const plate of plates){
+        const maxLift=Math.max(0,plate.top-bounds.top-3),center=(plate.left+plate.right)/2;
+        // Lift above a neighbor only as far as the visible field permits.
+        // In a tight crowd, stagger sideways by at most one nameplate instead
+        // of sending a name and its health bar beyond the top edge.
+        const shifts=[0,-40,40,-80,80,-120,120];
+        let best:{x:number;y:number;score:number}|undefined;
+        for(const raw of shifts){
+         const x=center>=bounds.left&&center<=bounds.right?limit(raw,bounds.left+3-plate.left,bounds.right-3-plate.right):raw;
+         let y=0;
+         for(let pass=0;pass<placed.length;pass++){
+          const conflicts=placed.filter(p=>plate.left+x<p.right+4&&plate.right+x>p.left-4&&plate.top-y<p.bottom+3&&plate.bottom-y>p.top-3);
+          if(!conflicts.length)break;
+          y=Math.min(maxLift,Math.max(y,...conflicts.map(p=>plate.bottom-p.top+4)));
+         }
+         const overlap=placed.reduce((n,p)=>n+Math.max(0,Math.min(plate.right+x,p.right)-Math.max(plate.left+x,p.left))*Math.max(0,Math.min(plate.bottom-y,p.bottom)-Math.max(plate.top-y,p.top)),0);
+         const score=overlap*100+Math.abs(x)*1.6+y;
+         if(!best||score<best.score)best={x,y,score};
+        }
+        const actual={x:Math.round(best?.x??0),y:Math.round(best?.y??0)},prior=plateOffsets.get(plate.token);
+        if(prior?.x!==actual.x||prior?.y!==actual.y){plate.token.style.setProperty('--plate-lift',actual.y+'px');plate.token.style.setProperty('--plate-shift',actual.x+'px');plateOffsets.set(plate.token,actual);}
+        placed.push({...plate,left:plate.left+actual.x,right:plate.right+actual.x,top:plate.top-actual.y,bottom:plate.bottom-actual.y});
+       }
+      }
       arena.dataset.heroX=String((h.point.x-camera)/W*100);arena.dataset.heroY=String(h.point.y/H*100);arena.dataset.cameraWorld=String(camera);
       if(!busy){const direction=moving?h.facing:foe?facingDirection(h.point.x,foe.point.x,hero.dataset.facing==='-1'?-1:1):data.direction;faceHero(hero,direction);}
-      advanceHeroPose(hero,time,!less&&moving,s.settings.movement==='walk',!!foe,less);
+      advanceHeroPose(hero,time,moving,s.settings.movement!=='run',!!foe);
      }
      if(cellRevision!==nav.revision||!cellAnchor||dist(cellAnchor,h.point)>40){
       projectedCells=new Map();cellRevision=nav.revision;cellAnchor={...h.point};

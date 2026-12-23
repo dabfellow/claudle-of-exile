@@ -874,7 +874,7 @@ function CombatDock({s,d,fx,edit,travel,actions}: {travel:ReactNode;actions:Reac
       <Globe label="Life" value={s.life} max={d.maxLife} energy={{value:s.es,max:d.maxEs}} barrier={c.shield}/>
       <div className="cast-meter" title="Current action and time until it completes">
         <div>{casting && <GemIcon def={casting} size={26}/>}
-          <strong>{c.fleeing ? 'Fleeing' : casting===DEFAULT_ATTACK ? (d.weaponFamily ? d.weaponFamily[0].toUpperCase()+d.weaponFamily.slice(1)+' attack' : 'Unarmed strike') : casting?.name ?? (aliveMonsters(c).length?'Moving toward enemy':'Exploring')}</strong>
+          <strong>{c.fleeing ? 'Fleeing' : casting===DEFAULT_ATTACK ? (d.weaponFamily ? d.weaponFamily[0].toUpperCase()+d.weaponFamily.slice(1)+' attack' : 'Unarmed strike') : casting?.name ?? (aliveMonsters(c).length?'Moving toward enemy':s.settings.movement==='flee'?'Fleeing (selected pace)':'Exploring')}</strong>
         </div>
         <ProgressBar value={casting && c.actionTotal ? 1-Math.max(0,c.actionMs)/c.actionTotal : 0} color="linear-gradient(90deg,#a66d32,#ffe19e)" />
       </div>

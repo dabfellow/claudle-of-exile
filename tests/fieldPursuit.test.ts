@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {chooseIncoming,nextExplorationGoal} from '../src/ui/components/fieldPursuit';
+import {chooseIncoming,nextExplorationGoal,contactSlot,segmentApproachesCenter} from '../src/ui/components/fieldPursuit';
 import {FieldNavigation,NAV_CHUNK_WIDTH,NAV_TILE,nextRouteStep,routeLength,type NavMask,type NavPoint} from '../src/ui/components/fieldNavigation';
 const mask=(rule:(x:number,y:number)=>boolean):NavMask=>({cols:60,rows:32,cells:Uint8Array.from({length:60*32},(_,i)=>rule(i%60,Math.floor(i/60))?1:0)});
 const point=(x:number,y:number):NavPoint=>({x:(x+.5)*NAV_TILE,y:(y+.5)*NAV_TILE});
@@ -69,5 +69,44 @@ describe('battlefield pursuit',()=>{
     expect(nextExplorationGoal(nav,hero,undefined,1)!.x).toBeGreaterThan(1200);
     const wall=new FieldNavigation();wall.setChunk(0,mask(x=>x!==20));
     expect(nextExplorationGoal(wall,point(19,15),undefined,1)).toBeNull();
+  });
+});
+
+
+describe('physical pack contacts',()=>{
+  const length=(a:NavPoint,b:NavPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
+  it('stops arrivals around all four approach sides, without crossing the player',()=>{
+    const nav=new FieldNavigation();nav.setChunk(0,all);const h=point(25,15);
+    for(const a of [point(9,15),point(42,15),point(25,3),point(25,27)]){
+      const end=contactSlot(nav,h,a,110)!;
+      expect(length(end,h)).toBeCloseTo(110);
+      expect((end.x-h.x)*(a.x-h.x)+(end.y-h.y)*(a.y-h.y)).toBeGreaterThan(0);
+      expect(segmentApproachesCenter(a,end,h,40)).toBe(false);
+    }
+  });
+  it('allocates distinct nearby slots for multiple foes approaching from one side',()=>{
+    const nav=new FieldNavigation();nav.setChunk(0,all);const h=point(25,15),a=point(9,15),slots:NavPoint[]=[];
+    for(let i=0;i<4;i++){
+      const end=contactSlot(nav,h,a,110,slots)!;expect(end).not.toBeNull();
+      expect(slots.every(p=>length(p,end)>=45)).toBe(true);
+      expect(end.x).toBeLessThan(h.x);expect(segmentApproachesCenter(a,end,h,40)).toBe(false);slots.push(end);
+    }
+  });
+  it('finds contacts connected by a dry connector and refuses disconnected terrain',()=>{
+    const nav=new FieldNavigation();nav.setChunk(0,mask((x,y)=>x!==20||y===27));
+    const h=point(19,24),a=point(25,29),end=contactSlot(nav,h,a,90)!;
+    expect(end).not.toBeNull();expect(nav.segmentWalkable(end,h)).toBe(true);
+    const route=nav.route(a,end);expect(route.at(-1)).toEqual(end);
+    expect(route.every((b,i)=>i===0||nav.segmentWalkable(route[i-1],b)&&!segmentApproachesCenter(route[i-1],b,h,40))).toBe(true);
+    nav.setChunk(0,mask(x=>x!==20));expect(contactSlot(nav,h,a,90)).toBeNull();
+  });
+  it('guards against cutting through the center including long steps, but permits escape from overlap',()=>{
+    const h={x:0,y:0},r=40;
+    expect(segmentApproachesCenter({x:-100,y:0},{x:100,y:0},h,r)).toBe(true);
+    expect(segmentApproachesCenter({x:-100,y:40},{x:100,y:40},h,r)).toBe(false);
+    expect(segmentApproachesCenter({x:20,y:0},{x:-90,y:0},h,r)).toBe(true);
+    expect(segmentApproachesCenter({x:20,y:0},{x:80,y:0},h,r)).toBe(false);
+    expect(segmentApproachesCenter({x:0,y:0},{x:5,y:0},h,r)).toBe(false);
+    expect(segmentApproachesCenter({x:70,y:0},{x:50,y:0},h,r)).toBe(false);
   });
 });

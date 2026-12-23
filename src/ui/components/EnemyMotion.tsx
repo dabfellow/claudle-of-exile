@@ -49,7 +49,7 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
       const remain=m.casting>=0?m.casting:m.attackMs-m.attackTimer;
       if(previous>m.attackTimer || previousCasting>=0&&m.casting<0)recover=now;
       previous=m.attackTimer;previousCasting=m.casting;
-      const frame=reduced.matches?0:isMoving?Math.floor(phase*24)%24:
+      const frame=isMoving?Math.floor(phase*24)%24:
         remain<=800?Math.min(15,8+Math.max(0,Math.floor((800-remain)/100))):
         now-recover<760?Math.min(23,16+Math.floor((now-recover)/95)):Math.floor(now/175)%8;
       const clip=isMoving?'walk':'attack';if(el.dataset.motion!==clip)el.dataset.motion=clip;
@@ -67,7 +67,7 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
           token.style.translate=lungeX+'px '+lungeY+'px';lastLunge=lungeX;previousY=lungeY;
         }
       }
-      const image=images[isMoving&&!reduced.matches?1:0];
+      const image=images[isMoving?1:0];
       if(image.complete&&image.naturalWidth){
         const sheet=image.src;
         if(el.dataset.sheet!==sheet){el.style.backgroundImage='url("'+sheet+'")';el.dataset.sheet=sheet;lastFrame=-1;}
