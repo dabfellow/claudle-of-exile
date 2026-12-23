@@ -10,7 +10,7 @@ Continue the local Bestiary one enemy at a time. Check output/studies/reviewed.t
 
 Review the seven classes in Full Sequence in the local movement preview. Use Attack → Run and Run → Stand to inspect recovery and stopping separately.
 
-**Combat pacing pass, 2026-12-08 (local, not released):** ordinary monster damage increased, natural Mana regeneration added, flask refill set to 10/20/35/50% by rarity, Instilling Orbs moved to Act 4, and campaign and Map boss counters halved. XP per kill was adjusted to keep XP per clear near its prior amount. A sprinting, underleveled character with Life regeneration now dies to ordinary monsters in the combat engine; a local game check showed the halved boss counter.
+**Combat pacing pass, 2026-12-08 (released in 0.7.1):** ordinary monster damage increased, natural Mana regeneration added, flask refill set to 10/20/35/50% by rarity, Instilling Orbs moved to Act 4, and campaign and Map boss counters halved. XP per kill was adjusted to keep XP per clear near its prior amount. A sprinting, underleveled character with Life regeneration now dies to ordinary monsters in the combat engine; a local game check showed the halved boss counter.
 
 **0.7.0 — The Shifting Front** went live 2026-12-18. All seven classes, enemy sprites, procedural battlefields, environmental sound, the new combat HUD, Skills rotation and reactions, and Codex-only Collection are live.
 
