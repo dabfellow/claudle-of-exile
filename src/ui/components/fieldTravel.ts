@@ -11,6 +11,7 @@ export function advanceTour(tour:Tour,searching:boolean,remainingMs:number,fleei
   if(fleeing){
     if(tour.searching){tour.searching=false;tour.route=(tour.route+1)%ROUTE.length;}
     const camera=clamp(f.camera-.24*dt,0,WORLD_WIDTH-1);
+    tour.stop=camera+.5;
     tour.frame={hero:camera+.5,camera,direction:-1,moving:!reduced};
     return tour.frame;
   }

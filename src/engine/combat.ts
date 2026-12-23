@@ -193,6 +193,7 @@ import { avoidsAilments, dotScale, dotTaken, isSlamSkill, killRecovery, skillInc
 import { blockWard, deathWard, exertionFloor, rampartAdded, rampartEnd, rampartSoak, spellIsFree, storeBlade, thornsAnswer, thornsHit, thornsPhys, throwBlades, tickTreeEvents, treeCrit, treeKill, treeMinionDeath, treePaid, warcryExtra, warDrumCount } from './treeRules/events';
 
 export const SPAWN_DELAY_MS = 2400;
+const BOSS_ENTRY_DELAY_MS = 900;
 /** closing in on a monster out of reach takes this long, shortened by movement speed */
 export const CLOSE_IN_MS = 500;
 /** with nothing in reach and no way in, the player waits this long before looking again */
@@ -363,10 +364,11 @@ export function enterZone(s: GameState, ctx: Ctx, zoneId: string): void {
   s.action = { kind: 'combat', zoneId };
   const deathWardMs = s.combat?.deathWardMs;
   s.combat = newRuntime(zoneId);
+  if (bossCalled(s, zoneId)) s.combat.spawnMs = BOSS_ENTRY_DELAY_MS;
   if (deathWardMs) s.combat.deathWardMs = deathWardMs;
   s.combat.mech = s.ascendancy.carry;
   s.ascendancy.carry = 0;
-  // gates start part-way through their timers, so they don't all open together
+  // Retain legacy gate data and the seeded entry draws for saved-fight compatibility.
   s.combat.gates = EDGE_CELLS.map(() => gateTimer(ctx, zoneId) * ctx.rng.next());
   ctx.emit({ t: 'info', text: `Entered ${zoneDef(zoneId).name}` });
   ctx.emit({ t: 'combatStart', zoneId });
@@ -813,7 +815,7 @@ function advanceSpawns(s: GameState, ctx: Ctx, dt: number): void {
     return;
   }
   const pace = MOVEMENT[currentMovement(s)];
-  if (c.spawnMs <= 0) c.spawnMs = SPAWN_DELAY_MS;
+  if (c.spawnMs <= 0) c.spawnMs = boss ? BOSS_ENTRY_DELAY_MS : SPAWN_DELAY_MS;
   if (!boss) {
     const field = bodies(c);
     if (c.spawnCell === undefined || field.some((m) => m.cell === c.spawnCell && m.life > 0)) {
@@ -836,8 +838,9 @@ export function nextArrival(s: GameState): { cell: number; ms: number } | null {
   if (alive) return null;
   if (c.bossFarm) return { cell: BOSS_ENTRY, ms: c.bossRespawnMs ?? 0 };
   const pace = MOVEMENT[currentMovement(s)];
-  const searchMs = (c.spawnMs > 0 ? c.spawnMs : SPAWN_DELAY_MS) / pace.spawnRate;
-  if (bossCalled(s, c.zoneId)) return { cell: BOSS_ENTRY, ms: searchMs };
+  const boss = bossCalled(s, c.zoneId);
+  const searchMs = (c.spawnMs > 0 ? c.spawnMs : boss ? BOSS_ENTRY_DELAY_MS : SPAWN_DELAY_MS) / pace.spawnRate;
+  if (boss) return { cell: BOSS_ENTRY, ms: searchMs };
   if (!mapPackLeft(s)) return null;
   return c.spawnCell === undefined ? null : { cell: c.spawnCell, ms: searchMs };
 }
