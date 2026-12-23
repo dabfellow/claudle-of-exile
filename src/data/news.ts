@@ -10,7 +10,14 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [
+export const UPCOMING: string[] = [];
+
+export const NEWS: NewsEntry[] = [
+  {
+    version: '0.7.1',
+    date: '22 Dec 2026',
+    title: 'The Living Battlefield',
+    items: [
   'Every battlefield enemy now uses a full-body walking and attack model, with new individual animations for 115 reviewed enemies and shared family models for the remaining variants.',
   'Heroes have more lifelike faces, hands and clothing, and heavy melee blows pause briefly on contact.',
   'Heroes shift their weight into each strike, with distinct stances, smoother weapon swings and more detailed armour and cloth.',
@@ -24,9 +31,8 @@ export const UPCOMING: string[] = [
   'Ordinary monsters hit harder, and Mana now regenerates naturally during combat so skills stay in use longer.',
   'Each kill refills flasks by monster rarity: 10% for normal, 20% for magic, 35% for rare and 50% for unique enemies.',
   'Instilling Orbs begin dropping in Act 4. Campaign and Map bosses now take about half as many kills to reach, with more XP per clear.',
-];
-
-export const NEWS: NewsEntry[] = [
+    ],
+  },
   {
     version: '0.7.0',
     date: '18 Dec 2026',
