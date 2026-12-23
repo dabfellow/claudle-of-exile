@@ -11,6 +11,7 @@ import {
   EDGE_CELLS,
   FLEE_SHAKE_MS,
   inReach,
+  incomingApproachRate,
   MONSTER_RANGE,
   neighbors,
   PLAYER_SPOT,
@@ -103,6 +104,27 @@ describe('battlefield', () => {
       return elapsed;
     };
     expect(simulate(false)).toBe(simulate(true));
+  });
+  it('keeps a midfight Lookout crab at normal pace until its previous pack dies, then closes all remaining travel identically offline',()=>{
+    const simulate=(offline:boolean)=>{
+      const {s}=idler('walk'),c={...ctx(87),offline},z=zoneDef('stormcliffs');
+      s.unlockedZones.push(z.id);startCombat(s,c,z.id);s.zoneKills[z.id]=z.bossEvery;s.settings.autoBoss=false;
+      const field=s.combat!,ravager=makeMonster(z.monsters[0],false,800),crab=makeMonster(z.monsters.find(m=>m.id==='rockback')!,false,801);
+      ravager.cell=0;ravager.attackMs=1e9;ravager.life=ravager.maxLife=1e6;
+      const gate=EDGE_CELLS[0];crab.cell=gate;crab.attackMs=1e9;
+      field.challenged=false;field.monsters=[ravager];field.incomingPack={members:[crab],gate,distance:1.25,totalDistance:1.25,gearCheck:false};field.spawnMs=0;field.actionMs=1e12;
+      run(s,c,1000);expect(field.incomingPack!.distance).toBeCloseTo(1.25-1000/Math.max(800,z.spawnEveryMs),8);
+      damageMonster(s,ravager,ravager.life+1000000,true);
+      let elapsed=0;while(elapsed<13000&&!field.monsters.some(m=>m.uid===801&&!m.dead)){run(s,c,50);elapsed+=50;}
+      expect(elapsed).toBeLessThan(3500);expect(elapsed).toBeGreaterThan(2000);
+      expect(aliveMonsters(field).map(m=>m.uid)).toEqual([801]);expect(field.challenged).toBe(false);
+      return elapsed;
+    };
+    expect(simulate(false)).toBe(simulate(true));
+    expect(incomingApproachRate(1,false,.30)).toBe(1); // fresh approach
+    expect(incomingApproachRate(1,true,1.25)).toBe(1); // midfight
+    expect(incomingApproachRate(.5,false,1.25)).toBe(.5); // fleeing
+    expect(incomingApproachRate(1,false,1.25)).toBe(3.5); // hero closes the reserved encounter
   });
   it('starts groups at real edge gates, including either side of the field',()=>{
     const sides=new Set<number>();

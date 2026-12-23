@@ -10,7 +10,12 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [];
+export const UPCOMING: string[] = [
+  'The battlefield is now a connected scrolling world of terrain sections. Your hero navigates real ground tiles across them, using visible bridge or causeway connectors whenever natural terrain would block a crossing.',
+  'Real enemy packs populate distinct connected world sites before they enter view. They approach from their actual positions, keep those identities as the camera moves, and do not fade or pop into the field.',
+  'When the last enemy dies, your hero immediately walks toward the next reachable enemy group, meeting approaching monsters on dry ground. If no group is in reach, the hero continues exploring the next terrain section instead of standing at the previous fight.',
+  'The original class movement and attack sheets preload before switching poses, so the hero no longer briefly disappears while a new animation loads.',
+];
 
 export const NEWS: NewsEntry[] = [
   {

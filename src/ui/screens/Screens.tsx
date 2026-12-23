@@ -15,6 +15,7 @@ import type { CharacterSummary } from '../../platform/saves';
 import { Icon } from '../components/Icon';
 import { fmtUntil, SOON_MS } from '../components/EventCalendar';
 import { Embers } from '../pages/HideoutPage';
+import { preloadHeroMotion } from '../components/HeroPose';
 
 function ago(ms: number): string {
   const m = Math.round((Date.now() - ms) / 60000);
@@ -430,7 +431,7 @@ function CharacterCard({ c }: { c: CharacterSummary }) {
           <div className="dim small">Last played {ago(c.lastPlayed)}</div>
         </div>
         {!confirming && (
-          <button className="btn primary char-play" onClick={() => game.enter(c.id)}>
+          <button className="btn primary char-play" onClick={() => { void preloadHeroMotion(c.classId); game.enter(c.id); }}>
             Play
           </button>
         )}
@@ -479,7 +480,7 @@ function QuickContinue({ c }: { c: CharacterSummary }) {
       className="quick-continue"
       style={{ ['--class' as string]: cls.color, ['--stripe' as string]: CARD_STRIPE[c.classId] ?? cls.color }}
       title={`Continue as ${c.name}`}
-      onClick={() => game.enter(c.id)}
+      onClick={() => { void preloadHeroMotion(c.classId); game.enter(c.id); }}
     >
       <span className="quick-continue-label">Continue your journey</span>
       <span className="quick-continue-body">
@@ -822,7 +823,7 @@ export function CharacterCreate() {
             className={`card class-card ${classId === c.id ? 'chosen' : ''} ${locked ? 'locked' : ''}`}
             style={{ ['--class' as string]: c.color }}
             disabled={locked}
-            onClick={() => setClassId(c.id)}
+            onClick={() => { void preloadHeroMotion(c.id); setClassId(c.id); }}
           >
             <Art src={`portraits/class_${c.id}`} alt={c.name} className="class-art" fallback={<Crest classId={c.id} size={64} />} />
             <div className="class-name">{c.name}</div>

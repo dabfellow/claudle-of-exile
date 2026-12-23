@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useLayoutEffect, useRef } from 'react';
 import type { GameState } from '../../engine/types';
 import type { StrikeKind } from './Strike';
 import metadata from './heroMotion.json';
@@ -8,29 +8,90 @@ type ClassMotion={id:string;fps:number;runFps:number;frames:number[];holdMs?:Rec
 const classes:Record<string,ClassMotion>=metadata.classes;
 const sheets=import.meta.glob('../../assets/class-motion/*.webp',{eager:true,import:'default',query:'?url'}) as Record<string,string>;
 export function heroSheet(id:string,clip:Clip){return sheets['../../assets/class-motion/'+id+(clip==='attack'?'':'-'+clip)+'.webp'];}
+const clips:readonly Clip[]=['ready','run','entry','departure','attack'];
+type LoadedSheet={image:HTMLImageElement;decoded:boolean;failedAt?:number;promise:Promise<boolean>};
+// Keep the actual decoded image alive, rather than assuming that a cached URL
+// is ready to paint. Only the selected class (and one previous class) is held.
+const classSheets=new Map<string,Map<Clip,LoadedSheet>>();
+function cacheFor(id:string){
+  let cache=classSheets.get(id);
+  if(!cache)cache=new Map();
+  else classSheets.delete(id);
+  classSheets.set(id,cache);if(classSheets.size>2)classSheets.delete(classSheets.keys().next().value!);
+  return cache;
+}
+function loadSheet(id:string,clip:Clip):LoadedSheet|undefined{
+  if(typeof Image==='undefined')return;
+  const url=heroSheet(id,clip);if(!url)return;
+  const cache=cacheFor(id),old=cache.get(clip);
+  if(old&&(old.failedAt===undefined||performance.now()-old.failedAt<2000))return old;
+  const image=new Image();image.decoding='async';
+  let done:(ok:boolean)=>void=()=>{};
+  const entry:LoadedSheet={image,decoded:false,promise:new Promise(resolve=>{done=resolve;})};
+  cache.set(clip,entry);
+  const failed=()=>{entry.failedAt=performance.now();done(false);};
+  image.onerror=failed;
+  image.onload=()=>{
+    if(!image.naturalWidth){failed();return;}
+    const decoded=typeof image.decode==='function'?image.decode():Promise.resolve();
+    decoded.then(()=>{entry.decoded=true;done(true);},failed);
+  };
+  image.src=url;
+  return entry;
+}
+/** Call during character selection or loading so the first encounter has every pose ready. */
+export function preloadHeroMotion(id:ClassId){
+  return Promise.all(clips.map(clip=>loadSheet(id,clip)?.promise??Promise.resolve(false)));
+}
 type Pose={clip:Clip;n:number;ms:number};
-type Animator={mode:'idle'|'start'|'run'|'entry'|'attack'|'resume'|'stop';started:number;sequence:Pose[];wasMoving:boolean;lastClip?:Clip;lastFrame?:number;attackUntil:number;class:ClassMotion};
+type Animator={mode:'idle'|'start'|'run'|'entry'|'attack'|'resume'|'stop';started:number;sequence:Pose[];wasMoving:boolean;lastClip?:Clip;lastFrame?:number;attackUntil:number;attackContact:number;class:ClassMotion};
 const animators=new WeakMap<HTMLElement,Animator>();
 const part=(clip:Clip,start:number,end:number,fps:number,holds?:Record<string,number>):Pose[]=>Array.from({length:end-start+1},(_,i)=>({clip,n:start+i,ms:1000/fps+(holds?.[String(start+i)]??0)}));
 const duration=(seq:Pose[])=>seq.reduce((sum,p)=>sum+p.ms,0);
 function stateFor(hero:HTMLElement):Animator{
   let state=animators.get(hero);
-  if(!state){const cls=classes[hero.dataset.rig??'warrior']??classes.warrior;state={mode:'idle',started:performance.now(),sequence:[],wasMoving:false,attackUntil:0,class:cls};animators.set(hero,state);}
+  const cls=classes[hero.dataset.rig??'warrior']??classes.warrior;
+  if(!state||state.class.id!==cls.id){state={mode:'idle',started:performance.now(),sequence:[],wasMoving:false,attackUntil:0,attackContact:0,class:cls};animators.set(hero,state);}
   return state;
 }
 function draw(hero:HTMLElement,state:Animator,clip:Clip,n:number){
   const sprite=hero.querySelector<HTMLElement>('.hero-sprite');if(!sprite)return;
-  if(state.lastClip!==clip){sprite.style.backgroundImage='url("'+heroSheet(state.class.id,clip)+'")';sprite.style.backgroundSize=clip==='entry'?'600% 200%':'600% 400%';state.lastClip=clip;state.lastFrame=-1;}
+  if(state.lastClip!==clip){
+    let next=loadSheet(state.class.id,clip);
+    // Do not touch the previous sheet or its crop while the new sheet is loading.
+    // On the first frame, an already-decoded ready pose is a safe fallback.
+    if(!next?.decoded){if(state.lastClip)return;clip='ready';n=0;next=loadSheet(state.class.id,clip);if(!next?.decoded)return;}
+    sprite.style.backgroundImage='url("'+next.image.src+'")';
+    sprite.style.backgroundSize=clip==='entry'?'600% 200%':'600% 400%';state.lastClip=clip;state.lastFrame=-1;
+  }
   if(state.lastFrame!==n){sprite.style.backgroundPosition=(n%6*20)+'% '+Math.floor(n/6)*(clip==='entry'?100:100/3)+'%';state.lastFrame=n;sprite.dataset.frame=String(n);sprite.dataset.clip=clip;}
+  hero.dataset.spriteReady='true';
 }
 function select(seq:Pose[],elapsed:number){for(const p of seq){if(elapsed<p.ms)return p;elapsed-=p.ms;}return seq.at(-1);}
 export const HeroPose=memo(function HeroPose({id}:{id:ClassId}){
-  return <div className="field-hero" data-rig={id} data-facing="1"><div className="field-model class-model" aria-hidden><div className="hero-facing"><span className="hero-sprite" style={{backgroundImage:'url("'+heroSheet(id,'ready')+'")'}}/></div></div></div>;
+  const ref=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    const hero=ref.current;if(!hero)return;
+    let mounted=true;animators.delete(hero);delete hero.dataset.spriteReady;
+    // Never show an old class pose or floating bars on character change.
+    const sprite=hero.querySelector<HTMLElement>('.hero-sprite');if(sprite){sprite.style.backgroundImage='none';delete sprite.dataset.clip;delete sprite.dataset.frame;}
+    const st=stateFor(hero);void preloadHeroMotion(id);
+    draw(hero,st,'ready',0);
+    void loadSheet(id,'ready')?.promise.then(ok=>{if(ok&&mounted&&hero.dataset.rig===id&&st.lastClip===undefined)draw(hero,st,'ready',0);});
+    return ()=>{mounted=false;};
+  },[id]);
+  return <div ref={ref} className="field-hero" data-rig={id} data-facing="1"><div className="field-model class-model" aria-hidden><div className="hero-facing"><span className="hero-sprite"/></div></div></div>;
 });
 export function faceHero(hero:HTMLElement,direction:1|-1){
   if(hero.dataset.facing!==String(direction)){hero.dataset.facing=String(direction);const facing=hero.querySelector<HTMLElement>('.hero-facing');if(facing)facing.style.transform=direction<0?'scaleX(-1)':'none';}
 }
 export function heroBusy(hero:HTMLElement,time=performance.now()){return time<stateFor(hero).attackUntil;}
+/** If the last enemy is gone, finish the actual contact pose but discard the
+ * otherwise idle aftermath. The next movement frame resumes the run sheet. */
+export function releaseHeroAttack(hero:HTMLElement,time=performance.now()){
+  const state=stateFor(hero);
+  if(state.mode==='attack')state.attackUntil=Math.min(state.attackUntil,Math.max(time,state.attackContact+80));
+}
 /** Exact approved entry, departure, run, idle and attack sheets; only presentation timing is interpolated. */
 export function advanceHeroPose(hero:HTMLElement,time:number,moving:boolean,walking:boolean,approaching:boolean,reduced=false){
   const st=stateFor(hero),cls=st.class;
@@ -65,6 +126,6 @@ export function poseAttack(hero:HTMLElement,dx:number,heavy:boolean,_kind:Strike
   const rate=actionMs&&actionMs>0?Math.max(.25,Math.min(1,actionMs/duration([...entry,...attack]))):1;
   for(const p of [...entry,...attack])p.ms*=rate;
   const timing={release:duration(entry)+duration(attack.filter(p=>p.n<releaseFrame)),contact:duration(entry)+duration(attack.filter(p=>p.n<hitFrame)),first:cls.id==='shadow'?duration(entry)+duration(attack.filter(p=>p.n<releaseFrame)):undefined};
-  st.mode='attack';st.started=now;st.sequence=[...entry,...attack];st.attackUntil=now+duration(st.sequence);st.wasMoving=false;
+  st.mode='attack';st.started=now;st.sequence=[...entry,...attack];st.attackUntil=now+duration(st.sequence);st.attackContact=now+timing.contact;st.wasMoving=false;
   return timing;
 }

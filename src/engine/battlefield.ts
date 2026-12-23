@@ -58,9 +58,10 @@ export const MOVEMENT: Record<Movement, { name: string; spawnRate: number; maxFi
 };
 /** A pre-existing distant encounter closes faster once the last active enemy
  * falls: the hero walks toward it instead of waiting in an empty field. Fresh
- * packs and midfight arrivals retain their authored pace. Fleeing never gets a boost. */
-export function incomingApproachRate(pace:number,hasEnemies:boolean,distance:number):number {
-  return pace*(pace>=1&&!hasEnemies&&distance>.34?3.5:1);
+ * packs and midfight arrivals retain their authored pace. Once an older pack
+ * is being pursued by the hero it keeps this closing speed through contact. Fleeing never gets a boost. */
+export function incomingApproachRate(pace:number,hasEnemies:boolean,totalDistance:number):number {
+  return pace*(pace>=1&&!hasEnemies&&totalDistance>.34?3.5:1);
 }
 /** Emergency flee loses the furthest monster this often. */
 export const FLEE_SHAKE_MS = 1500;

@@ -26,6 +26,7 @@ import { AdminMailNotice } from './components/AdminInbox';
 import { FellingCards } from './components/FellingCards';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { AdminPage } from './pages/AdminPage';
+import { preloadHeroMotion } from './components/HeroPose';
 
 // Admin is in the main bundle on purpose. As a separate lazy chunk it went black whenever a release landed while the
 // game was open: the old chunk file was gone, and the failed load took the whole app down. It's a few kB.
@@ -83,6 +84,7 @@ function Content({ page, go, questMapZone, showQuestOnMap, guildCategory, openGu
 
 function GameScreen() {
   const s = useGame();
+  useEffect(() => { void preloadHeroMotion(s.character.classId); }, [s.character.classId]);
   const [page, setPage] = usePage();
   const [questMapZone, setQuestMapZone] = useState<string | null>(null);
   const [guildCategory, setGuildCategory] = useState<GuildStashCategory>('gear');

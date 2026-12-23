@@ -471,3 +471,5 @@
 /* Paths are driven by ground-space coordinates, not interpolated through obstacles by CSS. */
 .field-scene[data-navigation="true"] .bf-unit {transition:none!important;will-change:transform;}
 .field-scene .bf-unit:not([data-positioned]),.field-scene .field-player:not([data-positioned]) {visibility:hidden}
+/* On initial decode the sprite and its local bars appear together; never show a floating health bar. Later pose changes retain the decoded preceding sprite. */
+.field-scene .field-player:has(.field-hero:not([data-sprite-ready="true"])) {visibility:hidden}

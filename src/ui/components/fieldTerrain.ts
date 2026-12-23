@@ -35,12 +35,134 @@ function navigation(raster:Uint8Array,w:number,h:number):TerrainNav {
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
     const x0=col*NAV_TILE,y0=row*NAV_TILE,x1=Math.min(x0+NAV_TILE,w),y1=Math.min(y0+NAV_TILE,h);
     let open=1;
-    for(let y=y0;y<y1&&open;y++)for(let x=x0;x<x1;x++)if(!raster[y*w+x]){open=0;break;}
+    for(let y=y0;y<y1&&open;y++)for(let x=x0;x<x1;x++)if(raster[y*w+x]!==1){open=0;break;}
     cells[row*cols+col]=open;
   }
   return {cols,rows,cells};
 }
 
+/** A fixed, three-tile-wide connector at the midpoint of every horizontal
+ * terrain chunk. Adjacent chunks agree on the port without sharing state or
+ * generation order. Rows are clipped only for tiny test rasters. */
+export function terrainConnectorRows(rows:number):number[]{
+  const mid=Math.floor(rows/2);
+  return [mid-1,mid,mid+1].filter(row=>row>=0&&row<rows);
+}
+
+// 0 = projected void, 1 = ground, 2 = water, 3 = cliff, 4 = lava.
+// Keep the hazard type until the last projected pixel is painted so repairs
+// can pick an appropriate visible deck rather than secretly open a collider.
+function terrainRoute(nav:TerrainNav,allowHazards:boolean):number[] {
+  const {cols,rows,cells}=nav,count=cols*rows;
+  if(!count)return [];
+  const mid=Math.floor(rows/2),start=mid*cols,end=start+cols-1;
+  const cost=new Int32Array(count).fill(0x3fffffff),prev=new Int32Array(count).fill(-1);
+  const done=new Uint8Array(count),queue=[start];let head=0;
+  cost[start]=0;
+  while(true){
+    // The regular terrain path is a linear BFS. For rare disconnections
+    // use a weighted shortest path over the small 60x32 navigation raster.
+    let n=-1;
+    if(allowHazards){
+      let best=0x3fffffff;
+      for(let i=0;i<count;i++)if(!done[i]&&cost[i]<best){best=cost[i];n=i;}
+    }else if(head<queue.length)n=queue[head++];
+    if(n<0)break;
+    if(done[n])continue;done[n]=1;
+    if(n===end)break;
+    const x=n%cols,y=Math.floor(n/cols);
+    for(const p of [x+1<cols?n+1:-1,x?n-1:-1,y?n-cols:-1,y+1<rows?n+cols:-1]){
+      if(p<0||done[p]||(!allowHazards&&!cells[p]))continue;
+      // Crossing a blocked tile costs more than any possible natural route.
+      const c=cost[n]+(cells[p]?1:count+1);
+      if(c<cost[p]){cost[p]=c;prev[p]=n;if(!allowHazards)queue.push(p);}
+    }
+  }
+  if(!done[end])return [];
+  const route=[end];
+  while(route[route.length-1]!==start)route.push(prev[route[route.length-1]]);
+  route.reverse();return route;
+}
+
+/** Connector repairs run after height projection: the visible deck, collision
+ * classification and emitted-light overlay are altered in exactly the same
+ * pixel writes. Natural ground is retained whenever the standard ports
+ * already connect. Only a disconnected chunk needs an interior bridge. */
+export function connectTerrainRaster(raster:Uint8Array,frame:Uint8ClampedArray,wash:Uint8ClampedArray,w:number,h:number,scene:Scene,world=0,seed=0):TerrainNav{
+  const nav=navigation(raster,w,h),{cols,rows,cells}=nav;
+  if(!cols||!rows)return nav;
+  const [kind,light]=scene,repair=new Uint8Array(cells.length);
+  const ports=terrainConnectorRows(rows);
+  const fallback=kind==='kiln'?4:kind==='beach'||kind==='fen'||kind==='canal'||kind==='glacier'?2:3;
+  const hazard=(col:number,row:number)=>{
+    const sums=[0,0,0,0,0];
+    for(let y=row*NAV_TILE;y<Math.min(h,(row+1)*NAV_TILE);y++)
+      for(let x=col*NAV_TILE;x<Math.min(w,(col+1)*NAV_TILE);x++)sums[raster[y*w+x]]++;
+    let type=fallback,max=0;
+    for(const i of [2,3,4,0])if(sums[i]>max){max=sums[i];type=i===0?fallback:i;}
+    return type;
+  };
+  const deck=(col:number,row:number,type:number,radius=1)=>{
+    for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+      const x=col+dx,y=row+dy;if(x<0||x>=cols||y<0||y>=rows)continue;
+      const n=y*cols+x;
+      // One consistent surface across the deck and its shallow landings.
+      if(!repair[n])repair[n]=type;
+      cells[n]=1;
+    }
+  };
+  // A shared 60px seam connector guarantees overlap even between different
+  // procedural landscapes. If natural ground already covers the port, do
+  // nothing. Otherwise build a small landing extending into the chunk.
+  for(const x of [0,cols-1]){
+    const blocked=ports.find(row=>!cells[row*cols+x]);
+    if(blocked!==undefined)deck(x,Math.floor(rows/2),hazard(x,blocked));
+  }
+  let route=terrainRoute(nav,false);
+  if(!route.length){
+    route=terrainRoute(nav,true);
+    // Capture obstructed tiles before opening the repair neighborhood.
+    const obstructed=route.filter(n=>!cells[n]);
+    for(const n of obstructed){const x=n%cols,y=Math.floor(n/cols);deck(x,y,hazard(x,y));}
+  }
+  if(!repair.some(Boolean))return nav;
+  const [ground]=lighting[light];
+  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+    const n=row*cols+col,type=repair[n];if(!type)continue;
+    const wood=type===2&&kind!=='crypt'&&kind!=='glacier'&&kind!=='cavern';
+    const lava=type===4;
+    // Warm weathered planks over water; basalt across slag; local stone for
+    // cliff, vault and rift causeways. Absolute world coordinates preserve
+    // grain and masonry at seams without randomly changing adjacent decks.
+    const base=wood?[112,87,63]:lava?[81,70,64]:[ground[0]*.68+35,ground[1]*.68+35,ground[2]*.68+35];
+    for(let y=row*NAV_TILE;y<Math.min(h,(row+1)*NAV_TILE);y++)for(let x=col*NAV_TILE;x<Math.min(w,(col+1)*NAV_TILE);x++){
+      const wx=x+world,pi=y*w+x,i=pi*4;
+      const edge=Math.min(
+        row===0||!repair[n-cols]?y-row*NAV_TILE:Infinity,
+        row===rows-1||!repair[n+cols]?(row+1)*NAV_TILE-1-y:Infinity,
+        col>0&&!repair[n-1]?x-col*NAV_TILE:Infinity,
+        col<cols-1&&!repair[n+1]?(col+1)*NAV_TILE-1-x:Infinity);
+      let shade=.88+.17*hash(wx,y+seed)+.13*noise(wx/23,y/9);
+      if(wood){
+        const course=Math.floor(y/13),join=mod(wx+course*29,51);
+        shade+=.07*Math.sin((wx+course*47)/7)+.08*hash(course,Math.floor(wx/51));
+        if(mod(y,13)<1||join<1)shade*=.52;
+      }else{
+        const px=wx+2*y,py=wx-2*y,course=Math.floor(py/33);
+        if(mod(py,33)<1.5||mod(px+mod(course,2)*29,58)<1.5)shade*=.60;
+        shade+=.18*hash(course,Math.floor(px/58));
+      }
+      if(edge<2)shade*=.65;
+      else if(edge<4)shade*=1.14;
+      frame[i]=base[0]*shade;frame[i+1]=base[1]*shade;frame[i+2]=base[2]*shade;frame[i+3]=255;
+      wash[i]=wash[i+1]=wash[i+2]=wash[i+3]=0;
+      raster[pi]=1;
+    }
+  }
+  // Re-derive from the final projected and painted pixels, never from an
+  // optimistic path flag. The center ports and repair route are now dry.
+  return navigation(raster,w,h);
+}
 // A smooth bounded coordinate for the large contours keeps actual ground in
 // every scrolling chunk. Fine surface detail still samples absolute world X.
 // Shore's broad cliff-and-sand composition gets slightly more dry land, with
@@ -330,7 +452,7 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
       const end=Math.min(h,Math.round(y-z)+1);
       for(let j=Math.max(0,Math.round(y-Math.max(z,back)));j<end;j++){
         const pi=j*w+x,i=pi*4;
-        raster[pi]=walkable?1:0;
+        raster[pi]=walkable?1:water>=0?2:cliff>0?3:kind==='kiln'?4:0;
         const value=j<end-1?shade*.72:shade;
         frame.data[i]=r*value+accent[0]*glow;
         frame.data[i+1]=g*value+accent[1]*glow;
@@ -346,6 +468,7 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
       }
     }
   }
+  const nav=connectTerrainRaster(raster,frame.data,wash.data,w,h,[kind,light,motif],world,seed);
   ctx.putImageData(frame,0,0);fx.putImageData(wash,0,0);
   for(let i=0;i<tufts.length;i+=2){
     const x=tufts[i], y=tufts[i+1];
@@ -355,5 +478,5 @@ export function paintTerrain(canvas:HTMLCanvasElement|OffscreenCanvas, overlay:H
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+j*2-4,y-size*hash(i,j));ctx.stroke();
     }
   }
-  return navigation(raster,w,h);
+  return nav;
 }

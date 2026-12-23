@@ -37,7 +37,8 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
     const seed=Array.from(id).reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,5381)%100000,sound=fieldAudio(kind);
     const nav=new FieldNavigation();landscapeNavigation.set(field,nav);
     const tiles=new Map<number,HTMLCanvasElement>();
-    let worker:Worker|null=null,closed=false;
+    let worker:Worker|null=null,closed=false,cameraChunk=0;
+    let retained=new Set<number>();
     try{
       if(typeof OffscreenCanvas!=='undefined'){
         worker=new Worker(new URL('./terrainWorker.ts',import.meta.url),{type:'module'});
@@ -62,11 +63,15 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
       },0);
     };
     const prefetch=(index:number)=>{
-      for(const i of [index,index+1,index-1,index+2,index-2])ensure(i);
-      for(const [i,tile] of tiles)if(Math.abs(i-index)>3){tile.remove();tiles.delete(i);nav.removeChunk(i);}
+      cameraChunk=index;
+      for(const i of [index,index+1,index-1,index+2,index-2,...retained])ensure(i);
+      for(const [i,tile] of tiles)if(Math.abs(i-index)>3&&!retained.has(i)){tile.remove();tiles.delete(i);nav.removeChunk(i);}
     };
+    // A real occupied world tile remains generated even if the camera moves
+    // on. Actors don't disappear and get rerolled at a new camera-relative gate.
+    const onRetain=(e:Event)=>{retained=new Set((e as CustomEvent<number[]>).detail.filter(Number.isInteger));prefetch(cameraChunk);};
     const onCamera=(e:Event)=>prefetch((e as CustomEvent<number>).detail);
-    strip.addEventListener('worldchunk',onCamera);prefetch(0);
+    strip.addEventListener('worldchunk',onCamera);strip.addEventListener('worldretain',onRetain);prefetch(0);
     let last = -Infinity;
     const touch = (event:PointerEvent) => {
       if(event.button!==0||performance.now()-last<320||
@@ -82,7 +87,7 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
       ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
     };
     field.addEventListener('pointerdown',touch);
-    return ()=>{closed=true;nav.clear();landscapeNavigation.delete(field);worker?.terminate();strip.removeEventListener('worldchunk',onCamera);field.removeEventListener('pointerdown',touch);sound.dispose();for(const tile of tiles.values())tile.remove();};
+    return ()=>{closed=true;nav.clear();landscapeNavigation.delete(field);worker?.terminate();strip.removeEventListener('worldchunk',onCamera);strip.removeEventListener('worldretain',onRetain);field.removeEventListener('pointerdown',touch);sound.dispose();for(const tile of tiles.values())tile.remove();};
   }, [id,kind,scene]);
   return <div className={'landscape '+kind} aria-hidden>
     <div className="world-strip" ref={track} />

@@ -825,7 +825,7 @@ function advanceSpawns(s:GameState,ctx:Ctx,dt:number):void{
   if(!incoming)return;
   const room=pace.maxField-alive;
   if(room<incoming.members.length)return;
-  incoming.distance=Math.max(0,incoming.distance-dt*incomingApproachRate(pace.spawnRate,alive>0,incoming.distance)/Math.max(800,zone.spawnEveryMs));
+  incoming.distance=Math.max(0,incoming.distance-dt*incomingApproachRate(pace.spawnRate,alive>0,incoming.totalDistance??incoming.distance)/Math.max(800,zone.spawnEveryMs));
   if(incoming.distance===0&&enterPack(s,ctx,incoming))c.incomingPack=undefined;
 }
 
