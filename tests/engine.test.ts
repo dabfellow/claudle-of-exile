@@ -275,9 +275,9 @@ describe('combat', () => {
   });
 
   it('monster damage ramps after level 20 without changing the early campaign', () => {
-    const oldCurve = (level: number) => Math.round((1 + Math.pow(level, 1.15)) * 1.15);
-    expect(monsterDamage(20)).toBe(oldCurve(20));
-    expect(monsterDamage(65)).toBeGreaterThan(oldCurve(65) * 2);
+    const base = (level: number) => Math.round((1 + Math.pow(level, 1.15)) * 1.15);
+    expect(monsterDamage(20)).toBe(base(20));
+    expect(monsterDamage(65)).toBeGreaterThan(base(65) * 2);
   });
 
   it('resistances mitigate elemental damage', () => {
@@ -313,17 +313,16 @@ describe('combat', () => {
     s.combat!.actionMs = 0;
     s.skillBar = s.skillBar.map(() => null); // default attack only, so the hit can't be a guard skill
     combatStep(s, c, 50, deriveStats(s));
-    expect(f.charges - (max - 7)).toBeGreaterThanOrEqual(1);
-    expect(f.charges - (max - 7)).toBeLessThanOrEqual(4);
+    expect(f.charges - (max - 7)).toBeCloseTo(max * 0.1);
   });
 
   it.each([
-    ['normal', 1, 4],
-    ['magic', 4, 8],
-    ['rare', 8, 15],
-    ['unique', 15, 20],
-  ] as const)('grants %s kills both endpoints of their flask charge range', (rarity, min, max) => {
-    for (const [roll, expected] of [[0, min], [0.999, max]]) {
+    ['normal', 0.1],
+    ['magic', 0.2],
+    ['rare', 0.35],
+    ['unique', 0.5],
+  ] as const)('grants %s kills their share of flask capacity regardless of random rolls', (rarity, share) => {
+    for (const roll of [0, 0.999]) {
       const s = newGame(1);
       const c = makeCtx({ next: () => roll });
       startCombat(s, c, 'mudflats');
@@ -336,7 +335,7 @@ describe('combat', () => {
       const flask = s.flaskSlots[0]!;
       flask.charges = 0;
       combatStep(s, c, 50, deriveStats(s));
-      expect(flask.charges).toBe(expected);
+      expect(flask.charges).toBeCloseTo(21 * share);
     }
   });
 

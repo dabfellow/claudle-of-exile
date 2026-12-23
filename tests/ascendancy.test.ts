@@ -428,7 +428,7 @@ describe.each([false, true])('gates (offline: %s)', (offline) => {
     expect(manaPowerMore(s, d, 1)).toBe(30);
     expect(manaPowerMore(s, d, 0)).toBe(0);
     // below full nothing spills
-    s.mana = d.maxMana - 1;
+    s.mana = d.maxMana - d.manaRegen * 0.05 - 1;
     combatStep(s, ctx, 50, deriveStats(s));
     expect(c.mech).toBe(0);
     s.mana = d.maxMana;

@@ -93,12 +93,12 @@ describe('hands and fingers', () => {
 });
 
 describe('recovery', () => {
-  it('nobody regenerates life or mana in a fight without gear or passives for it', () => {
+  it('naturally regenerates mana but not life without gear or passives', () => {
     const s = newGame(1, { name: 'T', classId: 'mage' });
     s.equipment = {};
     const d = deriveStats(s, []);
     expect(d.lifeRegen).toBe(0);
-    expect(d.manaRegen).toBe(0);
+    expect(d.manaRegen).toBeCloseTo(d.maxMana * 0.08);
   });
 
   it('increased mana regeneration scales flat mana regeneration', () => {
@@ -109,10 +109,11 @@ describe('recovery', () => {
     ring.rarity = 'magic';
     ring.suffixes = [{ affixId: 'mana_regen_flat', tier: 0, values: [4] }];
     s.equipment.ring1 = ring;
-    expect(deriveStats(s, []).manaRegen).toBe(4);
+    const base = deriveStats(s, []).maxMana * 0.08;
+    expect(deriveStats(s, []).manaRegen).toBeCloseTo(base + 4);
     ring.prefixes = [];
     s.equipment.ring2 = { ...ring, uid: ring.uid + 1, suffixes: [{ affixId: 'mana_regen', tier: 0, values: [50] }] };
-    expect(deriveStats(s, []).manaRegen).toBe(6);
+    expect(deriveStats(s, []).manaRegen).toBeCloseTo((base + 4) * 1.5);
   });
 
   it('a new character starts with a life flask and a mana flask', () => {

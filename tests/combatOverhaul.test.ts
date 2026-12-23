@@ -50,6 +50,41 @@ describe('automatic rotation', () => {
     expect(ctx.events.filter(e => e.t === 'skill').slice(0,4).map(e => e.slot)).toEqual([0,1,0,1]);
     expect(s.mana).toBe(0);
   });
+  it('gives a noncritical Heavy Strike a heavy impact', () => {
+    const s = newGame(2, {classId:'warrior', name:'Test'});
+    const ctx = makeCtx(seeded(4));
+    s.skillBar.fill(null,1);
+    startCombat(s,ctx,'mudflats');
+    const m=makeMonster(zoneDef('mudflats').monsters[0],false,1);
+    m.life=m.maxLife=1e6;
+    m.cell=1;
+    m.attackMs=1e8;
+    s.combat!.monsters=[m];
+    s.combat!.spawnMs=1e8;
+    const d=deriveStats(s);
+    for(let i=0;i<120;i++)combatStep(s,ctx,50,d);
+    expect(ctx.events.some(e=>e.t==='hit' && e.target==='monster' && !e.crit && e.heavyHit)).toBe(true);
+  });
+  it.each([['sword','fire'],['wand','light'],['staff','fire']] as const)('reports the weapon and added element for a default %s attack', (weaponFamily,element) => {
+    const s = newGame(2, {classId:'warrior', name:'Test'});
+    const ctx = makeCtx(seeded(4));
+    s.skillBar.fill(null);
+    startCombat(s,ctx,'mudflats');
+    const m=makeMonster(zoneDef('mudflats').monsters[0],false,1);
+    m.life=m.maxLife=1e6;
+    m.cell=1;
+    m.attackMs=1e8;
+    s.combat!.monsters=[m];
+    s.combat!.spawnMs=1e8;
+    const d=deriveStats(s);
+    d.weaponFamily=weaponFamily;
+    d.hit.phys=[60,60];
+    d.hit[element]=[5,5];
+    for(let i=0;i<120;i++)combatStep(s,ctx,50,d);
+    expect(ctx.events).toContainEqual(expect.objectContaining({
+      t:'hit',target:'monster',dmgType:'phys',element,strike:weaponFamily,hitCell:1,heavyHit:false,
+    }));
+  });
   it('reserves Mana for the selected skill only', () => {
     const s = newGame(1);
     const before = deriveStats(s);

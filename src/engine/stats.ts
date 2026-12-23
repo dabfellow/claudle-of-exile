@@ -606,7 +606,7 @@ export function deriveStats(s: GameState, buffs?: Buff[]): Derived {
   const critFactor = raw.knifesEdge && !raw.woundmaker && raw.noCrit <= 0 ? MEGA_CRIT_MULTI : 1 + (critChance / 100) * (critMulti / 100 - 1);
 
   // as in PoE, increased regeneration rate scales every regeneration source
-  const wouldBeManaRegen = maxMana ? raw.manaRegenFlat * (1 + raw.manaRegenPct / 100) : 0;
+  const wouldBeManaRegen = maxMana ? (maxMana * 0.08 + raw.manaRegenFlat) * (1 + raw.manaRegenPct / 100) : 0;
   const esRecovery = (raw.hollowCircuit && maxEs > 0 ? Math.max(0, wouldBeManaRegen) : 0) + (maxEs * raw.esRegenPct) / 100;
   const manaRegen = raw.hollowCircuit ? Math.min(0, wouldBeManaRegen) : wouldBeManaRegen;
   const esRecharge = raw.hollowCircuit ? 0 : ((maxEs * ES_RECHARGE_PCT) / 100) * (1 + raw.esRechargePct / 100);

@@ -18,11 +18,11 @@ export type Light = keyof typeof lighting;
 export const layouts = ['beach','cavern','grove','fen','crypt','canal','road','flats','farm','street',
   'pass','kiln','chapel','stair','glacier','laboratory','rift'] as const;
 export type Layout = typeof layouts[number];
-export type Scene = readonly [Layout, Light, motif?: 'seal' | 'crossing' | 'inlet' | 'cascade' | 'flooded' | 'aisle'];
+export type Scene = readonly [Layout, Light, motif?: 'seal' | 'crossing' | 'inlet' | 'cascade' | 'flooded' | 'aisle' | 'warehouse' | 'tide'];
 export const battlefields: Record<string, Scene> = {
   mudflats:['beach','shore'], brinecaves:['cavern','brine'], ashwood:['grove','ash'],
-  blackreed:['fen','fen'], crypt:['crypt','vault'], shipgrave:['beach','shore','inlet'],
-  stormcliffs:['beach','storm'], sanctum:['canal','brine'],
+  blackreed:['fen','fen'], crypt:['crypt','brine','tide'], shipgrave:['beach','shore','inlet'],
+  stormcliffs:['beach','storm'], sanctum:['canal','brine','warehouse'],
 
   cinderroad:['road','ash'], saltflats:['flats','shore'], tithefields:['farm','harvest'],
   fortobedience:['street','city'], blackgrass:['grove','ash'], bannerfield:['farm','harvest'],

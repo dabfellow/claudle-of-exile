@@ -10,7 +10,21 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [];
+export const UPCOMING: string[] = [
+  'Every battlefield enemy now uses a full-body walking and attack model, with new individual animations for 115 reviewed enemies and shared family models for the remaining variants.',
+  'Heroes have more lifelike faces, hands and clothing, and heavy melee blows pause briefly on contact.',
+  'Heroes shift their weight into each strike, with distinct stances, smoother weapon swings and more detailed armour and cloth.',
+  'Each class now has a full-body attack animation, with damage numbers timed to the impact.',
+  'Heroes keep their footing through attacks, with fewer gaps behind moving weapons.',
+  'Heroes turn toward their target and move their arms and torso as they attack. Staff attacks now fire an arcane orb.',
+  'Swords slash, axes chop and sceptres call down a beam. Targets flash on contact, with stronger recoil on critical hits and heavy attacks.',
+  'Enemy names stay visible, enemies take shorter steps, and attack effects show your weapon and added elemental damage.',
+  'Combat now fits the zone and boss controls around your skill bar. Open the Loot tray to see all your drops together.',
+  'The Tidebound Vault now floods over carved stone steps, and the Drowned Storehouse has a waterlogged timber floor.',
+  'Ordinary monsters hit harder, and Mana now regenerates naturally during combat so skills stay in use longer.',
+  'Each kill refills flasks by monster rarity: 10% for normal, 20% for magic, 35% for rare and 50% for unique enemies.',
+  'Instilling Orbs begin dropping in Act 4. Campaign and Map bosses now take about half as many kills to reach, with more XP per clear.',
+];
 
 export const NEWS: NewsEntry[] = [
   {

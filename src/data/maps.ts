@@ -58,43 +58,43 @@ export function mapTierUniques(tier: number): string[] {
 
 export const MAP_TIERS: MapTier[] = [
   {
-    tier: 1, level: 66, packs: 100, dropTier: 18, lifeScale: 0.9, dmgScale: 0.82,
+    tier: 1, level: 66, packs: 50, dropTier: 18, lifeScale: 0.9, dmgScale: 0.82,
     mod: 'none', modName: 'Baseline', modDesc: 'Standard map run with no permanent modifier.', rewardDesc: 'General drops',
   },
   {
-    tier: 2, level: 70, packs: 240, dropTier: 19, lifeScale: 1.35, dmgScale: 1.25,
+    tier: 2, level: 70, packs: 120, dropTier: 19, lifeScale: 1.35, dmgScale: 1.25,
     mod: 'none', modName: 'Baseline', modDesc: 'Standard map run with no permanent modifier.', rewardDesc: 'General drops',
   },
   {
-    tier: 3, level: 72, packs: 220, dropTier: 20, lifeScale: 1.38, dmgScale: 1.2,
+    tier: 3, level: 72, packs: 110, dropTier: 20, lifeScale: 1.38, dmgScale: 1.2,
     mod: 'elite', modName: 'Elite packs', modDesc: '2 of the run’s packs are elite (4× Life, 1.5× Damage, 3× XP, 60% more drops).', rewardDesc: 'Reliable Chaos Orbs',
   },
   {
-    tier: 4, level: 74, packs: 260, dropTier: 21, lifeScale: 1.52, dmgScale: 1.28,
+    tier: 4, level: 74, packs: 130, dropTier: 21, lifeScale: 1.52, dmgScale: 1.28,
     mod: 'elite', modName: 'Elite packs', modDesc: '2 of the run’s packs are elite (4× Life, 1.5× Damage, 3× XP, 60% more drops).', rewardDesc: 'Reliable Chaos Orbs',
   },
   {
-    tier: 5, level: 76, packs: 300, dropTier: 22, lifeScale: 1.66, dmgScale: 1.36,
+    tier: 5, level: 76, packs: 150, dropTier: 22, lifeScale: 1.66, dmgScale: 1.36,
     mod: 'twin', modName: 'Twin boss', modDesc: 'The boss spawns a lieutenant at 60% stats; they share a Life pool.', rewardDesc: 'Tier 5–6 unique pool',
   },
   {
-    tier: 6, level: 78, packs: 350, dropTier: 23, lifeScale: 1.8, dmgScale: 1.44,
+    tier: 6, level: 78, packs: 175, dropTier: 23, lifeScale: 1.8, dmgScale: 1.44,
     mod: 'twin', modName: 'Twin boss', modDesc: 'The boss spawns a lieutenant at 60% stats; they share a Life pool.', rewardDesc: 'Tier 5–6 unique pool',
   },
   {
-    tier: 7, level: 80, packs: 400, dropTier: 24, lifeScale: 1.94, dmgScale: 1.52,
+    tier: 7, level: 80, packs: 200, dropTier: 24, lifeScale: 1.94, dmgScale: 1.52,
     mod: 'ground', modName: 'Dangerous ground', modDesc: 'Unholy, burning or frozen ground covers part of the arena during the boss fight.', rewardDesc: 'Tier 7–8 unique pool & Regal emphasis',
   },
   {
-    tier: 8, level: 82, packs: 450, dropTier: 25, lifeScale: 2.08, dmgScale: 1.6,
+    tier: 8, level: 82, packs: 225, dropTier: 25, lifeScale: 2.08, dmgScale: 1.6,
     mod: 'ground', modName: 'Dangerous ground', modDesc: 'Unholy, burning or frozen ground covers part of the arena during the boss fight.', rewardDesc: 'Tier 7–8 unique pool & Regal emphasis',
   },
   {
-    tier: 9, level: 83, packs: 500, dropTier: 26, lifeScale: 2.22, dmgScale: 1.68,
+    tier: 9, level: 83, packs: 250, dropTier: 26, lifeScale: 2.22, dmgScale: 1.68,
     mod: 'enrage', modName: 'Enraged', modDesc: 'All monsters start permanently enraged (30% faster, 40% more damage).', rewardDesc: 'Exalted Orb emphasis',
   },
   {
-    tier: 10, level: 84, packs: 550, dropTier: 27, lifeScale: 2.35, dmgScale: 1.76,
+    tier: 10, level: 84, packs: 275, dropTier: 27, lifeScale: 2.35, dmgScale: 1.76,
     mod: 'pinnacle', modName: 'Pinnacle', modDesc: 'Elite packs, twin boss and permanent enrage all at once.', rewardDesc: 'Tier 10 uniques & strong Divine rates',
   },
 ];
@@ -608,11 +608,11 @@ export interface DoomedTier {
 }
 
 export const DOOMED_TIERS: DoomedTier[] = [
-  { tier: 1, name: 'Doomed Map I', level: 86, packs: 650, mods: [2, 2], modCount: [2, 2], keyChance: 0.10, dropTier: 28, lifeScale: 2.8, dmgScale: 1.8 },
-  { tier: 2, name: 'Doomed Map II', level: 88, packs: 700, mods: [2, 3], modCount: [2, 3], keyChance: 0.15, dropTier: 28, lifeScale: 3.2, dmgScale: 1.9 },
-  { tier: 3, name: 'Doomed Map III', level: 90, packs: 800, mods: [3, 3], modCount: [3, 3], keyChance: 0.20, dropTier: 28, lifeScale: 3.6, dmgScale: 2.0 },
-  { tier: 4, name: 'Doomed Map IV', level: 92, packs: 900, mods: [3, 4], modCount: [3, 4], keyChance: 0.25, dropTier: 28, lifeScale: 4.1, dmgScale: 2.15 },
-  { tier: 5, name: 'Doomed Map V', level: 94, packs: 1000, mods: [4, 4], modCount: [4, 4], keyChance: 0.35, dropTier: 28, lifeScale: 4.7, dmgScale: 2.3 },
+  { tier: 1, name: 'Doomed Map I', level: 86, packs: 325, mods: [2, 2], modCount: [2, 2], keyChance: 0.10, dropTier: 28, lifeScale: 2.8, dmgScale: 1.8 },
+  { tier: 2, name: 'Doomed Map II', level: 88, packs: 350, mods: [2, 3], modCount: [2, 3], keyChance: 0.15, dropTier: 28, lifeScale: 3.2, dmgScale: 1.9 },
+  { tier: 3, name: 'Doomed Map III', level: 90, packs: 400, mods: [3, 3], modCount: [3, 3], keyChance: 0.20, dropTier: 28, lifeScale: 3.6, dmgScale: 2.0 },
+  { tier: 4, name: 'Doomed Map IV', level: 92, packs: 450, mods: [3, 4], modCount: [3, 4], keyChance: 0.25, dropTier: 28, lifeScale: 4.1, dmgScale: 2.15 },
+  { tier: 5, name: 'Doomed Map V', level: 94, packs: 500, mods: [4, 4], modCount: [4, 4], keyChance: 0.35, dropTier: 28, lifeScale: 4.7, dmgScale: 2.3 },
 ];
 
 export function doomedTier(tier: number): DoomedTier {
@@ -1246,7 +1246,7 @@ export const UNIQUE_MAPS: UniqueMapDef[] = [
     name: 'The Vaults of Atziri',
     tier: 6,
     level: 76,
-    packs: 180,
+    packs: 90,
     flavour: 'A queen does not bury her gold to hide it; she buries it so the thieves will dig their own graves.',
     desc: 'Gilded treasury halls guarded by constructs and cursed coin-strikers. Monsters drop 300% more Gold.',
     rewardSummary: '300% more Gold, 6 extra Currency rolls & guaranteed Gold-Find Unique',
@@ -1257,7 +1257,7 @@ export const UNIQUE_MAPS: UniqueMapDef[] = [
     name: "The Coward's Trial",
     tier: 7,
     level: 78,
-    packs: 250,
+    packs: 125,
     flavour: 'Those who fled the battle were locked in the crypt together. Only one door opens.',
     desc: 'Relentless waves of undead in a sealed catacomb granting 150% more Experience.',
     rewardSummary: '150% more XP & guaranteed Unique item drop from the Necromancer',
@@ -1268,7 +1268,7 @@ export const UNIQUE_MAPS: UniqueMapDef[] = [
     name: "Olmec's Sanctum",
     tier: 8,
     level: 80,
-    packs: 200,
+    packs: 100,
     flavour: 'Four faces of stone: one burns, one freezes, one thunders, and one watches.',
     desc: 'Elemental temple where totemic guardians channel Fire, Cold and Lightning simultaneously.',
     rewardSummary: 'Guaranteed Unique Flask or Tier 8+ Unique item',
@@ -1279,7 +1279,7 @@ export const UNIQUE_MAPS: UniqueMapDef[] = [
     name: 'The Maelstrom of Chaos',
     tier: 9,
     level: 82,
-    packs: 240,
+    packs: 120,
     flavour: 'At the bottom of the whirlpool, the water forgets which way is up.',
     desc: 'Storm-lashed abyssal vortex where monsters deal extra Chaos damage and drop extra Sextants.',
     rewardSummary: '2–3 Sextants & high chance for Ascendancy Signature Uniques',
@@ -1290,7 +1290,7 @@ export const UNIQUE_MAPS: UniqueMapDef[] = [
     name: 'Hall of the Grandmasters',
     tier: 10,
     level: 85,
-    packs: 280,
+    packs: 140,
     flavour: 'Every name carved into these pillars once stood where you stand now.',
     desc: 'Pinnacle gallery of immortalised exiles and their Grandmaster.',
     rewardSummary: 'Guaranteed Ascendancy BIS Unique item',
@@ -1302,9 +1302,9 @@ export const UNIQUE_MAPS: UniqueMapDef[] = [
   },
 ];
 
-UNIQUE_MAPS.push({ id: 'umap_artisans_reliquary', name: "Artisans' Reliquary", tier: 7, level: 78, packs: 200,
+UNIQUE_MAPS.push({ id: 'umap_artisans_reliquary', name: "Artisans' Reliquary", tier: 7, level: 78, packs: 100,
   craftedOnly: true, flavour: 'Every careful hand leaves something behind.',
-  desc: 'A chart made in Cartography. 200 packs and a guardian with a visible slam and dangerous ground. The chart is consumed on entry.',
+  desc: 'A chart made in Cartography. 100 packs and a guardian with a visible slam and dangerous ground. The chart is consumed on entry.',
   rewardSummary: '1 Reliquary Fragment, 10 Rough Gems, 100 Arcane Dust on victory, plus ordinary T7 loot. No existing Unique Map trophies.', uniques: [] });
 
 export const UNIQUE_MAP_ZONES: ZoneDef[] = [

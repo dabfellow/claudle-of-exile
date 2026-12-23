@@ -1,6 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { OrbSurface } from '../components/OrbSurface';
 import { Landscape, Hero, Creature, position, FieldEffects } from '../components/FieldScene';
+import { contactMs } from '../components/Strike';
 import { EnemyIcon } from '../components/EnemyIcon';
 import { autoChallengeUnlocked, autoFleeUnlocked, autoNextZoneUnlocked } from '../../engine/hideout';
 import { mealDef } from '../../data/cooking';
@@ -69,6 +71,7 @@ const DMG_NAME: Record<DamageType, string> = { phys: 'Physical', fire: 'Fire', c
 const GROUND_STATUS: Record<GroundKind, string> = { burning: 'fire', chilled: 'cold', frozen: 'cold', shocked: 'bad', caustic: 'poison', stormwater: 'cold', unholy: 'bad' };
 
 interface Floater {
+  delay?: number;
   id: number;
   owner: number | 'player';
   text: string;
@@ -91,7 +94,7 @@ function useCombatFx() {
   const add = useCallback((f: Omit<Floater, 'id' | 'x'>) => {
     const id = floaterId++;
     setFloaters((l) => [...l.slice(-24), { ...f, id, x: 25 + Math.random() * 50 }]);
-    setTimeout(() => setFloaters((l) => l.filter((y) => y.id !== id)), 950);
+    setTimeout(() => setFloaters((l) => l.filter((y) => y.id !== id)), 950 + (f.delay ?? 0));
   }, []);
 
   const onEvent = useCallback(
@@ -111,6 +114,8 @@ function useCombatFx() {
         else {
           add({
             owner,
+            delay: e.strike && !e.dot && !matchMedia('(prefers-reduced-motion: reduce)').matches
+              ? contactMs(e.strike, e.element ?? e.dmgType, !!(e.heavyHit || e.crit || e.mega)) : 0,
             text: e.mega ? `MEGA ${fmt(e.amount)}` : e.riposte ? `Riposte ${fmt(e.amount)}` : fmt(e.amount),
             cls: e.mega ? 'crit mega' : e.crit ? 'crit' : e.dot ? 'dot' : e.riposte ? 'riposte' : '',
             color: e.crit ? '' : e.dot ? 'var(--life-2)' : e.riposte ? '' : DMG_COLOR[e.dmgType],
@@ -142,7 +147,7 @@ function Floaters({ list }: { list: Floater[] }) {
   return (
     <div className="floaters">
       {list.map((f) => (
-        <span key={f.id} className={`floater ${f.cls}`} style={{ left: `${f.x}%`, color: f.color }}>
+        <span key={f.id} className={`floater ${f.cls}`} style={{ left: `${f.x}%`, color: f.color, animationDelay: `${f.delay ?? 0}ms`, animationFillMode: 'both' }}>
           {f.text}
         </span>
       ))}
@@ -408,7 +413,6 @@ function MonsterCard({ m, target, fx }: { m: MonsterInstance; target: boolean; f
 
 /** A monster as it stands on the battlefield: just enough to read the fight at a glance. Hover for the full card. */
 function MonsterToken({ m, c, target, locked, fx }: { m: MonsterInstance; c: CombatRuntime; target: boolean; locked: boolean; fx: Fx }) {
-  const key = String(m.uid);
   const pips: [string, string][] = [];
   if (m.stunMs > 0) pips.push(['Stunned', 'var(--text)']);
   if (m.frozenMs > 0 || m.chillMs > 0) pips.push([m.frozenMs > 0 ? 'Frozen' : 'Chilled', 'var(--cold)']);
@@ -425,7 +429,7 @@ function MonsterToken({ m, c, target, locked, fx }: { m: MonsterInstance; c: Com
   if (m.chained) pips.push(["Chained: can't be hurt", 'var(--ward)']);
   return (
     <Tooltip content={<MonsterCard m={m} target={target} fx={fx} />}>
-      <div className={`bf-token monster-rarity-${rarityOf(m)} ${m.isBoss ? 'boss' : ''} ${m.martyr ? 'martyr' : ''} ${m.chained ? 'chained' : ''} ${target ? 'targeted' : ''} ${locked ? 'locked' : ''} ${m.casting >= 0 ? 'casting' : ''} ${shakeClass(fx.shakes[key])} ${critClass(fx.crits[key])}`}>
+      <div className={`bf-token monster-rarity-${rarityOf(m)} ${m.isBoss ? 'boss' : ''} ${m.martyr ? 'martyr' : ''} ${m.chained ? 'chained' : ''} ${target ? 'targeted' : ''} ${locked ? 'locked' : ''} ${m.casting >= 0 ? 'casting' : ''}`}>
         <Floaters list={fx.floaters.filter((f) => f.owner === m.uid)} />
         <Creature m={m} />
         <div className="bf-token-head">
@@ -494,11 +498,52 @@ function ArrivalTimer({ ms }: { ms: number }) {
 
 function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime; fx: Fx; d: Derived; arrival: ReturnType<typeof nextArrival> }) {
   const alive = aliveMonsters(c);
+  const field=useRef<HTMLDivElement>(null);
+  const formation=alive.map(m=>m.uid+'-'+m.cell).join(',');
+  useLayoutEffect(()=>{
+    const arena=field.current!;
+    // Place names at their destination so they travel with the unit, without
+    // reflowing the whole field for every animation frame or target change.
+    const place=()=>{
+      const w=arena.clientWidth,h=arena.clientHeight;
+      const units=Array.from(arena.querySelectorAll<HTMLElement>('.bf-unit,.field-player'));
+      const boxes=units.map(unit=>{
+        const x=parseFloat(unit.style.left)*w/100,y=parseFloat(unit.style.top)*h/100;
+        return {x,y,rx:unit.offsetWidth/2,ry:unit.offsetHeight/2};
+      });
+      units.forEach((unit,i)=>{
+        const label=unit.querySelector<HTMLElement>('.bf-token-head');
+        if(!label)return;
+        const body=boxes[i],rx=label.offsetWidth/2,ry=label.offsetHeight/2;
+        let best=Infinity,dx=0,dy=0;
+        for(const side of [-1,1]){
+          for(const shift of [0,-rx*.55,rx*.55,-rx,rx]){
+            const x=Math.max(rx+2,Math.min(w-rx-2,body.x+shift));
+            const y=body.y+side*(body.ry+ry+2);
+            let cost=Math.abs(x-body.x)+(side>0?12:0);
+            if(y<ry||y>h-ry-32)cost+=5000;
+            for(const b of boxes){
+              const overlapX=Math.max(0,b.rx+rx+2-Math.abs(b.x-x));
+              const overlapY=Math.max(0,b.ry+ry+1-Math.abs(b.y-y));
+              cost+=overlapX*overlapY;
+            }
+            if(cost<best){best=cost; dx=x-body.x;dy=y-body.y;}
+          }
+        }
+        label.style.translate=`calc(-50% + ${dx}px) calc(-50% + ${dy}px)`;
+        boxes.push({x:body.x+dx,y:body.y+dy,rx,ry});
+      });
+    };
+    const observer=new ResizeObserver(place);
+    observer.observe(arena);
+    place();
+    return ()=>observer.disconnect();
+  },[formation]);
   const byCell = new Map(alive.map((m) => [m.cell, m]));
   const focus = focusTarget(s);
   const stormOn = (i: number) => c.storms?.find((st) => st.cells.includes(i));
   return (
-    <div className="battlefield field-scene">
+    <div ref={field} className="battlefield field-scene">
       <Landscape id={c.zoneId} terrain={zoneDef(c.zoneId).terrain} />
       <FieldEffects key={c.zoneId} />
       {CELLS.map((cell, i) => {
@@ -520,9 +565,7 @@ function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime;
         );
       })}
       <div className="field-player" style={position()}>
-        <div key={fx.usedSlot?.n} className={fx.usedSlot ? 'field-swing' : ''}>
-          <Hero s={s} />
-        </div>
+        <Hero s={s} />
         <Floaters list={fx.floaters.filter(f => f.owner === 'player')} />
         <ProgressBar value={s.life/d.maxLife} color="var(--life-2)" />
         <ProgressBar value={d.maxMana ? s.mana/d.maxMana : 0} color="var(--mana-2)" />
@@ -532,11 +575,12 @@ function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime;
         return (
           <div
             key={m.uid}
+            data-fighter={m.uid}
             className={`bf-unit ${parseFloat(p.left)<23?'west':parseFloat(p.left)>77?'east':''} ${m.isBoss ? 'boss' : ''}`}
             style={{
               ...p,
               zIndex: Math.round(parseFloat(p.top)),
-              transitionDuration: `${m.uid === c.closingUid ? 350 : Math.min(800, m.moveMs * 0.7)}ms`,
+              transitionDuration: `${m.uid === c.closingUid ? 535 : Math.max(380, Math.min(980, m.moveMs * .92))}ms`,
               ['--dx' as string]: (parseFloat(p.left) - 50) * .21 + 'px',
               ['--dy' as string]: (parseFloat(p.top) - 49) * .18 + 'px',
             }}
@@ -850,7 +894,7 @@ function Globe({label,value,max,energy,barrier=0,manaShare=0}: GlobeProps) {
   </div>;
 }
 
-function CombatDock({s,d,fx,edit}: {s:GameState;d:Derived;fx:Fx;edit:()=>void}) {
+function CombatDock({s,d,fx,edit,travel,actions}: {travel:ReactNode;actions:ReactNode;s:GameState;d:Derived;fx:Fx;edit:()=>void}) {
   const c = s.combat!;
   const casting = c.using && aliveMonsters(c).length ? (c.using===DEFAULT_ATTACK.id ? DEFAULT_ATTACK : activeGemDef(c.using)) : null;
   return <section className="battle-console" aria-label="Fight controls">
@@ -858,16 +902,18 @@ function CombatDock({s,d,fx,edit}: {s:GameState;d:Derived;fx:Fx;edit:()=>void}) 
       <Globe label="Life" value={s.life} max={d.maxLife} energy={{value:s.es,max:d.maxEs}} barrier={c.shield}/>
       <div className="cast-meter" title="Current action and time until it completes">
         <div>{casting && <GemIcon def={casting} size={26}/>}
-          <strong>{c.fleeing ? 'Fleeing' : casting?.name ?? 'Watching for enemies'}</strong>
+          <strong>{c.fleeing ? 'Fleeing' : casting===DEFAULT_ATTACK ? (d.weaponFamily ? d.weaponFamily[0].toUpperCase()+d.weaponFamily.slice(1)+' attack' : 'Unarmed strike') : casting?.name ?? 'Watching for enemies'}</strong>
         </div>
         <ProgressBar value={casting && c.actionTotal ? 1-Math.max(0,c.actionMs)/c.actionTotal : 0} color="linear-gradient(90deg,#a66d32,#ffe19e)" />
       </div>
       <Globe label="Mana" value={s.mana} max={d.maxMana} manaShare={d.raw.mindOverFlesh}/>
     </div>
     <div className="battle-keys">
+      {travel}
       <section><h3>Rotation</h3><SkillBar s={s} d={d} fx={fx} reactions={false} edit={edit}/></section>
       <section><h3>Reactions</h3><SkillBar s={s} d={d} fx={fx} reactions edit={edit}/></section>
       <section><h3>Flasks</h3><FlaskBelt s={s}/></section>
+      {actions}
     </div>
     <div className="battle-options">
       <MovementBar s={s}/><TargetingSelector targeting={s.settings.targeting}/>
@@ -940,11 +986,60 @@ function MapCombatBanner() {
   );
 }
 
+function LootOverlay({s,close}: {s:GameState;close:()=>void}) {
+  const panel=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const previous=document.activeElement as HTMLElement|null;
+    const dialog=panel.current!;
+    dialog.querySelector('button')?.focus();
+    const keys=(e:KeyboardEvent)=>{
+      if(document.querySelector('.item-menu-backdrop'))return;
+      if(e.key==='Escape'){e.stopPropagation();close();}
+      if(e.key!=='Tab')return;
+      const buttons=Array.from(dialog.querySelectorAll<HTMLElement>('button:enabled, a[href], [tabindex="0"]'));
+      const first=buttons[0], last=buttons[buttons.length-1];
+      if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault();}
+      if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault();}
+    };
+    document.addEventListener('keydown',keys,true);
+    return ()=>{document.removeEventListener('keydown',keys,true);previous?.focus();};
+  },[close]);
+  return createPortal(<div className="modal-backdrop field-loot-screen" onClick={e=>{if(e.target===e.currentTarget)close();}}>
+    <div ref={panel} role="dialog" aria-modal="true" aria-label="Battlefield loot" className="field-haul">
+      <header><strong>Battlefield loot</strong><button className="btn" onClick={close}>Close ×</button></header>
+      <LootPile s={s} pile="ground" />
+      {s.offlineHaul.length>0 && <LootPile s={s} pile="offlineHaul" />}
+    </div>
+  </div>,document.body);
+}
+
 export function CombatPage({ go }: { go: (p: Page) => void }) {
   const s = useGame();
   const d = deriveStats(s);
   const c = s.combat;
   const fx = useCombatFx();
+  const page=useRef<HTMLDivElement>(null);
+  const zoneId=c?.zoneId;
+  useLayoutEffect(()=>{
+    const root=page.current, main=root?.closest<HTMLElement>('.main');
+    if(!root||!main)return;
+    const field=root.querySelector<HTMLElement>('.field-scene')!;
+    const frame=root.querySelector<HTMLElement>('.stage-frame')!;
+    const dock=root.querySelector<HTMLElement>('.battle-console')!;
+    const summary=root.querySelector<HTMLElement>('.battle-details summary')!;
+    const fit=()=>{
+      const top=frame.getBoundingClientRect().top-main.getBoundingClientRect().top+main.scrollTop;
+      const available=main.clientHeight-top-dock.offsetHeight-summary.offsetHeight-8;
+      field.style.height=Math.max(main.clientWidth<760?242:278,Math.floor(available))+'px';
+    };
+    const resize=new ResizeObserver(fit);
+    for(const el of [main,dock,summary,...root.children,...main.children])if(el!==root&&!el.classList.contains('warfront'))resize.observe(el);
+    fit();
+    return ()=>resize.disconnect();
+  },[zoneId]);
+  const [loot,setLoot]=useState(false);
+  const close=useCallback(()=>setLoot(false),[]);
+  useEffect(()=>{if(!c)close();},[c,close]);
 
   if (!c) {
     return (
@@ -981,13 +1076,28 @@ export function CombatPage({ go }: { go: (p: Page) => void }) {
   const focus = focusTarget(s);
   const arrival = nextArrival(s);
   return (
-    <div className="page combat-page">
+    <div ref={page} className="page combat-page">
       <header className="battle-heading">
         <div>
           <h1>{zone.name}</h1>
           <div>Zone level {zone.levelRange[0]}–{zone.levelRange[1]} · {areaXp && `${areaXp} · `}{s.maps.run ? `${s.maps.run.packsLeft}/${s.maps.run.packsTotal} packs left before ${zone.boss.name}` : c.bossFarm ? `Boss farm: ${zone.boss.name}` : bossHere ? `Fighting ${zone.boss.name}` : bossComing ? `Clear the field for ${zone.boss.name}` : bossReady ? `${zone.boss.name} is ready to fight` : `${kills}/${zone.bossEvery} until ${zone.boss.name}`}</div>
         </div>
-        <nav>
+
+      </header>
+      {zone.debuff && !s.maps.run && <div className="callout small">{hazardText(zone.debuff, zoneDebuffEffect(s))}</div>}
+
+      <MapCombatBanner />
+
+      <div className="combat-stage warfront">
+        <div className="bf-wrap">
+          <ChainedNotice c={c} />
+          <div className="stage-frame">
+            <Battlefield s={s} c={c} d={d} fx={fx} arrival={arrival} />
+          {c.monsters.filter(m => m.casting >= 0 && m.castKind).map(m =>
+            <div key={m.uid} className="cast-warning field-warning">{m.name} · {m.casts[m.castKind!].name} in {(m.casting / 1000).toFixed(1)}s</div>)}
+          </div>
+          <CombatDock s={s} d={d} fx={fx} edit={() => go('skills')}
+            travel={<nav className="zone-nav" aria-label="Zone controls">
             {canBossFarm(s, zone.id) && (
               <button className="btn" title={`Fight only ${zone.boss.name}, who comes back 5 seconds after each kill`} onClick={() => game.act((st) => toggleBossFarm(st))}>
                 {c.bossFarm ? 'Stop boss farm' : 'Boss farm'}
@@ -999,27 +1109,15 @@ export function CombatPage({ go }: { go: (p: Page) => void }) {
             <button className="btn danger" onClick={() => game.act((st) => retreat(st))}>
               Retreat to Hideout
             </button>
-        </nav>
-      </header>
-      {zone.debuff && !s.maps.run && <div className="callout small">{hazardText(zone.debuff, zoneDebuffEffect(s))}</div>}
-
-      <MapCombatBanner />
-
-      <div className="combat-stage warfront">
-        <div className="bf-wrap">
-          <ChainedNotice c={c} />
-          <div className="stage-frame">
-            <Battlefield s={s} c={c} d={d} fx={fx} arrival={arrival} />
-            <div className="field-prompt">
+        </nav>}
+            actions={<nav className="zone-nav progression" aria-label="Progression">
               {!s.maps.run && !c.bossFarm && !bossHere && !bossComing && <>
-                {bossReady && <button className="btn primary challenge" data-tut="challenge-boss" onClick={() => game.act(st => challengeBoss(st))}>Challenge Boss · {zone.boss.name}</button>}
-                {nexts.map(z => <button key={z.id} className="btn primary" onClick={() => game.act((st, ctx) => startCombat(st, ctx, z.id))}>Continue to Next Zone · {z.name} →</button>)}
+                {bossReady && <button className="btn boss-duel" title={zone.boss.name} data-tut="challenge-boss" onClick={() => game.act(st => challengeBoss(st))}>Challenge Boss</button>}
+                {nexts.map(z => <button key={z.id} className="btn next-zone" title={z.name} onClick={() => game.act((st, ctx) => startCombat(st, ctx, z.id))}>Continue to Next Zone →{nexts.length>1 && <small>{z.name}</small>}</button>)}
               </>}
-            </div>
-          {c.monsters.filter(m => m.casting >= 0 && m.castKind).map(m =>
-            <div key={m.uid} className="cast-warning field-warning">{m.name} · {m.casts[m.castKind!].name} in {(m.casting / 1000).toFixed(1)}s</div>)}
-          </div>
-          <CombatDock s={s} d={d} fx={fx} edit={() => go('skills')} />
+              <button className="btn tray-toggle" aria-haspopup="dialog" onClick={()=>setLoot(true)}>Loot tray <b>{s.ground.length+s.offlineHaul.length}</b></button>
+            </nav>}
+          />
           <details className="battle-details">
             <summary>Character and target details</summary>
             <div className="arena-side"><PlayerCard s={s} d={d} fx={fx} /><Matchup s={s} d={d} target={focus} /></div>
@@ -1027,8 +1125,7 @@ export function CombatPage({ go }: { go: (p: Page) => void }) {
         </div>
       </div>
 
-      {s.offlineHaul.length > 0 && <LootPile s={s} pile="offlineHaul" />}
-      <LootPile s={s} pile="ground" />
+      {loot && <LootOverlay s={s} close={close} />}
     </div>
   );
 }

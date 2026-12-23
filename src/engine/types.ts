@@ -1643,6 +1643,10 @@ export type GameEvent =
       /** taken by energy shield instead of life */
       es?: number;
       monsterUid?: number;
+      strike?: import('../data/bases').WeaponFamily | 'spell' | 'unarmed';
+      element?: DamageType;
+      hitCell?: number;
+      heavyHit?: boolean;
       dot?: boolean;
     }
   | { t: 'skill'; slot: number; gemId: string; manual: boolean }

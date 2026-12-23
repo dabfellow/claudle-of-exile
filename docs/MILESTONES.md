@@ -1,8 +1,16 @@
 # Roadmap and decisions
 
-Last updated 2026-12-18. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
+Last updated 2026-12-22. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
 
 ## Next steps
+
+Battlefield model integration: 370 registered enemy IDs now resolve to 169 walk/attack sprite pairs. Individually reviewed models take precedence (115); remaining variants share a family model with their existing tint. Continue individual review; the packaged family fallbacks are not individually approved.
+
+Continue the local Bestiary one enemy at a time. Check output/studies/reviewed.txt for completed IDs. Render one ID with Blender and output/studies/models.py, run python output/ashwood/check.py output/studies <id>, inspect all 48 poses on the resulting board, then append the ID, cycle time, size and nameplate offset to reviewed.txt. Keep the existing gallery entry until both sheets pass.
+
+Review the seven classes in Full Sequence in the local movement preview. Use Attack → Run and Run → Stand to inspect recovery and stopping separately.
+
+**Combat pacing pass, 2026-12-08 (local, not released):** ordinary monster damage increased, natural Mana regeneration added, flask refill set to 10/20/35/50% by rarity, Instilling Orbs moved to Act 4, and campaign and Map boss counters halved. XP per kill was adjusted to keep XP per clear near its prior amount. A sprinting, underleveled character with Life regeneration now dies to ordinary monsters in the combat engine; a local game check showed the halved boss counter.
 
 **0.7.0 — The Shifting Front** went live 2026-12-18. All seven classes, enemy sprites, procedural battlefields, environmental sound, the new combat HUD, Skills rotation and reactions, and Codex-only Collection are live.
 
@@ -134,8 +142,8 @@ Ashen Codex world-map illustration and general campaign route integrated 2026-11
 
 | # | Milestone | Current status |
 |---|---|---|
-| 1 | Automation/offline | Released; survival rules and two conditions baseline; flask-default removal verified (strictly requires Instilling). Four Rotation and two Reaction slots, the revised combat HUD, combat sprites and regional battlefields live in 0.7.0. |
-| 2 | Pacing | Live-source desktop simulator/API released in 0.4.34; pacing audit remains open. Whole-journey audit on 0.4.4 found large Ranger seed variance and a common Mage Act 4 stall |
+| 1 | Automation/offline | Released; survival rules and two conditions baseline; flask-default removal verified (strictly requires Instilling). Four Rotation and two Reaction slots, the revised combat HUD, combat sprites and regional battlefields live in 0.7.0. Compact combat controls, elemental strikes and full-body class attack sheets verified locally on 2026-12-19. |
+| 2 | Pacing | Combat pacing pass built and checked locally 2026-12-08; broader campaign level balance remains a future measurement. Earlier whole-journey audit found large Ranger seed variance and a common Mage Act 4 stall |
 | 3 | Account layer | Personal supplies and Guild Stash live in 0.5.9. Dedicated Guild Stash page, Inventory transfers and shared stock shortcuts live in 0.5.10 (2026-11-20). Signed-in live transfer verification remains open |
 | 4 | Act 2 and content recipe | Released; cold-check/art follow-ups remain parked |
 | 5 | Released Maps system | T1–T10, levels 66–84, Map Device and auto-run released in 0.3.18. Act 7 sidebar lock, personal Maps tab and Guild Maps shortcut live in 0.5.10 |
@@ -148,6 +156,22 @@ Ashen Codex world-map illustration and general campaign route integrated 2026-11
 | 1.0 | Launch designation | Fresh wipe decided 2026-11-08; old saves move to a Legacy area (see Decisions); needs a clear announcement |
 
 ## Decisions
+
+- 2026-12-20 — Study one main attack per class with original characters. Keep study exports separate from gameplay using `scripts/class_attacks.py` with `--study`.
+
+- 2026-12-19 — Use MakeHuman CC0 head and limb geometry for the class animations. Keep the existing release frame. Hold heavy melee contact an extra 42 ms during the target flash without changing attack speed.
+
+- 2026-12-19 — Keep frame 10 as contact. Lead with the hips, vary stance width by class, and fit garment panels to each thigh. Keep a fixed projection for footing and recalculate bow and staff launch points from the rendered grip and orb.
+
+- 2026-12-19 — Replace the cutout rig with Blender-rendered normal and heavy sheets for each signature move. Frame 10 (zero-based) marks melee contact or projectile release. Combat calculations stay independent of playback.
+
+- 2026-12-19 — Export one signature attack per class in normal and heavy variants. Keep impact effects separate. The local game still animates the articulated atlas directly.
+
+- 2026-12-19 — Keep the class artwork and pivot the torso and weapon arm above planted feet. Staff attacks use a magic projectile. Weapon effects follow equipment while visible gear stays class-specific.
+
+- 2026-12-19 — Keep B for ordinary attacks. Use heavy follow-through on critical and mega hits, heavy skills, Heavy Strike and slams. Contact timing affects visuals only.
+
+- 2026-12-19 — Keep the targeting circle and persistent names. Group animations by weapon and show the strongest nonphysical damage component. Keep combat timing independent of movement easing.
 
 - 2026-12-18 — Retain Brinewick's generated terrain and animated water. Drop the scenery atlas and shared ring of rocks. Zone recipes select a layout, lighting and optional motif. Entry seeds affect presentation only. Effects and ambience follow master volume and mute.
 
@@ -828,6 +852,43 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Other open items
 
+- [x] Rework Captain Harrow and the five Charred Copse enemies, inspect their sprite sheets and add single-frame review — done 2026-12-21.
+
+- [x] Revise Brinewick Shore and the first four Salvage Caves previews, check gallery playback and flag similar issues by family — done 2026-12-21.
+- [ ] Review the remaining Bestiary rows. Family flags are visual review notes, pending individual confirmation.
+  - 2026-12-22. Reviewed all 80 Act 1 and 2 enemies locally with 24 walk and 24 attack poses each. Act 3 is underway. Use the Reviewed this pass filter in the local Bestiary or check output/studies/reviewed.txt for the current position. Continue checking anatomy, full-body movement, natural recovery, clothing, grip, contact and spell origins individually. Local previews only.
+
+- [x] Build and check the five Salvage Caves enemy models in the slower moving battlefield preview — done 2026-12-21.
+
+- [x] Review Brinewick Shore and The Salvage Caves before expanding to the full roster — done 2026-12-21.
+- [x] Create the animated local gallery for all enemy families and variants with campaign battlefield links — done 2026-12-21.
+
+- [x] Local playground patrols and attacks by zone, starting with Act 1. Verified roster, bosses, motion and controls — done 2026-12-20.
+
+- [x] Bellguard frontline heavy attack sheet and production notes verified against the class archive and enemy roster — done 2026-12-20.
+
+- [x] Refine standing, grips, attack anticipation and impact readability for all seven class studies — done 2026-12-20.
+
+- [x] Give each class a distinct run and show two enemy deaths in the attack viewer — done 2026-12-20.
+
+- [x] Add standing, running, stand-to-run and stand-to-attack frames for all seven class studies — done 2026-12-20.
+
+- [x] Select a movement reference and preview an attack sheet for each class — done 2026-12-20.
+
+- [x] Replace rounded class features and mitten grips with human anatomy and revise the armour and cloth — done 2026-12-19.
+
+- [x] Refine all seven class attack sheets for more natural movement, material detail and readable silhouettes — done 2026-12-19.
+
+- [x] Rebuild all seven attack poses with planted feet, articulated arms, two-handed grips and a drawn bow — done 2026-12-19.
+
+- [x] Close gaps behind weapon swings and export normal and heavy class sheets with a keyboard-accessible viewer — done 2026-12-19.
+
+- [x] Fix study playback, animate the seven class sprites and give staff attacks a ranged cast effect — done 2026-12-19.
+
+- [x] Revise sword, axe and sceptre motions and time flash, recoil and impact frames to contact — done 2026-12-19.
+
+- [x] Compact combat screen, expanded loot overlay, persistent labels, weapon and element motion, and two flooded zone revisions — done 2026-12-19.
+
 - [x] Replace the shared arena border and corner props with procedural terrain, field interactions and ambient audio — done 2026-12-18.
 
 - [x] Bring all seven classes into combat and extend the beach battlefield system across the campaign — done 2026-12-18.
@@ -1156,6 +1217,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Ideas / later
 
+- Measure level pacing across the full campaign for several classes after this combat pacing pass. Act 1 Warrior and Mage simulations stayed near zone levels, while the Mage still struggled at bosses. Noticed 2026-12-08.
+
 - Twin Hexes: recasting the same curse twice in a row still drops the other curse's kept effect (unchanged by the 2026-11-30 fix). Noticed 2026-11-30.
 - The title-screen news list logs a React duplicate-key warning for version 0.2.4 (two entries share it). Harmless, but noisy in the console. Noticed 2026-11-26.
 - Dead styles left behind by the station round two: `furnace-quick*` in `furnace.css` (shared with Forging) and `.star-card-head` in `star-chart.css`. Noticed 2026-11-26.
@@ -1205,6 +1268,66 @@ The consolidated batch specification is retained below as a proposal. Its initia
   - The other salvage commits are superseded (old trash-monster damage tuning, the gem shelf already on main) or are early-November playtest notes.
 
 ## Done
+
+- [x] Connect the local battlefield model library to the game: 370 registered enemy IDs, 169 walk/attack pairs, all seven hero attack sheets. - done 2026-12-22
+
+- 2026-12-21 — Individual sheet review and publication for the Ash Harpy and all five Blackfen enemies. Checked the gallery and observed Reed Spear, Marsh Lightning and Hex Bolt in the moving battlefield.
+
+- 2026-12-21 — Reviewed 288 local animation frames for Captain Harrow, Cinderhound, Charred Treant, Ash Harpy, Emberkin Shaman and Pyre-Mother Ulva. Tested frame selection and both zone previews. Further pose, spell and robe concerns are marked for review by family.
+
+- 2026-12-21 — Updated nine local enemy studies and gallery frame playback. Tested both battlefield sequences, checked 44 Cave Crawler gallery samples and verified both review filters. The crawler kept its original shape. Captain Harrow and later variants were flagged where appropriate and left unchanged.
+
+- 2026-12-21 — Local Bestiary with 370 entries across 136 model families. Checked gallery controls, all 70 campaign links by count and staged battles in The Charred Copse and The First Seal. No live game change.
+
+- 2026-12-21 — The Salvage Caves moving battlefield in output/caves. Checked the five movement and attack pairs, both packs, Captain Harrow, retreat and return, health-only nameplates and replay. Local preview only.
+
+- 2026-12-20 — Zone patrols in the local Signature playground. Checked 70 campaign zones, 14 Map encounters and six additional enemies. The 370 roster IDs share 136 model families with 24-frame walk and attack sheets. No changes to game combat or saves.
+
+- 2026-12-20 — Added a 24-frame Bellguard walk to the local Moving battlefield playground. Checked both patrol directions, pursuit, fleeing and clearing the first pack.
+
+- 2026-12-20 — Bellguard attack reference in output/bellguard. Checked the 24 frames, ground pivot and standalone hit timing. No game integration.
+
+- [x] Extend the original Battle view with scrolling ground and packs simulated ahead of the hero — done 2026-12-20. Verified all seven heroes, two pack clears, retreat and return in the local preview.
+
+- [x] Build the first local camera and enemy model study — done 2026-12-20. The owner rejected this visual direction. Keep the original Battle view and enemy sprites.
+
+- [x] Carry all seven attacks into the next stride, add a settling step, and keep the Duelist’s sword forward. Updated all ten preview tabs and checked full playback, quarter-speed recovery, solo running and the mobile layout. Local preview only. — done 2026-12-20
+
+- [x] Replace the stop and guard reset with 12 new running wind-up frames per class. Checked the final stride, plant and strike in all seven loops at normal speed at 80 px and quarter speed enlarged. — done 2026-12-20
+
+- [x] Give six classes distinct strides and weapon carries while keeping Shadow’s run, twin stab and Warrior’s attack intact. Speed up the Exile swing from 24 to 28 fps. Reviewed 168 run frames and checked both Battle sizes locally. — done 2026-12-20
+
+- [x] Rework the Warrior’s guard from knight photos. Bring the shield closer to the torso and the sword hand to the hip. Reviewed all 72 Warrior frames and both Battle scales locally. — done 2026-12-20
+
+- [x] Inspect all 168 attack frames. Keep the Warrior’s shield arm visible, sweep the Mage’s wand across the body, and stagger the Shadow’s impacts on frames 8 and 12. Checked both Battle scales and both enemies locally. — done 2026-12-20
+
+- [x] Review all seven attack loops, refine weapon release, foot placement and hit timing, and check both scales and both enemies in the local preview. — done 2026-12-20
+
+- [x] Give the local mage cast a delayed wrist flick and launch the bolt from the wand tip. Checked Battle at 80 px and enlarged. All Signature checks passed. — done 2026-12-20
+
+- 2026-12-20 — Updated all 21 local class sheets, added an aiming hold, enlarged the contact burst and removed the enemy topple. The preview starts at combat scale. No equipment or live gameplay changes.
+
+- 2026-12-20 — Added two local defeat sequences with contact timing, damage numbers and optional synthesized sound. Revised all seven runs. Loot and live combat are unchanged.
+
+- 2026-12-20 — Added 336 movement frames to the local attack preview. Verified all 504 frames for clipping and checked the five playback modes across seven classes.
+
+- 2026-12-20 — Verified 168 transparent attack frames for clipping and tested local playback and stepping for all seven classes. No live changes.
+
+- 2026-12-19 — Verified all 14 new anatomy sheets, the extra 42 ms heavy melee hold, unaltered bow and staff release timing, reduced motion and both viewers in Chrome. Type check and 47 focused tests passed.
+
+- 2026-12-19 — Checked the revised hand paths and two-handed clearance, all 336 cell margins and 14 returns to guard. Verified automatic attacks, staged every class and variant in Chrome, and checked reduced motion. Type check and 47 focused tests passed.
+
+- 2026-12-19 — Checked all 336 rendered cells for transparent borders and tested normal and heavy playback for each class in Chrome.
+
+- 2026-12-19 — Verified 14 transparent sheets with 24 frames each and checked cell margins. Tested desktop and mobile playback, modal focus and missing asset recovery.
+
+- 2026-12-19 — Tested automatic combat and reduced motion in Chrome. Checked each class pose, all 192 study frames and six pause/restart cycles. Type check and 47 focused tests passed.
+
+- 2026-12-19 — Checked six normal and heavy weapon sequences in Chrome, including the target flash and impact delays. Type check and 46 targeted tests passed.
+
+- 2026-12-19 — Verified local combat on desktop and phone, including a 48-item overlay and item menu, real Spark hits, and three preview treatments. Type check and 45 targeted tests passed.
+
+- [x] Combat pacing pass: ordinary monsters hit harder, natural Mana regeneration, flask kills refill 10/20/35/50% by rarity, Instilling Orbs from Act 4, half the kills to campaign and Map bosses, and XP per kill adjusted for shorter clears. A realistic underleveled sprinting character with Life regeneration died to ordinary monsters; Act 1 Warrior and Mage simulations, local game counter, 2,234 tests and typecheck passed. Local, awaiting release. — done 2026-12-08.
 
 - [x] Published The Shifting Front 0.7.0 — done 2026-12-18. All 2,240 tests passed on rerun. Verified live version, login configuration and both sprite files.
 

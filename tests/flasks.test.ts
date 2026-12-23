@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeCtx } from '../src/engine/context';
-import { combatStep, retreat, startCombat, useFlask, wearFlask } from '../src/engine/combat';
+import { combatStep, gainKillCharges, retreat, startCombat, useFlask, wearFlask } from '../src/engine/combat';
 import { deriveStats } from '../src/engine/stats';
 import { applyFlaskOrb, enchantFlask, FLASK_STASH_CAP, flaskName, flaskStats, newFlask, rollFlask, stashFlask } from '../src/engine/flasks';
 import { rerollCost, rerollVendor } from '../src/engine/hideout';
@@ -11,6 +11,27 @@ import { newGame, SAVE_VERSION } from '../src/engine/state';
 const ctx = (seed = 1) => makeCtx(seeded(seed));
 
 describe('flask items', () => {
+  it('kills refill a share of each flask capacity by monster rarity', () => {
+    const s = newGame(1);
+    const d = deriveStats(s);
+    const life = s.flaskSlots[0]!;
+    const mana = s.flaskSlots[1]!;
+    for (const rarity of ['normal', 'magic', 'rare', 'unique'] as const) {
+      life.charges = 0;
+      mana.charges = 0;
+      gainKillCharges(s, rarity, d);
+      const share = { normal: 0.1, magic: 0.2, rare: 0.35, unique: 0.5 }[rarity];
+      expect(life.charges).toBeCloseTo(flaskStats(life).maxCharges * share);
+      expect(mana.charges).toBeCloseTo(flaskStats(mana).maxCharges * share);
+    }
+  });
+
+  it('naturally restores mana even without flat regeneration gear', () => {
+    const s = newGame(1);
+    const d = deriveStats(s);
+    expect(d.manaRegen).toBeCloseTo(d.maxMana * 0.08);
+  });
+
   it('keeps at most 10 spares of a kind, selling the least valuable', () => {
     const s = newGame(1);
     s.storage.bank.gold = 0;

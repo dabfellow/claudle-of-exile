@@ -1362,10 +1362,10 @@ const ZONE_TEMPLATES: ZoneDef[] = [
 const ACT_BOSS_LIFE_MULT: Record<number, number> = { 1: 1, 2: 1.5, 3: 2, 4: 3, 5: 4, 6: 6, 7: 8 };
 const ACT_PACK_MULT: Record<number, number> = { 6: 3.5, 7: 4.5 };
 const ACT_MOB_LIFE_MULT: Record<number, number> = { 6: 1.4, 7: 1.5 };
-/** Campaign bosses and maps ask for this many times the kills (2026-11-30). Loot per clear stays the same: see killScale. */
-export const BOSS_REQUIREMENT_MULT = 10;
+/** Campaign bosses and maps ask for this many times the original kills. Loot per clear stays the same: see killScale. */
+export const BOSS_REQUIREMENT_MULT = 5;
 /** A full clear is worth this much xp against one before the longer clears. */
-export const CLEAR_XP_MULT = 1.1;
+export const CLEAR_XP_MULT = 2.2;
 
 /** Live campaign: Acts 1–3 are linear, followed by branching chapters with stable story finales. */
 export const ZONES: ZoneDef[] = buildCampaign(ZONE_TEMPLATES).map((z) => {

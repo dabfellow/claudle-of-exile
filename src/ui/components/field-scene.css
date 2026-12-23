@@ -43,18 +43,17 @@
 .field-scene .bf-token { position:relative; padding:0; background:none; border:none; box-shadow:none; backdrop-filter:none; gap:2px; }
 .field-scene .bf-token-head { position:absolute; bottom:100%; min-width:max-content; padding:1px 6px; background:#120d09cc; border-radius:3px; }
 .field-scene .bf-token-name { max-width:none; font-size:12px; }
-.field-scene .bf-unit:not(:hover) .bf-token:not(.targeted,.boss,.casting) .bf-token-head,
 .field-scene .bf-approach, .combat-stage .bf-summary { display:none; }
 .field-scene .bf-token.casting .bf-token-head { color:white; background:#8a271c; }
 .field-scene .bf-token.casting .creature { filter:drop-shadow(0 0 9px #ff642d); }
 .field-scene .bf-token.locked .bf-token-head {outline:1px dashed gold}
-.field-shot { position:absolute; z-index:96; width:12px; height:7px; border-radius:50%; background:white; color:inherit; box-shadow:0 0 7px 4px currentColor,0 0 15px 6px currentColor; animation:spell-flight .28s ease-in both; pointer-events:none; }
+
 .field-drop { position:absolute; z-index:97; padding:4px 8px; font-size:12px; max-width:42%; background:#0f0c09ea; border:1px solid currentColor; border-radius:3px; animation:field-loot 2s ease-out both; pointer-events:none; }
 .field-drop:is(.rarity-unique,.rarity-rare) { font-weight:700; box-shadow:0 0 15px currentColor; }
 .field-drop:is(.rarity-unique,.rarity-rare)::before { content:""; position:absolute; bottom:100%; left:50%; width:4px; height:80px; background:linear-gradient(transparent,currentColor); }
 .field-swing .held { animation:swing-weapon .36s ease-out; transform-origin:61px 49px; }
 @keyframes swing-weapon { 40% { transform:rotate(-65deg) } }
-@keyframes spell-flight { from { left:50%; top:49%; opacity:0 } 20%,85% { opacity:1 } to { opacity:0 } }
+
 @keyframes field-loot { 0% { transform:translate(-50%,0); opacity:0 } 18%,68% { transform:translate(-50%,-135%); opacity:1 } 100% { transform:translate(-50%,0) scale(.5); left:50%; top:100%; opacity:0 } }
 .loot-tray .item-tile {position:relative}
 .roll-arrow { position:absolute; right:5px; top:4px; width:17px; fill:currentColor; color:#62e394; filter:drop-shadow(0 1px 2px #000); }
@@ -63,38 +62,31 @@
 .roll-arrow.alternative { fill:#a067e7 }
 .roll-arrow.mixed { color:#e4c8ff; transform:rotate(90deg) }
 .roll-breakdown { margin-top:4px; font-size:13px }
-.app .loot-tray .item-tiles { max-height:165px; overflow:auto }
 .app .field-scene .bf-token .bf-token-head { backdrop-filter:none }
 .app .field-scene .bf-token .bf-token-name { overflow:visible }
 .app .field-scene .bf-token:not(.casting) { background:transparent; border:none; box-shadow:none }
 .app .field-scene .bf-token .floaters { z-index:106 }
-.field-prompt { position:absolute; z-index:99; inset:auto 0 46px; pointer-events:none; }
-.field-prompt button { pointer-events:auto; box-shadow:0 4px 14px #080605; }
 .battle-details summary,.skill-storage summary,.skill-advanced summary,.r2-missing summary { cursor:pointer; padding:10px; color:var(--accent-2); }
 .battle-details .arena-side { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); }
 @media(max-width:700px) {
   .app .combat-stage .field-scene { display:block; height:330px; }
   .field-scene .bf-token-name { max-width:86px; font-size:10px; }
   .field-scene .bf-token-head { min-width:0; }
-  .field-prompt button { font-size:11px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .field-shot,.field-swing .held,.field-drop { animation:none }
-  .field-shot { display:none }
+  .field-swing .held,.field-drop { animation:none }
+
 }
 .field-model { display:block; width:100%; overflow:visible; filter:drop-shadow(2px 4px 2px #0e0b196b) }
 .eye-light {filter:drop-shadow(0 0 3px currentColor)}
 .field-player { position:absolute; width:clamp(38px,min(7%,6.2vh),75px); transform:translate(-50%,-50%); z-index:50; pointer-events:none; }
 .field-hero { position:relative; filter:drop-shadow(0 0 6px #ffda8360) }
 .field-hero::before { content:""; position:absolute; inset:78% 4% -4%; background:radial-gradient(ellipse,#100915c9,transparent 70%) }
-.class-model { aspect-ratio:1; background:url('../../assets/combat-classes.webp') no-repeat; background-size:400% 200% }
-@media (prefers-reduced-motion:no-preference) {
-  .field-swing .class-model { animation:hero-strike .34s ease-out; transform-origin:50% 90% }
-}
-@keyframes hero-strike {
-  18% { transform:translateX(-3%) rotate(-4deg) }
-  42% { transform:translateX(6%) rotate(6deg) }
-}
+.field-model.class-model {position:relative;aspect-ratio:1;overflow:visible}
+/* Foot anchor at (43.73%,73.66%) of a cell. Flip around the character, not the weapon. */
+.hero-facing {position:absolute;width:235%;height:235%;left:-52.76%;top:-83.1%;overflow:hidden;transform-origin:43.73% 73.66%}
+.hero-facing img {position:absolute;left:0;top:0;width:600%;height:400%;max-width:none;max-height:none;pointer-events:none}
+.hero-facing .hero-heavy {visibility:hidden}
 .field-scene .bf-unit { width:clamp(33px,min(6%,5.3vh),62px) }
 .field-scene .bf-unit.boss {width:clamp(46px,min(8%,7vh),82px)}
 .field-scene .creature {width:100%;animation:field-idle 1.8s ease-in-out infinite alternate}
@@ -264,12 +256,158 @@
 .field-scene .east .creature .field-model {transform:scaleX(-1)}
 .field-scene .creature:has(.enemy-icon) { position:relative; isolation:isolate }
 .field-scene .creature:has(.enemy-icon)::after { content:"";position:absolute;inset:82% 7% -3%;background:radial-gradient(ellipse,#120d17ac,transparent 70%);z-index:-1 }
-.strike-burst {position:absolute;z-index:96;pointer-events:none;width:50px;height:50px;background:currentColor;clip-path:polygon(50% 0,55% 40%,85% 17%,61% 46%,100% 50%,60% 55%,84% 90%,54% 62%,50% 100%,44% 58%,10% 83%,40% 54%,0 50%,38% 45%,15% 18%,45% 40%);animation:field-impact .28s .24s ease-out both}
-@keyframes field-impact {from{transform:translate(-50%,-50%) scale(.15)}to{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
-@media(prefers-reduced-motion:reduce){.strike-burst{display:none}}
+
+
+
 .travel-mode {display:flex;gap:2px}
 .app .travel-mode button {display:flex;gap:4px;align-items:center;justify-content:center;background:#111217;color:#aeb2bc;border:1px solid #393533;padding:7px 9px;cursor:pointer;font-size:13px}
 .travel-mode button:first-child {border-radius:5px 0 0 5px}
 .travel-mode button:last-child {border-radius:0 5px 5px 0}
 .app .travel-mode button[aria-pressed=true] {background:linear-gradient(#5a4129,#302218);border-color:#d1a262;color:#ffe0a0}
 @media(max-width:450px){.app .travel-mode button {padding:7px 5px;font-size:12px}}
+/* Keep the field in the space above the controls. */
+.app .combat-page { gap:8px; max-width:1600px }
+.combat-page .battle-heading>div {display:flex; align-items:baseline; gap:14px; flex-wrap:wrap}
+.combat-page .battle-heading h1 {font-size:21px;margin:0}
+.combat-page .warfront .field-scene {height:clamp(318px,calc(100dvh - 383px),950px)}
+.field-scene .bf-unit {transition-timing-function:linear}
+.field-scene .bf-unit .bf-token .bf-token-head {bottom:100%;padding:1px 4px;line-height:15px;white-space:nowrap}
+.field-scene .bf-unit .bf-token .bf-token-name {font-size:clamp(10px,1vw,12px);max-width:19ch}
+.field-scene .bf-unit .bf-token.targeted .bf-token-head {color:#ffe3a5;box-shadow:inset 0 -1px #dda752}
+.field-scene .bf-token .target-pip {display:none}
+.battle-console .battle-keys {margin:8px 1.5% 10px;gap:1.45cqw;display:grid;grid-template-columns:1fr auto auto auto 1fr}
+.battle-console .zone-nav {display:grid;gap:5px;max-width:202px;width:100%;justify-self:start}
+.battle-console .progression {justify-self:end}
+.app .zone-nav .btn {font:600 13px system-ui;border-radius:5px;color:#e1d6c4;background:linear-gradient(#302c2b,#1c1a1c);border:1px solid #69543e;padding:6px 5px;min-height:30px;white-space:normal;line-height:1.2;justify-content:center}
+.app .zone-nav .danger {color:#deb5a7}
+.app .zone-nav .boss-duel {color:#ffdfb2;border-color:#be7045;background:linear-gradient(#663823,#391e1b)}
+.app .zone-nav .next-zone {color:#ffdf99;border-color:#ba8b48;background:linear-gradient(#51402a,#29201a)}
+.zone-nav small {display:block}
+.app .zone-nav .btn:hover {border-color:#eec27d;filter:brightness(1.18)}
+.tray-toggle b {margin-left:6px;border-radius:8px;color:#ffdb92;font-variant-numeric:tabular-nums}
+.battle-console .battle-options {padding:5px 8px}
+@container (min-width:761px) {
+  .battle-console .vital-rail {grid-template-columns:1fr minmax(235px,26%) 1fr;margin:-39px 1.5% 0}
+  .vital .orb-reading {flex:0 1 auto;min-width:min(142px,15cqw);max-width:calc(100% - 10cqw)}
+  .vital .orb-plate {padding-inline:14px}
+  .vital .orb-plate strong {font-size:clamp(16px,2cqw,23px)}
+  .battle-keys .cast-key,.battle-keys .potion-key {width:clamp(36px,4.75cqw,61px);height:clamp(46px,5.1cqw,58px)}
+  .battle-keys .potion-key {width:clamp(34px,4cqw,51px)}
+}
+@container (max-width:930px) {
+  .battle-console .battle-keys {gap:9px}
+  .app .zone-nav .btn {font-size:11px}
+  .cast-keys,.potion-keys {gap:4px}
+}
+@container (max-width:760px) {
+  .battle-console .battle-keys {grid-template-columns:4fr 2fr 4fr;gap:8px 1.4cqw}
+  .battle-console .zone-nav {grid-column:1/-1;display:flex;max-width:none;justify-content:center}
+  .battle-console .zone-nav .btn {flex:1}
+  .battle-console .zone-nav:not(.progression) {grid-row:3}
+  .battle-keys .cast-key,.battle-keys .potion-key {width:min(8.1cqw,43px);height:44px;min-width:0}
+  .battle-keys .cast-keys,.battle-keys .potion-keys {gap:1cqw}
+  .battle-keys h3 {font-size:9px;letter-spacing:.4px;gap:2px}
+  .battle-keys section {min-width:0}
+  .battle-keys .potion-key img {max-width:100%}
+  .battle-console .vital-rail {margin-top:-27px}
+}
+.field-loot-screen {background:#09090dd9;z-index:350;backdrop-filter:blur(5px)}
+.field-haul {background:#13151a;border:1px solid #997446;border-radius:8px;width:min(1200px,94vw);height:88dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 16px 64px #000b}
+.field-haul>header {position:sticky;top:0;background:#201d1c;z-index:4;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;color:#f6d7a1;font:20px Georgia}
+.field-haul .item-tiles {max-height:none;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(133px,1fr))}
+.field-haul .card {margin:12px}
+@media(max-width:760px){
+  .combat-page .battle-heading>div {gap:2px}
+  .combat-page .battle-heading {font-size:11px}
+  .combat-page .warfront .field-scene {height:max(290px,calc(100dvh - 478px))}
+  .field-scene .bf-unit .bf-token .bf-token-name {max-width:14ch}
+}
+@media(prefers-reduced-motion:reduce){.field-scene .bf-unit{animation:none;transition:none}}
+.strike-fx {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:85;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.strike-fx>g {filter:drop-shadow(0 0 4px currentColor)}
+.strike-fx .flight {animation:projectile .3s both}
+.strike-fx .trace {stroke-dasharray:.32 1;stroke-width:3;animation:flight-path .23s linear both}
+.strike-fx .chain {stroke-width:5}
+.strike-fx .core {stroke:white;stroke-width:1.6}
+
+.strike-fx .cut path {stroke-dasharray:1;animation:edge-cut .31s ease-out both}
+.strike-fx .cleave {transform-origin:-40px 13px;animation:axe-cleave .4s linear both}
+.strike-fx .splinter {animation:shock-ring .24s .155s ease-out both}
+.strike-fx .edict {animation:edict-fall .3s ease-out both}
+.strike-fx .sigil {animation:shock-ring .34s .12s ease-out both}
+@keyframes edge-cut {
+  0% {stroke-dashoffset:1;opacity:0}
+  15% {opacity:1}
+  50% {stroke-dashoffset:0}
+  100% {stroke-dashoffset:-1;opacity:0}
+}
+@keyframes axe-cleave {
+  0% {transform:translate(-9px,-20px) rotate(-55deg);opacity:0}
+  15% {opacity:1}
+  38%,50% {transform:none;opacity:1}
+  100% {transform:translateY(9px) rotate(12deg);opacity:0}
+}
+@keyframes edict-fall {
+  0% {transform:translateY(-25px);opacity:0}
+  40% {transform:none;opacity:1}
+  100% {transform:scale(.3,.1);opacity:0}
+}
+.strike-fx .thrust {animation:quick-jab .26s ease-out both}
+.strike-fx .slam,.strike-fx .contact {animation:shock-ring .35s ease-out both}
+.strike-fx .contact {animation-duration:.3s}
+.strike-fx :is(.flight,.trace,.cut path,.cleave,.thrust,.slam,.edict) {animation-delay:var(--windup)}
+.strike-fx .splinter {animation-delay:calc(var(--windup) + 155ms)}
+.strike-fx .sigil {animation-delay:calc(var(--windup) + 120ms)}
+.strike-fx.heavy-hit .contact {animation:heavy-impact .41s ease-out both}
+@keyframes heavy-impact {
+  0% {transform:scale(.25);opacity:0}
+  6%,18% {transform:scale(.75);opacity:1}
+  100% {transform:scale(1.35);opacity:0}
+}
+@keyframes projectile {0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}
+@keyframes flight-path {from{stroke-dashoffset:.32}to{stroke-dashoffset:-1}}
+
+@keyframes quick-jab {from{transform:translateX(-38px)}55%{opacity:1}to{transform:translateX(12px);opacity:0}}
+@keyframes shock-ring {from{transform:scale(.18);opacity:0}8%,40%{opacity:1}to{transform:scale(1.24);opacity:0}}
+@media(prefers-reduced-motion:reduce){.strike-fx{display:none}}
+@container (max-width:760px) {
+  .battle-console .vital-rail {display:flex; justify-content:space-between;align-items:start;margin:-26px 6px 0;gap:2px}
+  .battle-console .vital {display:flex; flex-direction:column; width:31%;align-items:center}
+  .battle-console .vital-globe {width:56px;margin:0}
+  .battle-console .orb-reading {margin-top:-6px}
+  .battle-console .orb-plate span {font-size:10px}
+  .battle-console .orb-plate strong {font-size:14px}
+  .battle-console .cast-meter {width:36%; margin:30px 0 0; min-height:50px}
+  .battle-console .battle-options {gap:4px;padding:4px}
+  .app .battle-options .btn,.app .battle-options .bf-target-toggle {padding:4px 6px;font-size:11px;min-height:27px}
+  .battle-console .battle-keys {margin:5px 5px 7px;gap:5px}
+  .battle-console .zone-nav .btn {min-height:26px;padding:4px 2px}
+  .battle-console .orb-extra {font-size:10px}
+}
+.app .battle-details summary {padding:6px 10px;font-size:13px}
+.field-scene .bf-token .bf-token-head { pointer-events:none }
+@media(max-width:760px){
+  .main:has(>.combat-page) .demo-banner {padding:6px 8px;gap:6px;margin-bottom:6px;font-size:11px;line-height:1.25}
+  .main:has(>.combat-page) .demo-banner .small {font-size:11px;line-height:1.25}
+  .main:has(>.combat-page) .demo-banner button {font-size:11px;padding:5px}
+  .battle-console .battle-options .travel-mode button {padding:4px;font-size:11px}
+  .battle-options .travel-mode svg {display:none}
+  .combat-page .battle-heading h1 {font-size:17px}
+  .app .combat-page {gap:4px}
+  .field-scene .bf-unit .bf-token .bf-token-head {width:max-content;max-width:82px;line-height:11px}
+  .field-scene .bf-unit .bf-token .bf-token-name {white-space:normal;max-width:74px;overflow-wrap:anywhere;text-align:center}
+  .field-scene .east .bf-token-head {right:-20px}
+  .field-scene .west .bf-token-head {left:-20px}
+  .battle-console .battle-keys h3 {font-size:9px;margin-bottom:6px}
+  .battle-console .zone-nav .btn {font-size:10px}
+}
+@media(min-width:761px) {
+  .field-scene .bf-unit .bf-token .bf-token-name {max-width:164px;text-wrap:balance;white-space:normal;text-align:center}
+}
+.app .field-scene .bf-unit .bf-token .bf-token-head {
+  inset:50% auto auto 50%; height:max-content; width:max-content; min-width:0;
+  transition:translate .26s ease-out;
+}
+@media(prefers-reduced-motion:reduce){.app .field-scene .bf-unit .bf-token .bf-token-head{transition:none}}
+.field-scene .creature:has(.motion-enemy) { animation:none; }
+.motion-enemy { background-repeat:no-repeat; transform-origin:center center; }

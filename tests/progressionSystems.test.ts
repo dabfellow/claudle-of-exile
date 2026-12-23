@@ -75,7 +75,7 @@ describe('gem levels and specialty affixes', () => {
 });
 
 describe('longer clears', () => {
-  it('pay the same loot and 10% more xp in total as the shorter ones did', () => {
+  it('halves boss kills while keeping the original loot allowance per clear', () => {
     const before: Record<string, number> = { mudflats: 10 };
     for (const [id, kills] of Object.entries(before)) {
       const z = zoneDef(id);
@@ -85,8 +85,8 @@ describe('longer clears', () => {
     const s = newGame(1);
     startCombat(s, makeCtx(seeded(1)), 'mudflats');
     expect(killShare(s, { isBoss: true })).toBe(1);
-    expect(killShare(s, { isBoss: false })).toBeCloseTo(1 / 15);
-    for (const t of MAP_TIERS) expect(mapLootPacks(t.tier)).toBeLessThanOrEqual(t.packs / 10);
+    expect(killShare(s, { isBoss: false })).toBeCloseTo(1 / 7.5);
+    for (const t of MAP_TIERS) expect(mapLootPacks(t.tier)).toBeLessThanOrEqual(t.packs / 5);
   });
 });
 

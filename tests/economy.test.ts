@@ -31,8 +31,9 @@ describe('drop tables', () => {
     expect(dropTable(5).rarity.rare).toBeGreaterThan(dropTable(1).rarity.rare);
   });
 
-  it('Instilling Orbs drop from Act 2 on, including its first area', () => {
-    for (const z of ZONES) expect(!!areaCurrency(z).instill, z.id).toBe(z.act >= 2);
+  it('Instilling Orbs drop from Act 4 on, including its first area', () => {
+    for (const z of ZONES) expect(!!areaCurrency(z).instill, z.id).toBe(z.act >= 4);
+    expect(areaCurrency({ act: 2, tier: 18 }).instill).toBeGreaterThan(0); // Maps borrow early-act scenery
   });
 
   it('no skilling action makes combat-only orbs', () => {

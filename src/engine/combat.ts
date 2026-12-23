@@ -460,7 +460,7 @@ export function makeMonster(def: MonsterDef, boss: boolean, uid = 0, scale = 1):
     level: def.level,
     maxLife: life,
     life,
-    damage: Math.round(monsterDamage(def.level) * (def.dmgMult ?? 1) * (boss ? BOSS_DMG_MULT : 1) * dmgScale),
+    damage: Math.round(monsterDamage(def.level) * (def.dmgMult ?? 1) * (boss ? BOSS_DMG_MULT : 1.2) * dmgScale),
     dmgType: def.dmgType,
     attackName: def.basic.name,
     attackKind: def.basic.kind,
@@ -1106,18 +1106,28 @@ function triggerInstilled(s: GameState, ctx: Ctx, cond: InstillCondition): void 
   });
 }
 
-const KILL_FLASK_CHARGES = {
-  normal: [1, 4],
-  magic: [4, 8],
-  rare: [8, 15],
-  unique: [15, 20],
-} as const satisfies Record<MonsterInstance['rarity'], readonly [number, number]>;
+/** Share of each flask's capacity restored by one kill. */
+export const KILL_FLASK_REFILL: Record<MonsterInstance['rarity'], number> = {
+  normal: 0.1,
+  magic: 0.2,
+  rare: 0.35,
+  unique: 0.5,
+};
 
 export function gainCharges(s: GameState, amount: number, d: Derived): void {
   for (const f of s.flaskSlots) {
     if (!f) continue;
     const st = flaskStats(f);
     f.charges = Math.min(flaskCapacity(s, f), f.charges + amount * (1 + d.flaskCharges / 100) * st.gainMult);
+  }
+}
+
+export function gainKillCharges(s: GameState, rarity: MonsterInstance['rarity'], d: Derived): void {
+  for (const f of s.flaskSlots) {
+    if (!f) continue;
+    const st = flaskStats(f);
+    const capacity = flaskCapacity(s, f);
+    f.charges = Math.min(capacity, f.charges + capacity * KILL_FLASK_REFILL[rarity] * (1 + d.flaskCharges / 100) * st.gainMult);
   }
 }
 
@@ -2445,7 +2455,12 @@ function landHit(
     for (const x of mon.dots) x.remainingMs = Math.max(x.remainingMs, x.durationMs ?? 0);
     if (r.witchglassActive <= 0 && !r.wintersPyre && mon.chillMs > 0) mon.chillMs = Math.max(mon.chillMs, 3000);
   }
-  ctx.emit({ t: 'hit', target: 'monster', amount: Math.round(dealt * sumOfAllMultiplier(s)), crit, mega: mega || undefined, riposte: c.riposting || undefined, dmgType: mainType(byType), monsterUid: mon.uid });
+  // A physical hit can carry an element even when physical damage dominates.
+  const element = DAMAGE_TYPES.slice(1).reduce((best,t) => byType[t] > byType[best] ? t : best, 'fire' as DamageType);
+  ctx.emit({ t: 'hit', target: 'monster', amount: Math.round(dealt * sumOfAllMultiplier(s)), crit, mega: mega || undefined, riposte: c.riposting || undefined, dmgType: mainType(byType), monsterUid: mon.uid,
+    strike: nums.def.tags.includes('spell') ? 'spell' : d.weaponFamily ?? 'unarmed',
+    heavyHit: crit || mega || nums.def.tags.includes('heavy') || isSlamSkill(nums.def.id) || nums.def.id === 'heavy_strike',
+    element: byType[element] > 0 ? element : undefined, hitCell: mon.cell });
   treeOnHit(s, ctx, d, mon, byType, factor * glance, dealt, crit);
   // Rage and Momentum count every hit dealt, so multi-hit and area skills fill them fastest
   if (mechanicOf(s) === 'rage' && ascendancyOf(s) !== 'anvil') gainMeter(s, d, def.tags.includes('heavy') ? HEAVY_RAGE : 1);
@@ -3680,8 +3695,7 @@ function onMonsterDeath(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance
   grantXp(s, ctx, 'combat', xp * (1 + d.charXp / 100));
   grantGemXp(s, ctx, xp, d.attributes);
   const rarity = mon.rarity ?? (mon.isBoss ? 'unique' : 'normal');
-  const [minCharges, maxCharges] = KILL_FLASK_CHARGES[rarity];
-  gainCharges(s, rInt(ctx.rng, minCharges, maxCharges), d);
+  gainKillCharges(s, rarity, d);
   const deathsDoorBonus = d.raw.deathsDoor > 0 && (mon.isBoss || (mon.lootMult ?? 1) > 1);
   const prevLootMult = mon.lootMult;
   const goldBefore = s.storage.bank.gold ?? 0;

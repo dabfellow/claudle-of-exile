@@ -295,14 +295,16 @@ export function bossTable(tier: number): BossTable {
   return BOSS_TABLES[tier] ?? BOSS_TABLES[7];
 }
 
-/** Instilling Orbs drop from Act 2 on. */
-export const INSTILL_FIRST_ACT = 2;
+/** Instilling Orbs drop from Act 4 on. */
+export const INSTILL_FIRST_ACT = 4;
 
 /** The orbs an area's monsters and bosses roll from. */
 export function areaCurrency(zone: { tier: number; act: number }): Record<string, number> {
   const cur = dropTable(zone.tier).currency;
-  // The shorter opening chapter reaches Act 2 before the old tier-5 table. Keep flask automation available there.
-  return zone.act >= INSTILL_FIRST_ACT ? { ...cur, instill: cur.instill ?? 1.2 } : Object.fromEntries(Object.entries(cur).filter(([id]) => id !== 'instill'));
+  // Earlier tiers are reused in later acts, so the chapter gate takes precedence over the table.
+  return zone.act >= INSTILL_FIRST_ACT || zone.tier >= 18
+    ? { ...cur, instill: cur.instill ?? 1.2 }
+    : Object.fromEntries(Object.entries(cur).filter(([id]) => id !== 'instill'));
 }
 
 /** Bosses drop station upgrade & crafting materials so boss farming can sustain hideout upgrades without mandatory life-skilling. */

@@ -90,6 +90,21 @@ export function paintTerrain(canvas:HTMLCanvasElement, overlay:HTMLCanvasElement
           break;
         }
         case 'canal': {
+          if(motif==='warehouse'){
+            // Split planks run down to the water. The incoming tide creeps
+            // unevenly between courses, leaving darker waterlogged ends.
+            const line=y+.26*x, course=Math.floor(line/15);
+            const joint=(x-1.1*y+1200+hash(course,phase)*95)%113;
+            const end=.85+.14*(1-v)+.07*hash(course,phase);
+            water=Math.max(a-end, .09-a+.065*Math.sin(v*6)+rough);
+            const damp=sat(1+water*5);
+            const grainLine=noise(X/55,line*.6);
+            r=123-51*damp;g=92-23*damp;b=67+7*damp;
+            shade=.72+.25*hash(course,phase)+.26*grainLine;
+            if(line%15<1.4||joint<1.8){shade*=.58;z-=1;}
+            if(water<0)z+=3+hash(course,phase);
+            break;
+          }
           const cut=a+.29*v;
           const d=Math.min(cut-.225,1.065-cut);
           water=-d;
@@ -212,6 +227,20 @@ export function paintTerrain(canvas:HTMLCanvasElement, overlay:HTMLCanvasElement
           break;
         }
         case 'street': case 'stair': case 'crypt': {
+          if(motif==='tide'){
+            // Submerged outer stairs and incised limestone.
+            water=Math.max(v-.86+.105*(a-.5),.11-v-.14*(a-.5))+rough*.7;
+            const ledge=Math.max(0,Math.floor((.09+water)*39));
+            const row=Math.floor(py/54), seam=Math.min(py%54,(px+row%2*42)%84);
+            const mark=Math.abs(((px+9)%84)-42)+Math.abs(py%54-27);
+            const damp=sat(1+water*6);
+            shade=.98+.14*hash(row,Math.floor(px/84))-.37*damp;
+            z+=Math.max(0,10-ledge*3);
+            if(seam<2){z-=.9;shade*=.68;}
+            if(mark<10&&mark>8&&hash(row,Math.floor(px/84))>.68)glow=.68;
+            glow+=damp*.6;
+            break;
+          }
           const row=Math.floor(px/38), joint=Math.min(px%38,(py+row%2*35)%71);
           if(joint<2){z-=.9;shade-=.22;}
           shade+=.15*hash(row,Math.floor(py/71));

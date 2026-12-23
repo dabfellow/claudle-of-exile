@@ -1,0 +1,2962 @@
+{
+  "crab": {
+    "key": "crab",
+    "cycle": 890,
+    "size": 1.68,
+    "gap": -18,
+    "reviewed": true,
+    "recolor": false
+  },
+  "rockback": {
+    "key": "rockback",
+    "cycle": 1030,
+    "size": 1.86,
+    "gap": 6,
+    "reviewed": true,
+    "recolor": false
+  },
+  "obsidiancrab": {
+    "key": "obsidiancrab",
+    "cycle": 1164,
+    "size": 2.09,
+    "gap": 4,
+    "reviewed": true,
+    "recolor": false
+  },
+  "frostshell": {
+    "key": "crab",
+    "cycle": 890,
+    "size": 1.68,
+    "gap": -18,
+    "reviewed": false,
+    "recolor": true
+  },
+  "sandback": {
+    "key": "crab",
+    "cycle": 890,
+    "size": 1.68,
+    "gap": -18,
+    "reviewed": false,
+    "recolor": true
+  },
+  "rat": {
+    "key": "rat",
+    "cycle": 820,
+    "size": 1.43,
+    "gap": -26,
+    "reviewed": true,
+    "recolor": false
+  },
+  "gutterrat": {
+    "key": "gutterrat",
+    "cycle": 764,
+    "size": 1.58,
+    "gap": -22,
+    "reviewed": true,
+    "recolor": false
+  },
+  "dockrat": {
+    "key": "rat",
+    "cycle": 820,
+    "size": 1.43,
+    "gap": -26,
+    "reviewed": false,
+    "recolor": true
+  },
+  "zombie": {
+    "key": "zombie",
+    "cycle": 1100,
+    "size": 2.37,
+    "gap": 22,
+    "reviewed": true,
+    "recolor": false
+  },
+  "burnwalker": {
+    "key": "burnwalker",
+    "cycle": 1160,
+    "size": 2.52,
+    "gap": 28,
+    "reviewed": true,
+    "recolor": false
+  },
+  "queuer": {
+    "key": "queuer",
+    "cycle": 1130,
+    "size": 2.39,
+    "gap": 26,
+    "reviewed": true,
+    "recolor": false
+  },
+  "tarwalker": {
+    "key": "tarwalker",
+    "cycle": 1124,
+    "size": 2.41,
+    "gap": 24,
+    "reviewed": true,
+    "recolor": false
+  },
+  "frozenhusk": {
+    "key": "zombie",
+    "cycle": 1100,
+    "size": 2.37,
+    "gap": 22,
+    "reviewed": false,
+    "recolor": true
+  },
+  "namelessone": {
+    "key": "zombie",
+    "cycle": 1100,
+    "size": 2.37,
+    "gap": 22,
+    "reviewed": false,
+    "recolor": true
+  },
+  "wisp": {
+    "key": "wisp",
+    "cycle": 1050,
+    "size": 1.86,
+    "gap": 11,
+    "reviewed": true,
+    "recolor": false
+  },
+  "firesprite": {
+    "key": "firesprite",
+    "cycle": 1084,
+    "size": 2.08,
+    "gap": 29,
+    "reviewed": true,
+    "recolor": false
+  },
+  "hangingdrop": {
+    "key": "hangingdrop",
+    "cycle": 1130,
+    "size": 2.05,
+    "gap": 27,
+    "reviewed": true,
+    "recolor": false
+  },
+  "flotsam": {
+    "key": "flotsam",
+    "cycle": 952,
+    "size": 2.18,
+    "gap": 19,
+    "reviewed": true,
+    "recolor": false
+  },
+  "dimfire": {
+    "key": "wisp",
+    "cycle": 1050,
+    "size": 1.86,
+    "gap": 11,
+    "reviewed": false,
+    "recolor": true
+  },
+  "voidlight": {
+    "key": "wisp",
+    "cycle": 1050,
+    "size": 1.86,
+    "gap": 11,
+    "reviewed": false,
+    "recolor": true
+  },
+  "skywisp": {
+    "key": "wisp",
+    "cycle": 1050,
+    "size": 1.86,
+    "gap": 11,
+    "reviewed": false,
+    "recolor": true
+  },
+  "stairspark": {
+    "key": "wisp",
+    "cycle": 1050,
+    "size": 1.86,
+    "gap": 11,
+    "reviewed": false,
+    "recolor": true
+  },
+  "gorger": {
+    "key": "gorger",
+    "cycle": 1170,
+    "size": 2.61,
+    "gap": 32,
+    "reviewed": true,
+    "recolor": false
+  },
+  "hallgiant": {
+    "key": "gorger",
+    "cycle": 1170,
+    "size": 2.61,
+    "gap": 32,
+    "reviewed": false,
+    "recolor": true
+  },
+  "crawler": {
+    "key": "crawler",
+    "cycle": 869,
+    "size": 1.92,
+    "gap": 6,
+    "reviewed": true,
+    "recolor": false
+  },
+  "brinebat": {
+    "key": "brinebat",
+    "cycle": 832,
+    "size": 2.11,
+    "gap": 44,
+    "reviewed": true,
+    "recolor": false
+  },
+  "oilbat": {
+    "key": "brinebat",
+    "cycle": 832,
+    "size": 2.11,
+    "gap": 44,
+    "reviewed": false,
+    "recolor": true
+  },
+  "pagebat": {
+    "key": "brinebat",
+    "cycle": 832,
+    "size": 2.11,
+    "gap": 44,
+    "reviewed": false,
+    "recolor": true
+  },
+  "sailor": {
+    "key": "sailor",
+    "cycle": 1030,
+    "size": 2.39,
+    "gap": 30,
+    "reviewed": true,
+    "recolor": false
+  },
+  "lureman": {
+    "key": "sailor",
+    "cycle": 1030,
+    "size": 2.39,
+    "gap": 30,
+    "reviewed": false,
+    "recolor": true
+  },
+  "helmsman": {
+    "key": "sailor",
+    "cycle": 1030,
+    "size": 2.39,
+    "gap": 30,
+    "reviewed": false,
+    "recolor": true
+  },
+  "siren": {
+    "key": "siren",
+    "cycle": 1080,
+    "size": 2.15,
+    "gap": 25,
+    "reviewed": true,
+    "recolor": false
+  },
+  "harrow": {
+    "key": "harrow",
+    "cycle": 1130,
+    "size": 2.76,
+    "gap": 48,
+    "reviewed": true,
+    "recolor": false
+  },
+  "vane": {
+    "key": "harrow",
+    "cycle": 1130,
+    "size": 2.76,
+    "gap": 48,
+    "reviewed": false,
+    "recolor": true
+  },
+  "cinderhound": {
+    "key": "cinderhound",
+    "cycle": 826,
+    "size": 2.02,
+    "gap": -14,
+    "reviewed": true,
+    "recolor": false
+  },
+  "treant": {
+    "key": "treant",
+    "cycle": 1290,
+    "size": 2.27,
+    "gap": 68,
+    "reviewed": true,
+    "recolor": false
+  },
+  "harpy": {
+    "key": "harpy",
+    "cycle": 940,
+    "size": 1.99,
+    "gap": 54,
+    "reviewed": true,
+    "recolor": false
+  },
+  "skarra": {
+    "key": "skarra",
+    "cycle": 1180,
+    "size": 2.65,
+    "gap": 63,
+    "reviewed": true,
+    "recolor": false
+  },
+  "emberkin": {
+    "key": "emberkin",
+    "cycle": 980,
+    "size": 2.26,
+    "gap": 36,
+    "reviewed": true,
+    "recolor": false
+  },
+  "keyshaman": {
+    "key": "keyshaman",
+    "cycle": 1106,
+    "size": 2.38,
+    "gap": 39,
+    "reviewed": true,
+    "recolor": false
+  },
+  "stokerpriest": {
+    "key": "emberkin",
+    "cycle": 980,
+    "size": 2.26,
+    "gap": 36,
+    "reviewed": false,
+    "recolor": true
+  },
+  "lurker": {
+    "key": "lurker",
+    "cycle": 1100,
+    "size": 2.4,
+    "gap": 20,
+    "reviewed": true,
+    "recolor": false
+  },
+  "passtroll": {
+    "key": "lurker",
+    "cycle": 1100,
+    "size": 2.4,
+    "gap": 20,
+    "reviewed": false,
+    "recolor": true
+  },
+  "glacierogre": {
+    "key": "lurker",
+    "cycle": 1100,
+    "size": 2.4,
+    "gap": 20,
+    "reviewed": false,
+    "recolor": true
+  },
+  "stalker": {
+    "key": "stalker",
+    "cycle": 1120,
+    "size": 2.39,
+    "gap": 36,
+    "reviewed": true,
+    "recolor": false
+  },
+  "skater": {
+    "key": "stalker",
+    "cycle": 1120,
+    "size": 2.39,
+    "gap": 36,
+    "reviewed": false,
+    "recolor": true
+  },
+  "shoalstalker": {
+    "key": "stalker",
+    "cycle": 1120,
+    "size": 2.39,
+    "gap": 36,
+    "reviewed": false,
+    "recolor": true
+  },
+  "blindhunter": {
+    "key": "stalker",
+    "cycle": 1120,
+    "size": 2.39,
+    "gap": 36,
+    "reviewed": false,
+    "recolor": true
+  },
+  "edgeskater": {
+    "key": "stalker",
+    "cycle": 1120,
+    "size": 2.39,
+    "gap": 36,
+    "reviewed": false,
+    "recolor": true
+  },
+  "toad": {
+    "key": "toad",
+    "cycle": 1030,
+    "size": 2.11,
+    "gap": -19,
+    "reviewed": true,
+    "recolor": false
+  },
+  "fenwitch": {
+    "key": "fenwitch",
+    "cycle": 1090,
+    "size": 2.18,
+    "gap": 29,
+    "reviewed": true,
+    "recolor": false
+  },
+  "grainwitch": {
+    "key": "grainwitch",
+    "cycle": 1040,
+    "size": 2.31,
+    "gap": 36,
+    "reviewed": true,
+    "recolor": false
+  },
+  "tarry": {
+    "key": "tarry",
+    "cycle": 1190,
+    "size": 2.67,
+    "gap": 49,
+    "reviewed": true,
+    "recolor": false
+  },
+  "hearthwitch": {
+    "key": "fenwitch",
+    "cycle": 1090,
+    "size": 2.18,
+    "gap": 29,
+    "reviewed": false,
+    "recolor": true
+  },
+  "meadwitch": {
+    "key": "fenwitch",
+    "cycle": 1090,
+    "size": 2.18,
+    "gap": 29,
+    "reviewed": false,
+    "recolor": true
+  },
+  "squallwife": {
+    "key": "fenwitch",
+    "cycle": 1090,
+    "size": 2.18,
+    "gap": 29,
+    "reviewed": false,
+    "recolor": true
+  },
+  "bloomwife": {
+    "key": "fenwitch",
+    "cycle": 1090,
+    "size": 2.18,
+    "gap": 29,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ghoul": {
+    "key": "ghoul",
+    "cycle": 910,
+    "size": 2.52,
+    "gap": 16,
+    "reviewed": true,
+    "recolor": false
+  },
+  "firstdrowned": {
+    "key": "ghoul",
+    "cycle": 910,
+    "size": 2.52,
+    "gap": 16,
+    "reviewed": false,
+    "recolor": true
+  },
+  "wagonghast": {
+    "key": "ghoul",
+    "cycle": 910,
+    "size": 2.52,
+    "gap": 16,
+    "reviewed": false,
+    "recolor": true
+  },
+  "frostwraith": {
+    "key": "frostwraith",
+    "cycle": 1250,
+    "size": 2.32,
+    "gap": 26,
+    "reviewed": true,
+    "recolor": false
+  },
+  "windwraith": {
+    "key": "frostwraith",
+    "cycle": 1250,
+    "size": 2.32,
+    "gap": 26,
+    "reviewed": false,
+    "recolor": true
+  },
+  "wintervoice": {
+    "key": "frostwraith",
+    "cycle": 1250,
+    "size": 2.32,
+    "gap": 26,
+    "reviewed": false,
+    "recolor": true
+  },
+  "rainwraith": {
+    "key": "frostwraith",
+    "cycle": 1250,
+    "size": 2.32,
+    "gap": 26,
+    "reviewed": false,
+    "recolor": true
+  },
+  "currentshade": {
+    "key": "frostwraith",
+    "cycle": 1250,
+    "size": 2.32,
+    "gap": 26,
+    "reviewed": false,
+    "recolor": true
+  },
+  "whisperer": {
+    "key": "frostwraith",
+    "cycle": 1250,
+    "size": 2.32,
+    "gap": 26,
+    "reviewed": false,
+    "recolor": true
+  },
+  "coinghost": {
+    "key": "frostwraith",
+    "cycle": 1250,
+    "size": 2.32,
+    "gap": 26,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ashofcourt": {
+    "key": "frostwraith",
+    "cycle": 1250,
+    "size": 2.32,
+    "gap": 26,
+    "reviewed": false,
+    "recolor": true
+  },
+  "skeleton": {
+    "key": "skeleton",
+    "cycle": 980,
+    "size": 2.32,
+    "gap": 35,
+    "reviewed": true,
+    "recolor": false
+  },
+  "siegehusk": {
+    "key": "siegehusk",
+    "cycle": 1190,
+    "size": 2.52,
+    "gap": 29,
+    "reviewed": true,
+    "recolor": false
+  },
+  "barrowwight": {
+    "key": "barrowwight",
+    "cycle": 1068,
+    "size": 2.43,
+    "gap": 33,
+    "reviewed": true,
+    "recolor": false
+  },
+  "hollowthane": {
+    "key": "skeleton",
+    "cycle": 980,
+    "size": 2.32,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "tombguardian": {
+    "key": "skeleton",
+    "cycle": 980,
+    "size": 2.32,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "lich": {
+    "key": "lich",
+    "cycle": 1150,
+    "size": 2.42,
+    "gap": 44,
+    "reviewed": true,
+    "recolor": false
+  },
+  "moundpriest": {
+    "key": "moundpriest",
+    "cycle": 1200,
+    "size": 2.44,
+    "gap": 36,
+    "reviewed": true,
+    "recolor": false
+  },
+  "bonecantor": {
+    "key": "lich",
+    "cycle": 1150,
+    "size": 2.42,
+    "gap": 44,
+    "reviewed": false,
+    "recolor": true
+  },
+  "kingsrime": {
+    "key": "lich",
+    "cycle": 1150,
+    "size": 2.42,
+    "gap": 44,
+    "reviewed": false,
+    "recolor": true
+  },
+  "abyssherald": {
+    "key": "lich",
+    "cycle": 1150,
+    "size": 2.42,
+    "gap": 44,
+    "reviewed": false,
+    "recolor": true
+  },
+  "scriptorghast": {
+    "key": "lich",
+    "cycle": 1150,
+    "size": 2.42,
+    "gap": 44,
+    "reviewed": false,
+    "recolor": true
+  },
+  "brute": {
+    "key": "brute",
+    "cycle": 1120,
+    "size": 2.58,
+    "gap": 25,
+    "reviewed": true,
+    "recolor": false
+  },
+  "coralbrute": {
+    "key": "brute",
+    "cycle": 1120,
+    "size": 2.58,
+    "gap": 25,
+    "reviewed": false,
+    "recolor": true
+  },
+  "gunner": {
+    "key": "gunner",
+    "cycle": 970,
+    "size": 2.32,
+    "gap": 18,
+    "reviewed": true,
+    "recolor": false
+  },
+  "wreckgunner": {
+    "key": "wreckgunner",
+    "cycle": 1091,
+    "size": 2.48,
+    "gap": 31,
+    "reviewed": true,
+    "recolor": false
+  },
+  "fleetgunner": {
+    "key": "gunner",
+    "cycle": 970,
+    "size": 2.32,
+    "gap": 18,
+    "reviewed": false,
+    "recolor": true
+  },
+  "gulls": {
+    "key": "gulls",
+    "cycle": 830,
+    "size": 2.12,
+    "gap": 43,
+    "reviewed": true,
+    "recolor": false
+  },
+  "frostshrike": {
+    "key": "gulls",
+    "cycle": 830,
+    "size": 2.12,
+    "gap": 43,
+    "reviewed": false,
+    "recolor": true
+  },
+  "stormgull": {
+    "key": "gulls",
+    "cycle": 830,
+    "size": 2.12,
+    "gap": 43,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ashgull": {
+    "key": "gulls",
+    "cycle": 830,
+    "size": 2.12,
+    "gap": 43,
+    "reviewed": false,
+    "recolor": true
+  },
+  "emberpetrel": {
+    "key": "gulls",
+    "cycle": 830,
+    "size": 2.12,
+    "gap": 43,
+    "reviewed": false,
+    "recolor": true
+  },
+  "coralgolem": {
+    "key": "coralgolem",
+    "cycle": 1240,
+    "size": 2.77,
+    "gap": 44,
+    "reviewed": true,
+    "recolor": false
+  },
+  "eel": {
+    "key": "eel",
+    "cycle": 975,
+    "size": 2.13,
+    "gap": 4,
+    "reviewed": true,
+    "recolor": false
+  },
+  "deepeel": {
+    "key": "eel",
+    "cycle": 975,
+    "size": 2.13,
+    "gap": 4,
+    "reviewed": false,
+    "recolor": true
+  },
+  "blackeel": {
+    "key": "eel",
+    "cycle": 975,
+    "size": 2.13,
+    "gap": 4,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ravager": {
+    "key": "ravager",
+    "cycle": 985,
+    "size": 2.15,
+    "gap": 34,
+    "reviewed": true,
+    "recolor": false
+  },
+  "stairgargoyle": {
+    "key": "ravager",
+    "cycle": 985,
+    "size": 2.15,
+    "gap": 34,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ashmane": {
+    "key": "ashmane",
+    "cycle": 1100,
+    "size": 2.67,
+    "gap": 13,
+    "reviewed": true,
+    "recolor": false
+  },
+  "mirage": {
+    "key": "mirage",
+    "cycle": 919,
+    "size": 2.12,
+    "gap": 8,
+    "reviewed": true,
+    "recolor": false
+  },
+  "grasscat": {
+    "key": "grasscat",
+    "cycle": 815,
+    "size": 2.13,
+    "gap": -2,
+    "reviewed": true,
+    "recolor": false
+  },
+  "crevasse": {
+    "key": "mirage",
+    "cycle": 919,
+    "size": 2.12,
+    "gap": 8,
+    "reviewed": false,
+    "recolor": true
+  },
+  "fortmastiff": {
+    "key": "fortmastiff",
+    "cycle": 857,
+    "size": 2.04,
+    "gap": -19,
+    "reviewed": true,
+    "recolor": false
+  },
+  "wardog": {
+    "key": "fortmastiff",
+    "cycle": 857,
+    "size": 2.04,
+    "gap": -19,
+    "reviewed": false,
+    "recolor": true
+  },
+  "banishedhound": {
+    "key": "fortmastiff",
+    "cycle": 857,
+    "size": 2.04,
+    "gap": -19,
+    "reviewed": false,
+    "recolor": true
+  },
+  "kingshound": {
+    "key": "fortmastiff",
+    "cycle": 857,
+    "size": 2.04,
+    "gap": -19,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ashjackal": {
+    "key": "ashjackal",
+    "cycle": 772,
+    "size": 1.85,
+    "gap": -10,
+    "reviewed": true,
+    "recolor": false
+  },
+  "blackrook": {
+    "key": "blackrook",
+    "cycle": 810,
+    "size": 1.88,
+    "gap": 25,
+    "reviewed": true,
+    "recolor": false
+  },
+  "roadcrow": {
+    "key": "blackrook",
+    "cycle": 810,
+    "size": 1.88,
+    "gap": 25,
+    "reviewed": false,
+    "recolor": true
+  },
+  "warhawk": {
+    "key": "warhawk",
+    "cycle": 884,
+    "size": 2.04,
+    "gap": 33,
+    "reviewed": true,
+    "recolor": false
+  },
+  "thunderhawk": {
+    "key": "thunderhawk",
+    "cycle": 850,
+    "size": 2.15,
+    "gap": 41,
+    "reviewed": true,
+    "recolor": false
+  },
+  "stonehawk": {
+    "key": "warhawk",
+    "cycle": 884,
+    "size": 2.04,
+    "gap": 33,
+    "reviewed": false,
+    "recolor": true
+  },
+  "vulture": {
+    "key": "vulture",
+    "cycle": 1090,
+    "size": 2.24,
+    "gap": 42,
+    "reviewed": true,
+    "recolor": false
+  },
+  "scarecrowlord": {
+    "key": "scarecrowlord",
+    "cycle": 1125,
+    "size": 2.41,
+    "gap": 34,
+    "reviewed": true,
+    "recolor": false
+  },
+  "garrisonman": {
+    "key": "garrisonman",
+    "cycle": 985,
+    "size": 2.48,
+    "gap": 30,
+    "reviewed": true,
+    "recolor": false
+  },
+  "vaultwarden": {
+    "key": "garrisonman",
+    "cycle": 985,
+    "size": 2.48,
+    "gap": 30,
+    "reviewed": false,
+    "recolor": true
+  },
+  "templeguard": {
+    "key": "garrisonman",
+    "cycle": 985,
+    "size": 2.48,
+    "gap": 30,
+    "reviewed": false,
+    "recolor": true
+  },
+  "gatesentry": {
+    "key": "garrisonman",
+    "cycle": 985,
+    "size": 2.48,
+    "gap": 30,
+    "reviewed": false,
+    "recolor": true
+  },
+  "splitguard": {
+    "key": "garrisonman",
+    "cycle": 985,
+    "size": 2.48,
+    "gap": 30,
+    "reviewed": false,
+    "recolor": true
+  },
+  "choir_wall": {
+    "key": "garrisonman",
+    "cycle": 985,
+    "size": 2.48,
+    "gap": 30,
+    "reviewed": false,
+    "recolor": true
+  },
+  "wallarcher": {
+    "key": "wallarcher",
+    "cycle": 1050,
+    "size": 2.4,
+    "gap": 28,
+    "reviewed": true,
+    "recolor": false
+  },
+  "loftguard": {
+    "key": "wallarcher",
+    "cycle": 1050,
+    "size": 2.4,
+    "gap": 28,
+    "reviewed": false,
+    "recolor": true
+  },
+  "brandt": {
+    "key": "brandt",
+    "cycle": 1149,
+    "size": 2.78,
+    "gap": 47,
+    "reviewed": true,
+    "recolor": false
+  },
+  "sunguard": {
+    "key": "brandt",
+    "cycle": 1149,
+    "size": 2.78,
+    "gap": 47,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ansel": {
+    "key": "brandt",
+    "cycle": 1149,
+    "size": 2.78,
+    "gap": 47,
+    "reviewed": false,
+    "recolor": true
+  },
+  "crusader": {
+    "key": "brandt",
+    "cycle": 1149,
+    "size": 2.78,
+    "gap": 47,
+    "reviewed": false,
+    "recolor": true
+  },
+  "stairknight": {
+    "key": "brandt",
+    "cycle": 1149,
+    "size": 2.78,
+    "gap": 47,
+    "reviewed": false,
+    "recolor": true
+  },
+  "bannerman": {
+    "key": "bannerman",
+    "cycle": 1040,
+    "size": 2.38,
+    "gap": 39,
+    "reviewed": true,
+    "recolor": false
+  },
+  "signalman": {
+    "key": "bannerman",
+    "cycle": 1040,
+    "size": 2.38,
+    "gap": 39,
+    "reviewed": false,
+    "recolor": true
+  },
+  "noherald": {
+    "key": "bannerman",
+    "cycle": 1040,
+    "size": 2.38,
+    "gap": 39,
+    "reviewed": false,
+    "recolor": true
+  },
+  "outrider": {
+    "key": "outrider",
+    "cycle": 968,
+    "size": 2.53,
+    "gap": 42,
+    "reviewed": true,
+    "recolor": false
+  },
+  "lancer": {
+    "key": "lancer",
+    "cycle": 1060,
+    "size": 2.56,
+    "gap": 41,
+    "reviewed": true,
+    "recolor": false
+  },
+  "stormrider": {
+    "key": "stormrider",
+    "cycle": 1042,
+    "size": 2.59,
+    "gap": 48,
+    "reviewed": true,
+    "recolor": false
+  },
+  "spoutrider": {
+    "key": "outrider",
+    "cycle": 968,
+    "size": 2.53,
+    "gap": 42,
+    "reviewed": false,
+    "recolor": true
+  },
+  "dervish": {
+    "key": "dervish",
+    "cycle": 887,
+    "size": 2.25,
+    "gap": 27,
+    "reviewed": true,
+    "recolor": false
+  },
+  "vaultthief": {
+    "key": "dervish",
+    "cycle": 887,
+    "size": 2.25,
+    "gap": 27,
+    "reviewed": false,
+    "recolor": true
+  },
+  "informant": {
+    "key": "dervish",
+    "cycle": 887,
+    "size": 2.25,
+    "gap": 27,
+    "reviewed": false,
+    "recolor": true
+  },
+  "raider": {
+    "key": "raider",
+    "cycle": 956,
+    "size": 2.38,
+    "gap": 21,
+    "reviewed": true,
+    "recolor": false
+  },
+  "ropecutter": {
+    "key": "raider",
+    "cycle": 956,
+    "size": 2.38,
+    "gap": 21,
+    "reviewed": false,
+    "recolor": true
+  },
+  "pressganger": {
+    "key": "raider",
+    "cycle": 956,
+    "size": 2.38,
+    "gap": 21,
+    "reviewed": false,
+    "recolor": true
+  },
+  "cato": {
+    "key": "family-43",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "harl": {
+    "key": "family-43",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "bonecutter": {
+    "key": "family-43",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "brimstonekeeper": {
+    "key": "family-43",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "flenser": {
+    "key": "family-43",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "fortchaplain": {
+    "key": "fortchaplain",
+    "cycle": 1148,
+    "size": 2.39,
+    "gap": 35,
+    "reviewed": true,
+    "recolor": false
+  },
+  "sunpriest": {
+    "key": "fortchaplain",
+    "cycle": 1148,
+    "size": 2.39,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "hedgepreacher": {
+    "key": "fortchaplain",
+    "cycle": 1148,
+    "size": 2.39,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "confessor": {
+    "key": "fortchaplain",
+    "cycle": 1148,
+    "size": 2.39,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "hierophant": {
+    "key": "fortchaplain",
+    "cycle": 1148,
+    "size": 2.39,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "avalanchepriest": {
+    "key": "fortchaplain",
+    "cycle": 1148,
+    "size": 2.39,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "linekeeper": {
+    "key": "fortchaplain",
+    "cycle": 1148,
+    "size": 2.39,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "hexmerchant": {
+    "key": "hexmerchant",
+    "cycle": 1020,
+    "size": 2.29,
+    "gap": 26,
+    "reviewed": true,
+    "recolor": false
+  },
+  "lamplighter": {
+    "key": "lamplighter",
+    "cycle": 987,
+    "size": 2.34,
+    "gap": 29,
+    "reviewed": true,
+    "recolor": false
+  },
+  "almscollector": {
+    "key": "hexmerchant",
+    "cycle": 1020,
+    "size": 2.29,
+    "gap": 26,
+    "reviewed": false,
+    "recolor": true
+  },
+  "anglerpriest": {
+    "key": "hexmerchant",
+    "cycle": 1020,
+    "size": 2.29,
+    "gap": 26,
+    "reviewed": false,
+    "recolor": true
+  },
+  "pettifogger": {
+    "key": "pettifogger",
+    "cycle": 941,
+    "size": 2.35,
+    "gap": 28,
+    "reviewed": true,
+    "recolor": false
+  },
+  "tollinquisitor": {
+    "key": "pettifogger",
+    "cycle": 941,
+    "size": 2.35,
+    "gap": 28,
+    "reviewed": false,
+    "recolor": true
+  },
+  "tollmaster": {
+    "key": "pettifogger",
+    "cycle": 941,
+    "size": 2.35,
+    "gap": 28,
+    "reviewed": false,
+    "recolor": true
+  },
+  "inquisitor": {
+    "key": "pettifogger",
+    "cycle": 941,
+    "size": 2.35,
+    "gap": 28,
+    "reviewed": false,
+    "recolor": true
+  },
+  "sacristan": {
+    "key": "pettifogger",
+    "cycle": 941,
+    "size": 2.35,
+    "gap": 28,
+    "reviewed": false,
+    "recolor": true
+  },
+  "eyepriest": {
+    "key": "pettifogger",
+    "cycle": 941,
+    "size": 2.35,
+    "gap": 28,
+    "reviewed": false,
+    "recolor": true
+  },
+  "stargazer": {
+    "key": "pettifogger",
+    "cycle": 941,
+    "size": 2.35,
+    "gap": 28,
+    "reviewed": false,
+    "recolor": true
+  },
+  "tithereaper": {
+    "key": "tithereaper",
+    "cycle": 1030,
+    "size": 2.42,
+    "gap": 23,
+    "reviewed": true,
+    "recolor": false
+  },
+  "redactor": {
+    "key": "tithereaper",
+    "cycle": 1030,
+    "size": 2.42,
+    "gap": 23,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ivarra": {
+    "key": "ivarra",
+    "cycle": 1115,
+    "size": 2.68,
+    "gap": 47,
+    "reviewed": true,
+    "recolor": false
+  },
+  "tamsin": {
+    "key": "tamsin",
+    "cycle": 1108,
+    "size": 2.68,
+    "gap": 37,
+    "reviewed": true,
+    "recolor": false
+  },
+  "qara": {
+    "key": "qara",
+    "cycle": 1142,
+    "size": 2.76,
+    "gap": 58,
+    "reviewed": true,
+    "recolor": false
+  },
+  "stormcaller": {
+    "key": "stormcaller",
+    "cycle": 1130,
+    "size": 2.35,
+    "gap": 38,
+    "reviewed": true,
+    "recolor": false
+  },
+  "glass": {
+    "key": "glass",
+    "cycle": 1220,
+    "size": 2.54,
+    "gap": 57,
+    "reviewed": true,
+    "recolor": false
+  },
+  "currentcaller": {
+    "key": "stormcaller",
+    "cycle": 1130,
+    "size": 2.35,
+    "gap": 38,
+    "reviewed": false,
+    "recolor": true
+  },
+  "vanterre": {
+    "key": "stormcaller",
+    "cycle": 1130,
+    "size": 2.35,
+    "gap": 38,
+    "reviewed": false,
+    "recolor": true
+  },
+  "horselord": {
+    "key": "horselord",
+    "cycle": 1160,
+    "size": 2.76,
+    "gap": 56,
+    "reviewed": true,
+    "recolor": false
+  },
+  "haldane": {
+    "key": "horselord",
+    "cycle": 1160,
+    "size": 2.76,
+    "gap": 56,
+    "reviewed": false,
+    "recolor": true
+  },
+  "oldking": {
+    "key": "horselord",
+    "cycle": 1160,
+    "size": 2.76,
+    "gap": 56,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ysolde": {
+    "key": "ysolde",
+    "cycle": 1220,
+    "size": 2.53,
+    "gap": 52,
+    "reviewed": true,
+    "recolor": false
+  },
+  "ilse": {
+    "key": "ysolde",
+    "cycle": 1220,
+    "size": 2.53,
+    "gap": 52,
+    "reviewed": false,
+    "recolor": true
+  },
+  "solenne": {
+    "key": "ysolde",
+    "cycle": 1220,
+    "size": 2.53,
+    "gap": 52,
+    "reviewed": false,
+    "recolor": true
+  },
+  "snowwolf": {
+    "key": "family-52",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "direwolf": {
+    "key": "family-52",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "stairwolf": {
+    "key": "family-52",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "fellbear": {
+    "key": "family-53",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "snowlynx": {
+    "key": "family-54",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "mammoth": {
+    "key": "family-55",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "rhino": {
+    "key": "rhino",
+    "cycle": 1182,
+    "size": 2.44,
+    "gap": 7,
+    "reviewed": true,
+    "recolor": false
+  },
+  "horseskel": {
+    "key": "horseskel",
+    "cycle": 939,
+    "size": 2.38,
+    "gap": 16,
+    "reviewed": true,
+    "recolor": false
+  },
+  "bonecamel": {
+    "key": "bonecamel",
+    "cycle": 1210,
+    "size": 2.49,
+    "gap": 25,
+    "reviewed": true,
+    "recolor": false
+  },
+  "frostmoth": {
+    "key": "frostmoth",
+    "cycle": 842,
+    "size": 2.01,
+    "gap": 32,
+    "reviewed": true,
+    "recolor": false
+  },
+  "frostgiant": {
+    "key": "family-60",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "stormgiant": {
+    "key": "family-60",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "thronegiant": {
+    "key": "family-60",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "hillgiant": {
+    "key": "family-61",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boulderthrower": {
+    "key": "family-61",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "quarrygiant": {
+    "key": "family-61",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "steadgiant": {
+    "key": "family-61",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "vaultyeti": {
+    "key": "family-62",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "khorun": {
+    "key": "khorun",
+    "cycle": 1120,
+    "size": 2.85,
+    "gap": 59,
+    "reviewed": true,
+    "recolor": false
+  },
+  "hrolf": {
+    "key": "khorun",
+    "cycle": 1120,
+    "size": 2.85,
+    "gap": 59,
+    "reviewed": false,
+    "recolor": true
+  },
+  "fenrik": {
+    "key": "khorun",
+    "cycle": 1120,
+    "size": 2.85,
+    "gap": 59,
+    "reviewed": false,
+    "recolor": true
+  },
+  "gravethane": {
+    "key": "khorun",
+    "cycle": 1120,
+    "size": 2.85,
+    "gap": 59,
+    "reviewed": false,
+    "recolor": true
+  },
+  "herdsman": {
+    "key": "khorun",
+    "cycle": 1120,
+    "size": 2.85,
+    "gap": 59,
+    "reviewed": false,
+    "recolor": true
+  },
+  "jarl": {
+    "key": "khorun",
+    "cycle": 1120,
+    "size": 2.85,
+    "gap": 59,
+    "reviewed": false,
+    "recolor": true
+  },
+  "moundguard": {
+    "key": "moundguard",
+    "cycle": 1160,
+    "size": 2.58,
+    "gap": 44,
+    "reviewed": true,
+    "recolor": false
+  },
+  "archgolem": {
+    "key": "archgolem",
+    "cycle": 1240,
+    "size": 2.49,
+    "gap": 43,
+    "reviewed": true,
+    "recolor": false
+  },
+  "screegolem": {
+    "key": "moundguard",
+    "cycle": 1160,
+    "size": 2.58,
+    "gap": 44,
+    "reviewed": false,
+    "recolor": true
+  },
+  "bronzeguard": {
+    "key": "family-65",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "pyregolem": {
+    "key": "pyregolem",
+    "cycle": 1230,
+    "size": 2.61,
+    "gap": 44,
+    "reviewed": true,
+    "recolor": false
+  },
+  "brimstonehulk": {
+    "key": "pyregolem",
+    "cycle": 1230,
+    "size": 2.61,
+    "gap": 44,
+    "reviewed": false,
+    "recolor": true
+  },
+  "wyrmling": {
+    "key": "family-67",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "lanternmaw": {
+    "key": "family-68",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "undertow": {
+    "key": "family-69",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "trenchhorror": {
+    "key": "family-69",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "deepthing": {
+    "key": "family-69",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "reefdart": {
+    "key": "family-70",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "polypmother": {
+    "key": "family-71",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "hullbreaker": {
+    "key": "hullbreaker",
+    "cycle": 1167,
+    "size": 2.17,
+    "gap": 11,
+    "reviewed": true,
+    "recolor": false
+  },
+  "frostmite": {
+    "key": "hullbreaker",
+    "cycle": 1167,
+    "size": 2.17,
+    "gap": 11,
+    "reviewed": false,
+    "recolor": true
+  },
+  "goldbeetle": {
+    "key": "hullbreaker",
+    "cycle": 1167,
+    "size": 2.17,
+    "gap": 11,
+    "reviewed": false,
+    "recolor": true
+  },
+  "crownmite": {
+    "key": "hullbreaker",
+    "cycle": 1167,
+    "size": 2.17,
+    "gap": 11,
+    "reviewed": false,
+    "recolor": true
+  },
+  "gardenwasp": {
+    "key": "family-73",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "oldhedge": {
+    "key": "family-74",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "reefmother": {
+    "key": "family-75",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "galeborn": {
+    "key": "galeborn",
+    "cycle": 1180,
+    "size": 2.21,
+    "gap": 9,
+    "reviewed": true,
+    "recolor": false
+  },
+  "dustdevil": {
+    "key": "dustdevil",
+    "cycle": 1120,
+    "size": 2.09,
+    "gap": 31,
+    "reviewed": true,
+    "recolor": false
+  },
+  "steamkin": {
+    "key": "steamkin",
+    "cycle": 893,
+    "size": 2.04,
+    "gap": 16,
+    "reviewed": true,
+    "recolor": false
+  },
+  "tempestkeeper": {
+    "key": "galeborn",
+    "cycle": 1180,
+    "size": 2.21,
+    "gap": 9,
+    "reviewed": false,
+    "recolor": true
+  },
+  "maelstromkin": {
+    "key": "galeborn",
+    "cycle": 1180,
+    "size": 2.21,
+    "gap": 9,
+    "reviewed": false,
+    "recolor": true
+  },
+  "skysliver": {
+    "key": "family-77",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "cracked_fault": {
+    "key": "family-77",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "azhar": {
+    "key": "family-78",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "oren": {
+    "key": "family-78",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "fieldsurgeon": {
+    "key": "fieldsurgeon",
+    "cycle": 1031,
+    "size": 2.36,
+    "gap": 27,
+    "reviewed": true,
+    "recolor": false
+  },
+  "sewerpriest": {
+    "key": "sewerpriest",
+    "cycle": 1126,
+    "size": 2.36,
+    "gap": 32,
+    "reviewed": true,
+    "recolor": false
+  },
+  "tryworker": {
+    "key": "fieldsurgeon",
+    "cycle": 1031,
+    "size": 2.36,
+    "gap": 27,
+    "reviewed": false,
+    "recolor": true
+  },
+  "assayer": {
+    "key": "fieldsurgeon",
+    "cycle": 1031,
+    "size": 2.36,
+    "gap": 27,
+    "reviewed": false,
+    "recolor": true
+  },
+  "sluicekeeper": {
+    "key": "sluicekeeper",
+    "cycle": 1073,
+    "size": 2.37,
+    "gap": 27,
+    "reviewed": true,
+    "recolor": false
+  },
+  "bellcaster": {
+    "key": "sluicekeeper",
+    "cycle": 1073,
+    "size": 2.37,
+    "gap": 27,
+    "reviewed": false,
+    "recolor": true
+  },
+  "coinstriker": {
+    "key": "sluicekeeper",
+    "cycle": 1073,
+    "size": 2.37,
+    "gap": 27,
+    "reviewed": false,
+    "recolor": true
+  },
+  "relichunter": {
+    "key": "family-81",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "thorngroom": {
+    "key": "family-81",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "riftclimber": {
+    "key": "family-81",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "dowager": {
+    "key": "family-82",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "courtier": {
+    "key": "family-82",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "kingsfool": {
+    "key": "family-83",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "juror": {
+    "key": "juror",
+    "cycle": 1150,
+    "size": 2.34,
+    "gap": 32,
+    "reviewed": true,
+    "recolor": false
+  },
+  "flagellant": {
+    "key": "juror",
+    "cycle": 1150,
+    "size": 2.34,
+    "gap": 32,
+    "reviewed": false,
+    "recolor": true
+  },
+  "unanointed": {
+    "key": "juror",
+    "cycle": 1150,
+    "size": 2.34,
+    "gap": 32,
+    "reviewed": false,
+    "recolor": true
+  },
+  "martyr": {
+    "key": "juror",
+    "cycle": 1150,
+    "size": 2.34,
+    "gap": 32,
+    "reviewed": false,
+    "recolor": true
+  },
+  "zealot": {
+    "key": "zealot",
+    "cycle": 1010,
+    "size": 2.38,
+    "gap": 29,
+    "reviewed": true,
+    "recolor": false
+  },
+  "pilgrimzealot": {
+    "key": "zealot",
+    "cycle": 1010,
+    "size": 2.38,
+    "gap": 29,
+    "reviewed": false,
+    "recolor": true
+  },
+  "lightbringer": {
+    "key": "zealot",
+    "cycle": 1010,
+    "size": 2.38,
+    "gap": 29,
+    "reviewed": false,
+    "recolor": true
+  },
+  "trenchburner": {
+    "key": "zealot",
+    "cycle": 1010,
+    "size": 2.38,
+    "gap": 29,
+    "reviewed": false,
+    "recolor": true
+  },
+  "choir_haste": {
+    "key": "zealot",
+    "cycle": 1010,
+    "size": 2.38,
+    "gap": 29,
+    "reviewed": false,
+    "recolor": true
+  },
+  "yardmaster": {
+    "key": "family-86",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "penitentbrute": {
+    "key": "family-87",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "clapperboy": {
+    "key": "family-87",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "wreckshaman": {
+    "key": "wreckshaman",
+    "cycle": 965,
+    "size": 2.36,
+    "gap": 47,
+    "reviewed": true,
+    "recolor": false
+  },
+  "ozar": {
+    "key": "ozar",
+    "cycle": 1110,
+    "size": 2.63,
+    "gap": 48,
+    "reviewed": true,
+    "recolor": false
+  },
+  "eyestorm": {
+    "key": "wreckshaman",
+    "cycle": 965,
+    "size": 2.36,
+    "gap": 47,
+    "reviewed": false,
+    "recolor": true
+  },
+  "fracturepriest": {
+    "key": "wreckshaman",
+    "cycle": 965,
+    "size": 2.36,
+    "gap": 47,
+    "reviewed": false,
+    "recolor": true
+  },
+  "oathwitness": {
+    "key": "oathwitness",
+    "cycle": 1060,
+    "size": 2.29,
+    "gap": 30,
+    "reviewed": true,
+    "recolor": false
+  },
+  "chorister": {
+    "key": "oathwitness",
+    "cycle": 1060,
+    "size": 2.29,
+    "gap": 30,
+    "reviewed": false,
+    "recolor": true
+  },
+  "gatecantor": {
+    "key": "oathwitness",
+    "cycle": 1060,
+    "size": 2.29,
+    "gap": 30,
+    "reviewed": false,
+    "recolor": true
+  },
+  "kingsvoice": {
+    "key": "oathwitness",
+    "cycle": 1060,
+    "size": 2.29,
+    "gap": 30,
+    "reviewed": false,
+    "recolor": true
+  },
+  "choir_mending": {
+    "key": "oathwitness",
+    "cycle": 1060,
+    "size": 2.29,
+    "gap": 30,
+    "reviewed": false,
+    "recolor": true
+  },
+  "morrow": {
+    "key": "morrow",
+    "cycle": 1230,
+    "size": 2.74,
+    "gap": 48,
+    "reviewed": true,
+    "recolor": false
+  },
+  "sarn": {
+    "key": "sarn",
+    "cycle": 1158,
+    "size": 2.73,
+    "gap": 46,
+    "reviewed": true,
+    "recolor": false
+  },
+  "roadreeve": {
+    "key": "morrow",
+    "cycle": 1230,
+    "size": 2.74,
+    "gap": 48,
+    "reviewed": false,
+    "recolor": true
+  },
+  "lastarchivist": {
+    "key": "morrow",
+    "cycle": 1230,
+    "size": 2.74,
+    "gap": 48,
+    "reviewed": false,
+    "recolor": true
+  },
+  "chamberlain": {
+    "key": "morrow",
+    "cycle": 1230,
+    "size": 2.74,
+    "gap": 48,
+    "reviewed": false,
+    "recolor": true
+  },
+  "vosk": {
+    "key": "vosk",
+    "cycle": 933,
+    "size": 2.4,
+    "gap": 42,
+    "reviewed": true,
+    "recolor": false
+  },
+  "hask": {
+    "key": "vosk",
+    "cycle": 933,
+    "size": 2.4,
+    "gap": 42,
+    "reviewed": false,
+    "recolor": true
+  },
+  "harbourwatch": {
+    "key": "family-92",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "fleetmarine": {
+    "key": "family-92",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "footman": {
+    "key": "family-92",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "stormrigger": {
+    "key": "stormrigger",
+    "cycle": 1094,
+    "size": 2.39,
+    "gap": 24,
+    "reviewed": true,
+    "recolor": false
+  },
+  "icefisher": {
+    "key": "stormrigger",
+    "cycle": 1094,
+    "size": 2.39,
+    "gap": 24,
+    "reviewed": false,
+    "recolor": true
+  },
+  "steersman": {
+    "key": "stormrigger",
+    "cycle": 1094,
+    "size": 2.39,
+    "gap": 24,
+    "reviewed": false,
+    "recolor": true
+  },
+  "sulphurman": {
+    "key": "family-94",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "towermason": {
+    "key": "family-94",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "gall": {
+    "key": "gall",
+    "cycle": 1152,
+    "size": 2.79,
+    "gap": 42,
+    "reviewed": true,
+    "recolor": false
+  },
+  "saltcaulker": {
+    "key": "gall",
+    "cycle": 1152,
+    "size": 2.79,
+    "gap": 42,
+    "reviewed": false,
+    "recolor": true
+  },
+  "powdermonkey": {
+    "key": "gall",
+    "cycle": 1152,
+    "size": 2.79,
+    "gap": 42,
+    "reviewed": false,
+    "recolor": true
+  },
+  "wolfshaman": {
+    "key": "family-96",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "tuskseer": {
+    "key": "family-96",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "queensgardener": {
+    "key": "family-96",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "vossa": {
+    "key": "vossa",
+    "cycle": 1111,
+    "size": 2.71,
+    "gap": 46,
+    "reviewed": true,
+    "recolor": false
+  },
+  "asa": {
+    "key": "vossa",
+    "cycle": 1111,
+    "size": 2.71,
+    "gap": 46,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ulfhild": {
+    "key": "vossa",
+    "cycle": 1111,
+    "size": 2.71,
+    "gap": 46,
+    "reviewed": false,
+    "recolor": true
+  },
+  "borghild": {
+    "key": "vossa",
+    "cycle": 1111,
+    "size": 2.71,
+    "gap": 46,
+    "reviewed": false,
+    "recolor": true
+  },
+  "flensemaster": {
+    "key": "family-98",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "crewless": {
+    "key": "family-98",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "lanternsister": {
+    "key": "family-99",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_ossuar": {
+    "key": "family-100",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "liselle": {
+    "key": "family-101",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "choirdeep": {
+    "key": "family-101",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_mother_vael": {
+    "key": "family-101",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_undertow": {
+    "key": "family-102",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_twin_regents": {
+    "key": "family-103",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "unshriven": {
+    "key": "family-104",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "riftwarden": {
+    "key": "family-104",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ninthguard": {
+    "key": "family-104",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_crownless": {
+    "key": "family-104",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "odile": {
+    "key": "family-105",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "aurelane": {
+    "key": "family-105",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_first_exile": {
+    "key": "family-105",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_architect_ruin": {
+    "key": "family-106",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_void_sovereign": {
+    "key": "family-107",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "gildedknight": {
+    "key": "family-108",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "mintmaster": {
+    "key": "family-108",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_umap_vaults": {
+    "key": "family-108",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "lastreaper": {
+    "key": "lastreaper",
+    "cycle": 1230,
+    "size": 2.75,
+    "gap": 53,
+    "reviewed": true,
+    "recolor": false
+  },
+  "boss_umap_cowards": {
+    "key": "lastreaper",
+    "cycle": 1230,
+    "size": 2.75,
+    "gap": 53,
+    "reviewed": false,
+    "recolor": true
+  },
+  "milestonewalker": {
+    "key": "family-110",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_umap_olmecs": {
+    "key": "family-110",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "tidecaller": {
+    "key": "tidecaller",
+    "cycle": 1190,
+    "size": 2.39,
+    "gap": 49,
+    "reviewed": true,
+    "recolor": false
+  },
+  "caller": {
+    "key": "tidecaller",
+    "cycle": 1190,
+    "size": 2.39,
+    "gap": 49,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_umap_maelstrom": {
+    "key": "tidecaller",
+    "cycle": 1190,
+    "size": 2.39,
+    "gap": 49,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_umap_grandmasters": {
+    "key": "family-112",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "altarguard": {
+    "key": "family-113",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "crownbearer": {
+    "key": "family-113",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "thronewatcher": {
+    "key": "family-113",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_artisans_reliquary": {
+    "key": "family-113",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "mirrawen": {
+    "key": "family-114",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "sigrun": {
+    "key": "family-114",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "astrologer": {
+    "key": "family-114",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "boss_regent_luna": {
+    "key": "family-114",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "skaldi": {
+    "key": "family-115",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "hollowking": {
+    "key": "family-115",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "firebrand": {
+    "key": "firebrand",
+    "cycle": 837,
+    "size": 2.06,
+    "gap": -7,
+    "reviewed": true,
+    "recolor": false
+  },
+  "marrowhound": {
+    "key": "firebrand",
+    "cycle": 837,
+    "size": 2.06,
+    "gap": -7,
+    "reviewed": false,
+    "recolor": true
+  },
+  "sineater": {
+    "key": "family-117",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "saltcrawler": {
+    "key": "saltcrawler",
+    "cycle": 1060,
+    "size": 1.95,
+    "gap": 1,
+    "reviewed": true,
+    "recolor": false
+  },
+  "icespider": {
+    "key": "saltcrawler",
+    "cycle": 1060,
+    "size": 1.95,
+    "gap": 1,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ribcrawler": {
+    "key": "saltcrawler",
+    "cycle": 1060,
+    "size": 1.95,
+    "gap": 1,
+    "reviewed": false,
+    "recolor": true
+  },
+  "aune": {
+    "key": "family-119",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "oldtusk": {
+    "key": "family-120",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "lampfish": {
+    "key": "family-121",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "gunnvor": {
+    "key": "family-122",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "creel": {
+    "key": "family-123",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "kneelingknight": {
+    "key": "family-124",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "hallvard": {
+    "key": "family-124",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ashmonk": {
+    "key": "ashmonk",
+    "cycle": 919,
+    "size": 2.43,
+    "gap": 21,
+    "reviewed": true,
+    "recolor": false
+  },
+  "streetzealot": {
+    "key": "ashmonk",
+    "cycle": 919,
+    "size": 2.43,
+    "gap": 21,
+    "reviewed": false,
+    "recolor": true
+  },
+  "ascendedzealot": {
+    "key": "ashmonk",
+    "cycle": 919,
+    "size": 2.43,
+    "gap": 21,
+    "reviewed": false,
+    "recolor": true
+  },
+  "stairrunner": {
+    "key": "family-126",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "sealclerk": {
+    "key": "family-126",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "indexer": {
+    "key": "family-126",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "maren": {
+    "key": "family-127",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "priest": {
+    "key": "priest",
+    "cycle": 1170,
+    "size": 2.32,
+    "gap": 41,
+    "reviewed": true,
+    "recolor": false
+  },
+  "lashpriest": {
+    "key": "priest",
+    "cycle": 1170,
+    "size": 2.32,
+    "gap": 41,
+    "reviewed": false,
+    "recolor": true
+  },
+  "railpriest": {
+    "key": "priest",
+    "cycle": 1170,
+    "size": 2.32,
+    "gap": 41,
+    "reviewed": false,
+    "recolor": true
+  },
+  "precentor": {
+    "key": "priest",
+    "cycle": 1170,
+    "size": 2.32,
+    "gap": 41,
+    "reviewed": false,
+    "recolor": true
+  },
+  "royalconfessor": {
+    "key": "priest",
+    "cycle": 1170,
+    "size": 2.32,
+    "gap": 41,
+    "reviewed": false,
+    "recolor": true
+  },
+  "gatewarden": {
+    "key": "family-129",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "hallguard": {
+    "key": "family-129",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "bailiff": {
+    "key": "bailiff",
+    "cycle": 1069,
+    "size": 2.45,
+    "gap": 26,
+    "reviewed": true,
+    "recolor": false
+  },
+  "stairguard": {
+    "key": "bailiff",
+    "cycle": 1069,
+    "size": 2.45,
+    "gap": 26,
+    "reviewed": false,
+    "recolor": true
+  },
+  "corvane": {
+    "key": "bailiff",
+    "cycle": 1069,
+    "size": 2.45,
+    "gap": 26,
+    "reviewed": false,
+    "recolor": true
+  },
+  "acolyte": {
+    "key": "acolyte",
+    "cycle": 1030,
+    "size": 2.34,
+    "gap": 35,
+    "reviewed": true,
+    "recolor": false
+  },
+  "lampbearer": {
+    "key": "acolyte",
+    "cycle": 1030,
+    "size": 2.34,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "censerboy": {
+    "key": "acolyte",
+    "cycle": 1030,
+    "size": 2.34,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "lastpage": {
+    "key": "acolyte",
+    "cycle": 1030,
+    "size": 2.34,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "rimecaller": {
+    "key": "family-132",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "hoarfrost": {
+    "key": "family-132",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "skald": {
+    "key": "family-132",
+    "cycle": 950,
+    "size": 2.08,
+    "gap": 12,
+    "reviewed": false,
+    "recolor": true
+  },
+  "grassseer": {
+    "key": "grassseer",
+    "cycle": 1123,
+    "size": 2.38,
+    "gap": 35,
+    "reviewed": true,
+    "recolor": false
+  },
+  "skyshaman": {
+    "key": "skyshaman",
+    "cycle": 1098,
+    "size": 2.29,
+    "gap": 33,
+    "reviewed": true,
+    "recolor": false
+  },
+  "reefspeaker": {
+    "key": "grassseer",
+    "cycle": 1123,
+    "size": 2.38,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "pyre": {
+    "key": "pyre",
+    "cycle": 1190,
+    "size": 2.43,
+    "gap": 35,
+    "reviewed": true,
+    "recolor": false
+  },
+  "ashseer": {
+    "key": "pyre",
+    "cycle": 1190,
+    "size": 2.43,
+    "gap": 35,
+    "reviewed": false,
+    "recolor": true
+  },
+  "sedge": {
+    "key": "sedge",
+    "cycle": 1190,
+    "size": 2.26,
+    "gap": 51,
+    "reviewed": true,
+    "recolor": false
+  },
+  "saltwitch": {
+    "key": "saltwitch",
+    "cycle": 1120,
+    "size": 2.32,
+    "gap": 31,
+    "reviewed": true,
+    "recolor": false
+  }
+}
