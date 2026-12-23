@@ -10,14 +10,20 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [
+export const UPCOMING: string[] = [];
+
+export const NEWS: NewsEntry[] = [
+  {
+    version: '0.7.7',
+    date: '23 Dec 2026',
+    title: 'The Shaped World',
+    items: [
   'Battlefield terrain now joins naturally across scrolling map sections, with smoother shorelines, molten channels, masonry and real walkable connectors. The Drowned Storehouse has distinct flooded stone rooms and timber loading bays.',
   'Every biome has its own naturally spaced scenery, from warehouse crates and barrels to coastal wreckage, vault pillars and basalt vents. Solid props block exactly their ground footprints, and your hero routes around them.',
   'Heroes, enemies and scenery share depth sorting so they pass in front of and behind objects naturally. Subtle background depth follows the camera without affecting collision; reduced motion still keeps real locomotion and removes decorative parallax.',
   'The battlefield camera no longer exposes unfinished terrain at the edges while adjacent sections load, and enemy nameplates stay inside the upper edge of the field.',
-];
-
-export const NEWS: NewsEntry[] = [
+    ],
+  },
   {
     version: '0.7.6',
     date: '23 Dec 2026',
