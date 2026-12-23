@@ -10,14 +10,20 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [
+export const UPCOMING: string[] = [];
+
+export const NEWS: NewsEntry[] = [
+  {
+    version: '0.7.3',
+    date: '22 Dec 2026',
+    title: 'The Living World',
+    items: [
   'The battlefield is much larger, with a smoother camera that follows your hero from enemy to enemy and scenery that scrolls through the world.',
   'Ordinary packs approach from outside the visible battlefield, including during fights; there is no visible spawn countdown or fade-in. Scripted boss arrivals remain intact.',
   'Restored the reviewed full-resolution enemy animations and the original seven class movement and attack sequences. Enemy nameplates show one red Life bar beneath the name.',
   'Removed the fixed Activity and Loot sidebar. Open Journal from the left navigation to review combat, loot and activity; battlefield loot remains available.',
-];
-
-export const NEWS: NewsEntry[] = [
+    ],
+  },
   {
     version: '0.7.2',
     date: '22 Dec 2026',
