@@ -12,10 +12,17 @@ export interface NewsEntry {
  */
 export const UPCOMING: string[] = [
   'You can now support Path of Idle on Ko-fi from Settings → Account. Torchbearers get a torch by their name, a gold name and glowing portrait frame while supporting monthly, and a spot on the thanks list. Perks are cosmetic only.',
-  'Item tooltips in the Battlefield loot window now show in front of it instead of behind.',
 ];
 
 export const NEWS: NewsEntry[] = [
+  {
+    version: '0.7.10',
+    date: '24 Dec 2026',
+    title: 'Loot Tooltips in Front',
+    items: [
+      'Item tooltips in the Battlefield loot window now show in front of it instead of behind.',
+    ],
+  },
   {
     version: '0.7.9',
     date: '23 Dec 2026',
