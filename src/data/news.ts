@@ -10,7 +10,9 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [];
+export const UPCOMING: string[] = [
+  'You can now support Path of Idle on Ko-fi from Settings → Account. Torchbearers get a torch by their name, a gold name and glowing portrait frame while supporting monthly, and a spot on the thanks list. Perks are cosmetic only.',
+];
 
 export const NEWS: NewsEntry[] = [
   {

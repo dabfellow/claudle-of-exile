@@ -871,7 +871,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 ## Other open items
 
 - [ ] Ko-fi supporters (Torchbearers): cosmetic perks for players who support the game ([setup](ops/SETUP.md#supporters-ko-fi-torchbearers)).
-  - 2026-12-23. Client, SQL and webhook written on branch `supporters-kofi`. Waiting on: the SQL and webhook going live in Supabase, the Ko-fi page and its token, then `KOFI_URL` and a release. A monthly feature vote for members is planned but not built.
+  - 2026-12-23. Client, SQL and webhook written on branch `supporters-kofi`. 2026-12-24: SQL applied and webhook deployed in Supabase; `KOFI_URL` set to the Ko-fi page. Waiting on: Ko-fi's token added as a Supabase secret, a Ko-fi test payment, then a release. A monthly feature vote for members is planned but not built.
 
 - [x] Rework Captain Harrow and the five Charred Copse enemies, inspect their sprite sheets and add single-frame review — done 2026-12-21.
 
