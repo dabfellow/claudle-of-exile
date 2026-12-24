@@ -681,6 +681,8 @@ export interface HealOverTime {
   flaskId?: string;
 }
 
+export type EncounterTravelStage = 'travel' | 'approach' | 'contact';
+
 export interface CombatRuntime {
   pendingArrows?: {
     remainingMs: number;
@@ -705,7 +707,7 @@ export interface CombatRuntime {
   /** Real monsters approaching from outside the playable field. IDs, rarity
    * and remaining world distance persist across save/load; the pack counts
    * toward the map and becomes targetable only when it reaches a free gate. */
-  incomingPack?: { members: MonsterInstance[]; gate: number; distance: number; totalDistance: number; gearCheck: boolean; gearCheckName?: string };
+  incomingPack?: { members: MonsterInstance[]; gate: number; distance: number; totalDistance: number; gearCheck: boolean; gearCheckName?: string; stage?: EncounterTravelStage };
   /** the player has sent for the boss; it comes once the field is clear */
   challenged?: boolean;
   /** farming this area's beaten boss: it alone comes back, and bossRespawnMs is the wait until it does */

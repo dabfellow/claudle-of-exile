@@ -78,11 +78,46 @@ function memberPositions(nav:FieldNavigation,anchor:NavPoint,chunk:number,side:-
  * per real pack key and retain its site ID until a zone reload. No fake mobs,
  * no rerolled IDs, and no camera-relative movement after placement. When the
  * preferred neighboring chunk is not loaded, return null and retry once it is. */
-export function placeWorldPack(nav:FieldNavigation,hero:NavPoint,view:NavViewport,packKey:string,members:readonly WorldMember[],side:-1|1,usedSites:ReadonlySet<string>=EMPTY_SITES,margin=T*3):WorldPack|null{
+export function placeWorldPack(nav:FieldNavigation,hero:NavPoint,view:NavViewport,packKey:string,members:readonly WorldMember[],side:-1|1,usedSites:ReadonlySet<string>=EMPTY_SITES,margin=T*3,distanceHint?:number):WorldPack|null{
  if(!members.length||!nav.isWalkable(hero))return null;
  if(new Set(members.map(m=>String(m.uid))).size!==members.length)return null;
  const heroChunk=Math.floor(hero.x/W),edgeChunk=Math.floor((side<0?view.left-margin:view.right+margin)/W);
  const first=side<0?Math.min(heroChunk-1,edgeChunk):Math.max(heroChunk+1,edgeChunk);
+ if(distanceHint!==undefined&&Number.isFinite(distanceHint)&&distanceHint>=0){
+  const hint=distanceHint;
+  for(const direction of [side,(-side) as -1|1] as const){
+   const start=direction===side?first:(direction<0?Math.min(heroChunk-1,Math.floor((view.left-margin)/W)):Math.max(heroChunk+1,Math.floor((view.right+margin)/W)));
+   const candidates:{chunk:number;anchor:NavPoint;score:number}[]=[];
+   let allLoaded=true;
+   for(let offset=0;offset<2;offset++){
+    const chunk=start+direction*offset;
+    if(!groundInChunk(nav,chunk)){allLoaded=false;break;}
+    for(const anchor of siteCandidates(nav,hero,chunk,direction,view,margin,packKey,usedSites)){
+     // Longitudinal distance is the inexpensive broad ranking. Favor nearby
+     // heights, and then refine a bounded shortlist using actual path length.
+     const score=Math.abs(direction*(anchor.x-hero.x)-hint)+.35*Math.abs(dist(hero,anchor)-hint)+.15*Math.abs(anchor.y-hero.y)+(hash(packKey+':'+siteId(anchor))%17)*.05;
+     candidates.push({chunk,anchor,score});
+    }
+   }
+   candidates.sort((a,b)=>a.score-b.score||a.anchor.x-b.anchor.x||a.anchor.y-b.anchor.y);
+   // Check only the best candidates per adjacent chunk. This limits A* work to
+   // eight actual routes while still comparing a long hint against both chunks.
+   const selected=candidates.filter((candidate,index)=>candidates.slice(0,index).filter(p=>p.chunk===candidate.chunk).length<4);
+   const ranked=selected.flatMap(candidate=>{
+    const route=exactRoute(nav,candidate.anchor,hero);if(!route)return [];
+    const length=routeLength(route),score=Math.abs(length-hint)+.08*Math.abs(candidate.anchor.y-hero.y)+(hash(packKey+':'+siteId(candidate.anchor))%17)*.05;
+    return [{...candidate,route,length,score}];
+   }).sort((a,b)=>a.score-b.score||a.anchor.x-b.anchor.x||a.anchor.y-b.anchor.y);
+   for(const {chunk,anchor,route,length} of ranked){
+    const points=memberPositions(nav,anchor,chunk,direction,view,margin,members,packKey);if(!points)continue;
+    const approach=advanceRoute(route,Math.max(0,length-100));if(approach)return {chunk,side:direction,site:siteId(anchor),anchor,approach,members:points};
+   }
+   // Do not substitute the other side if the desired tile is still loading.
+   // If one preferred chunk is loaded and viable, it already won above.
+   if(!allLoaded)return null;
+  }
+  return null;
+ }
  for(const direction of [side,(-side) as -1|1] as const){
   const start=direction===side?first:(direction<0?Math.min(heroChunk-1,Math.floor((view.left-margin)/W)):Math.max(heroChunk+1,Math.floor((view.right+margin)/W)));
   for(let offset=0;offset<2;offset++){

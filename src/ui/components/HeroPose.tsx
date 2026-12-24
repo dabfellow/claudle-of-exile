@@ -44,14 +44,16 @@ export function preloadHeroMotion(id:ClassId){
   return Promise.all(clips.map(clip=>loadSheet(id,clip)?.promise??Promise.resolve(false)));
 }
 type Pose={clip:Clip;n:number;ms:number};
-type Animator={mode:'idle'|'start'|'run'|'entry'|'attack'|'resume'|'stop';started:number;sequence:Pose[];wasMoving:boolean;lastClip?:Clip;lastFrame?:number;attackUntil:number;attackContact:number;class:ClassMotion};
+/** Signature run cycle was authored at this world-distance speed (world px/s). */
+export const HERO_STRIDE_SPEED=418;
+type Animator={mode:'idle'|'start'|'run'|'entry'|'attack'|'resume'|'stop';started:number;sequence:Pose[];wasMoving:boolean;lastClip?:Clip;lastFrame?:number;attackUntil:number;attackContact:number;runPhase:number;class:ClassMotion};
 const animators=new WeakMap<HTMLElement,Animator>();
 const part=(clip:Clip,start:number,end:number,fps:number,holds?:Record<string,number>):Pose[]=>Array.from({length:end-start+1},(_,i)=>({clip,n:start+i,ms:1000/fps+(holds?.[String(start+i)]??0)}));
 const duration=(seq:Pose[])=>seq.reduce((sum,p)=>sum+p.ms,0);
 function stateFor(hero:HTMLElement):Animator{
   let state=animators.get(hero);
   const cls=classes[hero.dataset.rig??'warrior']??classes.warrior;
-  if(!state||state.class.id!==cls.id){state={mode:'idle',started:performance.now(),sequence:[],wasMoving:false,attackUntil:0,attackContact:0,class:cls};animators.set(hero,state);}
+  if(!state||state.class.id!==cls.id){state={mode:'idle',started:performance.now(),sequence:[],wasMoving:false,attackUntil:0,attackContact:0,runPhase:0,class:cls};animators.set(hero,state);}
   return state;
 }
 function draw(hero:HTMLElement,state:Animator,clip:Clip,n:number){
@@ -93,7 +95,7 @@ export function releaseHeroAttack(hero:HTMLElement,time=performance.now()){
   if(state.mode==='attack')state.attackUntil=Math.min(state.attackUntil,Math.max(time,state.attackContact+80));
 }
 /** Exact approved entry, departure, run, idle and attack sheets; only presentation timing is interpolated. */
-export function advanceHeroPose(hero:HTMLElement,time:number,moving:boolean,walking:boolean,approaching:boolean,reduced=false){
+export function advanceHeroPose(hero:HTMLElement,time:number,moving:boolean,walking:boolean,approaching:boolean,reduced=false,travelDelta?:number){
   const st=stateFor(hero),cls=st.class;
   if(reduced){draw(hero,st,'ready',0);return;}
   if(st.mode==='attack'&&time<st.attackUntil){
@@ -106,9 +108,19 @@ export function advanceHeroPose(hero:HTMLElement,time:number,moving:boolean,walk
   st.wasMoving=moving;
   if(st.mode==='start'||st.mode==='resume'||st.mode==='entry'||st.mode==='stop'){
     if(time-st.started<duration(st.sequence)){const p=select(st.sequence,time-st.started);if(p)draw(hero,st,p.clip,p.n);return;}
-    st.mode=moving?'run':'idle';st.started=time;
+    st.mode=moving?'run':'idle';st.started=time;st.runPhase=0;
   }
-  if(moving){if(st.mode!=='run'){st.mode='run';st.started=time;}draw(hero,st,'run',Math.floor((time-st.started)*cls.runFps/(walking?2350:1000))%24);}
+  if(moving){
+    if(st.mode!=='run'){st.mode='run';st.started=time;st.runPhase=0;}
+    // World displacement, not an elapsed stopwatch, owns the stride.
+    // A blocked or slowed mover therefore never jogs in place; fast fleeing
+    // moves the exact authored run poses at the matching physical cadence.
+    if(travelDelta!==undefined){
+      const delta=Number.isFinite(travelDelta)?Math.max(0,travelDelta):0;
+      st.runPhase=(st.runPhase+delta*cls.runFps/HERO_STRIDE_SPEED)%24;
+      draw(hero,st,'run',Math.floor(st.runPhase+1e-8)%24);
+    }else draw(hero,st,'run',Math.floor((time-st.started)*cls.runFps/(walking?2350:1000))%24);
+  }
   else{st.mode='idle';draw(hero,st,'ready',Math.floor(time*7/1000)%12);}
 }
 export type AttackPoseTiming={contact:number;release:number;first?:number};

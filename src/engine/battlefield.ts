@@ -1,5 +1,5 @@
 import type { Rng } from './rng';
-import type { DamageType, Ground, GroundKind, Minion, MonsterInstance, Movement } from './types';
+import type { DamageType, EncounterTravelStage, Ground, GroundKind, Minion, MonsterInstance, Movement } from './types';
 
 /**
  * The battlefield (docs/GAME.md): a half-ring of pointy-top hexes around the player, who stands on the
@@ -52,7 +52,7 @@ export const MONSTER_STEP_MS = 1100;
 
 /** How the player moves through an area: how fast the gates send monsters, and how crowded the field may get before they stop. */
 export const MOVEMENT: Record<Movement, { name: string; spawnRate: number; maxField: number; desc: string }> = {
-  flee: { name: 'Fleeing', spawnRate: 0.5, maxField: 3, desc: 'Move away slowly; up to 3 ordinary enemies on the field.' },
+  flee: { name: 'Fleeing', spawnRate: 0.5, maxField: 3, desc: 'Keep encounters sparse; up to 3 ordinary enemies on the field.' },
   walk: { name: 'Walking', spawnRate: 1, maxField: Math.floor(CELLS.length / 2), desc: 'Walk toward encounters. Up to half the field occupied.' },
   run: { name: 'Sprinting', spawnRate: 1.5, maxField: CELLS.length, desc: '50% faster approach. More enemies can enter from all sides.' },
 };
@@ -62,6 +62,24 @@ export const MOVEMENT: Record<Movement, { name: string; spawnRate: number; maxFi
  * is being pursued by the hero it keeps this closing speed through contact. Fleeing never gets a boost. */
 export function incomingApproachRate(pace:number,hasEnemies:boolean,totalDistance:number):number {
   return pace*(pace>=1&&!hasEnemies&&totalDistance>.34?3.5:1);
+}
+/** Logical approach and contact windows, independent of the rendered camera
+ * or frame rate. Travel still consumes the existing encounter distance. */
+export const ENCOUNTER_APPROACH_MS=3200;
+export const ENCOUNTER_CONTACT_MS=450;
+const ENCOUNTER_STAGES:readonly EncounterTravelStage[]=['travel','approach','contact'];
+/** A stage advances monotonically over the lifetime of one reserved pack.
+ * Changing pace or another pack becoming active may extend its ETA, but must
+ * not make a visible approaching enemy retreat into an invisible stage. */
+export function encounterTravelStage(
+  incoming:{distance:number;totalDistance?:number;stage?:EncounterTravelStage},
+  paceRate:number,hasEnemies:boolean,spawnEveryMs:number
+):{stage:EncounterTravelStage;remainingMs:number}{
+  const rate=incomingApproachRate(paceRate,hasEnemies,incoming.totalDistance??incoming.distance);
+  const remainingMs=Math.max(0,incoming.distance)*Math.max(800,spawnEveryMs)/Math.max(Number.EPSILON,rate);
+  const inferred=remainingMs<=ENCOUNTER_CONTACT_MS?2:remainingMs<=ENCOUNTER_APPROACH_MS?1:0;
+  const saved=incoming.stage===undefined?-1:ENCOUNTER_STAGES.indexOf(incoming.stage);
+  return {stage:ENCOUNTER_STAGES[Math.max(inferred,saved)],remainingMs};
 }
 /** Emergency flee loses the furthest monster this often. */
 export const FLEE_SHAKE_MS = 1500;
