@@ -4,7 +4,9 @@ import { contactMs, Strike, type StrikeKind } from './Strike';
 import { memo, useLayoutEffect, useRef, useState } from 'react';
 import type { ZoneTerrain } from '../../data/zones';
 import { paintTerrain, type TerrainNav } from './fieldTerrain';
-import { FieldNavigation } from './fieldNavigation';
+import { FieldNavigation, NAV_CHUNK_WIDTH, NAV_HEIGHT } from './fieldNavigation';
+import { placeFieldProps, type FieldProp } from './fieldProps';
+import { drawFieldProp, propSpriteSize } from './fieldPropArt';
 export const landscapeNavigation = new WeakMap<HTMLElement, FieldNavigation>();
 import { fieldAudio } from './fieldAudio';
 import { battlefield } from './battlefields';
@@ -36,15 +38,33 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
     const strip=track.current!,field=strip.closest<HTMLElement>('.field-scene')!;
     const seed=Array.from(id).reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,5381)%100000,sound=fieldAudio(kind);
     const nav=new FieldNavigation();landscapeNavigation.set(field,nav);
-    const tiles=new Map<number,HTMLCanvasElement>();
+    const tiles=new Map<number,HTMLCanvasElement>(),scenery=new Map<number,HTMLCanvasElement[]>();
+    const actors=field.querySelector<HTMLElement>('.battle-actors');
+    const putProps=(index:number,props:FieldProp[])=>{
+      if(!actors||closed)return;
+      for(const sprite of scenery.get(index)??[])sprite.remove();
+      const nodes:HTMLCanvasElement[]=[];
+      for(const prop of props){
+        const sprite=document.createElement('canvas'),{width,height,anchorX,anchorY}=propSpriteSize(prop);
+        sprite.width=width;sprite.height=height;drawFieldProp(sprite,prop,scene);
+        sprite.className='field-prop';sprite.setAttribute('aria-hidden','true');
+        const worldX=index*NAV_CHUNK_WIDTH+prop.x;
+        sprite.style.left=(worldX-anchorX)/NAV_CHUNK_WIDTH*100+'%';sprite.style.top=(prop.y-anchorY)/NAV_HEIGHT*100+'%';
+        sprite.style.width=width/NAV_CHUNK_WIDTH*100+'%';sprite.style.height=height/NAV_HEIGHT*100+'%';sprite.style.zIndex=String(Math.round(prop.y));
+        sprite.dataset.propId=prop.id;sprite.dataset.propKind=prop.kind;sprite.dataset.worldX=String(worldX);sprite.dataset.worldY=String(prop.y);
+        sprite.dataset.blocking=String(prop.blocking);sprite.dataset.footprint=String(prop.footprint);sprite.dataset.chunk=String(index);
+        actors.append(sprite);nodes.push(sprite);
+      }
+      scenery.set(index,nodes);
+    };
     let worker:Worker|null=null,closed=false,cameraChunk=0;
     let retained=new Set<number>();
     try{
       if(typeof OffscreenCanvas!=='undefined'){
         worker=new Worker(new URL('./terrainWorker.ts',import.meta.url),{type:'module'});
-        worker.onmessage=({data}:{data:{index:number;image:ImageBitmap;nav?:TerrainNav}})=>{
+        worker.onmessage=({data}:{data:{index:number;image:ImageBitmap;nav?:TerrainNav;props?:FieldProp[]}})=>{
           const canvas=tiles.get(data.index);
-          if(canvas&&!closed){canvas.getContext('2d')?.drawImage(data.image,0,0);if(data.nav){nav.setChunk(data.index,data.nav);canvas.dataset.ready='true';}}
+          if(canvas&&!closed){canvas.getContext('2d')?.drawImage(data.image,0,0);if(data.nav){putProps(data.index,data.props??[]);nav.setChunk(data.index,data.nav);canvas.dataset.ready='true';}}
           data.image.close();
         };
       }
@@ -59,13 +79,13 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
       else setTimeout(()=>{
         if(closed||!tiles.has(index))return;
         const wash=document.createElement('canvas');wash.width=1200;wash.height=640;
-        const mask=paintTerrain(canvas,wash,scene,seed,index*1200);canvas.getContext('2d')?.drawImage(wash,0,0);if(mask){nav.setChunk(index,mask);canvas.dataset.ready='true';}
+        const mask=paintTerrain(canvas,wash,scene,seed,index*1200);canvas.getContext('2d')?.drawImage(wash,0,0);if(mask){const props=placeFieldProps(scene,seed,index,mask);putProps(index,props);nav.setChunk(index,mask);canvas.dataset.ready='true';}
       },0);
     };
     const prefetch=(index:number)=>{
       cameraChunk=index;
       for(const i of [index,index+1,index-1,index+2,index-2,...retained])ensure(i);
-      for(const [i,tile] of tiles)if(Math.abs(i-index)>3&&!retained.has(i)){tile.remove();tiles.delete(i);nav.removeChunk(i);}
+      for(const [i,tile] of tiles)if(Math.abs(i-index)>3&&!retained.has(i)){tile.remove();tiles.delete(i);for(const sprite of scenery.get(i)??[])sprite.remove();scenery.delete(i);nav.removeChunk(i);}
     };
     // A real occupied world tile remains generated even if the camera moves
     // on. Actors don't disappear and get rerolled at a new camera-relative gate.
@@ -87,10 +107,12 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
       ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
     };
     field.addEventListener('pointerdown',touch);
-    return ()=>{closed=true;nav.clear();landscapeNavigation.delete(field);worker?.terminate();strip.removeEventListener('worldchunk',onCamera);strip.removeEventListener('worldretain',onRetain);field.removeEventListener('pointerdown',touch);sound.dispose();for(const tile of tiles.values())tile.remove();};
+    return ()=>{closed=true;nav.clear();landscapeNavigation.delete(field);worker?.terminate();strip.removeEventListener('worldchunk',onCamera);strip.removeEventListener('worldretain',onRetain);field.removeEventListener('pointerdown',touch);sound.dispose();for(const tile of tiles.values())tile.remove();for(const nodes of scenery.values())for(const sprite of nodes)sprite.remove();};
   }, [id,kind,scene]);
   return <div className={'landscape '+kind} aria-hidden>
     <div className="world-strip" ref={track} />
+    <div className="field-parallax distant" aria-hidden="true"/>
+    <div className="field-parallax near" aria-hidden="true"/>
 
     {['fen','kiln','rift','laboratory','cavern'].includes(kind) && Array.from({length:14},(_,i) =>
       <i key={i} className="mote" style={{left:((i*37)%96+2)+'%', top:((i*53)%80+12)+'%',animationDelay:-i*1.37+'s'}}/>)}

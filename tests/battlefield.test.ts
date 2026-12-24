@@ -12,6 +12,7 @@ import {
   FLEE_SHAKE_MS,
   inReach,
   incomingApproachRate,
+  encounterTravelStage, ENCOUNTER_APPROACH_MS, ENCOUNTER_CONTACT_MS,
   MONSTER_RANGE,
   neighbors,
   PLAYER_SPOT,
@@ -125,6 +126,52 @@ describe('battlefield', () => {
     expect(incomingApproachRate(1,true,1.25)).toBe(1); // midfight
     expect(incomingApproachRate(.5,false,1.25)).toBe(.5); // fleeing
     expect(incomingApproachRate(1,false,1.25)).toBe(3.5); // hero closes the reserved encounter
+  });
+  it('exposes monotonic travel, approach and contact stages with no change in flee encounter duration',()=>{
+    const simulate=(offline:boolean)=>{
+      const {s}=idler('flee'),c={...ctx(133),offline},z=zoneDef('mudflats');
+      const pending=makeMonster(z.monsters[0],false,9910);
+      pending.cell=EDGE_CELLS[0];pending.attackMs=1;
+      // Legacy saved incoming pack: no stage field. Its exact ID and distance
+      // must survive both the initial migration and a reload during approach.
+      s.combat!.incomingPack={members:[pending],gate:pending.cell,distance:1.25,totalDistance:1.25,gearCheck:false};
+      s.combat!.actionMs=0;
+      let loaded=deserialize(serialize(s)),elapsed=0,arrival=0;
+      const expected=1.25*Math.max(800,z.spawnEveryMs)/.5;
+      const crossed=new Map<string,number>();
+      while(elapsed<expected+100){
+        const prior=loaded.combat!.incomingPack;
+        if(!prior)break;
+        run(loaded,c,50);elapsed+=50;
+        const incoming=loaded.combat!.incomingPack;
+        if(!incoming){arrival=elapsed;break;}
+        const stage=encounterTravelStage(incoming,.5,false,z.spawnEveryMs);
+        expect(incoming.stage).toBe(stage.stage);
+        expect(aliveMonsters(loaded.combat!)).toHaveLength(0);
+        expect(c.events.some(e=>e.t==='hit'||e.t==='spawn')).toBe(false);
+        if(!crossed.has(stage.stage)){
+          crossed.set(stage.stage,elapsed);
+          if(stage.stage==='approach'){
+            loaded=deserialize(serialize(loaded));
+            expect(loaded.combat!.incomingPack!.stage).toBe('approach');
+            expect(loaded.combat!.incomingPack!.members[0].uid).toBe(9910);
+          }
+        }
+      }
+      expect([...crossed.keys()]).toEqual(['travel','approach','contact']);
+      expect(arrival).toBeGreaterThanOrEqual(expected-1e-6);
+      expect(arrival).toBeLessThanOrEqual(expected+50);
+      expect(Math.abs(expected-crossed.get('approach')!-ENCOUNTER_APPROACH_MS)).toBeLessThanOrEqual(50.000001);
+      expect(Math.abs(expected-crossed.get('contact')!-ENCOUNTER_CONTACT_MS)).toBeLessThanOrEqual(50.000001);
+      expect(loaded.combat!.incomingPack).toBeUndefined();
+      expect(aliveMonsters(loaded.combat!).map(m=>m.uid)).toEqual([9910]);
+      return {arrival,crossed:[...crossed.entries()]};
+    };
+    expect(simulate(false)).toEqual(simulate(true));
+    expect(encounterTravelStage({distance:.5,totalDistance:1.25},.5,false,10000)).toEqual({stage:'travel',remainingMs:10000});
+    expect(encounterTravelStage({distance:.2,totalDistance:1.25},1,false,10000).stage).toBe('approach');
+    expect(encounterTravelStage({distance:.2,totalDistance:1.25,stage:'approach'},.5,false,10000).stage).toBe('approach');
+    expect(encounterTravelStage({distance:.5,totalDistance:1.25,stage:'contact'},.5,true,10000).stage).toBe('contact');
   });
   it('starts groups at real edge gates, including either side of the field',()=>{
     const sides=new Set<number>();

@@ -78,6 +78,7 @@ import {
   freeNear,
   inReach,
   incomingApproachRate,
+  encounterTravelStage,
   pullCloser,
   reachable,
   RINGS,
@@ -831,8 +832,12 @@ function advanceSpawns(s:GameState,ctx:Ctx,dt:number):void{
   const incoming=c.incomingPack;
   if(!incoming)return;
   const room=incomingPackRoom(pace.maxField,alive,incoming.members.length);
-  if(room<incoming.members.length)return;
+  if(room<incoming.members.length){
+    incoming.stage??=encounterTravelStage(incoming,pace.spawnRate,alive>0,zone.spawnEveryMs).stage;
+    return;
+  }
   incoming.distance=Math.max(0,incoming.distance-dt*incomingApproachRate(pace.spawnRate,alive>0,incoming.totalDistance??incoming.distance)/Math.max(800,zone.spawnEveryMs));
+  incoming.stage=encounterTravelStage(incoming,pace.spawnRate,alive>0,zone.spawnEveryMs).stage;
   if(incoming.distance===0&&enterPack(s,ctx,incoming))c.incomingPack=undefined;
 }
 

@@ -6,6 +6,12 @@ import { facingDirection } from './fieldTravel';
 type Motion = {key:string;family:string;cycle:number;size:number;stride:number;gap:number;reach:number;reviewed:boolean;recolor:boolean};
 const models: Record<string,Motion> = manifest;
 const sheets = import.meta.glob('../../assets/enemy-motion/*.webp', {eager:true,import:'default',query:'?url'}) as Record<string,string>;
+// Each model keeps its authored cycle at a nominal physical march speed.
+export const ENEMY_STRIDE_SPEED=180;
+export function advanceEnemyWalkPhase(phase:number,distance:number,cycle:number){
+  if(!Number.isFinite(distance)||distance<=0||cycle<=0)return phase;
+  return (phase+distance*1000/(ENEMY_STRIDE_SPEED*cycle))%1;
+}
 export function motionSheet(id: string, clip: 'walk'|'attack') {
   const model = models[id];
   return model && sheets['../../assets/enemy-motion/'+model.key+'-'+clip+'.webp'];
@@ -34,14 +40,23 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
     const reduced=matchMedia('(prefers-reduced-motion:reduce)');
     let raf=0, previous=state.current.attackTimer, previousCasting=state.current.casting, recover=-Infinity,lastFrame=-1;
     const unit=el.closest<HTMLElement>('.bf-unit'),arena=unit?.closest<HTMLElement>('.field-scene'),token=el.closest<HTMLElement>('.bf-token');
-    let lastLunge=NaN,previousY=NaN,phase=0,lastTime=0;
+    let lastLunge=NaN,previousY=NaN,phase=0,lastTime=0,worldX=NaN,worldY=NaN;
     const images=[new Image(),new Image()];
     images[0].src=attack;images[1].src=walk;
     const draw=(now:number)=>{
       const m=state.current;
       const navigated=arena?.dataset.navigation==='true';
       const isMoving=navigated?unit?.dataset.navMoving==='true':pending.current||now<moving.current;
-      if(isMoving&&lastTime)phase=(phase+Math.min(60,now-lastTime)/model.cycle)%1;lastTime=now;
+      if(navigated){
+        const x=Number(unit?.dataset.worldX),y=Number(unit?.dataset.worldY);
+        // Measure the actual integrated world position; camera pan is not
+        // walking. Retain the phase when a route is blocked or no step occurs.
+        if(Number.isFinite(x)&&Number.isFinite(y)){
+          if(isMoving&&Number.isFinite(worldX)&&Number.isFinite(worldY))phase=advanceEnemyWalkPhase(phase,Math.hypot(x-worldX,y-worldY),model.cycle);
+          worldX=x;worldY=y;
+        }else{worldX=NaN;worldY=NaN;}
+      }else if(isMoving&&lastTime)phase=(phase+Math.min(60,now-lastTime)/model.cycle)%1;
+      lastTime=now;
       if(unit){
         const face=facingDirection(parseFloat(unit.dataset.visualX??unit.style.left),isMoving&&unit.dataset.navFacing ? parseFloat(unit.dataset.visualX??unit.style.left)+Number(unit.dataset.navFacing)*10 : Number(arena?.dataset.heroX??50),el.dataset.facing==='-1'?-1:1);
         if(el.dataset.facing!==String(face)){el.dataset.facing=String(face);el.style.setProperty('--enemy-facing',String(face));}

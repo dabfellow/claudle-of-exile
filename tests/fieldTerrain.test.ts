@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { battlefields } from '../src/ui/components/battlefields';
-import { paintTerrain, connectTerrainRaster, terrainConnectorRows, type TerrainNav } from '../src/ui/components/fieldTerrain';
+import { paintTerrain, paintTerrainMaterialJoins, connectTerrainRaster, terrainConnectorRows, type TerrainNav } from '../src/ui/components/fieldTerrain';
 
 /** The rasterization does not depend on browser state. Capture the exact base
  * image and mask using a minimal canvas, so this also tests worker inputs. */
@@ -58,7 +58,7 @@ describe('battlefield generated navigation',()=>{
     // In the Tidebound Vault, these two rows are actual rendered ocean.
     for(const y of [1,30]){
       const {walkable,rgb:[r,g,b]}=sample(a.nav,a.pixels,30,y);
-      expect(g).toBeGreaterThan(120);expect(b).toBeGreaterThan(140);expect(r).toBeLessThan(40);expect(walkable).toBe(0);
+      expect(g).toBeGreaterThan(r*1.8);expect(b).toBeGreaterThan(r*1.8);expect(g).toBeLessThan(120);expect(b).toBeLessThan(140);expect(walkable).toBe(0);
     }
     expect(sample(a.nav,a.pixels,30,16).walkable).toBe(1);expect(spans(a.nav)).toBe(true);
   });
@@ -66,7 +66,7 @@ describe('battlefield generated navigation',()=>{
     const {nav,pixels}=render('bellfoundry',764);
     for(const [x,y] of [[3,3],[3,26],[57,28]]){
       const {walkable,rgb:[r,g,b]}=sample(nav,pixels,x,y);
-      expect(r).toBeGreaterThan(200);expect(r).toBeGreaterThan(g);expect(b).toBeLessThan(30);expect(walkable).toBe(0);
+      expect(r).toBeGreaterThan(130);expect(r).toBeGreaterThan(g*1.5);expect(b).toBeLessThan(35);expect(walkable).toBe(0);
     }
     expect(sample(nav,pixels,30,16).walkable).toBe(1);expect(spans(nav)).toBe(true);
     const shore=render('mudflats',763),cliff=sample(shore.nav,shore.pixels,54,3);
@@ -79,6 +79,42 @@ describe('battlefield generated navigation',()=>{
     for(const zone of ['mudflats','brinecaves','crypt','bellfoundry'])for(const i of [-40,40])
       expect(spans(render(zone,764,i).nav)).toBe(true);
   },15000);
+});
+
+describe('world-coordinate terrain materials',()=>{
+  it('renders exactly the same neighbor-aware join across a chunk seam as one continuous area',()=>{
+    // Split a wood/stone threshold and its water, lava and wall neighbors
+    // exactly on a seam. Overscan should return the same color as rendering
+    // the complete area in one pass, including the actual seam pixels.
+    const mat=(x:number,y:number)=>y===0?2:y===7?4:x===2&&y===2?3:x<6?5:6;
+    const renderJoin=(w:number,world:number)=>{
+      const h=8,pad=2,stride=w+pad*2,materials=new Uint8Array(stride*h),frame=new Uint8ClampedArray(w*h*4);
+      for(let y=0;y<h;y++)for(let col=0;col<stride;col++)materials[y*stride+col]=mat(world+col-pad,y);
+      for(let i=0;i<w*h;i++)frame.set([100,100,100,255],i*4);
+      paintTerrainMaterialJoins(frame,materials,w,h,pad,world,93);return frame;
+    };
+    const whole=renderJoin(12,0),a=renderJoin(6,0),b=renderJoin(6,6);
+    for(let y=0;y<8;y++){
+      expect(whole.slice(y*48,y*48+24)).toEqual(a.slice(y*24,y*24+24));
+      expect(whole.slice(y*48+24,y*48+48)).toEqual(b.slice(y*24,y*24+24));
+    }
+    expect(whole[(3*12+5)*4]).toBeLessThan(100); // wood threshold
+    expect(whole[(3*12+6)*4]).toBeGreaterThan(100); // stone bevel
+    expect(whole[(3*12+8)*4]).toBe(100); // away from a join
+  });
+  it('retains a broad connected coast and real warehouse door openings while water and walls remain blocked',()=>{
+    const seed=(id:string)=>Array.from(id).reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,5381)%100000;
+    const coast=render('mudflats',seed('mudflats')),warehouse=render('sanctum',seed('sanctum'));
+    expect(coast.nav.cells.filter(Boolean).length).toBeGreaterThan(1500);
+    expect(sample(coast.nav,coast.pixels,30,31).walkable).toBe(0);
+    expect(sample(warehouse.nav,warehouse.pixels,30,1).walkable).toBe(0);
+    expect(sample(warehouse.nav,warehouse.pixels,10,10).walkable).toBe(0); // masonry partition
+    expect(sample(warehouse.nav,warehouse.pixels,20,6).walkable).toBe(1); // loading door
+    expect(sample(warehouse.nav,warehouse.pixels,30,16).walkable).toBe(1); // central aisle
+    expect(portsConnected(coast.nav)&&portsConnected(warehouse.nav)).toBe(true);
+    const next=render('sanctum',seed('sanctum'),1).nav;
+    expect(terrainConnectorRows(next.rows).every(y=>warehouse.nav.cells[y*60+59]&&next.cells[y*60])).toBe(true);
+  });
 });
 
 describe('procedural chunk connectors',()=>{

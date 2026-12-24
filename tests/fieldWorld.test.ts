@@ -71,4 +71,31 @@ describe('connected world encounter placement',()=>{
    }
   }
  },15000);
+ it('uses short and long route hints to select appropriate fixed chunk sites on either side',()=>{
+  const nav=new FieldNavigation();for(let i=-2;i<=2;i++)nav.setChunk(i,all);
+  for(const side of [-1,1] as const){
+   const short=placeWorldPack(nav,hero,view,'hinted',members,side,new Set(),3*T,860)!;
+   const long=placeWorldPack(nav,hero,view,'hinted',members,side,new Set(),3*T,2200)!;
+   expect(short.chunk).toBe(side);expect(long.chunk).toBe(side*2);
+   expect(Math.abs(Math.hypot(short.anchor.x-hero.x,short.anchor.y-hero.y)-860)).toBeLessThan(125);
+   expect(Math.abs(Math.hypot(long.anchor.x-hero.x,long.anchor.y-hero.y)-2200)).toBeLessThan(125);
+   for(const pack of [short,long])for(const p of Object.values(pack.members)){
+    expect(side<0?p.x<=view.left-3*T:p.x>=view.right+3*T).toBe(true);expect(routeOK(nav,hero,p)).toBe(true);
+   }
+   expect(placeWorldPack(nav,hero,view,'hinted',[...members].reverse(),side,new Set(),3*T,2200)).toEqual(long);
+  }
+ });
+ it('never locates a long-hinted site in unloaded chunks or substitutes the wrong side',()=>{
+  const nav=new FieldNavigation();nav.setChunk(0,all);nav.setChunk(1,all);
+  expect(placeWorldPack(nav,hero,view,'hint',members,-1,new Set(),3*T,2200)).toBeNull();
+  const nearest=placeWorldPack(nav,hero,view,'hint',members,1,new Set(),3*T,2200)!;expect(nearest.chunk).toBe(1);
+  expect(Object.values(nearest.members).every(q=>nav.isWalkable(q))).toBe(true);
+ });
+ it('keeps hinted packs on actual connected lava and ocean terrain',()=>{
+  for(const zone of ['crypt','bellfoundry']){const nav=new FieldNavigation();for(let i=-2;i<=2;i++)nav.setChunk(i,generated(zone,i));const p=nav.nearest(hero)!;
+   for(const side of [-1,1] as const)for(const hint of [850,2200]){const pack=placeWorldPack(nav,p,view,'hazard-hint',members,side,new Set(),3*T,hint)!;
+    expect(pack).toBeTruthy();expect(pack.side).toBe(side);expect(Object.values(pack.members).every(q=>routeOK(nav,p,q))).toBe(true);
+   }
+  }
+ },15000);
 });

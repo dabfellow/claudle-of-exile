@@ -1,5 +1,5 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
-import {advanceHeroPose,heroBusy,poseAttack,preloadHeroMotion,releaseHeroAttack} from '../src/ui/components/HeroPose';
+import {advanceHeroPose,heroBusy,poseAttack,preloadHeroMotion,releaseHeroAttack,HERO_STRIDE_SPEED} from '../src/ui/components/HeroPose';
 
 class DelayedImage {
   static images:DelayedImage[]=[];
@@ -43,6 +43,27 @@ describe('hero motion sheet display',()=>{
     expect(sprite.dataset.clip).toBe('run');expect(sprite.style.backgroundImage).toContain('warrior-run');expect(hero.dataset.spriteReady).toBe('true');
     for(const image of DelayedImage.images){if(!image.naturalWidth)image.load();image.finish();}
     expect(await all).toEqual([true,true,true,true,true]);
+  });
+  it('advances run phase by actual distance, independent of time and selected pace',async()=>{
+    vi.stubGlobal('Image',DelayedImage);DelayedImage.images=[];
+    const sheets=preloadHeroMotion('ranger');
+    for(const image of DelayedImage.images){image.load();image.finish();}
+    expect(await sheets).toEqual([true,true,true,true,true]);
+    const slow=fakeHero('ranger'),fast=fakeHero('ranger');
+    for(const h of [slow.hero,fast.hero]){
+      advanceHeroPose(h,10,true,true,false,false,0);
+      advanceHeroPose(h,300,true,true,false,false,0);
+    }
+    expect(slow.sprite.dataset.clip).toBe('run');expect(slow.sprite.dataset.frame).toBe('0');
+    const distance=HERO_STRIDE_SPEED/41*5;
+    advanceHeroPose(slow.hero,1800,true,true,false,false,distance/2);
+    advanceHeroPose(slow.hero,3800,true,true,false,false,distance/2);
+    advanceHeroPose(fast.hero,350,true,false,false,false,distance);
+    expect(slow.sprite.dataset.frame).toBe('5');expect(fast.sprite.dataset.frame).toBe('5');
+    advanceHeroPose(slow.hero,8800,true,false,false,false,0);
+    expect(slow.sprite.dataset.frame).toBe('5');
+    advanceHeroPose(slow.hero,8820,true,false,false,false,HERO_STRIDE_SPEED/41*24);
+    expect(slow.sprite.dataset.frame).toBe('5');
   });
   it('releases attack recovery only after contact and its brief aftermath',()=>{
     vi.spyOn(performance,'now').mockReturnValue(1000);

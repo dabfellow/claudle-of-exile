@@ -473,3 +473,17 @@
 .field-scene .bf-unit:not([data-positioned]),.field-scene .field-player:not([data-positioned]) {visibility:hidden}
 /* On initial decode the sprite and its local bars appear together; never show a floating health bar. Later pose changes retain the decoded preceding sprite. */
 .field-scene .field-player:has(.field-hero:not([data-sprite-ready="true"])) {visibility:hidden}
+
+/* True world-space scenery. Each prop's painted foot, navigation footprint
+   and stacking depth use the same projected terrain coordinates. */
+.field-scene .field-prop {position:absolute;display:block;pointer-events:none;transform:translate3d(var(--prop-pan,0px),0,0);will-change:transform;}
+.app .field-scene[data-navigation="true"] .bf-unit:hover {z-index:var(--field-depth,100)!important;}
+/* Seamless repeated atmospheric depth; these contain no solid geometry and
+   never influence the collision mask. Ratios are driven by the real camera. */
+.field-scene .field-parallax {position:absolute;inset:0 auto 0 -100%;width:300%;pointer-events:none;will-change:transform;background-size:33.333333% 100%;background-repeat:repeat-x;--haze:#93a8b2;}
+.field-scene .field-parallax.distant {background-image:radial-gradient(ellipse 29% 43% at 69% 17%,var(--haze),transparent 98%),radial-gradient(ellipse 21% 30% at 22% 77%,var(--haze),transparent 98%);opacity:.075;}
+.field-scene .field-parallax.near {background-image:radial-gradient(ellipse 28% 48% at 45% 5%,#0b1017,transparent 99%),radial-gradient(ellipse 21% 41% at 79% 95%,#0b1017,transparent 99%);opacity:.18;}
+.field-scene .landscape:is(.kiln,.farm,.road) .field-parallax {--haze:#ac9270;}
+.field-scene .landscape:is(.fen,.grove) .field-parallax {--haze:#9aa68b;}
+.field-scene[data-reduced-scenery="true"] .field-parallax {opacity:0;}
+.field-scene[data-reduced-scenery="true"] .mote {display:none;}

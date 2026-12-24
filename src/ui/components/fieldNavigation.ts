@@ -50,6 +50,14 @@ export class FieldNavigation {
   private nextLabel = 1;
   private epoch = 0;
   get revision() { return this.epoch; }
+  /** The camera may show only contiguous, already-painted terrain. The
+   * containing actor's chunk is always loaded before this is queried. */
+  cameraRange(worldX:number):readonly [number,number] {
+    let lo=Math.floor(worldX/NAV_CHUNK_WIDTH),hi=lo;
+    while(this.chunks.has(lo-1))lo--;
+    while(this.chunks.has(hi+1))hi++;
+    return [lo*NAV_CHUNK_WIDTH,hi*NAV_CHUNK_WIDTH];
+  }
   private changed() { this.labels.clear();this.nextLabel=1;this.epoch++; }
   setChunk(index:number,mask:NavMask) {
     if(!Number.isInteger(index)||mask.cols!==COLS||mask.rows!==ROWS||mask.cells.length!==COLS*ROWS)
