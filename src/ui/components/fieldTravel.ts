@@ -1,44 +1,28 @@
-/** Real world coordinates in viewport-width units, unbounded in either direction. */
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
-const smooth=(p:number)=>p*p*(3-2*p);
-export type TravelFrame={hero:number;camera:number;direction:1|-1;moving:boolean};
-type Tour={start:number;stop:number;searchMax:number;searching:boolean;frame:TravelFrame};
-export const createTour=():Tour=>({start:.16,stop:.66,searchMax:0,searching:false,frame:{hero:.16,camera:0,direction:1,moving:false}});
-export function advanceTour(tour:Tour,searching:boolean,remainingDistance:number,fleeing:boolean,dt:number,reduced=false):TravelFrame{
-  const f=tour.frame;
-  if(reduced)return {hero:f.camera+.5,camera:f.camera,direction:f.direction,moving:false};
-  if(fleeing){
-    tour.searching=false;
-    const camera=f.camera-.24*dt;
-    tour.stop=camera+.5;
-    tour.frame={hero:camera+.5,camera,direction:-1,moving:true};
-    return tour.frame;
-  }
-  if(searching){
-    if(!tour.searching){
-      tour.start=f.hero;
-      tour.stop=tour.start+(tour.start<.5 && f.camera===0 ? .50 : .94);
-      tour.searchMax=Math.max(.000001,remainingDistance);tour.searching=true;
-    }
-    const progress=clamp(1-remainingDistance/tour.searchMax,0,1);
-    const hero=tour.start+(tour.stop-tour.start)*smooth(progress);
-    const pan=smooth(clamp((progress-.19)/.66,0,1));
-    const beginCam=tour.start-.5<0&&f.camera>=0?0:tour.start-.5,endCam=tour.stop-.5;
-    const camera=beginCam+(endCam-beginCam)*pan;
-    tour.frame={hero,camera,direction:1,moving:progress<.99};
-  }else{
-    tour.searching=false;
-    tour.frame={hero:tour.stop,camera:tour.stop-.5,direction:f.direction,moving:false};
-  }
-  return tour.frame;
+const WORLD_HEIGHT=640;
+
+/** Pixels per world unit. One scale for both axes, close enough that the hero
+ * reads clearly and the view is smaller than the map, so there is ground to
+ * walk over in every direction. */
+export function fieldScale(width:number,height:number):number{
+  return Math.max(height/WORLD_HEIGHT,Math.min(height/390,width/430,2.1));
 }
-/** Approach ray starts fully beyond the field edge and ends at the real gate. */
-export function approachPoint(x:number,y:number,remainingFraction:number):[number,number]{
-  const dx=x-50,dy=y-49;
-  const outside=Math.min(Math.abs(dx)>.001?65/Math.abs(dx):Infinity,Math.abs(dy)>.001?65/Math.abs(dy):Infinity);
-  const factor=1+(Math.max(1,outside)-1)*clamp(remainingFraction,0,1);
-  return [50+dx*factor,49+dy*factor];
+
+/** One axis of the follow camera: a critically damped spring, so it eases in,
+ * trails a little behind the hero and settles without overshoot at any frame rate. */
+export type CameraAxis={at:number;speed:number};
+export function followCamera(axis:CameraAxis,target:number,smoothTime:number,dt:number):CameraAxis{
+  if(dt<=0)return axis;
+  const omega=2/smoothTime,x=omega*dt,decay=1/(1+x+.48*x*x+.235*x*x*x);
+  const change=axis.at-target,push=(axis.speed+omega*change)*dt;
+  return {at:target+(change+push)*decay,speed:(axis.speed-omega*push)*decay};
 }
+/** Keep the view on the map. Hitting an edge also stops the spring. */
+export function boundCamera(axis:CameraAxis,min:number,max:number):CameraAxis{
+  const at=clamp(axis.at,min,Math.max(min,max));
+  return at===axis.at?axis:{at,speed:0};
+}
+
 /** A signed horizontal aim; the tiny dead zone keeps the current facing on a vertical strike. */
 export function facingDirection(heroX:number,targetX:number,previous:1|-1=1):1|-1{
   return Math.abs(targetX-heroX)<.002?previous:targetX<heroX?-1:1;

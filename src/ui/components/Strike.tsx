@@ -19,14 +19,22 @@ export function contactMs(kind:StrikeKind, element:DamageType, heavy:boolean, in
   return motion(kind,element,heavy,incoming).contact;
 }
 
-// Coordinates follow the battlefield's percentage anchors. Weapon silhouettes
-// stay the same size regardless of how far the target is from the caster.
-export function Strike({kind,element,x,y,incoming,heavy,source,origin,approvedTiming}:{
-  kind:StrikeKind; element:DamageType; x:number; y:number; incoming?:boolean; heavy?:boolean; source?:number[]; origin?:number[]; approvedTiming?:AttackPoseTiming;
+export type StrikeField={width:number;height:number;unit:number};
+/** Blades that lunge point-first in their class animation rather than swinging. */
+const thrusts=new Set(['warrior','duelist','shadow']);
+
+// Points arrive as 1000 x 500 field anchors and are drawn in real pixels, so a
+// weapon keeps its shape on any window and its size matches the fighters.
+export function Strike({kind,element,x,y,incoming,heavy,source,origin,approvedTiming,rig,field}:{
+  kind:StrikeKind; element:DamageType; x:number; y:number; incoming?:boolean; heavy?:boolean; source?:number[]; origin?:number[]; approvedTiming?:AttackPoseTiming; rig?:string; field?:StrikeField;
 }) {
-  const [sx,sy,tx,ty]=incoming?[x,y,origin?.[0]??500,origin?.[1]??245]:[source?.[0]??origin?.[0]??500,source?.[1]??origin?.[1]??245,x,y];
-  const dx=tx-sx,dy=ty-sy;
-  const length=Math.hypot(dx,dy);
+  const {width,height,unit}=field??{width:1000,height:500,unit:1};
+  const px=(p:number[])=>[p[0]*width/1000/unit,p[1]*height/500/unit];
+  const hero=origin??[500,245],[sx,sy]=px(incoming?[x,y]:source??hero),[ex,ey]=px(incoming?hero:[x,y]);
+  // A melee blow lands on the near side of the body, not at its far edge.
+  const reach=Math.hypot(ex-sx,ey-sy),near=!['bow','wand','spell','staff'].includes(kind)&&reach>24?12/reach:0;
+  const dx=(ex-sx)*(1-near),dy=(ey-sy)*(1-near);
+  const length=Math.hypot(dx,dy),mirror=dx<0?-1:1,stab=kind==='dagger'||(kind==='sword'||kind==='axe')&&thrusts.has(rig??'');
   const projectile=['bow','wand','spell','staff'].includes(kind);
   const arc=kind==='wand' || kind==='spell';
   const bolt=element==='light' && arc;
@@ -40,7 +48,7 @@ export function Strike({kind,element,x,y,incoming,heavy,source,origin,approvedTi
   const path=kind==='staff' ? `M0 0 Q${length/2} -28 ${length} 0` : bolt
     ? `M0 0 L${length*.32} -10 l-4 14 L${length*.66} -4 l-4 12 L${length} 0`
     : `M0 0 Q${length/2} ${arc?-36:0} ${length} 0`;
-  return <svg className={'strike-fx strike-'+kind+' element-'+element+(heavy?' heavy-hit':'')} viewBox="0 0 1000 500" preserveAspectRatio="none"
+  return <svg className={'strike-fx strike-'+kind+' element-'+element+(heavy?' heavy-hit':'')} viewBox={`0 0 ${width/unit} ${height/unit}`} preserveAspectRatio="none"
     aria-hidden style={{color:hue[element],'--windup':windup,'--impact-delay':delay} as CSSProperties}>
     <g transform={`translate(${sx} ${sy}) rotate(${angle})`}>
       {projectile && <g className="flight">
@@ -57,7 +65,7 @@ export function Strike({kind,element,x,y,incoming,heavy,source,origin,approvedTi
              kind==='wand'? <path fill="#fff" d="M-18 0L-4 -6L5 0L-4 6Z"/> : <circle r="8" fill="#fff"/>}
           </g>}
       </g>}
-      <g transform={`translate(${length} 0) scale(${heavy?1.28:1})`}>
+      <g transform={`translate(${length} 0) scale(${heavy?.95:.72})`}>
         {approvedTiming&&<g className="signature-impact">
           {Array.from({length:13},(_,i)=>{
             const n=Math.sin(i*83.23+61)*25324,length=i===0?51:i===6?42:14+Math.abs(n)%21;
@@ -65,12 +73,22 @@ export function Strike({kind,element,x,y,incoming,heavy,source,origin,approvedTi
           })}
           <circle r="7" fill="#fffbe1" stroke="none"/>
         </g>}
-        {kind==='sword' && <g className="cut">
-          <path pathLength="1" d="M-47 34 Q-5 10 37 -39" strokeWidth="6"/>
-          <path pathLength="1" d="M-47 34 Q-5 10 37 -39" stroke="#fffbe1" strokeWidth="2"/>
-          <path pathLength="1" d="M-32 32 Q-7 16 12 -5" strokeWidth="1"/>
+        {stab && <g className="lance" stroke="none">
+          <path d="M-44 0Q-14 -5 10 0Q-14 5 -44 0Z" fill="currentColor"/>
+          <path d="M-34 0Q-12 -2 8 0Q-12 2 -34 0Z" fill="#fffdf0"/>
         </g>}
-        {kind==='axe' && <g transform={`rotate(${-angle})`}>
+        {kind==='sword' && !stab && <g transform={`rotate(${-angle}) scale(${mirror} 1)`}>
+          <g className="cleave" stroke="none">
+            <path d="M-34 -40Q22 -34 20 22Q8 -20 -34 -40Z" fill="currentColor"/>
+            <path d="M-20 -36Q18 -28 19 14Q8 -20 -20 -36Z" fill="#fffdf0"/>
+          </g>
+        </g>}
+        {kind==='claw' && <g transform={`rotate(${-angle}) scale(${mirror} 1)`}>
+          <g className="rake" stroke="none" fill="currentColor">
+            {[-11,0,11].map(n=><path key={n} transform={`translate(${n} ${-n*.35})`} d="M-10 -17Q7 -5 6 17Q1 -4 -10 -17Z"/>)}
+          </g>
+        </g>}
+        {kind==='axe' && !stab && <g transform={`rotate(${-angle}) scale(${mirror} 1)`}>
           <g className="cleave">
             <path d="M-28 -56Q17 -36 9 15Q6 -20 -28 -56Z" fill="currentColor" stroke="none"/>
             <path d="M-28 -56Q17 -36 9 15" stroke="#fff1c6" strokeWidth="2"/>
@@ -86,10 +104,6 @@ export function Strike({kind,element,x,y,incoming,heavy,source,origin,approvedTi
             <ellipse rx="35" ry="14" strokeWidth="1.5"/>
             <path d="M-28 0L0 -10L28 0L0 10Z" stroke="#fff3c8" strokeWidth="1"/>
           </g>
-        </g>}
-        {(kind==='dagger'||kind==='claw') && <g className="thrust">
-          <path d="M-53 -6L18 1M-46 7L12 8" strokeWidth="3"/>
-          {kind==='claw' && <path d="M-38 16L9 15"/>}
         </g>}
         {smash && <g className="slam">
           <ellipse rx="40" ry="33" strokeWidth="4"/>

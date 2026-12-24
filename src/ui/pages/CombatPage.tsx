@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom';
 import { OrbSurface } from '../components/OrbSurface';
 import { Landscape, Hero, Creature, position, FieldEffects } from '../components/FieldScene';
-import { contactMs } from '../components/Strike';
+import { attackContactMs } from '../components/HeroPose';
 import { useFieldTravel } from '../components/useFieldTravel';
 import { EnemyIcon } from '../components/EnemyIcon';
 import { autoChallengeUnlocked, autoFleeUnlocked, autoNextZoneUnlocked } from '../../engine/hideout';
@@ -116,7 +116,7 @@ function useCombatFx() {
           add({
             owner,
             delay: e.strike && !e.dot && !matchMedia('(prefers-reduced-motion: reduce)').matches
-              ? contactMs(e.strike, e.element ?? e.dmgType, !!(e.heavyHit || e.crit || e.mega)) : 0,
+              ? attackContactMs(game.state!.character.classId, !!(e.heavyHit || e.crit || e.mega), game.state!.combat?.actionTotal) : 0,
             text: e.mega ? `MEGA ${fmt(e.amount)}` : e.riposte ? `Riposte ${fmt(e.amount)}` : fmt(e.amount),
             cls: e.mega ? 'crit mega' : e.crit ? 'crit' : e.dot ? 'dot' : e.riposte ? 'riposte' : '',
             color: e.crit ? '' : e.dot ? 'var(--life-2)' : e.riposte ? '' : DMG_COLOR[e.dmgType],

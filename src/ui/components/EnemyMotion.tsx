@@ -17,7 +17,7 @@ export function motionSheet(id: string, clip: 'walk'|'attack') {
   return model && sheets['../../assets/enemy-motion/'+model.key+'-'+clip+'.webp'];
 }
 export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance;approaching?:boolean}) {
-  const node=useRef<HTMLSpanElement>(null);
+  const node=useRef<HTMLSpanElement>(null),cast=useRef<HTMLSpanElement>(null);
   const state=useRef(monster);
   const pending=useRef(approaching);pending.current=approaching;
   const moving=useRef(0);
@@ -59,7 +59,7 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
       lastTime=now;
       if(unit){
         const face=facingDirection(parseFloat(unit.dataset.visualX??unit.style.left),isMoving&&unit.dataset.navFacing ? parseFloat(unit.dataset.visualX??unit.style.left)+Number(unit.dataset.navFacing)*10 : Number(arena?.dataset.heroX??50),el.dataset.facing==='-1'?-1:1);
-        if(el.dataset.facing!==String(face)){el.dataset.facing=String(face);el.style.setProperty('--enemy-facing',String(face));}
+        if(el.dataset.facing!==String(face)){el.dataset.facing=String(face);el.style.setProperty('--enemy-facing',String(face));cast.current?.style.setProperty('--enemy-facing',String(face));}
       }
       const remain=m.casting>=0?m.casting:m.attackMs-m.attackTimer;
       if(previous>m.attackTimer || previousCasting>=0&&m.casting<0)recover=now;
@@ -85,8 +85,9 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
       const image=images[isMoving?1:0];
       if(image.complete&&image.naturalWidth){
         const sheet=image.src;
-        if(el.dataset.sheet!==sheet){el.style.backgroundImage='url("'+sheet+'")';el.dataset.sheet=sheet;lastFrame=-1;}
-        if(lastFrame!==frame){el.style.backgroundPosition=(frame%6*20)+'% '+Math.floor(frame/6)*100/3+'%';el.dataset.frame=String(frame);lastFrame=frame;}
+        const shade=cast.current;
+        if(el.dataset.sheet!==sheet){el.style.backgroundImage='url("'+sheet+'")';if(shade)shade.style.backgroundImage=el.style.backgroundImage;el.dataset.sheet=sheet;lastFrame=-1;}
+        if(lastFrame!==frame){el.style.backgroundPosition=(frame%6*20)+'% '+Math.floor(frame/6)*100/3+'%';if(shade)shade.style.backgroundPosition=el.style.backgroundPosition;el.dataset.frame=String(frame);lastFrame=frame;}
       }
       raf=requestAnimationFrame(draw);
     };
@@ -94,9 +95,13 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
     return ()=>cancelAnimationFrame(raf);
   },[attack,walk,model]);
   if(!model||!attack||!walk)return <EnemyIcon id={monster.defId}/>;
-  return <span className="enemy-icon motion-enemy" ref={node} aria-hidden="true" data-model={model.key} data-family={model.family} data-reviewed={model.reviewed}
+  const pose='translateY('+(50-22.27*model.size)+'%) scale(calc(var(--enemy-facing,1) * '+model.size+'),'+model.size+')';
+  // The shadow is this same frame laid flat along the ground from the feet.
+  return <><span className="ground-cast enemy-cast" ref={cast} aria-hidden="true" style={{backgroundImage:'url("'+attack+'")',backgroundSize:'600% 400%',backgroundPosition:'0% 0%',
+      transform:'translateY(50%) skewX(-50deg) scaleY(.36) translateY(-50%) '+pose}}/>
+  <span className="enemy-icon motion-enemy" ref={node} aria-hidden="true" data-model={model.key} data-family={model.family} data-reviewed={model.reviewed}
     style={{display:'block',width:'100%',aspectRatio:'1',backgroundImage:'url("'+attack+'")',
       backgroundSize:'600% 400%',backgroundPosition:'0% 0%',
-      transform:'translateY('+(50-22.27*model.size)+'%) scale(calc(var(--enemy-facing,1) * '+model.size+'),'+model.size+')',
-      filter:model.recolor?enemyIcons.get(monster.defId)?.filter:undefined}}/>;
+      transform:pose,
+      filter:model.recolor?enemyIcons.get(monster.defId)?.filter:undefined}}/></>;
 }

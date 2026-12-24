@@ -83,16 +83,21 @@ export function contactSlot(nav:FieldNavigation,hero:NavPoint,actor:NavPoint,rad
     if(t>=0&&t<=1){const p={x:a.x+t*dx,y:a.y+t*dy};if(nav.segmentWalkable(p,hero))base=p;}
   }
   const x=(base??actor).x-hero.x,y=(base??actor).y-hero.y;
-  const angle=Math.atan2(y,x),inner=Math.min(40,radius*.6),spacing=Math.min(45,radius*.5);
+  // Everyone is drawn side-on, so square up beside the hero rather than
+  // directly above or below, where a sideways swing would miss.
+  const lean=Math.PI*.2,raw=Math.atan2(y,Math.abs(x)),flank=Math.max(-lean,Math.min(lean,raw));
+  const angle=x<0?Math.PI-flank:flank,inner=Math.min(40,radius*.6),spacing=Math.max(Math.min(54,radius*.8),Math.min(84,radius*.5));
+  // Fighters are taller than they are wide, so one above another needs more room.
   const check=(p:NavPoint):NavPoint|null=>{
-    if(separation(p,hero)<inner||occupied.some(q=>separation(p,q)<spacing)||!nav.segmentWalkable(p,hero))return null;
+    if(separation(p,hero)<inner||occupied.some(q=>Math.hypot(p.x-q.x,(p.y-q.y)*.8)<spacing)||!nav.segmentWalkable(p,hero))return null;
     const r=connectedRoute(nav,actor,p);
     return r&&r.every((b,i)=>i===0||!segmentApproachesCenter(r[i-1],b,hero,inner))?p:null;
   };
   if(base){const p=check(base);if(p)return p;}
-  // Search same side first; a broader fan permits narrow corridors and
-  // multiple members of a pack sharing an approach lane.
-  for(const scale of [1,1.2,.8,1.4])for(const offset of [0,Math.PI/12,-Math.PI/12,Math.PI/6,-Math.PI/6,Math.PI/4,-Math.PI/4,Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2]){
+  // Search same side first, then wrap around the player, then stand a rank
+  // further out, so a crowd surrounds rather than stacks on one spot.
+  for(const scale of [1,.85,1.3,1.65,2.1])for(let step=0;step<=20;step++){
+    const offset=Math.ceil(step/2)*(step%2?1:-1)*Math.PI/12;
     const a=angle+offset,p={x:hero.x+Math.cos(a)*radius*scale,y:hero.y+Math.sin(a)*radius*scale};
     const valid=check(p);if(valid)return valid;
   }

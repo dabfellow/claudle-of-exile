@@ -1,27 +1,49 @@
 import { useLayoutEffect } from 'react';
 import { game } from '../../game';
-import { MOVEMENT, incomingApproachRate, inReach, encounterTravelStage, ENCOUNTER_CONTACT_MS } from '../../engine/battlefield';
+import { MOVEMENT, incomingApproachRate, encounterTravelStage, cellRing, ENCOUNTER_CONTACT_MS } from '../../engine/battlefield';
+import type { MonsterInstance } from '../../engine/types';
 import { zoneDef } from '../../data/zones';
 import { position, landscapeNavigation } from './FieldScene';
-import { advanceTour,createTour,facingDirection,createTravelClock,sampleTravelClock } from './fieldTravel';
-import { advanceHeroPose,faceHero,heroBusy,releaseHeroAttack } from './HeroPose';
+import { boundCamera, createTravelClock, facingDirection, fieldScale, followCamera, sampleTravelClock, type CameraAxis } from './fieldTravel';
+import { advanceHeroPose, faceHero, heroBusy, releaseHeroAttack } from './HeroPose';
 import { advanceRoute, nextRouteStep, routeLength, NAV_CHUNK_WIDTH as W, NAV_HEIGHT as H, type NavPoint, type FieldNavigation } from './fieldNavigation';
 import { chooseIncoming, contactSlot, segmentApproachesCenter } from './fieldPursuit';
-import { placeWorldPack, nextWorldTile, type WorldMember, type WorldPack } from './fieldWorld';
+import { placeWorldPack, nextWorldTile, roll, type WorldMember, type WorldPack } from './fieldWorld';
 
 const dist=(a:NavPoint,b:NavPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
 const same=(a:NavPoint,b:NavPoint)=>dist(a,b)<.05;
 const limit=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
-// Original Signature gait rates in this field's 1200-world-unit viewport.
-// Flee changes encounter density, not the physical gait of an exploring hero.
+// World units per second. Sprite strides are authored for these ground speeds.
 const HERO_SPEED={walk:176,run:418,flee:418} as const;
-const FOE_SPEED=180,CONTACT_CLEARANCE=52;
-const hostile=(a:Walker)=>!!(a.node.dataset.fighter||a.node.dataset.incoming);
+const FOE_SPEED=180,STROLL_SPEED=38;
+// World-unit distances between feet.
+const CONTACT_CLEARANCE=52,MELEE_REACH=68,BOSS_REACH=94,CAST_REACH=174;
+/** A waiting pack notices the hero from this far away. */
+const NOTICE=235;
+/** Extent of the engine's hex field when laid on the ground around the hero. */
+const HEX_WIDTH=900,HEX_HEIGHT=520;
+
 type Guard={point:NavPoint;radius:number};
-type Walker={point:NavPoint;goal:NavPoint;path:NavPoint[];length:number;travel:number;revision:number;cell?:number;entering?:boolean;fraction?:number;foot:number;contactTarget?:NavPoint;node:HTMLElement;facing:1|-1;home?:NavPoint;anchor?:NavPoint;pack?:string;aggro?:boolean;intercepted?:boolean};
-type ReservedWorldPack={key:string;members:WorldMember[];side:1|-1;placement?:WorldPack;lastTry:number;revision:number;engage?:NavPoint;intent?:NavPoint};
-type Rendezvous={uid:string;key:string;hero:NavPoint;foe:NavPoint;goals:Map<string,NavPoint>};
-function walker(node:HTMLElement,point:NavPoint,foot:number):Walker{return{point,goal:point,path:[point],length:0,travel:0,revision:-1,foot,node,facing:1};}
+type Walker={
+ node:HTMLElement;foot:number;point:NavPoint;goal:NavPoint;path:NavPoint[];length:number;travel:number;revision:number;facing:1|-1;
+ /** Where a waiting pack member stands until its pack notices the hero. */
+ home?:NavPoint;waiting?:boolean;wakeAt?:number;strollAt:number;
+ cell?:number;radius?:number;contact?:NavPoint;
+};
+type Pack={key:string;members:WorldMember[];side:1|-1;placement?:WorldPack;lastTry:number;revision:number;noticed?:boolean};
+
+const hostile=(a:Walker)=>!!(a.node.dataset.fighter||a.node.dataset.incoming);
+function walker(node:HTMLElement,point:NavPoint):Walker{
+ return {node,foot:footLine(node),point,goal:point,path:[point],length:0,travel:0,revision:-1,facing:1,strollAt:0};
+}
+/** Pixels from the top of an actor's box to the soles of its feet. Bars, pips
+ * and timers under the sprite never count, or fighters would hover. */
+function footLine(node:HTMLElement):number{
+ const hero=node.querySelector<HTMLElement>('.field-hero');
+ if(hero)return hero.offsetTop+hero.offsetHeight*.924;
+ const body=node.querySelector<HTMLElement>('.creature');
+ return body?body.getBoundingClientRect().bottom-node.getBoundingClientRect().top:node.offsetHeight;
+}
 function plan(nav:FieldNavigation,a:Walker,goal:NavPoint,force=false){
  if(!force&&a.revision>=0&&dist(a.goal,goal)<20&&nav.isWalkable(a.goal)&&nav.segmentWalkable(a.point,advanceRoute(a.path,Math.min(a.length,a.travel+20))??a.point))return;
  a.goal=goal;a.revision=nav.revision;a.path=nav.route(a.point,goal);a.travel=0;a.length=routeLength(a.path);
@@ -33,8 +55,7 @@ function step(nav:FieldNavigation,a:Walker,distance:number,stop=0,guards:readonl
  if(!point||!nav.isWalkable(point)||!nav.segmentWalkable(previous,point)){a.revision=-1;return false;}
  const blockers=guards.filter(g=>segmentApproachesCenter(previous,point,g.point,g.radius));
  if(blockers.length){
-  // Both movers use swept protection, not just the pending enemy. Try a
-  // small legal tangent around the blocking body rather than walking through.
+  // Slip around a body in the way rather than walking through it.
   const requested=dist(previous,point);if(requested<.01)return false;
   const angle=Math.atan2(point.y-previous.y,point.x-previous.x);
   for(const turn of [Math.PI/4,-Math.PI/4,Math.PI/2,-Math.PI/2]){
@@ -52,367 +73,307 @@ function step(nav:FieldNavigation,a:Walker,distance:number,stop=0,guards:readonl
  if(Math.abs(point.x-previous.x)>.05)a.facing=point.x<previous.x?-1:1;
  return !same(previous,point);
 }
+function hexAround(cell:number,anchor:NavPoint):NavPoint{
+ const p=position(cell);
+ return {x:anchor.x+(parseFloat(p.left)/100-.5)*HEX_WIDTH,y:anchor.y+(parseFloat(p.top)/100-.49)*HEX_HEIGHT};
+}
+/** Pinned in place by the fight's own rules, so it holds its hex. */
+const fixture=(m:MonsterInstance)=>!!(m.martyr||m.weakPoint||m.choir||m.chained);
+/** How close a fighter stands. Monsters the engine still has walking in wait a
+ * rank further out for each hex they have left, so a crowd closes in stages. */
+function standoff(m:MonsterInstance):number{
+ const ring=cellRing(m.cell);
+ if(m.attackKind==='spell')return CAST_REACH+Math.max(0,ring-3)*50;
+ return m.isBoss?BOSS_REACH:MELEE_REACH+(ring-1)*46;
+}
 
-function authoredAround(cell:number,anchor:NavPoint):NavPoint{const p=position(cell);return{x:anchor.x+(parseFloat(p.left)/100-.5)*W,y:anchor.y+(parseFloat(p.top)/100-.49)*H};}
-function worldSide(gate:number,key:string):1|-1{const x=parseFloat(position(gate).left)-50;return Math.abs(x)>3?(x<0?-1:1):(key.split(',').reduce((n,v)=>n+Number(v),0)%2?1:-1);}
-/** Visual world navigation is derived from the exact terrain drawn by Landscape.
- * The battle engine's 50ms ticks, cells, incoming IDs, map counters, saves and
- * offline simulation continue unchanged. Visual walkers route those same IDs
- * through ground, and never cut through unloaded or unwalkable terrain. */
+/** Draws the fight as a walk across a real map. Packs the engine has reserved
+ * stand out on the ground ahead; the hero walks up to them, the camera trails
+ * the hero, and everything shares one world scale. The engine's ticks, cells,
+ * timers, saves and offline play are read here and never changed. */
 export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string){
  useLayoutEffect(()=>{
   const arena=field.current;if(!arena)return;
-  const tour=createTour(),clock=createTravelClock(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const strip=arena.querySelector<HTMLElement>('.world-strip'),player=arena.querySelector<HTMLElement>('.field-player'),hero=player?.querySelector<HTMLElement>('.field-hero');
-  const sceneryLayer=arena.querySelector<HTMLElement>('.battle-actors'),distant=arena.querySelector<HTMLElement>('.field-parallax.distant'),near=arena.querySelector<HTMLElement>('.field-parallax.near');
-  const actors=new Map<string,Walker>(),groups=new Map<string,ReservedWorldPack>(),memberGroups=new Map<string,string>(),usedSites=new Set<string>();
-  let retainedKey='',rendezvous:Rendezvous|undefined;
+  const clock=createTravelClock(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const strip=arena.querySelector<HTMLElement>('.world-strip'),actorLayer=arena.querySelector<HTMLElement>('.battle-actors');
+  const player=arena.querySelector<HTMLElement>('.field-player'),hero=player?.querySelector<HTMLElement>('.field-hero');
   const cells=Array.from(arena.querySelectorAll<HTMLElement>('[data-field-cell]'));
-  let projectedCells=new Map<number,NavPoint>(),cellRevision=-1,cellAnchor:NavPoint|undefined;
-  let heroWalker:Walker|undefined,width=arena.clientWidth,height=arena.clientHeight,raf=0,last=0,camera=0,lastChunk=0,lastPan=NaN,packKey='',anchoredKey='',bossAnchored=false,hadActor=false,activeAnchor=tour.stop*W;
-  let sizeDirty=true,navRevision=-1,plateAt=-Infinity,lastScenePan=NaN,lastSceneReduced:boolean|undefined;
+  const actors=new Map<string,Walker>(),packs=new Map<string,Pack>(),packOf=new Map<string,string>();
+  let width=0,height=0,unit=1,viewWidth=W,viewHeight=H,sizeDirty=true;
+  let cameraX:CameraAxis={at:0,speed:0},cameraY:CameraAxis={at:0,speed:0},cameraSet=false;
+  let raf=0,last=0,lastChunk=0,retained='',packKey='',navRevision=-1,plateAt=-Infinity,begun=0;
+  let me:Walker|undefined,heading:1|-1=1,exploreGoal:NavPoint|undefined;
+  let planted=false,chaseId:string|undefined,chaseKind='',chaseAt=-Infinity,chaseRevision=-1;
+  let hexes=new Map<number,NavPoint>(),hexRevision=-1,hexAnchor:NavPoint|undefined;
   const plateOffsets=new WeakMap<HTMLElement,{x:number;y:number}>();
-  let pursuitId:string|undefined,pursuitKind='',pursuitAt=-Infinity,pursuitRevision=-1,exploreGoal:NavPoint|undefined,heading:1|-1=1;
-  const resize=new ResizeObserver(entries=>{width=entries[0].contentRect.width;height=entries[0].contentRect.height;sizeDirty=true;});resize.observe(arena);
+  const measure=()=>{
+   width=arena.clientWidth;height=arena.clientHeight;if(!width||!height)return;
+   unit=fieldScale(width,height);viewWidth=width/unit;viewHeight=height/unit;
+   arena.style.setProperty('--wu',unit+'px');sizeDirty=true;
+  };
+  measure();
+  const resize=new ResizeObserver(measure);resize.observe(arena);
   // A zone change can reuse the player DOM node before the new terrain worker
   // has returned. Never flash the prior zone's ground coordinates on this map.
   for(const node of arena.querySelectorAll<HTMLElement>('.field-player,.bf-unit')){
-   for(const key of ['positioned','worldX','worldY','visualX','visualY','navLegal','navMoving','navFacing'])delete node.dataset[key];
+   for(const key of ['positioned','worldX','worldY','visualX','visualY','navMoving','navFacing'])delete node.dataset[key];
    node.style.removeProperty('transform');
   }
   arena.dataset.navigation='true';
-  const visual=(a:Walker,moving:boolean)=>{
-   const x=(a.point.x-camera)/W*width,y=a.point.y/H*height-a.foot;
-   const baseX=parseFloat(a.node.style.left)/100*width,baseY=parseFloat(a.node.style.top)/100*height;
-   const transform=`translate3d(calc(-50% + ${x-baseX}px),calc(-50% + ${y-baseY}px),0)`;
+
+  const place=(a:Walker,moving:boolean)=>{
+   const x=a.point.x*unit,y=a.point.y*unit,data=a.node.dataset;
+   const transform=`translate3d(calc(-50% + ${x.toFixed(2)}px),${(y-a.foot).toFixed(2)}px,0)`;
    if(a.node.style.transform!==transform)a.node.style.transform=transform;
-   a.node.dataset.positioned='true';a.node.dataset.visualX=String(x/width*100);a.node.dataset.visualY=String(a.point.y/H*100);
-   a.node.dataset.worldX=String(a.point.x);a.node.dataset.worldY=String(a.point.y);a.node.dataset.navMoving=String(moving);a.node.dataset.navFacing=String(a.facing);
-   a.node.style.zIndex=String(Math.round(a.point.y));a.node.style.setProperty('--field-depth',String(Math.round(a.point.y)));
+   data.positioned='true';data.visualX=String(x/width*100);data.visualY=String(y/height*100);
+   data.worldX=String(a.point.x);data.worldY=String(a.point.y);data.navMoving=String(moving);data.navFacing=String(a.facing);
+   const depth=String(Math.round(a.point.y));
+   if(a.node.style.zIndex!==depth){a.node.style.zIndex=depth;a.node.style.setProperty('--field-depth',depth);}
   };
-  const foot=(node:HTMLElement)=>node===player?(hero?.offsetHeight??node.offsetHeight)*.924-node.offsetHeight/2:node.offsetHeight/2;
+
   const frame=(time:number)=>{
+   raf=requestAnimationFrame(frame);
+   const dt=last?limit((time-last)/1000,0,.05):0;last=time;
    const s=game.state,c=s.combat,nav=landscapeNavigation.get(arena);
-   if(c&&c.zoneId===zoneId&&nav&&player&&hero&&width>0&&height>0){
-    const dt=last?Math.min(.05,Math.max(0,(time-last)/1000)):0,less=reduced.matches||!!s.settings.reducedMotion;
-    const pace=MOVEMENT[s.settings.movement??'walk'],incoming=c.incomingPack;
-    const alive=c.monsters.filter(m=>m.life>0&&!m.dead),roaming=!alive.length&&!!incoming&&!c.fleeing;
-    const key=incoming?.members.map(m=>m.uid).join(',')??'';
-    if(key!==packKey){clock.sample=-1;packKey=key;}
-        if(incoming&&key&&!groups.has(key)){
-     const members=incoming.members.map(m=>({uid:m.uid,cell:m.cell}));
-     groups.set(key,{key,members,side:worldSide(incoming.gate,key),lastTry:-Infinity,revision:-1});
-     for(const m of members)memberGroups.set(String(m.uid),key);
-    }
-    const zone=zoneDef(c.zoneId),scale=Math.max(800,zone.spawnEveryMs);
-    const remaining=incoming?sampleTravelClock(clock,incoming.distance*scale,time,incomingApproachRate(pace.spawnRate,alive.length>0,incoming.totalDistance??incoming.distance),true)/scale:sampleTravelClock(clock,0,time,1,false);
-    const fraction=incoming?limit(remaining/incoming.totalDistance,0,1):0;
-    const encounter=incoming?encounterTravelStage(incoming,pace.spawnRate,alive.length>0,zone.spawnEveryMs):undefined;
-    const stage=encounter?.stage,heroSpeed=HERO_SPEED[s.settings.movement??'walk'];
-    // The saved engine stage is authoritative. Long gaps are exploration,
-    // not a running-in-place simulation of the full encounter countdown.
-    const contactSeconds=incoming?Math.max(.12,remaining*scale/1000/incomingApproachRate(pace.spawnRate,alive.length>0,incoming.totalDistance??remaining)-ENCOUNTER_CONTACT_MS/1000):0;
-    arena.dataset.encounterStage=stage??'active';
-    const bossTravel=!alive.length&&!incoming&&c.spawnMs>0&&c.spawnMs<60000;
-    const data=advanceTour(tour,roaming||bossTravel,roaming?remaining:c.spawnMs,!!c.fleeing,dt);
-    if(!hadActor&&!heroWalker){
-     const initial=nav.nearest({x:alive.length?W*.5:limit(data.hero,.16,.65)*W,y:H*.52},undefined,{left:W*.08,right:W*.88,top:20,bottom:H-20});
-     if(initial){heroWalker=walker(player,initial,foot(player));activeAnchor=initial.x;hadActor=true;}
-    }
-    if(heroWalker){
-     const h=heroWalker;
-     if(sizeDirty){h.foot=foot(player);for(const a of actors.values())a.foot=foot(a.node);sizeDirty=false;}
-     const view={left:camera,right:camera+W,top:0,bottom:H};
-     // The encounter's centre is stable while it fights; new perimeter packs
-     // share that anchor. In empty space the next centre advances with the tour.
-     if(key&&key!==anchoredKey){
-      anchoredKey=key;
-      if(!alive.length){const paceSpeed=s.settings.movement==='run'?510:335;activeAnchor=h.point.x+Math.min(W*.40,Math.max(170,remaining*scale/1000*paceSpeed*.8));}
-     }
-     if(bossTravel&&!bossAnchored){activeAnchor=h.point.x+W*.25;bossAnchored=true;}
-     if(!bossTravel)bossAnchored=false;
-     // Avoid planning into a chunk before it has actually been painted.
-     if(nav.revision!==navRevision){navRevision=nav.revision;arena.dataset.navRevision=String(navRevision);}
-     // Allocate each actual reserved engine pack before visibility. Its site
-     // and formation are deterministic world positions, not a ray from the
-     // current camera. Keep that placement for the entire lifetime of its IDs.
-     const currentIds=new Set([...alive,...incoming?.members??[]].map(m=>String(m.uid)));
-     for(const [id,g] of groups){
-      if(!g.members.some(m=>currentIds.has(String(m.uid)))){groups.delete(id);for(const m of g.members)memberGroups.delete(String(m.uid));continue;}
-      if(g.placement)continue;
-      if(g.key===key&&stage==='travel'){
-       // This pack is already reserved in the save; reserve its distant world
-       // direction while the hero travels normally. Materialize its exact dry
-       // ground formation before it ever enters the visible viewport.
-       if(!g.intent)g.intent={x:h.point.x+g.side*Math.max(W,heroSpeed*(encounter?.remainingMs??0)/1000),y:h.point.y};
-       continue;
-      }
-      if(time-g.lastTry<160&&g.revision===nav.revision)continue;
-      g.lastTry=time;g.revision=nav.revision;
-      const desired=Math.max(W*.65,(alive.length?FOE_SPEED*1.5:heroSpeed+FOE_SPEED)*contactSeconds+68);
-      const hint=g.key===key?(g.intent?limit(Math.abs(g.intent.x-h.point.x),desired*.8,desired*1.25):desired):undefined;
-      const placement=placeWorldPack(nav,h.point,view,g.key,g.members,g.side,usedSites,Math.max(75,90*W/width),hint);
-      if(placement){g.placement=placement;usedSites.add(placement.site);g.engage={...h.point};}
-     }
-     arena.dataset.worldPacks=String([...groups.values()].filter(g=>g.placement).length);
-     const seen=new Set<string>();
-     const nodes=arena.querySelectorAll<HTMLElement>('[data-incoming],[data-fighter],[data-ally]');
-     for(const node of nodes){
-      const uid=node.dataset.incoming??node.dataset.fighter??'ally-'+node.dataset.ally;
-      if(!uid)continue;seen.add(uid);
-      const pending=!!node.dataset.incoming,cell=Number(node.dataset.cell??0),groupId=memberGroups.get(uid),group=groupId?groups.get(groupId):undefined;
-      let a=actors.get(uid);
-      if(!a){
-       // A known reserved actor may not be displayed until its actual
-       // neighboring terrain tile is rendered and populated. No visible pop.
-       if(group&&!group.placement&&pending)continue;
-       const home=group?.placement?.members[uid];
-       const anchor=group?.engage??{x:activeAnchor,y:H*.49};
-       const end=nav.nearest(authoredAround(cell,anchor),h.point);if(!end)continue;
-       // Loaded combatants and scripted boss adds are already real on-field
-       // actors; ordinary incoming packs have fixed offscreen world homes.
-       if(pending&&!home)continue;
-       const initialMonster=node.dataset.fighter?alive.find(m=>String(m.uid)===uid):undefined;
-       const occupied=[...actors.values()].filter(hostile).map(b=>b.goal);
-       const initialContact=initialMonster&&!initialMonster.isBoss&&inReach(initialMonster)?contactSlot(nav,h.point,end,initialMonster.attackKind==='spell'?W*.145:68,occupied):undefined;
-       const start=home??initialContact??end;
-       if(!nav.isWalkable(start))continue;
-       a=walker(node,start,foot(node));a.cell=cell;a.entering=!!home;a.fraction=Math.max(.001,fraction);a.home=home;a.anchor=anchor;a.pack=groupId;a.aggro=!home;actors.set(uid,a);
-       if(home&&group?.placement){
-        node.dataset.worldPack=group.key;node.dataset.worldSite=group.placement.site;node.dataset.homeChunk=String(group.placement.chunk);node.dataset.homeX=String(home.x);node.dataset.homeY=String(home.y);
-       }else plan(nav,a,initialContact??end,true);
-      }else if(a.node!==node){a.node=node;a.foot=foot(node);}
-      // Retention preserves occupied tile geometry. If a chunk is transiently
-      // unavailable, hold its original point rather than relocating the actor.
-      if(!nav.isWalkable(a.point)){node.removeAttribute('data-positioned');node.removeAttribute('data-nav-legal');continue;}
-      const monster=node.dataset.fighter?alive.find(m=>String(m.uid)===uid):undefined;
-      // All newly activated actors immediately switch to actual contact,
-      // regardless of their distance. Never complete an obsolete ingress path.
-      if(a.entering&&monster){a.entering=false;a.aggro=true;a.intercepted=true;a.contactTarget=undefined;a.revision=-1;}
-      if(a.entering&&!a.aggro&&(!pending||stage!=='travel')){
-       a.aggro=true;a.fraction=Math.max(fraction,.001);
-       a.anchor={...h.point};
-       const occupied=[...actors.values()].filter(b=>b!==a&&b.aggro).map(b=>b.goal);
-       const end=contactSlot(nav,h.point,a.point,alive.length?120:68,occupied)??a.point;
-       a.contactTarget={...h.point};plan(nav,a,end,true);
-      }
-      const desired=authoredAround(cell,a.anchor??{x:activeAnchor,y:H*.49});
-      if(a.aggro){
-       if(a.entering){
-        // Engine activation retains the same physical route, actor and world
-        // coordinate, rather than resetting to the newly assigned hex cell.
-        a.cell=cell;
-        const meet=pending&&rendezvous?.key===key?rendezvous:undefined;
-        const contact=meet?.hero??h.point;
-        // Replan only for a changed physical encounter or obstructed route.
-        // Every member aims for the near side of the same moving player, never a stale rally.
-        if(pending&&(!a.contactTarget||dist(a.contactTarget,contact)>35||a.revision<0)){
-         const occupied=[...actors.values()].filter(b=>b!==a&&b.aggro).map(b=>b.goal);
-         const end=meet?.goals.get(uid)??contactSlot(nav,contact,a.point,meet?68:120,occupied)??a.point;
-         a.contactTarget={...contact};a.fraction=Math.max(fraction,.001);plan(nav,a,end,true);
-        }
-        if(a.revision<0||a.revision!==nav.revision&&!nav.segmentWalkable(a.point,advanceRoute(a.path,Math.min(a.length,a.travel+20))??a.point)){
-         const goal=a.goal;plan(nav,a,goal,true);a.fraction=Math.max(fraction,.001);
-        }
-       }else if((!monster||monster.isBoss)&&!a.pack&&!a.intercepted&&(a.cell!==cell||a.revision!==nav.revision)){
-        a.cell=cell;const end=nav.nearest(desired,h.point);if(end)plan(nav,a,end,true);
-       }
-      }
-      let speed=a.aggro?FOE_SPEED:0,stop=0;
-      // Real melee units close on the physical moving hero once within engine
-      // reach (or after intercepting a pack). Other world members retain their
-      // tile position until their own approach begins.
-      if(!a.entering&&monster&&!monster.isBoss){
-       const radius=monster.attackKind==='spell'?W*.145:68;
-       // Casters retain a legal firing position if the hero comes to them;
-       // they do not retreat endlessly merely to preserve a nominal radius.
-       const targetMoved=!a.contactTarget||dist(a.contactTarget,h.point)>25;
-       if(a.revision<0||targetMoved&&(monster.attackKind!=='spell'||dist(a.point,h.point)>radius+25)||!a.contactTarget){
-        const occupied=[...actors.values()].filter(b=>b!==a&&hostile(b)).map(b=>b.goal);
-        const end=contactSlot(nav,h.point,a.point,radius,occupied)??a.point;
-        a.contactTarget={...h.point};plan(nav,a,end,true);
-       }
-       stop=0;a.cell=cell;
-      }
-      if(a.entering&&a.aggro&&pending){
-       // Only the short engine-owned approach stage interpolates toward
-       // physical contact. The longer exploration phase has no on-screen mob.
-       const left=Math.max(0,a.length-a.travel);
-       speed=left>0?limit(left/contactSeconds,FOE_SPEED*.65,FOE_SPEED*2.7):0;
-      }
-      const guards=hostile(a)?[{point:h.point,radius:CONTACT_CLEARANCE}]:[];
-      const moving=step(nav,a,Math.min(speed,600)*dt,stop,guards);
-      a.node.dataset.navLegal='true';a.node.dataset.navMoving=String(moving);if(import.meta.env.DEV){a.node.dataset.navDistance=String(a.travel);a.node.dataset.navLength=String(a.length);a.node.dataset.navRemaining=String(fraction);a.node.dataset.navGoal=JSON.stringify(a.goal);a.node.dataset.navPath=JSON.stringify(a.path);}
-     }
-     for(const [uid,a] of actors)if(!seen.has(uid)&&!a.node.isConnected)actors.delete(uid);
-     // Keep the adjacent terrain around every currently occupied tile loaded.
-     // The set is bounded by the actual engine field cap, not elapsed time.
-     const occupied=new Set<number>();
-     for(const a of actors.values()){
-      const chunk=Math.floor(a.point.x/W);occupied.add(chunk);occupied.add(chunk-1);occupied.add(chunk+1);
-     }
-     for(const group of groups.values())if(group.placement&&!group.members.every(m=>actors.has(String(m.uid))))occupied.add(group.placement.chunk);
-     const retain=[...occupied].sort((a,b)=>a-b),signature=retain.join(',');
-     if(strip&&signature!==retainedKey){retainedKey=signature;strip.dispatchEvent(new CustomEvent('worldretain',{detail:retain}));}
-     // Real combat focus takes priority. Once it clears, do not walk back to
-     // the previous fight's stale anchor: pursue the nearest reachable incoming
-     // actor, including one that was already visible while the pack was alive.
-     const target=alive.find(m=>m.uid===(c.closingUid??c.targetUid??c.lockedUid));
-     let foe=target?actors.get(String(target.uid)):undefined;
-     const kind=alive.length?'active':incoming?'incoming':'explore';
-     if(!foe&&kind!=='explore'&&!c.fleeing){
-      const members=alive.length?alive:incoming?.members??[];
-      const ids=members.map(m=>String(m.uid));
-      if(kind!==pursuitKind||(pursuitId!==undefined&&!ids.includes(pursuitId))||time-pursuitAt>140||pursuitRevision!==nav.revision){
-       const options=ids.flatMap(id=>{const actor=actors.get(id);return actor&&actor.node.isConnected?[{id,point:actor.point}]:[]});
-       const chosen=chooseIncoming(nav,h.point,options,kind===pursuitKind?pursuitId:undefined,view);
-       pursuitId=chosen?.id;pursuitAt=time;pursuitRevision=nav.revision;pursuitKind=kind;
-      }
-      if(kind==='incoming'&&rendezvous?.key===key&&actors.has(rendezvous.uid))pursuitId=rendezvous.uid;
-      foe=pursuitId?actors.get(pursuitId):undefined;
-     }else if(foe){pursuitId=String(target!.uid);pursuitKind='active';}
-     else{pursuitId=undefined;pursuitKind=kind;}
-     let goal:NavPoint=h.point,stop=0;
-     const ranged=['mage','ranger'].includes(s.character.classId),reach=ranged?W*.145:W*.057;
-     if(kind==='incoming'&&foe&&pursuitId&&!c.fleeing&&stage!=='travel'){
-      // Meet partway along the actual connected path. Both actors walk toward
-      // distinct contact points for the real remaining encounter distance;
-      // the crab never marches through the warrior to an obsolete anchor.
-      if(rendezvous?.key!==key||!actors.has(rendezvous.uid)){
-       const path=nav.route(h.point,foe.point),end=path.at(-1),length=routeLength(path);
-       if(end&&dist(end,foe.point)<.05){
-        const heroShare=Math.max(0,length-reach)*heroSpeed/(heroSpeed+FOE_SPEED);
-        const hp=advanceRoute(path,heroShare),fp=advanceRoute(path,Math.min(length,heroShare+reach));
-        if(hp&&fp){
-         const goals=new Map<string,NavPoint>([[pursuitId,fp]]);
-         rendezvous={uid:pursuitId,key,hero:hp,foe:fp,goals};
-         for(const member of incoming!.members){
-          const id=String(member.uid),a=actors.get(id);if(!a)continue;
-          const end=goals.get(id)??contactSlot(nav,hp,a.point,member.attackKind==='spell'?W*.145:reach,[...goals.values()])??a.point;
-          goals.set(id,end);a.aggro=true;a.intercepted=true;a.contactTarget={...hp};plan(nav,a,end,true);
-         }
-         plan(nav,h,hp,true);
-        }
-       }
-      }
-     }else rendezvous=undefined;
-     if(c.fleeing){goal={x:h.point.x-W*.8,y:h.point.y};heading=-1;exploreGoal=undefined;}
-     else if(foe){goal=rendezvous?.hero??foe.point;stop=rendezvous?0:reach;exploreGoal=undefined;}
-     else if(!alive.length){
-      // When no rendered enemy is yet available, keep exploring dry ground.
-      // Successive legal waypoints carry the actual world camera forward.
-      const direction=stage==='travel'&&incoming?groups.get(key)?.side??heading:heading;
-      if(direction!==heading){heading=direction;exploreGoal=undefined;}
-      if(!exploreGoal||dist(h.point,exploreGoal)<35||!nav.isWalkable(exploreGoal))exploreGoal=nextWorldTile(nav,h.point,heading,exploreGoal)??undefined;
-      if(exploreGoal)goal=exploreGoal;
-     }
-     arena.dataset.routeMode=c.fleeing?'flee':foe?kind:'explore';
-     arena.dataset.pursuing=pursuitId??'';
-     // Do not freeze in an obsolete attack recovery after the last real enemy
-     // has died. Preserve the actual contact pose, then resume the run sheet.
-     if(!alive.length)releaseHeroAttack(hero,time);
-     const busy=heroBusy(hero,time);
-     let moving=false,travelDelta=0;
-     if(!busy){
-      plan(nav,h,goal);
-      let speed:number=c.fleeing?418:heroSpeed;
-      if(rendezvous&&kind==='incoming'){
-       const drawable=Math.max(0,h.length-h.travel-stop);
-       speed=drawable?limit(drawable/contactSeconds,heroSpeed*.65,Math.min(600,heroSpeed*1.65)):0;
-      }
-      const old={...h.point};
-      const guards=[...actors.values()].filter(hostile).map(a=>({point:a.point,radius:CONTACT_CLEARANCE}));
-      moving=step(nav,h,speed*dt,stop,guards);
-      travelDelta=dist(old,h.point);
-      if(moving)heading=h.facing;
-     }
-     if(!nav.isWalkable(h.point)){player.removeAttribute('data-positioned');}
-     else{
-      // Camera follows the actual legal ground route; it never scrolls to the
-      // unprojected target. Initial approach retains the original left framing.
-      const desiredCamera=h.point.x-W*.5;
-      const movingLeft=heading<0&&(moving||!!foe);
-      const [minCamera,maxCamera]=nav.cameraRange(h.point.x);
-      const wantedCamera=limit(camera===0&&desiredCamera<0&&!c.fleeing&&!movingLeft?0:desiredCamera,minCamera,maxCamera);
-      camera=less?wantedCamera:camera+(wantedCamera-camera)*(1-Math.exp(-dt*5.8));
-      camera=limit(camera,minCamera,maxCamera);
-      if(Math.abs(camera-wantedCamera)<.02)camera=wantedCamera;
-      const pan=-camera/W*100,chunk=Math.floor(camera/W);
-      if(strip&&chunk!==lastChunk){strip.dispatchEvent(new CustomEvent('worldchunk',{detail:chunk}));lastChunk=chunk;}
-      if(strip&&(Math.abs(pan-lastPan)>.0001||Number.isNaN(lastPan))){strip.style.transform=`translate3d(${pan}%,0,0)`;lastPan=pan;}
-      // Props share the exact camera displacement and feet-based stacking order
-      // with actors. Only non-solid atmospheric layers move at a slower ratio.
-      const sceneryPan=-camera/W*width;
-      if(sceneryPan!==lastScenePan||less!==lastSceneReduced){
-       lastScenePan=sceneryPan;lastSceneReduced=less;
-       sceneryLayer?.style.setProperty('--prop-pan',sceneryPan+'px');
-       arena.dataset.reducedScenery=String(less);
-       const layerPan=(ratio:number)=>less?0:-(((camera*ratio%W)+W)%W)/W*100/3;
-       if(distant)distant.style.transform=`translate3d(${layerPan(.22)}%,0,0)`;
-       if(near)near.style.transform=`translate3d(${layerPan(.43)}%,0,0)`;
-      }
-      // Reproject already planned actor positions after the camera update.
-      // One transform per actor, no CSS movement that could cross a wall.
-      for(const a of actors.values())if(a.node.isConnected&&nav.isWalkable(a.point))visual(a,a.node.dataset.navMoving==='true');
-      h.node.dataset.navLegal='true';visual(h,moving);
-      // Keep each approved name/red-bar pair together. Only nudge vertically
-      // when actual screen rectangles clash; never relocate a world actor.
-      // Read all labels then write offsets, eight times per second, not per RAF.
-      if(time-plateAt>=125){
-       plateAt=time;
-       const plates=[...actors.values()].flatMap(a=>{
-        const token=a.node.querySelector<HTMLElement>('.bf-token:not(.minion)'),head=token?.querySelector<HTMLElement>('.bf-token-head'),bar=token?.querySelector<HTMLElement>(':scope > .bar:not(.thin)');
-        if(!token||!head||!bar||!a.node.isConnected||a.point.x<camera-100||a.point.x>camera+W+100)return [];
-        const previous=plateOffsets.get(token)??{x:0,y:0},hr=head.getBoundingClientRect(),br=bar.getBoundingClientRect();
-        return [{token,left:Math.min(hr.left,br.left)-previous.x,right:Math.max(hr.right,br.right)-previous.x,top:Math.min(hr.top,br.top)+previous.y,bottom:Math.max(hr.bottom,br.bottom)+previous.y}];
-       }).sort((a,b)=>b.bottom-a.bottom);
-       const placed:typeof plates=[],bounds=arena.getBoundingClientRect();
-       for(const plate of plates){
-        const maxLift=plate.top-bounds.top-3,center=(plate.left+plate.right)/2;
-        // If the natural label is already above the field, move the paired
-        // name/life bar inward. Otherwise lift only as far as the edge permits.
-        // Crowded labels may stagger sideways instead of clipping.
-        const shifts=[0,-40,40,-80,80,-120,120];
-        let best:{x:number;y:number;score:number}|undefined;
-        for(const raw of shifts){
-         const x=center>=bounds.left&&center<=bounds.right?limit(raw,bounds.left+3-plate.left,bounds.right-3-plate.right):raw;
-         let y=Math.min(0,maxLift);
-         for(let pass=0;pass<placed.length;pass++){
-          const conflicts=placed.filter(p=>plate.left+x<p.right+4&&plate.right+x>p.left-4&&plate.top-y<p.bottom+3&&plate.bottom-y>p.top-3);
-          if(!conflicts.length)break;
-          y=Math.min(maxLift,Math.max(y,...conflicts.map(p=>plate.bottom-p.top+4)));
-         }
-         const overlap=placed.reduce((n,p)=>n+Math.max(0,Math.min(plate.right+x,p.right)-Math.max(plate.left+x,p.left))*Math.max(0,Math.min(plate.bottom-y,p.bottom)-Math.max(plate.top-y,p.top)),0);
-         const score=overlap*100+Math.abs(x)*1.6+Math.abs(y);
-         if(!best||score<best.score)best={x,y,score};
-        }
-        const actual={x:Math.round(best?.x??0),y:Math.round(best?.y??0)},prior=plateOffsets.get(plate.token);
-        if(prior?.x!==actual.x||prior?.y!==actual.y){plate.token.style.setProperty('--plate-lift',actual.y+'px');plate.token.style.setProperty('--plate-shift',actual.x+'px');plateOffsets.set(plate.token,actual);}
-        placed.push({...plate,left:plate.left+actual.x,right:plate.right+actual.x,top:plate.top-actual.y,bottom:plate.bottom-actual.y});
-       }
-      }
-      arena.dataset.heroX=String((h.point.x-camera)/W*100);arena.dataset.heroY=String(h.point.y/H*100);arena.dataset.cameraWorld=String(camera);
-      if(!busy){const direction=moving?h.facing:foe?facingDirection(h.point.x,foe.point.x,hero.dataset.facing==='-1'?-1:1):data.direction;faceHero(hero,direction);}
-      advanceHeroPose(hero,time,moving,s.settings.movement==='walk',!!foe,false,travelDelta);
-     }
-     if(cellRevision!==nav.revision||!cellAnchor||dist(cellAnchor,h.point)>40){
-      projectedCells=new Map();cellRevision=nav.revision;cellAnchor={...h.point};
-      for(const node of cells){const i=Number(node.dataset.fieldCell);const p=nav.nearest(authoredAround(i,cellAnchor),h.point);if(p)projectedCells.set(i,p);}
-     }
-     for(const node of cells){
-      const i=Number(node.dataset.fieldCell),occupant=alive.find(m=>m.cell===i),a=occupant?actors.get(String(occupant.uid)):undefined,p=a?.point??projectedCells.get(i);
-      if(!p)continue;
-      const x=(p.x-camera)/W*width,y=p.y/H*height,dx=x-parseFloat(node.style.left)/100*width,dy=y-parseFloat(node.style.top)/100*height;
-      const transform=`translate3d(calc(-50% + ${dx}px),calc(-50% + ${dy}px),0)`;
-      if(node.style.transform!==transform)node.style.transform=transform;
-      if(node.dataset.visualX!==String(x/width*100))node.dataset.visualX=String(x/width*100);if(node.dataset.visualY!==String(y/height*100))node.dataset.visualY=String(y/height*100);
-     }
-     arena.dataset.exploring=String(!alive.length&&(roaming||moving||!!foe));
-    }
+   if(!c||c.zoneId!==zoneId||!nav||!player||!hero||!width||!height)return;
+   const less=reduced.matches||!!s.settings.reducedMotion;
+   const movement=s.settings.movement??'walk',pace=MOVEMENT[movement],heroSpeed=HERO_SPEED[movement];
+   const incoming=c.incomingPack,alive=c.monsters.filter(m=>m.life>0&&!m.dead);
+   const key=incoming?.members.map(m=>m.uid).join(',')??'';
+   if(key!==packKey){clock.sample=-1;packKey=key;}
+   const every=Math.max(800,zoneDef(c.zoneId).spawnEveryMs);
+   const rate=incoming?incomingApproachRate(pace.spawnRate,alive.length>0,incoming.totalDistance??incoming.distance):1;
+   const remaining=incoming?sampleTravelClock(clock,incoming.distance*every,time,rate,true):sampleTravelClock(clock,0,time,1,false);
+   const stage=incoming?encounterTravelStage(incoming,pace.spawnRate,alive.length>0,zoneDef(c.zoneId).spawnEveryMs).stage:undefined;
+   // Seconds until the engine lets this pack fight.
+   const arrival=incoming?Math.max(.12,(remaining/rate-ENCOUNTER_CONTACT_MS)/1000):0;
+   arena.dataset.encounterStage=stage??'active';
+
+   if(!me){
+    const start=nav.nearest({x:W*.4,y:H*.52},undefined,{left:W*.08,right:W*.88,top:60,bottom:H-40});
+    if(!start)return;
+    me=walker(player,start);begun=time;
    }
-   last=time;raf=requestAnimationFrame(frame);
+   const h=me;
+   if(sizeDirty){sizeDirty=false;h.foot=footLine(player);for(const a of actors.values())a.foot=footLine(a.node);}
+   if(nav.revision!==navRevision){navRevision=nav.revision;arena.dataset.navRevision=String(navRevision);}
+   const view={left:cameraX.at,right:cameraX.at+viewWidth,top:cameraY.at,bottom:cameraY.at+viewHeight};
+   const ranged=['mage','ranger'].includes(s.character.classId),reach=ranged?CAST_REACH:MELEE_REACH;
+
+   // Stand each reserved pack on the map as soon as the engine has rolled it.
+   if(incoming&&!packs.has(key)){
+    const members=incoming.members.map(m=>({uid:m.uid,cell:m.cell}));
+    // Mostly further along the way the hero is going, sometimes from behind.
+    packs.set(key,{key,members,side:alive.length&&roll(key+':side')<.3?(-heading as 1|-1):heading,lastTry:-Infinity,revision:-1});
+    for(const m of members)packOf.set(String(m.uid),key);
+   }
+   const current=new Set([...alive,...incoming?.members??[]].map(m=>String(m.uid)));
+   for(const [id,pack] of packs){
+    if(!pack.members.some(m=>current.has(String(m.uid)))){packs.delete(id);for(const m of pack.members)packOf.delete(String(m.uid));continue;}
+    if(pack.placement||!cameraSet||time-pack.lastTry<160&&pack.revision===nav.revision)continue;
+    pack.lastTry=time;pack.revision=nav.revision;
+    // As far off as the hero can comfortably walk before the fight is due.
+    const walk=alive.length?heroSpeed*1.5+reach:heroSpeed*arrival+reach+Math.min(120,FOE_SPEED*arrival*.4);
+    pack.placement=placeWorldPack(nav,h.point,view,pack.key,pack.members,pack.side,walk,70)??undefined;
+   }
+   const pack=key?packs.get(key):undefined;
+   if(pack?.placement&&!pack.noticed&&(arrival<.7||alive.length>0&&stage!=='travel'||
+     pack.members.some(m=>{const a=actors.get(String(m.uid));return a&&dist(a.point,h.point)<NOTICE;}))){
+    pack.noticed=true;
+    // They don't all react on the same frame.
+    for(const m of pack.members){const a=actors.get(String(m.uid));if(a)a.wakeAt=time+roll('wake'+m.uid)*Math.min(420,arrival*350);}
+   }
+
+   const seen=new Set<string>();
+   for(const node of arena.querySelectorAll<HTMLElement>('[data-incoming],[data-fighter],[data-ally]')){
+    const uid=node.dataset.incoming??node.dataset.fighter??'ally-'+node.dataset.ally;
+    seen.add(uid);
+    const pending=!!node.dataset.incoming,cell=Number(node.dataset.cell??0),group=packs.get(packOf.get(uid)??'');
+    const monster=node.dataset.fighter?alive.find(m=>String(m.uid)===uid):undefined;
+    const others=()=>[...actors.values()].filter(b=>b!==a&&hostile(b)&&!b.waiting).map(b=>b.goal);
+    let a=actors.get(uid);
+    if(!a){
+     const home=group?.placement?.members[uid];
+     if(pending&&!home)continue;
+     let start:NavPoint|null|undefined=home;
+     if(!start&&monster?.isBoss&&!fixture(monster)&&time-begun>1500)
+      // A boss strides in from the edge of the view.
+      start=nav.nearest({x:h.point.x+heading*(viewWidth/2+70),y:h.point.y-40},h.point);
+     if(!start&&monster&&!fixture(monster)&&!monster.isBoss)start=contactSlot(nav,h.point,hexAround(cell,h.point),standoff(monster),others());
+     start??=nav.nearest(hexAround(cell,h.point),h.point);
+     if(!start)continue;
+     a=walker(node,start);a.cell=cell;a.home=home;a.waiting=!!home;a.facing=start.x>h.point.x?-1:1;
+     actors.set(uid,a);
+    }else if(a.node!==node){a.node=node;a.foot=footLine(node);}
+    // If a chunk is briefly unavailable, hold still rather than relocating.
+    if(!nav.isWalkable(a.point)){node.removeAttribute('data-positioned');continue;}
+    if(a.waiting&&(monster||group?.noticed&&time>=(a.wakeAt??0))){a.waiting=false;a.revision=-1;a.contact=undefined;}
+
+    let speed=FOE_SPEED;
+    if(a.waiting){
+     // Idle life: shift about near its own spot now and then.
+     if(!less&&a.home&&time>a.strollAt){
+      const n=roll(uid+Math.floor(time/700)),turn=n*Math.PI*2;
+      if(a.strollAt){const p={x:a.home.x+Math.cos(turn)*26,y:a.home.y+Math.sin(turn)*16};if(nav.segmentWalkable(a.point,p))plan(nav,a,p,true);}
+      a.strollAt=time+1400+n*3600;
+     }
+     speed=STROLL_SPEED;
+    }else if(node.dataset.ally||monster&&fixture(monster)){
+     // Minions keep formation round the hero; bound monsters keep their hex.
+     const anchor=node.dataset.ally?h.point:a.contact??(a.contact={...h.point});
+     const want=nav.nearest(hexAround(cell,anchor),h.point);
+     if(want&&(a.revision<0||dist(want,a.goal)>45||a.cell!==cell))plan(nav,a,want,true);
+     a.cell=cell;speed=dist(a.point,a.goal)>170?460:FOE_SPEED*1.15;
+    }else{
+     // Close on the hero's real position. Casters hold their ground if the
+     // hero steps in toward them instead of backing away forever.
+     const radius=monster?standoff(monster):MELEE_REACH+(alive.length?90:0);
+     const moved=!a.contact||dist(a.contact,h.point)>25;
+     const settled=monster?.attackKind==='spell'&&dist(a.point,h.point)<=radius+25&&nav.segmentWalkable(a.point,h.point);
+     if(a.revision<0||a.radius!==radius||moved&&!settled){
+      const slot=contactSlot(nav,h.point,a.point,radius,others())??a.point;
+      a.contact={...h.point};a.radius=radius;plan(nav,a,slot,true);
+     }
+     const left=Math.max(0,a.length-a.travel);
+     if(pending)speed=limit(left/arrival,FOE_SPEED*.8,FOE_SPEED*2);
+     else if(left>240)speed=FOE_SPEED*(monster?.isBoss?1.4:1.8);
+    }
+    const moving=step(nav,a,speed*dt,0,hostile(a)?[{point:h.point,radius:CONTACT_CLEARANCE}]:[]);
+    a.node.dataset.navMoving=String(moving);
+   }
+   for(const [uid,a] of actors)if(!seen.has(uid)&&!a.node.isConnected)actors.delete(uid);
+
+   // Keep the ground around everyone loaded, however far the camera has gone.
+   const occupied=new Set<number>();
+   for(const a of actors.values()){const chunk=Math.floor(a.point.x/W);for(const n of [chunk-1,chunk,chunk+1])occupied.add(n);}
+   const retain=[...occupied].sort((a,b)=>a-b),signature=retain.join(',');
+   if(strip&&signature!==retained){retained=signature;strip.dispatchEvent(new CustomEvent('worldretain',{detail:retain}));}
+
+   // Who is the hero after? The engine's target first, then the nearest foe.
+   const kind=alive.length?'active':incoming?'incoming':'explore';
+   const target=alive.find(m=>m.uid===(c.closingUid??c.targetUid??c.lockedUid));
+   let foe=target?actors.get(String(target.uid)):undefined;
+   if(foe){chaseId=String(target!.uid);chaseKind='active';}
+   else if(kind!=='explore'&&!c.fleeing){
+    const ids=(alive.length?alive:incoming?.members??[]).map(m=>String(m.uid));
+    if(kind!==chaseKind||chaseId!==undefined&&!ids.includes(chaseId)||time-chaseAt>140||chaseRevision!==nav.revision){
+     const options=ids.flatMap(id=>{const a=actors.get(id);return a?.node.isConnected?[{id,point:a.point}]:[];});
+     chaseId=chooseIncoming(nav,h.point,options,kind===chaseKind?chaseId:undefined,view)?.id;
+     chaseAt=time;chaseRevision=nav.revision;chaseKind=kind;
+    }
+    foe=chaseId?actors.get(chaseId):undefined;
+   }else{chaseId=undefined;chaseKind=kind;}
+
+   let goal:NavPoint=h.point,stop=0;
+   if(c.fleeing){goal={x:h.point.x-W*.8,y:h.point.y};heading=-1;exploreGoal=undefined;}
+   else if(foe){goal=foe.point;stop=target?.isBoss||!ranged&&alive.find(m=>String(m.uid)===chaseId)?.isBoss?Math.max(reach,BOSS_REACH):reach;exploreGoal=undefined;}
+   else if(!alive.length){
+    if(!exploreGoal||dist(h.point,exploreGoal)<35||!nav.isWalkable(exploreGoal))exploreGoal=nextWorldTile(nav,h.point,heading,exploreGoal)??undefined;
+    if(exploreGoal)goal=exploreGoal;
+   }
+   arena.dataset.routeMode=c.fleeing?'flee':foe?kind:'explore';
+   arena.dataset.pursuing=chaseId??'';
+   // After the last enemy falls, cut the attack's recovery short and move on.
+   if(!alive.length)releaseHeroAttack(hero,time);
+   const busy=heroBusy(hero,time);
+   let moving=false,strode=0;
+   if(!busy){
+    plan(nav,h,goal);
+    let speed:number=c.fleeing?HERO_SPEED.flee:heroSpeed;
+    if(kind==='incoming'&&foe){
+     // Pace the walk so the hero reaches the pack as the fight begins.
+     const left=Math.max(0,h.length-h.travel-stop)-Math.min(90,FOE_SPEED*arrival*.3);
+     speed=limit(left/arrival,heroSpeed*.45,Math.min(600,heroSpeed*1.7));
+    }
+    const from=h.point;
+    // Once squared up, hold the stance: only a foe who really leaves is chased.
+    const engaged=!!foe&&kind==='active'&&!c.fleeing;
+    if(engaged&&planted&&dist(h.point,foe!.point)<stop+26&&nav.segmentWalkable(h.point,foe!.point))moving=false;
+    else moving=step(nav,h,speed*dt,stop,[...actors.values()].filter(hostile).map(a=>({point:a.point,radius:CONTACT_CLEARANCE})));
+    planted=engaged&&!moving;
+    strode=dist(from,h.point);
+    if(moving&&Math.abs(h.point.x-from.x)>strode*.3)heading=h.facing;
+   }
+
+   // The camera trails the hero on both axes, leaning a little toward where
+   // they are going or who they are fighting.
+   const lean=less?{x:0,y:0}:foe&&alive.length?{x:limit((foe.point.x-h.point.x)*.3,-70,70),y:limit((foe.point.y-h.point.y)*.3,-40,40)}
+    :{x:moving?heading*Math.min(80,viewWidth*.09):0,y:0};
+   const wantX=h.point.x+lean.x-viewWidth/2,wantY=h.point.y+lean.y-viewHeight*.57;
+   const [firstTile,lastTile]=nav.cameraRange(h.point.x),maxX=lastTile+W-viewWidth;
+   if(!cameraSet||less){cameraX={at:wantX,speed:0};cameraY={at:wantY,speed:0};cameraSet=true;}
+   // A sprint needs a tighter leash, or the hero runs out of a phone's view.
+   else{cameraX=followCamera(cameraX,wantX,dt>0&&strode/dt>260?.19:.34,dt);cameraY=followCamera(cameraY,wantY,.42,dt);}
+   cameraX=boundCamera(cameraX,firstTile,maxX);cameraY=boundCamera(cameraY,0,H-viewHeight);
+   // One transform for the ground and for everything standing on it.
+   const camera=`translate3d(${(-cameraX.at*unit).toFixed(2)}px,${(-cameraY.at*unit).toFixed(2)}px,0)`;
+   for(const layer of [strip,actorLayer])if(layer&&layer.style.transform!==camera)layer.style.transform=camera;
+   const chunk=Math.floor((cameraX.at+viewWidth/2)/W);
+   if(strip&&chunk!==lastChunk){strip.dispatchEvent(new CustomEvent('worldchunk',{detail:chunk}));lastChunk=chunk;}
+   arena.dataset.reducedScenery=String(less);
+
+   for(const a of actors.values())if(a.node.isConnected&&nav.isWalkable(a.point))place(a,a.node.dataset.navMoving==='true');
+   if(nav.isWalkable(h.point))place(h,moving);else player.removeAttribute('data-positioned');
+   arena.dataset.heroX=player.dataset.visualX;arena.dataset.heroY=player.dataset.visualY;arena.dataset.cameraWorld=String(cameraX.at);
+   if(!busy)faceHero(hero,moving?h.facing:foe?facingDirection(h.point.x,foe.point.x,hero.dataset.facing==='-1'?-1:1):heading);
+   // The engine's countdown to its next blow drives the hero's wind-up.
+   const inReach=c.using!==null||alive.some(m=>String(m.uid)===chaseId&&cellRing(m.cell)<=1);
+   const next=planted&&foe&&inReach?{remaining:c.actionMs,total:c.actionTotal}:undefined;
+   advanceHeroPose(hero,time,moving,movement==='walk',!!foe,false,strode,next);
+   if(time-plateAt>=125){plateAt=time;arrangePlates(arena,actors.values(),view,plateOffsets);}
+
+   // Ground hazards and storms stay where they were laid while they burn.
+   const pinned=(c.ground.length>0||!!c.storms?.length)&&!!hexAnchor&&dist(hexAnchor,h.point)<260;
+   if(hexRevision!==nav.revision||!hexAnchor||!pinned&&dist(hexAnchor,h.point)>40){
+    if(!pinned||!hexAnchor)hexAnchor={...h.point};
+    hexes=new Map();hexRevision=nav.revision;
+    for(const node of cells){const i=Number(node.dataset.fieldCell),p=nav.nearest(hexAround(i,hexAnchor),h.point);if(p)hexes.set(i,p);}
+   }
+   for(const node of cells){
+    const i=Number(node.dataset.fieldCell),occupant=alive.find(m=>m.cell===i),p=(occupant&&actors.get(String(occupant.uid))?.point)??hexes.get(i);
+    if(!p)continue;
+    const x=p.x*unit,y=p.y*unit,transform=`translate3d(calc(-50% + ${x.toFixed(1)}px),calc(-50% + ${y.toFixed(1)}px),0)`;
+    if(node.style.transform!==transform){node.style.transform=transform;node.dataset.visualX=String(x/width*100);node.dataset.visualY=String(y/height*100);}
+   }
+   arena.dataset.exploring=String(!alive.length&&(!!incoming||moving||!!foe));
   };
-  frame(performance.now());
-  return ()=>{cancelAnimationFrame(raf);resize.disconnect();strip?.style.removeProperty('transform');player?.style.removeProperty('transform');delete arena.dataset.exploring;delete arena.dataset.navigation;delete arena.dataset.reducedScenery;delete arena.dataset.encounterStage;sceneryLayer?.style.removeProperty('--prop-pan');};
+  raf=requestAnimationFrame(frame);
+  return ()=>{
+   cancelAnimationFrame(raf);resize.disconnect();
+   for(const node of [strip,actorLayer,player])node?.style.removeProperty('transform');
+   for(const key of ['exploring','navigation','reducedScenery','encounterStage'])delete arena.dataset[key];
+  };
  },[field,zoneId]);
+}
+
+/** Keep each name and life bar together above its owner, nudging apart the ones
+ * that collide. Reads every label, then writes; never moves an actor. */
+function arrangePlates(arena:HTMLElement,actors:Iterable<Walker>,view:{left:number;right:number},offsets:WeakMap<HTMLElement,{x:number;y:number}>){
+ const plates=[...actors].flatMap(a=>{
+  const token=a.node.querySelector<HTMLElement>('.bf-token:not(.minion)'),head=token?.querySelector<HTMLElement>('.bf-token-head'),bar=token?.querySelector<HTMLElement>(':scope > .bar:not(.thin)');
+  if(!token||!head||!bar||!a.node.isConnected||a.point.x<view.left-100||a.point.x>view.right+100)return [];
+  const previous=offsets.get(token)??{x:0,y:0},hr=head.getBoundingClientRect(),br=bar.getBoundingClientRect();
+  return [{token,left:Math.min(hr.left,br.left)-previous.x,right:Math.max(hr.right,br.right)-previous.x,top:Math.min(hr.top,br.top)+previous.y,bottom:Math.max(hr.bottom,br.bottom)+previous.y}];
+ }).sort((a,b)=>b.bottom-a.bottom);
+ const placed:typeof plates=[],bounds=arena.getBoundingClientRect();
+ for(const plate of plates){
+  const maxLift=plate.top-bounds.top-3,center=(plate.left+plate.right)/2;
+  // Labels already above the field move inward; crowded ones may stagger sideways.
+  let best:{x:number;y:number;score:number}|undefined;
+  for(const raw of [0,-40,40,-80,80,-120,120]){
+   const x=center>=bounds.left&&center<=bounds.right?limit(raw,bounds.left+3-plate.left,bounds.right-3-plate.right):raw;
+   let y=Math.min(0,maxLift);
+   for(let pass=0;pass<placed.length;pass++){
+    const conflicts=placed.filter(p=>plate.left+x<p.right+4&&plate.right+x>p.left-4&&plate.top-y<p.bottom+3&&plate.bottom-y>p.top-3);
+    if(!conflicts.length)break;
+    y=Math.min(maxLift,Math.max(y,...conflicts.map(p=>plate.bottom-p.top+4)));
+   }
+   const overlap=placed.reduce((n,p)=>n+Math.max(0,Math.min(plate.right+x,p.right)-Math.max(plate.left+x,p.left))*Math.max(0,Math.min(plate.bottom-y,p.bottom)-Math.max(plate.top-y,p.top)),0);
+   const score=overlap*100+Math.abs(x)*1.6+Math.abs(y);
+   if(!best||score<best.score)best={x,y,score};
+  }
+  const actual={x:Math.round(best?.x??0),y:Math.round(best?.y??0)},prior=offsets.get(plate.token);
+  if(prior?.x!==actual.x||prior?.y!==actual.y){plate.token.style.setProperty('--plate-lift',actual.y+'px');plate.token.style.setProperty('--plate-shift',actual.x+'px');offsets.set(plate.token,actual);}
+  placed.push({...plate,left:plate.left+actual.x,right:plate.right+actual.x,top:plate.top-actual.y,bottom:plate.bottom-actual.y});
+ }
 }

@@ -1,5 +1,5 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
-import {advanceHeroPose,heroBusy,poseAttack,preloadHeroMotion,releaseHeroAttack,HERO_STRIDE_SPEED} from '../src/ui/components/HeroPose';
+import {advanceHeroPose,attackContactMs,heroBusy,poseAttack,preloadHeroMotion,releaseHeroAttack,HERO_STRIDE_SPEED} from '../src/ui/components/HeroPose';
 
 class DelayedImage {
   static images:DelayedImage[]=[];
@@ -64,6 +64,24 @@ describe('hero motion sheet display',()=>{
     expect(slow.sprite.dataset.frame).toBe('5');
     advanceHeroPose(slow.hero,8820,true,false,false,false,HERO_STRIDE_SPEED/41*24);
     expect(slow.sprite.dataset.frame).toBe('5');
+  });
+  it('draws the weapon back before the engine lands the hit, holds it, then strikes from there',async()=>{
+    vi.stubGlobal('Image',DelayedImage);DelayedImage.images=[];
+    const sheets=preloadHeroMotion('templar');for(const image of DelayedImage.images){image.load();image.finish();}await sheets;
+    let now=1000;vi.spyOn(performance,'now').mockImplementation(()=>now);
+    const {hero,sprite}=fakeHero('templar'),total=1500,frames:number[]=[];
+    for(let left=600;left>0;left-=16){now+=16;advanceHeroPose(hero,now,false,false,true,false,0,{remaining:left,total});if(sprite.dataset.clip==='attack')frames.push(Number(sprite.dataset.frame));}
+    expect(frames[0]).toBe(0);expect(frames.at(-1)).toBe(8);expect([...frames].sort((a,b)=>a-b)).toEqual(frames);
+    const timing=poseAttack(hero,1,false,'mace',total);
+    advanceHeroPose(hero,now,false,false,true,false,0);
+    expect(sprite.dataset.frame).toBe('9');
+    expect(timing.contact).toBeGreaterThan(0);expect(timing.contact).toBeLessThan(200);
+    expect(attackContactMs('templar',false,total)).toBeCloseTo(timing.contact);
+  });
+  it('fits both halves of a swing inside a fast build\'s action time',()=>{
+    vi.spyOn(performance,'now').mockReturnValue(1000);
+    const {hero}=fakeHero('duelist');poseAttack(hero,1,false,'sword',400);
+    expect(heroBusy(hero,1399)).toBe(false);expect(heroBusy(hero,1200)).toBe(true);
   });
   it('releases attack recovery only after contact and its brief aftermath',()=>{
     vi.spyOn(performance,'now').mockReturnValue(1000);

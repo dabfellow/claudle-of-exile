@@ -89,7 +89,7 @@ describe('physical pack contacts',()=>{
     for(let i=0;i<4;i++){
       const end=contactSlot(nav,h,a,110,slots)!;expect(end).not.toBeNull();
       expect(slots.every(p=>length(p,end)>=45)).toBe(true);
-      expect(end.x).toBeLessThan(h.x);expect(segmentApproachesCenter(a,end,h,40)).toBe(false);slots.push(end);
+      expect(end.x).toBeLessThanOrEqual(h.x+.01);expect(segmentApproachesCenter(a,end,h,40)).toBe(false);slots.push(end);
     }
   });
   it('finds contacts connected by a dry connector and refuses disconnected terrain',()=>{

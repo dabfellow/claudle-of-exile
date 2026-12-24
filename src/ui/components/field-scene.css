@@ -80,7 +80,7 @@
 .field-model { display:block; width:100%; overflow:visible; filter:drop-shadow(2px 4px 2px #0e0b196b) }
 .eye-light {filter:drop-shadow(0 0 3px currentColor)}
 .field-player { position:absolute; width:clamp(38px,min(7%,6.2vh),75px); transform:translate(-50%,-50%); z-index:50; pointer-events:none; }
-.field-hero { position:relative; filter:drop-shadow(0 0 6px #ffda8360) }
+.field-hero { position:relative }
 .field-hero::before { content:""; position:absolute; inset:78% 4% -4%; background:radial-gradient(ellipse,#100915c9,transparent 70%) }
 .field-model.class-model {position:relative;aspect-ratio:1;overflow:visible}
 /* Foot anchor at (43.73%,73.66%) of a cell. Flip around the character, not the weapon. */
@@ -330,21 +330,28 @@
 .strike-fx .chain {stroke-width:5}
 .strike-fx .core {stroke:white;stroke-width:1.6}
 
-.strike-fx .cut path {stroke-dasharray:1;animation:edge-cut .31s ease-out both}
+.strike-fx .lance {animation:lance .24s linear both}
+.strike-fx .rake {animation:rake .3s linear both}
+/* Point first: the streak grows out along the blade, then thins away. */
+@keyframes lance {
+  0% {transform:translateX(-26px) scale(.2,1);opacity:0}
+  20% {opacity:1}
+  45%,60% {transform:none;opacity:1}
+  100% {transform:translateX(8px) scale(.7,.1);opacity:0}
+}
+@keyframes rake {
+  0% {transform:translate(-7px,-12px) scale(.6,.4);opacity:0}
+  18%,45% {transform:none;opacity:.95}
+  100% {transform:translate(3px,6px) scale(1,.9);opacity:0}
+}
 .strike-fx .cleave {transform-origin:-40px 13px;animation:axe-cleave .4s linear both}
 .strike-fx .splinter {animation:shock-ring .24s .155s ease-out both}
 .strike-fx .edict {animation:edict-fall .3s ease-out both}
 .strike-fx .sigil {animation:shock-ring .34s .12s ease-out both}
-@keyframes edge-cut {
-  0% {stroke-dashoffset:1;opacity:0}
-  15% {opacity:1}
-  50% {stroke-dashoffset:0}
-  100% {stroke-dashoffset:-1;opacity:0}
-}
 @keyframes axe-cleave {
-  0% {transform:translate(-9px,-20px) rotate(-55deg);opacity:0}
-  15% {opacity:1}
-  38%,50% {transform:none;opacity:1}
+  0% {transform:translate(-4px,-8px) rotate(-30deg) scale(.7);opacity:0}
+  14% {opacity:.9}
+  26%,40% {transform:none;opacity:1}
   100% {transform:translateY(9px) rotate(12deg);opacity:0}
 }
 @keyframes edict-fall {
@@ -352,10 +359,9 @@
   40% {transform:none;opacity:1}
   100% {transform:scale(.3,.1);opacity:0}
 }
-.strike-fx .thrust {animation:quick-jab .26s ease-out both}
 .strike-fx .slam,.strike-fx .contact {animation:shock-ring .35s ease-out both}
 .strike-fx .contact {animation-duration:.3s}
-.strike-fx :is(.flight,.trace,.cut path,.cleave,.thrust,.slam,.edict) {animation-delay:var(--windup)}
+.strike-fx :is(.flight,.trace,.lance,.rake,.cleave,.slam,.edict) {animation-delay:var(--windup)}
 .strike-fx .splinter {animation-delay:calc(var(--windup) + 155ms)}
 .strike-fx .sigil {animation-delay:calc(var(--windup) + 120ms)}
 .strike-fx.heavy-hit .contact {animation:heavy-impact .41s ease-out both}
@@ -367,7 +373,6 @@
 @keyframes projectile {0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}
 @keyframes flight-path {from{stroke-dashoffset:.32}to{stroke-dashoffset:-1}}
 
-@keyframes quick-jab {from{transform:translateX(-38px)}55%{opacity:1}to{transform:translateX(12px);opacity:0}}
 @keyframes shock-ring {from{transform:scale(.18);opacity:0}8%,40%{opacity:1}to{transform:scale(1.24);opacity:0}}
 @media(prefers-reduced-motion:reduce){.strike-fx{display:none}}
 @container (max-width:760px) {
@@ -412,14 +417,14 @@
 .field-scene .creature:has(.motion-enemy) { animation:none; }
 .motion-enemy { background-repeat:no-repeat; transform-origin:center center; }
 /* Continuous world-space terrain, adapted from the local moving battlefield. The actual combat engine supplies every encounter. */
-.field-scene .world-strip {position:absolute;inset:0 auto auto 0;width:100%;height:100%;max-width:none;transform:translate3d(0,0,0);will-change:transform;overflow:visible;}
+.field-scene .world-strip {position:absolute;inset:0 auto auto 0;width:calc(var(--wu,1px) * 1200);height:calc(var(--wu,1px) * 640);max-width:none;transform:translate3d(0,0,0);will-change:transform;overflow:visible;}
 .field-scene .roaming-terrain {inset:0;width:100%;height:100%;max-width:none;}
 .field-scene .field-player {will-change:transform;}
 .field-scene .landscape .sunbeams { opacity:.18 }
 .field-scene[data-exploring="true"] .bf-cell:not([class*="ground-"]):not(.storm):not(.incoming) {opacity:0}
-.field-scene .field-player {width:clamp(49px,min(10vw,8.3vh),98px)}
-.field-scene .bf-unit {width:clamp(45px,min(9vw,7.75vh),91px)}
-.field-scene .bf-unit.boss {width:clamp(58px,min(12vw,10vh),120px)}
+.field-scene .field-player {width:calc(var(--wu,1px) * 70)}
+.field-scene .bf-unit {width:calc(var(--wu,1px) * 64)}
+.field-scene .bf-unit.boss {width:calc(var(--wu,1px) * 100)}
 /* Incoming creatures traverse the real approach ray; never fade in or pop. */
 .field-scene .bf-unit.approaching:not([data-positioned]) {visibility:hidden}
 .field-scene .bf-unit.approaching {pointer-events:none;transition:none!important;will-change:transform}
@@ -466,7 +471,8 @@
 @media(max-width:700px){.field-scene .bf-unit .bf-token{--plate:78px}.field-scene .bf-unit .bf-token.boss{--plate:94px}.app .field-scene .bf-unit .bf-token .bf-token-head .bf-token-name{font-size:12px}}
 
 .signature-impact {opacity:0;transform-box:fill-box;transform-origin:center;animation:signature-impact .255s ease-out var(--impact-delay) both;}
-@keyframes signature-impact {0%{opacity:1;transform:scale(.25)}45%{opacity:.75;transform:scale(.8)}100%{opacity:0;transform:scale(1.15)}}
+/* Starts unseen: this frame also fills the wait before the blow lands. */
+@keyframes signature-impact {0%{opacity:0;transform:scale(.25)}4%{opacity:1;transform:scale(.3)}45%{opacity:.75;transform:scale(.8)}100%{opacity:0;transform:scale(1.15)}}
 
 /* Paths are driven by ground-space coordinates, not interpolated through obstacles by CSS. */
 .field-scene[data-navigation="true"] .bf-unit {transition:none!important;will-change:transform;}
@@ -476,14 +482,38 @@
 
 /* True world-space scenery. Each prop's painted foot, navigation footprint
    and stacking depth use the same projected terrain coordinates. */
-.field-scene .field-prop {position:absolute;display:block;pointer-events:none;transform:translate3d(var(--prop-pan,0px),0,0);will-change:transform;}
+.field-scene .field-prop {position:absolute;display:block;pointer-events:none;}
 .app .field-scene[data-navigation="true"] .bf-unit:hover {z-index:var(--field-depth,100)!important;}
-/* Seamless repeated atmospheric depth; these contain no solid geometry and
-   never influence the collision mask. Ratios are driven by the real camera. */
-.field-scene .field-parallax {position:absolute;inset:0 auto 0 -100%;width:300%;pointer-events:none;will-change:transform;background-size:33.333333% 100%;background-repeat:repeat-x;--haze:#93a8b2;}
-.field-scene .field-parallax.distant {background-image:radial-gradient(ellipse 29% 43% at 69% 17%,var(--haze),transparent 98%),radial-gradient(ellipse 21% 30% at 22% 77%,var(--haze),transparent 98%);opacity:.075;}
-.field-scene .field-parallax.near {background-image:radial-gradient(ellipse 28% 48% at 45% 5%,#0b1017,transparent 99%),radial-gradient(ellipse 21% 41% at 79% 95%,#0b1017,transparent 99%);opacity:.18;}
-.field-scene .landscape:is(.kiln,.farm,.road) .field-parallax {--haze:#ac9270;}
-.field-scene .landscape:is(.fen,.grove) .field-parallax {--haze:#9aa68b;}
-.field-scene[data-reduced-scenery="true"] .field-parallax {opacity:0;}
 .field-scene[data-reduced-scenery="true"] .mote {display:none;}
+
+/* One camera moves the ground and everything on it. Actors, hexes and props sit
+   at world positions inside .battle-actors, measured in --wu (pixels per world
+   unit), so nothing can slide against the floor. */
+.field-scene[data-navigation="true"] :is(.bf-unit,.field-player,.bf-cell) {left:0!important;top:0!important}
+.field-scene[data-navigation="true"] .bf-cell {width:calc(var(--wu,1px) * 104);height:calc(var(--wu,1px) * 62)}
+/* Hazards, storms and area hits are soft pools on the ground, not board tiles. */
+.field-scene[data-navigation="true"] .bf-cell::before,.field-scene[data-navigation="true"] .bf-cell::after {clip-path:none;border-radius:50%;inset:0}
+.field-scene[data-navigation="true"] .bf-cell::before {-webkit-mask:radial-gradient(closest-side,#000 45%,transparent);mask:radial-gradient(closest-side,#000 45%,transparent)}
+.field-scene[data-navigation="true"] .bf-cell::after {background:radial-gradient(closest-side,color-mix(in srgb,var(--accent-2) 34%,transparent),transparent)}
+.field-scene .battle-actors {transform-origin:0 0}
+.field-scene .strike-fx {overflow:visible;z-index:900}
+.field-scene .field-drop {z-index:910;white-space:nowrap}
+.field-scene .bf-unit .bf-pips {position:absolute;top:calc(100% + 4px);left:50%;translate:-50% 0}
+
+/* Shadows: the fighter's own pose laid along the ground, away from the light,
+   plus a dark contact patch under the feet. */
+.ground-cast {position:absolute;pointer-events:none;filter:brightness(0);opacity:.42}
+.enemy-cast {inset:0;background-repeat:no-repeat;transform-origin:center}
+.hero-cast {width:218%;height:218%;left:-46%;top:-65%;transform-origin:44.11% 72.21%;transform:skewX(-50deg) scaleY(.36) scaleX(var(--face,1))}
+.hero-cast-sprite {position:absolute;inset:0;background-size:600% 400%;background-repeat:no-repeat}
+.field-scene .field-model {filter:none}
+/* Rarity is a coloured light at the monster's feet. The old glow drew a box round it. */
+.app .field-scene .bf-unit .bf-token:not(.casting) {box-shadow:none!important}
+.warfront .field-scene .bf-token:is(.monster-rarity-magic,.monster-rarity-rare,.monster-rarity-unique) .creature {filter:none}
+.field-scene .bf-token.monster-rarity-magic {--pool:#6391ff}
+.field-scene .bf-token.monster-rarity-rare {--pool:#ffcc53}
+.field-scene .bf-token.monster-rarity-unique {--pool:#ff8a3d}
+.field-hero::before {inset:84% 12% -1%;background:radial-gradient(closest-side,#0a0610d0,#0a061070 55%,transparent)}
+.field-scene .creature:has(.enemy-icon)::after {inset:90% 12% -8%;background:radial-gradient(closest-side,#0a0610d0,#0a061070 55%,transparent)}
+.field-scene .bf-token:is(.monster-rarity-magic,.monster-rarity-rare,.monster-rarity-unique) .creature:has(.enemy-icon)::after {
+  inset:78% -14% -20%;background:radial-gradient(closest-side,#0a0610c0,color-mix(in srgb,var(--pool) 62%,transparent) 50%,transparent)}

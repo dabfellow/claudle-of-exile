@@ -1,12 +1,13 @@
 import { HeroPose, poseAttack, faceHero, type AttackPoseTiming } from './HeroPose';
 import { facingDirection } from './fieldTravel';
-import { contactMs, Strike, type StrikeKind } from './Strike';
+import { contactMs, Strike, type StrikeField, type StrikeKind } from './Strike';
 import { memo, useLayoutEffect, useRef, useState } from 'react';
 import type { ZoneTerrain } from '../../data/zones';
 import { paintTerrain, type TerrainNav } from './fieldTerrain';
-import { FieldNavigation, NAV_CHUNK_WIDTH, NAV_HEIGHT } from './fieldNavigation';
+import { FieldNavigation, NAV_CHUNK_WIDTH } from './fieldNavigation';
 import { placeFieldProps, type FieldProp } from './fieldProps';
 import { drawFieldProp, propSpriteSize } from './fieldPropArt';
+import { detailGround, GROUND_DETAIL } from './terrainDetail';
 export const landscapeNavigation = new WeakMap<HTMLElement, FieldNavigation>();
 import { fieldAudio } from './fieldAudio';
 import { battlefield } from './battlefields';
@@ -49,8 +50,9 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
         sprite.width=width;sprite.height=height;drawFieldProp(sprite,prop,scene);
         sprite.className='field-prop';sprite.setAttribute('aria-hidden','true');
         const worldX=index*NAV_CHUNK_WIDTH+prop.x;
-        sprite.style.left=(worldX-anchorX)/NAV_CHUNK_WIDTH*100+'%';sprite.style.top=(prop.y-anchorY)/NAV_HEIGHT*100+'%';
-        sprite.style.width=width/NAV_CHUNK_WIDTH*100+'%';sprite.style.height=height/NAV_HEIGHT*100+'%';sprite.style.zIndex=String(Math.round(prop.y));
+        const units=(n:number)=>`calc(var(--wu,1px) * ${n})`;
+        sprite.style.left=units(worldX-anchorX);sprite.style.top=units(prop.y-anchorY);
+        sprite.style.width=units(width);sprite.style.height=units(height);sprite.style.zIndex=String(Math.round(prop.y));
         sprite.dataset.propId=prop.id;sprite.dataset.propKind=prop.kind;sprite.dataset.worldX=String(worldX);sprite.dataset.worldY=String(prop.y);
         sprite.dataset.blocking=String(prop.blocking);sprite.dataset.footprint=String(prop.footprint);sprite.dataset.chunk=String(index);
         actors.append(sprite);nodes.push(sprite);
@@ -71,15 +73,16 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
     }catch{worker=null;}
     const ensure=(index:number)=>{
       if(tiles.has(index))return;
-      const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=640;
+      const canvas=document.createElement('canvas');canvas.width=1200*GROUND_DETAIL;canvas.height=640*GROUND_DETAIL;
       canvas.className='terrain-plane roaming-terrain';
       canvas.style.left=index*100+'%';canvas.dataset.chunk=String(index);
       strip.append(canvas);tiles.set(index,canvas);
       if(worker)worker.postMessage({index,scene,seed});
       else setTimeout(()=>{
         if(closed||!tiles.has(index))return;
-        const wash=document.createElement('canvas');wash.width=1200;wash.height=640;
-        const mask=paintTerrain(canvas,wash,scene,seed,index*1200);canvas.getContext('2d')?.drawImage(wash,0,0);if(mask){const props=placeFieldProps(scene,seed,index,mask);putProps(index,props);nav.setChunk(index,mask);canvas.dataset.ready='true';}
+        const make=(w:number,h:number)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+        const ground=make(1200,640),wash=make(1200,640);
+        const mask=paintTerrain(ground,wash,scene,seed,index*1200);ground.getContext('2d')?.drawImage(wash,0,0);detailGround(canvas,ground,make);if(mask){const props=placeFieldProps(scene,seed,index,mask);putProps(index,props);nav.setChunk(index,mask);canvas.dataset.ready='true';}
       },0);
     };
     const prefetch=(index:number)=>{
@@ -111,9 +114,6 @@ export const Landscape = memo(function Landscape({ id, terrain }: { id:string; t
   }, [id,kind,scene]);
   return <div className={'landscape '+kind} aria-hidden>
     <div className="world-strip" ref={track} />
-    <div className="field-parallax distant" aria-hidden="true"/>
-    <div className="field-parallax near" aria-hidden="true"/>
-
     {['fen','kiln','rift','laboratory','cavern'].includes(kind) && Array.from({length:14},(_,i) =>
       <i key={i} className="mote" style={{left:((i*37)%96+2)+'%', top:((i*53)%80+12)+'%',animationDelay:-i*1.37+'s'}}/>)}
   </div>;
@@ -165,13 +165,27 @@ export function Creature({m,approaching=false}:{m?:MonsterInstance;approaching?:
   </div>;
 }
 
-type Effect = { id: number; cell: number; kind?:StrikeKind; element?:DamageType; heavy?:boolean; label?: string; rarity?: string; incoming?: boolean; source?:number[]; targetPoint?:number[]; heroPoint?:number[]; timing?:AttackPoseTiming };
+type Effect = { id: number; cell: number; kind?:StrikeKind; element?:DamageType; heavy?:boolean; label?: string; rarity?: string; incoming?: boolean; source?:number[]; targetPoint?:number[]; heroPoint?:number[]; timing?:AttackPoseTiming; field?:StrikeField };
+/** Leave the fallen on the field just long enough for the blow to reach them. */
+function fall(unit:HTMLElement,layer:HTMLElement,away:number,delay:number){
+  const ghost=unit.cloneNode(true) as HTMLElement;
+  for(const key of ['fighter','incoming','cell'])delete ghost.dataset[key];
+  ghost.querySelectorAll('.bf-token-head,.bar,.bf-pips,.bf-approach,.floaters').forEach(n=>n.remove());
+  ghost.querySelector('.bf-token')?.classList.remove('targeted','locked','casting');
+  ghost.classList.add('fallen');layer.append(ghost);
+  const body=ghost.querySelector<HTMLElement>('.creature')??ghost;
+  body.animate([
+    {opacity:1,translate:'0 0',rotate:'0deg'},
+    {opacity:1,translate:away*14+'% 0',rotate:away*9+'deg',offset:.3},
+    {opacity:0,translate:away*20+'% 6%',rotate:away*16+'deg'}
+  ],{duration:420,delay,easing:'ease-out',fill:'both'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
+}
 export function FieldEffects() {
   const [effects, setEffects] = useState<Effect[]>([]);
   const last = useRef<number>();
   const lastPoint=useRef<number[]>();
   const anchor=useRef<HTMLSpanElement>(null);
-  const gesture=useRef(-Infinity);
+  const gesture=useRef(-Infinity),contactAt=useRef(-Infinity),fallen=useRef<HTMLSpanElement>(null);
   const serial = useRef(0);
   useGameEvent(e => {
     const c = game.state.combat;
@@ -181,7 +195,14 @@ export function FieldEffects() {
       setEffects(list => [...list.slice(-23), { ...effect, id }]);
       setTimeout(() => setEffects(list => list.filter(x => x.id !== id)), effect.label ? 2050 : 1000+(effect.timing?.contact??0));
     };
-    if (e.t === 'kill'){last.current=e.cell;const cell=anchor.current?.parentElement?.querySelector<HTMLElement>(`[data-field-cell="${e.cell}"]`);lastPoint.current=cell?.dataset.visualX?[Number(cell.dataset.visualX)*10,Number(cell.dataset.visualY)*5]:undefined;}
+    if (e.t === 'kill'){last.current=e.cell;const cell=anchor.current?.parentElement?.querySelector<HTMLElement>(`[data-field-cell="${e.cell}"]`);lastPoint.current=cell?.dataset.visualX?[Number(cell.dataset.visualX)*10,Number(cell.dataset.visualY)*5]:undefined;
+      const field=anchor.current?.parentElement,dead=c.monsters.find(m=>m.cell===e.cell&&m.life<=0);
+      const unit=dead&&field?.querySelector<HTMLElement>(`[data-fighter="${dead.uid}"][data-positioned]`),layer=fallen.current;
+      if(unit&&layer&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!game.state.settings.reducedMotion){
+        const away=Number(unit.dataset.worldX)<Number(field?.querySelector<HTMLElement>('.field-player')?.dataset.worldX)?-1:1;
+        fall(unit,layer,away,Math.max(0,contactAt.current-performance.now()));
+      }
+    }
     if (e.t === 'loot' && e.item && !e.hidden && !e.salvaged) {
       show({ cell:last.current ?? -1, label:itemName(e.item), rarity:e.item.rarity,targetPoint:lastPoint.current });
     }
@@ -215,17 +236,31 @@ export function FieldEffects() {
       const heroPoint=rect&&hr&&rect.width&&rect.height?[(hr.left+hr.width/2-rect.left)/rect.width*1000,(hr.top+hr.height/2-rect.top)/rect.height*500]:[500,245];
       const targetPoint=rect&&fr&&rect.width&&rect.height?[(fr.left+fr.width/2-rect.left)/rect.width*1000,(fr.top+fr.height/2-rect.top)/rect.height*500]:[parseFloat(p.left)*10,parseFloat(p.top)*5];
       const dx=(targetPoint[0]-heroPoint[0])/10,dy=(targetPoint[1]-heroPoint[1])/5;
-      const primary=!incoming&&!!e.strike&&(c.targetUid==null||c.targetUid===e.monsterUid);
+      const now=performance.now();
+      // One swing at a time: never spin round for a second victim mid-blow.
+      const primary=!incoming&&(!!e.strike||!!e.evaded||!!e.blocked)&&(c.targetUid==null||c.targetUid===e.monsterUid)&&now>Math.max(gesture.current+140,contactAt.current+90);
       const direction=facingDirection(heroPoint[0],targetPoint[0],hero?.dataset.facing==='-1'?-1:1);
-      const turned=hero?.dataset.facing!==String(direction);
       if(primary&&hero)faceHero(hero,direction);
-      if(e.blocked || e.evaded || e.amount<=0)return;
+      // A miss is still a swing; only the impact is left out.
       let timing:AttackPoseTiming|undefined;
-      if(primary&&hero&&(turned||performance.now()-gesture.current>140)){
-        gesture.current=performance.now();timing=poseAttack(hero,direction,heavy,kind,c.actionTotal);
+      const melee=!['bow','staff','wand','spell'].includes(kind)&&!['ranger','mage'].includes(hero?.dataset.rig??'');
+      if(primary&&hero){
+        gesture.current=now;timing=poseAttack(hero,direction,heavy,kind,c.actionTotal);contactAt.current=now+timing.contact;
+        if(!reduced&&field){
+          // Put the body behind it: step into a melee blow, rock back from a shot.
+          const vx=dx/100*field.clientWidth,vy=dy/100*field.clientHeight,gap=Math.hypot(vx,vy)||1,push=melee?Math.min(gap*.24,hero.offsetWidth*(heavy?.3:.22)):-hero.offsetWidth*.05;
+          const at=`${(vx/gap*push).toFixed(1)}px ${(vy/gap*push).toFixed(1)}px`,length=timing.contact+(heavy?330:260);
+          for(const layer of hero.querySelectorAll('.hero-facing,.hero-cast'))layer.animate([
+            {translate:'0px 0px',easing:'cubic-bezier(.5,0,.9,.6)'},
+            {translate:at,offset:timing.contact/length},{translate:at,offset:Math.min(.95,(timing.contact+70)/length),easing:'ease-in-out'},
+            {translate:'0px 0px'}
+          ],{id:'lunge',duration:length});
+        }
       }
+      if(e.blocked || e.evaded || e.amount<=0)return;
       if(reduced)return; // Keep actual locomotion and attacks; suppress decorative recoil, flashes and particles.
-      const delay=timing?.contact??contactMs(kind,element,heavy,incoming);
+      // Anyone else caught by the same swing reacts in the same instant.
+      const delay=timing?.contact??(!incoming&&e.strike&&contactAt.current>=now?contactAt.current-now:contactMs(kind,element,heavy,incoming));
       // Project the original class release point to the effect viewBox.
       let source:number[]|undefined;
       if(!incoming && hero && field?.clientWidth && field.clientHeight && ['bow','staff','wand','spell'].includes(kind)){
@@ -238,14 +273,15 @@ export function FieldEffects() {
             heroPoint[1]-width*y*500/field.clientHeight];
         }
       }
-      show({cell,kind,incoming,element,heavy,source,targetPoint,heroPoint,timing});
-      if(timing?.first!==undefined&&timing.first!==timing.contact)show({cell,kind:'impact',incoming:false,element,heavy:false,targetPoint,heroPoint,timing:{release:timing.first,contact:timing.first}});
+      const frame=field?.clientWidth&&field.clientHeight?{width:field.clientWidth,height:field.clientHeight,unit:(parseFloat(arena?.style.getPropertyValue('--wu')??'')||1)*.9}:undefined;
+      show({cell,kind,incoming,element,heavy,source,targetPoint,heroPoint,field:frame,timing:timing??(incoming?undefined:{release:0,contact:delay})});
+      if(timing?.first!==undefined&&timing.first!==timing.contact)show({cell,field:frame,kind:'impact',incoming:false,element,heavy:false,targetPoint,heroPoint,timing:{release:timing.first,contact:timing.first}});
       const force=(incoming?-1:1)*(heavy?7:3)/Math.max(1,Math.hypot(dx,dy));
       // Keep the contact pose for a few frames. Only the struck sprite moves.
       if(target && !target.getAnimations().some(a=>a.id==='hit-reaction')){
         const recoil=`${dx*force}px ${dy*force}px`;
         const tint=getComputedStyle(target).filter;
-        const bright=(tint==='none'?'':tint+' ')+'brightness(2.6) saturate(.55)';
+        const bright=(tint==='none'?'':tint+' ')+'brightness(1.75) saturate(.8)';
         target.animate([
           {filter:bright,translate:'0px 0px'},
           {filter:bright,translate:'0px 0px',offset:.16},
@@ -254,15 +290,16 @@ export function FieldEffects() {
           {filter:tint,translate:'0px 0px'}
         ],{id:'hit-reaction',duration:heavy?330:205,delay});
       }
-      if(timing&&heavy)field?.animate([
+      // Shake the ground and everything standing on it as one picture.
+      if(timing&&heavy)for(const layer of [field,arena?.querySelector('.world-strip')])layer?.animate([
         {translate:'0px 0px'},{translate:'2px -1px'},{translate:'-2px 1px'},{translate:'1px 0px'},{translate:'0px 0px'}
       ],{duration:145,delay});
     }
   });
-  return <><span hidden ref={anchor}/>{effects.map(e => {
+  return <><span hidden ref={anchor}/><span className="field-fallen" ref={fallen}/>{effects.map(e => {
     const end = e.targetPoint?{left:e.targetPoint[0]/10+'%',top:e.targetPoint[1]/5+'%'}:position(e.cell);
     return e.label ? <span key={e.id} className={'field-drop rarity-' + e.rarity} style={end}>{e.rarity} · {e.label}</span> :
-      <Strike key={e.id} kind={e.kind??'impact'} element={e.element??'phys'} incoming={e.incoming} heavy={e.heavy}
+      <Strike key={e.id} rig={game.state.character.classId} field={e.field} kind={e.kind??'impact'} element={e.element??'phys'} incoming={e.incoming} heavy={e.heavy}
         source={e.source} origin={e.heroPoint} approvedTiming={e.timing} x={e.targetPoint?.[0]??parseFloat(end.left)*10} y={e.targetPoint?.[1]??parseFloat(end.top)*5}/>;
   })}</>;
 }

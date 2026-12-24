@@ -58,6 +58,7 @@ export class FieldNavigation {
     while(this.chunks.has(hi+1))hi++;
     return [lo*NAV_CHUNK_WIDTH,hi*NAV_CHUNK_WIDTH];
   }
+  hasChunk(index:number):boolean { return this.chunks.has(index); }
   private changed() { this.labels.clear();this.nextLabel=1;this.epoch++; }
   setChunk(index:number,mask:NavMask) {
     if(!Number.isInteger(index)||mask.cols!==COLS||mask.rows!==ROWS||mask.cells.length!==COLS*ROWS)

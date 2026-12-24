@@ -1,25 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTour,createTour,facingDirection,approachPoint,createTravelClock,sampleTravelClock } from '../src/ui/components/fieldTravel';
+import { boundCamera,facingDirection,fieldScale,followCamera,createTravelClock,sampleTravelClock } from '../src/ui/components/fieldTravel';
 describe('roaming battlefield presentation',()=>{
-  it('scrolls a continuous world as an approaching group draws closer',()=>{
-    const t=createTour();
-    const first=advanceTour(t,true,1,false,.05),middle=advanceTour(t,true,.5,false,.05);
-    expect(first.hero-first.camera).toBeCloseTo(.16);
-    expect(middle.camera).toBeGreaterThan(first.camera);expect(middle.hero).toBeGreaterThan(first.hero);
-    const fight=advanceTour(t,false,0,false,.05);
-    expect(fight.hero-fight.camera).toBeCloseTo(.5);expect(fight.moving).toBe(false);
-    let last=fight.camera;
-    for(let i=0;i<12;i++){advanceTour(t,true,1,false,.05);const f=advanceTour(t,true,0,false,.05);expect(f.camera).toBeGreaterThan(last);last=f.camera;advanceTour(t,false,0,false,.05);}
-    expect(last).toBeGreaterThan(3.18);
-    const retreat=advanceTour(t,false,0,true,.1);expect(retreat.direction).toBe(-1);expect(retreat.camera).toBeLessThan(last);
-    expect(advanceTour(t,true,1,false,1,true).camera).toBe(retreat.camera);
+  it('trails a walking hero smoothly, then settles on them without overshooting',()=>{
+    let axis={at:0,speed:0},hero=0,previous=0;
+    for(let i=0;i<180;i++){hero+=176/60;axis=followCamera(axis,hero,.34,1/60);expect(axis.at).toBeGreaterThanOrEqual(previous);expect(axis.at).toBeLessThan(hero);previous=axis.at;}
+    expect(hero-axis.at).toBeGreaterThan(30);expect(hero-axis.at).toBeLessThan(80);
+    for(let i=0;i<180;i++){axis=followCamera(axis,hero,.34,1/60);expect(axis.at).toBeLessThanOrEqual(hero+.5);}
+    expect(axis.at).toBeCloseTo(hero,0);
   });
-  it('starts every approach fully beyond the field, then reaches its exact gate from either side',()=>{
-    for(const [x,y] of [[12,49],[88,49],[50,18],[50,80]]){
-      const start=approachPoint(x,y,1);expect(start.some(v=>v<0||v>100)).toBe(true);
-      expect(approachPoint(x,y,0)).toEqual([x,y]);
-      const middle=approachPoint(x,y,.5);expect(Math.hypot(middle[0]-x,middle[1]-y)).toBeLessThan(Math.hypot(start[0]-x,start[1]-y));
-    }
+  it('follows the same way at 30 and 120 frames a second',()=>{
+    const run=(fps:number)=>{let axis={at:0,speed:0};for(let i=0;i<fps/2;i++)axis=followCamera(axis,300,.34,1/fps);return axis.at;};
+    expect(Math.abs(run(30)-run(120))).toBeLessThan(6);
+  });
+  it('stops dead at the edge of the map',()=>{
+    expect(boundCamera({at:-40,speed:-90},0,200)).toEqual({at:0,speed:0});
+    expect(boundCamera({at:90,speed:5},0,200)).toEqual({at:90,speed:5});
+  });
+  it('never shows past the top or bottom of the map at any screen size',()=>{
+    for(const [w,h] of [[1303,510],[360,330],[390,560],[2200,1050],[3400,1200]])expect(h/fieldScale(w,h)).toBeLessThanOrEqual(640);
+    expect(510/fieldScale(1303,510)).toBeLessThan(450);
   });
   it('interpolates every display frame between 50 ms simulation samples without changing the timer',()=>{
     const clock=createTravelClock();

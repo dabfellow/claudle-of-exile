@@ -12,6 +12,8 @@ export interface NewsEntry {
  */
 export const UPCOMING: string[] = [
   'You can now support Path of Idle on Ko-fi from Settings → Account. Torchbearers get a torch by their name, a gold name and glowing portrait frame while supporting monthly, and a spot on the thanks list. Perks are cosmetic only.',
+  'The battlefield now feels like one place. The camera follows your hero closely in every direction, enemies stand scattered across the land ahead until you walk up to them, and everyone casts a proper shadow on the ground they stand on.',
+  'Attacks look and feel better. Your hero draws back, steps into the blow and lands it as the damage appears, and slain enemies are knocked back instead of vanishing.',
 ];
 
 export const NEWS: NewsEntry[] = [
