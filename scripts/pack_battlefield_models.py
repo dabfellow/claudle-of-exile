@@ -40,17 +40,21 @@ for cell,group in enumerate(families):
    else:base=root/'output/bestiary'/str(cell)
    recolor=True
   models[id]={'key':key,'family':family,'cycle':cycle,'size':size,'stride':stride,'gap':gap,'reach':reach.get(id,0),'reviewed':id in reviewed,'recolor':recolor}
+  if id in reviewed and Image.open(base.with_name(base.name+'-walk.png')).width>1536:models[id]['giant']=True
   for clip in ('walk','attack'):
    target=out/f'{key}-{clip}.webp';source=base.with_name(base.name+'-'+clip+'.png')
    if not source.exists():raise FileNotFoundError(source)
    jobs[target]=source
 def pack(job):
  target,source=job;im=Image.open(source).convert('RGBA')
- assert im.size==(1536,1024),(source,im.size)
+ # The Hard and Uber bosses are drawn at twice the size, since they fill the battlefield.
+ assert im.size in ((1536,1024),(3072,2048)),(source,im.size)
+ cell=im.width//6
  for n in range(24):
-  x,y=n%6*256,n//6*256
-  assert im.crop((x,y,x+256,y+256)).getchannel('A').getbbox(),(source,n)
- im.save(target,'WEBP',lossless=True,method=1,exact=True)
+  x,y=n%6*cell,n//6*cell
+  assert im.crop((x,y,x+cell,y+cell)).getchannel('A').getbbox(),(source,n)
+ if cell>256:im.save(target,'WEBP',quality=92,alpha_quality=100,method=6)
+ else:im.save(target,'WEBP',lossless=True,method=6)
  return target.stat().st_size
 with ThreadPoolExecutor(max_workers=4) as ex:
  total=sum(ex.map(pack,jobs.items()))

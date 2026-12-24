@@ -8,6 +8,7 @@ import { boundCamera, createTravelClock, facingDirection, fieldScale, followCame
 import { advanceHeroPose, faceHero, heroBusy, releaseHeroAttack } from './HeroPose';
 import { advanceRoute, nextRouteStep, routeLength, NAV_CHUNK_WIDTH as W, NAV_HEIGHT as H, type NavPoint, type FieldNavigation } from './fieldNavigation';
 import { chooseIncoming, contactSlot, segmentApproachesCenter } from './fieldPursuit';
+import { isGiant } from './EnemyMotion';
 import { placeWorldPack, nextWorldTile, roll, type WorldMember, type WorldPack } from './fieldWorld';
 
 const dist=(a:NavPoint,b:NavPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -18,6 +19,9 @@ const HERO_SPEED={walk:176,run:418,flee:418} as const;
 const FOE_SPEED=180,STROLL_SPEED=38;
 // World-unit distances between feet.
 const CONTACT_CLEARANCE=52,MELEE_REACH=68,BOSS_REACH=94,CAST_REACH=174;
+/** The colossal Hard and Uber bosses: they strike from further off, and the
+ * fight keeps below GIANT_LINE with the camera looking up, so nothing is cut off. */
+const GIANT_REACH=126,GIANT_LINE=H*.48,GIANT_EYE=.86;
 /** A waiting pack notices the hero from this far away. */
 const NOTICE=235;
 /** Extent of the engine's hex field when laid on the ground around the hero. */
@@ -82,6 +86,7 @@ const fixture=(m:MonsterInstance)=>!!(m.martyr||m.weakPoint||m.choir||m.chained)
 /** How close a fighter stands. Monsters the engine still has walking in wait a
  * rank further out for each hex they have left, so a crowd closes in stages. */
 function standoff(m:MonsterInstance):number{
+ if(isGiant(m.defId))return GIANT_REACH;
  const ring=cellRing(m.cell);
  if(m.attackKind==='spell')return CAST_REACH+Math.max(0,ring-3)*50;
  return m.isBoss?BOSS_REACH:MELEE_REACH+(ring-1)*46;
@@ -127,7 +132,7 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
    if(a.node.style.transform!==transform)a.node.style.transform=transform;
    data.positioned='true';data.visualX=String(x/width*100);data.visualY=String(y/height*100);
    data.worldX=String(a.point.x);data.worldY=String(a.point.y);data.navMoving=String(moving);data.navFacing=String(a.facing);
-   const depth=String(Math.round(a.point.y));
+   const depth=String(Math.round(a.point.y)-(a.node.querySelector('.giant')?90:0));
    if(a.node.style.zIndex!==depth){a.node.style.zIndex=depth;a.node.style.setProperty('--field-depth',depth);}
   };
 
@@ -184,6 +189,8 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
     for(const m of pack.members){const a=actors.get(String(m.uid));if(a)a.wakeAt=time+roll('wake'+m.uid)*Math.min(420,arrival*350);}
    }
 
+   /** Where the other giants are headed. Two of them take a side each. */
+   const giants=(a?:Walker)=>alive.filter(m=>isGiant(m.defId)).flatMap(m=>{const b=actors.get(String(m.uid));return b&&b!==a&&b.contact?[b.goal]:[];});
    const seen=new Set<string>();
    for(const node of arena.querySelectorAll<HTMLElement>('[data-incoming],[data-fighter],[data-ally]')){
     const uid=node.dataset.incoming??node.dataset.fighter??'ally-'+node.dataset.ally;
@@ -198,7 +205,7 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
      let start:NavPoint|null|undefined=home;
      if(!start&&monster?.isBoss&&!fixture(monster)&&time-begun>1500)
       // A boss strides in from the edge of the view.
-      start=nav.nearest({x:h.point.x+heading*(viewWidth/2+70),y:h.point.y-40},h.point);
+      start=nav.nearest({x:h.point.x+heading*(viewWidth/2+70),y:isGiant(monster.defId)?Math.max(GIANT_LINE,h.point.y):h.point.y-40},h.point);
      if(!start&&monster&&!fixture(monster)&&!monster.isBoss)start=contactSlot(nav,h.point,hexAround(cell,h.point),standoff(monster),others());
      start??=nav.nearest(hexAround(cell,h.point),h.point);
      if(!start)continue;
@@ -229,9 +236,14 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
      // hero steps in toward them instead of backing away forever.
      const radius=monster?standoff(monster):MELEE_REACH+(alive.length?90:0);
      const moved=!a.contact||dist(a.contact,h.point)>25;
-     const settled=monster?.attackKind==='spell'&&dist(a.point,h.point)<=radius+25&&nav.segmentWalkable(a.point,h.point);
+     const giant=!!monster&&isGiant(monster.defId);
+     // A giant squares up side-on, so its blow lands on the hero and not past them.
+     const settled=giant?Math.abs(a.point.x-h.point.x)>=80&&Math.abs(a.point.y-h.point.y)<=45&&dist(a.point,h.point)<=radius+25
+      :monster?.attackKind==='spell'&&dist(a.point,h.point)<=radius+25&&nav.segmentWalkable(a.point,h.point);
      if(a.revision<0||a.radius!==radius||moved&&!settled){
-      const slot=contactSlot(nav,h.point,a.point,radius,others())??a.point;
+      const side=a.point.x<h.point.x?-1:1,line=Math.max(GIANT_LINE,h.point.y);
+      const beside=giant?[side,-side].map(d=>({x:h.point.x+d*GIANT_REACH*.78,y:line})).find(p=>nav.isWalkable(p)&&!giants(a).some(q=>dist(p,q)<GIANT_REACH)):undefined;
+      const slot=beside??contactSlot(nav,h.point,a.point,radius,others())??a.point;
       a.contact={...h.point};a.radius=radius;plan(nav,a,slot,true);
      }
      const left=Math.max(0,a.length-a.travel);
@@ -264,9 +276,10 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
     foe=chaseId?actors.get(chaseId):undefined;
    }else{chaseId=undefined;chaseKind=kind;}
 
+   const giant=alive.some(m=>isGiant(m.defId));
    let goal:NavPoint=h.point,stop=0;
    if(c.fleeing){goal={x:h.point.x-W*.8,y:h.point.y};heading=-1;exploreGoal=undefined;}
-   else if(foe){goal=foe.point;stop=target?.isBoss||!ranged&&alive.find(m=>String(m.uid)===chaseId)?.isBoss?Math.max(reach,BOSS_REACH):reach;exploreGoal=undefined;}
+   else if(foe){goal=giant&&foe.point.y<GIANT_LINE?nav.nearest({x:foe.point.x,y:GIANT_LINE},h.point)??foe.point:foe.point;stop=target&&isGiant(target.defId)?Math.max(reach,GIANT_REACH):target?.isBoss||!ranged&&alive.find(m=>String(m.uid)===chaseId)?.isBoss?Math.max(reach,BOSS_REACH):reach;exploreGoal=undefined;}
    else if(!alive.length){
     if(!exploreGoal||dist(h.point,exploreGoal)<35||!nav.isWalkable(exploreGoal))exploreGoal=nextWorldTile(nav,h.point,heading,exploreGoal)??undefined;
     if(exploreGoal)goal=exploreGoal;
@@ -299,7 +312,7 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
    // they are going or who they are fighting.
    const lean=less?{x:0,y:0}:foe&&alive.length?{x:limit((foe.point.x-h.point.x)*.3,-70,70),y:limit((foe.point.y-h.point.y)*.3,-40,40)}
     :{x:moving?heading*Math.min(80,viewWidth*.09):0,y:0};
-   const wantX=h.point.x+lean.x-viewWidth/2,wantY=h.point.y+lean.y-viewHeight*.57;
+   const wantX=h.point.x+lean.x-viewWidth/2,wantY=giant?h.point.y-viewHeight*GIANT_EYE:h.point.y+lean.y-viewHeight*.57;
    const [firstTile,lastTile]=nav.cameraRange(h.point.x),maxX=lastTile+W-viewWidth;
    if(!cameraSet||less){cameraX={at:wantX,speed:0};cameraY={at:wantY,speed:0};cameraSet=true;}
    // A sprint needs a tighter leash, or the hero runs out of a phone's view.

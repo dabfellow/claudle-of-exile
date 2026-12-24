@@ -33,26 +33,26 @@
     "recolor": false
   },
   "frostshell": {
-    "key": "family-0",
+    "key": "frostshell",
     "family": "crab",
-    "cycle": 680,
-    "size": 1.55,
+    "cycle": 820,
+    "size": 2.35,
     "stride": 32,
-    "gap": -34,
+    "gap": -18,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "sandback": {
-    "key": "family-0",
+    "key": "sandback",
     "family": "crab",
-    "cycle": 680,
-    "size": 1.55,
+    "cycle": 900,
+    "size": 2.4,
     "stride": 32,
-    "gap": -34,
+    "gap": -16,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "rat": {
     "key": "rat",
@@ -77,15 +77,15 @@
     "recolor": false
   },
   "dockrat": {
-    "key": "family-1",
+    "key": "dockrat",
     "family": "rat",
-    "cycle": 680,
-    "size": 1.28,
+    "cycle": 560,
+    "size": 2.2,
     "stride": 51,
-    "gap": -42,
+    "gap": -33,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "zombie": {
     "key": "zombie",
@@ -132,26 +132,26 @@
     "recolor": false
   },
   "frozenhusk": {
-    "key": "family-2",
+    "key": "frozenhusk",
     "family": "zombie",
-    "cycle": 680,
+    "cycle": 1240,
     "size": 2.3,
     "stride": 65,
-    "gap": 15,
+    "gap": 10,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "namelessone": {
-    "key": "family-2",
+    "key": "namelessone",
     "family": "zombie",
-    "cycle": 680,
-    "size": 2.3,
+    "cycle": 1240,
+    "size": 2.2,
     "stride": 65,
-    "gap": 15,
+    "gap": -2,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "wisp": {
     "key": "wisp",
@@ -198,48 +198,48 @@
     "recolor": false
   },
   "dimfire": {
-    "key": "family-3",
+    "key": "dimfire",
     "family": "wisp",
-    "cycle": 1050,
-    "size": 1.86,
+    "cycle": 960,
+    "size": 2.2,
     "stride": 65,
-    "gap": 3,
+    "gap": -8,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "voidlight": {
-    "key": "family-3",
+    "key": "voidlight",
     "family": "wisp",
-    "cycle": 1050,
-    "size": 1.86,
+    "cycle": 860,
+    "size": 2.2,
     "stride": 65,
-    "gap": 3,
+    "gap": -3,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "skywisp": {
-    "key": "family-3",
+    "key": "skywisp",
     "family": "wisp",
-    "cycle": 1050,
-    "size": 1.86,
+    "cycle": 760,
+    "size": 2.0,
     "stride": 65,
-    "gap": 3,
+    "gap": -11,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "stairspark": {
-    "key": "family-3",
+    "key": "stairspark",
     "family": "wisp",
-    "cycle": 1050,
-    "size": 1.86,
+    "cycle": 560,
+    "size": 2.0,
     "stride": 65,
-    "gap": 3,
+    "gap": -15,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "gorger": {
     "key": "gorger",
@@ -253,15 +253,15 @@
     "recolor": false
   },
   "hallgiant": {
-    "key": "family-4",
+    "key": "hallgiant",
     "family": "gorger",
-    "cycle": 900,
-    "size": 2.14,
+    "cycle": 1230,
+    "size": 2.82,
     "stride": 65,
-    "gap": 7,
+    "gap": 35,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "crawler": {
     "key": "crawler",
@@ -286,26 +286,26 @@
     "recolor": false
   },
   "oilbat": {
-    "key": "family-6",
+    "key": "oilbat",
     "family": "brinebat",
-    "cycle": 760,
-    "size": 1.98,
+    "cycle": 540,
+    "size": 2.1,
     "stride": 58,
-    "gap": 13,
+    "gap": -3,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "pagebat": {
-    "key": "family-6",
+    "key": "pagebat",
     "family": "brinebat",
-    "cycle": 760,
-    "size": 1.98,
+    "cycle": 480,
+    "size": 1.95,
     "stride": 58,
-    "gap": 13,
+    "gap": -18,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "sailor": {
     "key": "sailor",
@@ -319,26 +319,26 @@
     "recolor": false
   },
   "lureman": {
-    "key": "family-7",
+    "key": "lureman",
     "family": "sailor",
-    "cycle": 680,
-    "size": 2.26,
+    "cycle": 1130,
+    "size": 2.4,
     "stride": 65,
-    "gap": 13,
+    "gap": 33,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "helmsman": {
-    "key": "family-7",
+    "key": "helmsman",
     "family": "sailor",
-    "cycle": 680,
-    "size": 2.26,
+    "cycle": 1090,
+    "size": 2.45,
     "stride": 65,
-    "gap": 13,
+    "gap": 40,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "siren": {
     "key": "siren",
@@ -363,15 +363,15 @@
     "recolor": false
   },
   "vane": {
-    "key": "family-9",
+    "key": "vane",
     "family": "harrow",
-    "cycle": 1050,
-    "size": 2.64,
+    "cycle": 1170,
+    "size": 2.55,
     "stride": 65,
-    "gap": 9,
+    "gap": 75,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "cinderhound": {
     "key": "cinderhound",
@@ -440,15 +440,15 @@
     "recolor": false
   },
   "stokerpriest": {
-    "key": "family-13",
+    "key": "stokerpriest",
     "family": "stokerpriest",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1090,
+    "size": 2.4,
     "stride": 65,
-    "gap": -5,
+    "gap": 31,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "lurker": {
     "key": "lurker",
@@ -462,26 +462,26 @@
     "recolor": false
   },
   "passtroll": {
-    "key": "family-14",
+    "key": "passtroll",
     "family": "passtroll",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1100,
+    "size": 2.6,
     "stride": 65,
-    "gap": -3,
+    "gap": 31,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "glacierogre": {
-    "key": "family-14",
+    "key": "glacierogre",
     "family": "glacierogre",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1200,
+    "size": 2.65,
     "stride": 65,
-    "gap": -3,
+    "gap": 34,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "stalker": {
     "key": "stalker",
@@ -495,48 +495,48 @@
     "recolor": false
   },
   "skater": {
-    "key": "family-15",
+    "key": "skater",
     "family": "skater",
-    "cycle": 900,
+    "cycle": 700,
     "size": 2.25,
     "stride": 65,
-    "gap": 13,
+    "gap": 8,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "shoalstalker": {
-    "key": "family-15",
+    "key": "shoalstalker",
     "family": "shoalstalker",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 980,
+    "size": 2.35,
     "stride": 65,
-    "gap": 13,
+    "gap": 33,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "blindhunter": {
-    "key": "family-15",
+    "key": "blindhunter",
     "family": "blindhunter",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 780,
+    "size": 2.35,
     "stride": 65,
-    "gap": 13,
+    "gap": -12,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "edgeskater": {
-    "key": "family-15",
+    "key": "edgeskater",
     "family": "edgeskater",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 700,
+    "size": 2.35,
     "stride": 65,
-    "gap": 13,
+    "gap": -7,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "toad": {
     "key": "toad",
@@ -583,48 +583,48 @@
     "recolor": false
   },
   "hearthwitch": {
-    "key": "family-17",
+    "key": "hearthwitch",
     "family": "hearthwitch",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1000,
+    "size": 2.3,
     "stride": 65,
-    "gap": -8,
+    "gap": 15,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "meadwitch": {
-    "key": "family-17",
+    "key": "meadwitch",
     "family": "meadwitch",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 980,
+    "size": 2.35,
     "stride": 65,
-    "gap": -8,
+    "gap": 24,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "squallwife": {
-    "key": "family-17",
+    "key": "squallwife",
     "family": "squallwife",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1040,
+    "size": 2.35,
     "stride": 65,
-    "gap": -8,
+    "gap": 26,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "bloomwife": {
-    "key": "family-17",
+    "key": "bloomwife",
     "family": "bloomwife",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1020,
+    "size": 2.3,
     "stride": 65,
-    "gap": -8,
+    "gap": 26,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ghoul": {
     "key": "ghoul",
@@ -638,26 +638,26 @@
     "recolor": false
   },
   "firstdrowned": {
-    "key": "family-18",
+    "key": "firstdrowned",
     "family": "firstdrowned",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1300,
+    "size": 2.7,
     "stride": 65,
-    "gap": -19,
+    "gap": 75,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "wagonghast": {
-    "key": "family-18",
+    "key": "wagonghast",
     "family": "wagonghast",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1050,
+    "size": 2.5,
     "stride": 65,
-    "gap": -19,
+    "gap": 34,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "frostwraith": {
     "key": "frostwraith",
@@ -671,81 +671,81 @@
     "recolor": false
   },
   "windwraith": {
-    "key": "family-19",
+    "key": "windwraith",
     "family": "windwraith",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 980,
+    "size": 2.3,
     "stride": 65,
-    "gap": 10,
+    "gap": 20,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "wintervoice": {
-    "key": "family-19",
+    "key": "wintervoice",
     "family": "wintervoice",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1080,
+    "size": 2.4,
     "stride": 65,
-    "gap": 10,
+    "gap": 32,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "rainwraith": {
-    "key": "family-19",
+    "key": "rainwraith",
     "family": "rainwraith",
-    "cycle": 900,
+    "cycle": 1000,
     "size": 2.25,
     "stride": 65,
-    "gap": 10,
+    "gap": 14,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "currentshade": {
-    "key": "family-19",
+    "key": "currentshade",
     "family": "currentshade",
-    "cycle": 900,
+    "cycle": 1020,
     "size": 2.25,
     "stride": 65,
-    "gap": 10,
+    "gap": -7,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "whisperer": {
-    "key": "family-19",
+    "key": "whisperer",
     "family": "whisperer",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1100,
+    "size": 2.3,
     "stride": 65,
-    "gap": 10,
+    "gap": 22,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "coinghost": {
-    "key": "family-19",
+    "key": "coinghost",
     "family": "coinghost",
-    "cycle": 900,
+    "cycle": 960,
     "size": 2.25,
     "stride": 65,
-    "gap": 10,
+    "gap": 1,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ashofcourt": {
-    "key": "family-19",
+    "key": "ashofcourt",
     "family": "ashofcourt",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1070,
+    "size": 2.35,
     "stride": 65,
-    "gap": 10,
+    "gap": 32,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "skeleton": {
     "key": "skeleton",
@@ -781,26 +781,26 @@
     "recolor": false
   },
   "hollowthane": {
-    "key": "family-20",
+    "key": "hollowthane",
     "family": "hollowthane",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1010,
+    "size": 2.45,
     "stride": 65,
-    "gap": 2,
+    "gap": 33,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "tombguardian": {
-    "key": "family-20",
+    "key": "tombguardian",
     "family": "tombguardian",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1220,
+    "size": 2.55,
     "stride": 65,
-    "gap": 2,
+    "gap": 35,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "lich": {
     "key": "lich",
@@ -825,48 +825,48 @@
     "recolor": false
   },
   "bonecantor": {
-    "key": "family-21",
+    "key": "bonecantor",
     "family": "bonecantor",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1090,
+    "size": 2.4,
     "stride": 65,
-    "gap": 26,
+    "gap": 31,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "kingsrime": {
-    "key": "family-21",
+    "key": "kingsrime",
     "family": "kingsrime",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1060,
+    "size": 2.45,
     "stride": 65,
-    "gap": 26,
+    "gap": 42,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "abyssherald": {
-    "key": "family-21",
+    "key": "abyssherald",
     "family": "abyssherald",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1100,
+    "size": 2.55,
     "stride": 65,
-    "gap": 26,
+    "gap": 44,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "scriptorghast": {
-    "key": "family-21",
+    "key": "scriptorghast",
     "family": "scriptorghast",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1040,
+    "size": 2.3,
     "stride": 65,
-    "gap": 26,
+    "gap": 14,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "brute": {
     "key": "brute",
@@ -880,15 +880,15 @@
     "recolor": false
   },
   "coralbrute": {
-    "key": "family-22",
+    "key": "coralbrute",
     "family": "coralbrute",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1180,
+    "size": 2.55,
     "stride": 65,
-    "gap": 0,
+    "gap": 46,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "gunner": {
     "key": "gunner",
@@ -913,15 +913,15 @@
     "recolor": false
   },
   "fleetgunner": {
-    "key": "family-23",
+    "key": "fleetgunner",
     "family": "fleetgunner",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1120,
+    "size": 2.5,
     "stride": 65,
-    "gap": -1,
+    "gap": 24,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "gulls": {
     "key": "gulls",
@@ -935,48 +935,48 @@
     "recolor": false
   },
   "frostshrike": {
-    "key": "family-24",
+    "key": "frostshrike",
     "family": "frostshrike",
-    "cycle": 900,
-    "size": 2.233205198608823,
+    "cycle": 520,
+    "size": 1.95,
     "stride": 65,
-    "gap": 31,
+    "gap": -9,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "stormgull": {
-    "key": "family-24",
+    "key": "stormgull",
     "family": "stormgull",
-    "cycle": 900,
-    "size": 2.233205198608823,
+    "cycle": 640,
+    "size": 2.15,
     "stride": 65,
-    "gap": 31,
+    "gap": 1,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ashgull": {
-    "key": "family-24",
+    "key": "ashgull",
     "family": "ashgull",
-    "cycle": 900,
-    "size": 2.233205198608823,
+    "cycle": 600,
+    "size": 2.05,
     "stride": 65,
-    "gap": 31,
+    "gap": -4,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "emberpetrel": {
-    "key": "family-24",
+    "key": "emberpetrel",
     "family": "emberpetrel",
-    "cycle": 900,
-    "size": 2.233205198608823,
+    "cycle": 560,
+    "size": 2.05,
     "stride": 65,
-    "gap": 31,
+    "gap": -11,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "coralgolem": {
     "key": "coralgolem",
@@ -1001,26 +1001,26 @@
     "recolor": false
   },
   "deepeel": {
-    "key": "family-26",
+    "key": "deepeel",
     "family": "deepeel",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 880,
+    "size": 2.3,
     "stride": 65,
-    "gap": 13,
+    "gap": -25,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "blackeel": {
-    "key": "family-26",
+    "key": "blackeel",
     "family": "blackeel",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 820,
+    "size": 2.35,
     "stride": 65,
-    "gap": 13,
+    "gap": -24,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ravager": {
     "key": "ravager",
@@ -1034,15 +1034,15 @@
     "recolor": false
   },
   "stairgargoyle": {
-    "key": "family-27",
+    "key": "stairgargoyle",
     "family": "stairgargoyle",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 760,
+    "size": 2.4,
     "stride": 65,
-    "gap": 0,
+    "gap": 6,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ashmane": {
     "key": "ashmane",
@@ -1078,15 +1078,15 @@
     "recolor": false
   },
   "crevasse": {
-    "key": "family-29",
+    "key": "crevasse",
     "family": "crevasse",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 780,
+    "size": 2.2,
     "stride": 65,
-    "gap": -3,
+    "gap": -38,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "fortmastiff": {
     "key": "fortmastiff",
@@ -1100,37 +1100,37 @@
     "recolor": false
   },
   "wardog": {
-    "key": "family-30",
+    "key": "wardog",
     "family": "wardog",
     "cycle": 900,
-    "size": 2.25,
+    "size": 2.5,
     "stride": 65,
-    "gap": -3,
+    "gap": 5,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "banishedhound": {
-    "key": "family-30",
+    "key": "banishedhound",
     "family": "banishedhound",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 690,
+    "size": 2.35,
     "stride": 65,
-    "gap": -3,
+    "gap": -21,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "kingshound": {
-    "key": "family-30",
+    "key": "kingshound",
     "family": "kingshound",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 660,
+    "size": 2.45,
     "stride": 65,
-    "gap": -3,
+    "gap": -8,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ashjackal": {
     "key": "ashjackal",
@@ -1155,15 +1155,15 @@
     "recolor": false
   },
   "roadcrow": {
-    "key": "family-32",
+    "key": "roadcrow",
     "family": "roadcrow",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 520,
+    "size": 1.95,
     "stride": 65,
-    "gap": -2,
+    "gap": -44,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "warhawk": {
     "key": "warhawk",
@@ -1188,15 +1188,15 @@
     "recolor": false
   },
   "stonehawk": {
-    "key": "family-33",
+    "key": "stonehawk",
     "family": "stonehawk",
-    "cycle": 900,
-    "size": 2.233205198608823,
+    "cycle": 700,
+    "size": 2.2,
     "stride": 65,
-    "gap": 31,
+    "gap": -3,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "vulture": {
     "key": "vulture",
@@ -1232,59 +1232,59 @@
     "recolor": false
   },
   "vaultwarden": {
-    "key": "family-36",
+    "key": "vaultwarden",
     "family": "vaultwarden",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1090,
+    "size": 2.5,
     "stride": 65,
-    "gap": 0,
+    "gap": 29,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "templeguard": {
-    "key": "family-36",
+    "key": "templeguard",
     "family": "templeguard",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1010,
+    "size": 2.45,
     "stride": 65,
-    "gap": 0,
+    "gap": 32,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "gatesentry": {
-    "key": "family-36",
+    "key": "gatesentry",
     "family": "gatesentry",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1040,
+    "size": 2.45,
     "stride": 65,
-    "gap": 0,
+    "gap": 50,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "splitguard": {
-    "key": "family-36",
+    "key": "splitguard",
     "family": "splitguard",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1000,
+    "size": 2.4,
     "stride": 65,
-    "gap": 0,
+    "gap": 33,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "choir_wall": {
-    "key": "family-36",
+    "key": "choir_wall",
     "family": "choir_wall",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1180,
+    "size": 2.45,
     "stride": 65,
-    "gap": 0,
+    "gap": 34,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "wallarcher": {
     "key": "wallarcher",
@@ -1298,15 +1298,15 @@
     "recolor": false
   },
   "loftguard": {
-    "key": "family-37",
+    "key": "loftguard",
     "family": "loftguard",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1010,
+    "size": 2.4,
     "stride": 65,
-    "gap": 0,
+    "gap": 42,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "brandt": {
     "key": "brandt",
@@ -1320,48 +1320,48 @@
     "recolor": false
   },
   "sunguard": {
-    "key": "family-38",
+    "key": "sunguard",
     "family": "sunguard",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1010,
+    "size": 2.4,
     "stride": 65,
-    "gap": 0,
+    "gap": 33,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ansel": {
-    "key": "family-38",
+    "key": "ansel",
     "family": "ansel",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1180,
+    "size": 2.75,
     "stride": 65,
-    "gap": 0,
+    "gap": 69,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "crusader": {
-    "key": "family-38",
+    "key": "crusader",
     "family": "crusader",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1040,
+    "size": 2.45,
     "stride": 65,
-    "gap": 0,
+    "gap": 23,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "stairknight": {
-    "key": "family-38",
+    "key": "stairknight",
     "family": "stairknight",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1010,
+    "size": 2.45,
     "stride": 65,
-    "gap": 0,
+    "gap": 40,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "bannerman": {
     "key": "bannerman",
@@ -1375,26 +1375,26 @@
     "recolor": false
   },
   "signalman": {
-    "key": "family-39",
+    "key": "signalman",
     "family": "signalman",
-    "cycle": 900,
-    "size": 2.246363468974406,
+    "cycle": 1010,
+    "size": 2.35,
     "stride": 65,
-    "gap": 31,
+    "gap": 21,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "noherald": {
-    "key": "family-39",
+    "key": "noherald",
     "family": "noherald",
-    "cycle": 900,
-    "size": 2.246363468974406,
+    "cycle": 1040,
+    "size": 2.45,
     "stride": 65,
-    "gap": 31,
+    "gap": 35,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "outrider": {
     "key": "outrider",
@@ -1430,15 +1430,15 @@
     "recolor": false
   },
   "spoutrider": {
-    "key": "family-40",
+    "key": "spoutrider",
     "family": "spoutrider",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 820,
+    "size": 2.55,
     "stride": 65,
-    "gap": 24,
+    "gap": 29,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "dervish": {
     "key": "dervish",
@@ -1452,26 +1452,26 @@
     "recolor": false
   },
   "vaultthief": {
-    "key": "family-41",
+    "key": "vaultthief",
     "family": "vaultthief",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 780,
+    "size": 2.2,
     "stride": 65,
-    "gap": 0,
+    "gap": 2,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "informant": {
-    "key": "family-41",
+    "key": "informant",
     "family": "informant",
-    "cycle": 900,
+    "cycle": 850,
     "size": 2.25,
     "stride": 65,
-    "gap": 0,
+    "gap": 14,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "raider": {
     "key": "raider",
@@ -1485,81 +1485,81 @@
     "recolor": false
   },
   "ropecutter": {
-    "key": "family-42",
+    "key": "ropecutter",
     "family": "ropecutter",
-    "cycle": 900,
+    "cycle": 820,
     "size": 2.25,
     "stride": 65,
-    "gap": 0,
+    "gap": 12,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "pressganger": {
-    "key": "family-42",
+    "key": "pressganger",
     "family": "pressganger",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 930,
+    "size": 2.35,
     "stride": 65,
-    "gap": 0,
+    "gap": 22,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "cato": {
-    "key": "family-43",
+    "key": "cato",
     "family": "cato",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1090,
+    "size": 2.65,
     "stride": 65,
-    "gap": 0,
+    "gap": 40,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "harl": {
-    "key": "family-43",
+    "key": "harl",
     "family": "harl",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1200,
+    "size": 2.75,
     "stride": 65,
-    "gap": 0,
+    "gap": 50,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "bonecutter": {
-    "key": "family-43",
+    "key": "bonecutter",
     "family": "bonecutter",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 860,
+    "size": 2.3,
     "stride": 65,
-    "gap": 0,
+    "gap": 20,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "brimstonekeeper": {
-    "key": "family-43",
+    "key": "brimstonekeeper",
     "family": "brimstonekeeper",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1160,
+    "size": 2.55,
     "stride": 65,
-    "gap": 0,
+    "gap": 74,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "flenser": {
-    "key": "family-43",
+    "key": "flenser",
     "family": "flenser",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1070,
+    "size": 2.45,
     "stride": 65,
-    "gap": 0,
+    "gap": 23,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "fortchaplain": {
     "key": "fortchaplain",
@@ -1573,70 +1573,70 @@
     "recolor": false
   },
   "sunpriest": {
-    "key": "family-44",
+    "key": "sunpriest",
     "family": "sunpriest",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1040,
+    "size": 2.35,
     "stride": 65,
-    "gap": 14,
+    "gap": 29,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "hedgepreacher": {
-    "key": "family-44",
+    "key": "hedgepreacher",
     "family": "hedgepreacher",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 960,
+    "size": 2.35,
     "stride": 65,
-    "gap": 14,
+    "gap": 22,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "confessor": {
-    "key": "family-44",
+    "key": "confessor",
     "family": "confessor",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1090,
+    "size": 2.4,
     "stride": 65,
-    "gap": 14,
+    "gap": 21,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "hierophant": {
-    "key": "family-44",
+    "key": "hierophant",
     "family": "hierophant",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1110,
+    "size": 2.55,
     "stride": 65,
-    "gap": 14,
+    "gap": 48,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "avalanchepriest": {
-    "key": "family-44",
+    "key": "avalanchepriest",
     "family": "avalanchepriest",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1120,
+    "size": 2.45,
     "stride": 65,
-    "gap": 14,
+    "gap": 38,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "linekeeper": {
-    "key": "family-44",
+    "key": "linekeeper",
     "family": "linekeeper",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1090,
+    "size": 2.4,
     "stride": 65,
-    "gap": 14,
+    "gap": 33,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "hexmerchant": {
     "key": "hexmerchant",
@@ -1661,26 +1661,26 @@
     "recolor": false
   },
   "almscollector": {
-    "key": "family-45",
+    "key": "almscollector",
     "family": "almscollector",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1010,
+    "size": 2.35,
     "stride": 65,
-    "gap": 6,
+    "gap": 19,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "anglerpriest": {
-    "key": "family-45",
+    "key": "anglerpriest",
     "family": "anglerpriest",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1090,
+    "size": 2.4,
     "stride": 65,
-    "gap": 6,
+    "gap": 38,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "pettifogger": {
     "key": "pettifogger",
@@ -1694,70 +1694,70 @@
     "recolor": false
   },
   "tollinquisitor": {
-    "key": "family-46",
+    "key": "tollinquisitor",
     "family": "tollinquisitor",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1050,
+    "size": 2.4,
     "stride": 65,
-    "gap": 14,
+    "gap": 32,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "tollmaster": {
-    "key": "family-46",
+    "key": "tollmaster",
     "family": "tollmaster",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1080,
+    "size": 2.45,
     "stride": 65,
-    "gap": 14,
+    "gap": 48,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "inquisitor": {
-    "key": "family-46",
+    "key": "inquisitor",
     "family": "inquisitor",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1030,
+    "size": 2.4,
     "stride": 65,
-    "gap": 14,
+    "gap": 23,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "sacristan": {
-    "key": "family-46",
+    "key": "sacristan",
     "family": "sacristan",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 890,
+    "size": 2.3,
     "stride": 65,
     "gap": 14,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "eyepriest": {
-    "key": "family-46",
+    "key": "eyepriest",
     "family": "eyepriest",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1080,
+    "size": 2.4,
     "stride": 65,
-    "gap": 14,
+    "gap": 42,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "stargazer": {
-    "key": "family-46",
+    "key": "stargazer",
     "family": "stargazer",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1080,
+    "size": 2.45,
     "stride": 65,
-    "gap": 14,
+    "gap": 40,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "tithereaper": {
     "key": "tithereaper",
@@ -1771,15 +1771,15 @@
     "recolor": false
   },
   "redactor": {
-    "key": "family-47",
+    "key": "redactor",
     "family": "redactor",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1010,
+    "size": 2.4,
     "stride": 65,
-    "gap": 6,
+    "gap": 39,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ivarra": {
     "key": "ivarra",
@@ -1837,26 +1837,26 @@
     "recolor": false
   },
   "currentcaller": {
-    "key": "family-49",
+    "key": "currentcaller",
     "family": "currentcaller",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1060,
+    "size": 2.45,
     "stride": 65,
-    "gap": 7,
+    "gap": 32,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "vanterre": {
-    "key": "family-49",
+    "key": "vanterre",
     "family": "vanterre",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1160,
+    "size": 2.65,
     "stride": 65,
-    "gap": 7,
+    "gap": 74,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "horselord": {
     "key": "horselord",
@@ -1870,26 +1870,26 @@
     "recolor": false
   },
   "haldane": {
-    "key": "family-50",
+    "key": "haldane",
     "family": "haldane",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1140,
+    "size": 2.8,
     "stride": 65,
-    "gap": 10,
+    "gap": 69,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "oldking": {
-    "key": "family-50",
+    "key": "oldking",
     "family": "oldking",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1200,
+    "size": 2.5,
     "stride": 65,
-    "gap": 10,
+    "gap": 37,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ysolde": {
     "key": "ysolde",
@@ -1903,92 +1903,92 @@
     "recolor": false
   },
   "ilse": {
-    "key": "family-51",
+    "key": "ilse",
     "family": "ilse",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1150,
+    "size": 2.65,
     "stride": 65,
-    "gap": 18,
+    "gap": 47,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "solenne": {
-    "key": "family-51",
+    "key": "solenne",
     "family": "solenne",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1170,
+    "size": 2.7,
     "stride": 65,
-    "gap": 18,
+    "gap": 62,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "snowwolf": {
-    "key": "family-52",
+    "key": "snowwolf",
     "family": "snowwolf",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 760,
+    "size": 2.2,
     "stride": 65,
-    "gap": -26,
+    "gap": -28,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "direwolf": {
-    "key": "family-52",
+    "key": "direwolf",
     "family": "direwolf",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 880,
+    "size": 2.45,
     "stride": 65,
-    "gap": -26,
+    "gap": -6,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "stairwolf": {
-    "key": "family-52",
+    "key": "stairwolf",
     "family": "stairwolf",
-    "cycle": 900,
+    "cycle": 700,
     "size": 2.25,
     "stride": 65,
-    "gap": -26,
+    "gap": -24,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "fellbear": {
-    "key": "family-53",
+    "key": "fellbear",
     "family": "fellbear",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1060,
+    "size": 2.6,
     "stride": 65,
-    "gap": 22,
+    "gap": 0,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "snowlynx": {
-    "key": "family-54",
+    "key": "snowlynx",
     "family": "snowlynx",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 720,
+    "size": 2.1,
     "stride": 65,
-    "gap": -38,
+    "gap": -29,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "mammoth": {
-    "key": "family-55",
+    "key": "mammoth",
     "family": "mammoth",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1250,
+    "size": 2.65,
     "stride": 65,
-    "gap": -15,
+    "gap": 15,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "rhino": {
     "key": "rhino",
@@ -2035,92 +2035,92 @@
     "recolor": false
   },
   "frostgiant": {
-    "key": "family-60",
+    "key": "frostgiant",
     "family": "frostgiant",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1250,
+    "size": 2.75,
     "stride": 65,
-    "gap": 11,
+    "gap": 100,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "stormgiant": {
-    "key": "family-60",
+    "key": "stormgiant",
     "family": "stormgiant",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1180,
+    "size": 2.98,
     "stride": 65,
-    "gap": 11,
+    "gap": 81,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "thronegiant": {
-    "key": "family-60",
+    "key": "thronegiant",
     "family": "thronegiant",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1230,
+    "size": 2.75,
     "stride": 65,
-    "gap": 11,
+    "gap": 79,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "hillgiant": {
-    "key": "family-61",
+    "key": "hillgiant",
     "family": "hillgiant",
-    "cycle": 900,
-    "size": 1.9273301737756714,
+    "cycle": 1240,
+    "size": 2.7,
     "stride": 65,
-    "gap": 31,
+    "gap": 57,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "boulderthrower": {
-    "key": "family-61",
+    "key": "boulderthrower",
     "family": "boulderthrower",
-    "cycle": 900,
-    "size": 1.9273301737756714,
+    "cycle": 1150,
+    "size": 2.65,
     "stride": 65,
-    "gap": 31,
+    "gap": 50,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "quarrygiant": {
-    "key": "family-61",
+    "key": "quarrygiant",
     "family": "quarrygiant",
-    "cycle": 900,
-    "size": 1.9273301737756714,
+    "cycle": 1240,
+    "size": 2.7,
     "stride": 65,
-    "gap": 31,
+    "gap": 55,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "steadgiant": {
-    "key": "family-61",
+    "key": "steadgiant",
     "family": "steadgiant",
-    "cycle": 900,
-    "size": 1.9273301737756714,
+    "cycle": 1210,
+    "size": 2.7,
+    "stride": 65,
+    "gap": 64,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false
+  },
+  "vaultyeti": {
+    "key": "vaultyeti",
+    "family": "vaultyeti",
+    "cycle": 1140,
+    "size": 2.65,
     "stride": 65,
     "gap": 31,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "vaultyeti": {
-    "key": "family-62",
-    "family": "vaultyeti",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": 6,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "khorun": {
     "key": "khorun",
@@ -2134,59 +2134,59 @@
     "recolor": false
   },
   "hrolf": {
-    "key": "family-63",
+    "key": "hrolf",
     "family": "hrolf",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1270,
+    "size": 2.59,
     "stride": 65,
-    "gap": 10,
+    "gap": 75,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "fenrik": {
-    "key": "family-63",
+    "key": "fenrik",
     "family": "fenrik",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 980,
+    "size": 2.65,
     "stride": 65,
-    "gap": 10,
+    "gap": 44,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "gravethane": {
-    "key": "family-63",
+    "key": "gravethane",
     "family": "gravethane",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1100,
+    "size": 2.55,
     "stride": 65,
-    "gap": 10,
+    "gap": 34,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "herdsman": {
-    "key": "family-63",
+    "key": "herdsman",
     "family": "herdsman",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1130,
+    "size": 2.6,
     "stride": 65,
-    "gap": 10,
+    "gap": 52,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "jarl": {
-    "key": "family-63",
+    "key": "jarl",
     "family": "jarl",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1150,
+    "size": 2.93,
     "stride": 65,
-    "gap": 10,
+    "gap": 68,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "moundguard": {
     "key": "moundguard",
@@ -2211,26 +2211,26 @@
     "recolor": false
   },
   "screegolem": {
-    "key": "family-64",
+    "key": "screegolem",
     "family": "screegolem",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1250,
+    "size": 2.65,
     "stride": 65,
-    "gap": 12,
+    "gap": 39,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "bronzeguard": {
-    "key": "family-65",
+    "key": "bronzeguard",
     "family": "bronzeguard",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1130,
+    "size": 2.65,
     "stride": 65,
-    "gap": 12,
+    "gap": 52,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "pyregolem": {
     "key": "pyregolem",
@@ -2244,92 +2244,92 @@
     "recolor": false
   },
   "brimstonehulk": {
-    "key": "family-66",
+    "key": "brimstonehulk",
     "family": "brimstonehulk",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1230,
+    "size": 2.65,
     "stride": 65,
-    "gap": 12,
+    "gap": 53,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "wyrmling": {
-    "key": "family-67",
+    "key": "wyrmling",
     "family": "wyrmling",
-    "cycle": 900,
-    "size": 2.223842508202698,
+    "cycle": 980,
+    "size": 2.25,
     "stride": 65,
-    "gap": 31,
+    "gap": 1,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "lanternmaw": {
-    "key": "family-68",
+    "key": "lanternmaw",
     "family": "lanternmaw",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1100,
+    "size": 2.85,
     "stride": 65,
-    "gap": -6,
+    "gap": 50,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "undertow": {
-    "key": "family-69",
+    "key": "undertow",
     "family": "undertow",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": -2,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "trenchhorror": {
-    "key": "family-69",
-    "family": "trenchhorror",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": -2,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "deepthing": {
-    "key": "family-69",
-    "family": "deepthing",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": -2,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "reefdart": {
-    "key": "family-70",
-    "family": "reefdart",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1080,
+    "size": 2.4,
     "stride": 65,
     "gap": -6,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
+  },
+  "trenchhorror": {
+    "key": "trenchhorror",
+    "family": "trenchhorror",
+    "cycle": 1230,
+    "size": 2.65,
+    "stride": 65,
+    "gap": -15,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false
+  },
+  "deepthing": {
+    "key": "deepthing",
+    "family": "deepthing",
+    "cycle": 1050,
+    "size": 2.5,
+    "stride": 65,
+    "gap": 8,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false
+  },
+  "reefdart": {
+    "key": "reefdart",
+    "family": "reefdart",
+    "cycle": 480,
+    "size": 1.95,
+    "stride": 65,
+    "gap": -24,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false
   },
   "polypmother": {
-    "key": "family-71",
+    "key": "polypmother",
     "family": "polypmother",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1150,
+    "size": 2.4,
     "stride": 65,
-    "gap": 11,
+    "gap": 21,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "hullbreaker": {
     "key": "hullbreaker",
@@ -2343,70 +2343,70 @@
     "recolor": false
   },
   "frostmite": {
-    "key": "family-72",
+    "key": "frostmite",
     "family": "frostmite",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 880,
+    "size": 2.4,
     "stride": 65,
-    "gap": -43,
+    "gap": -18,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "goldbeetle": {
-    "key": "family-72",
+    "key": "goldbeetle",
     "family": "goldbeetle",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 620,
+    "size": 2.15,
     "stride": 65,
     "gap": -43,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "crownmite": {
-    "key": "family-72",
+    "key": "crownmite",
     "family": "crownmite",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 500,
+    "size": 1.95,
     "stride": 65,
-    "gap": -43,
+    "gap": -38,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "gardenwasp": {
-    "key": "family-73",
+    "key": "gardenwasp",
     "family": "gardenwasp",
-    "cycle": 900,
-    "size": 2.223842508202698,
+    "cycle": 420,
+    "size": 2.0,
     "stride": 65,
-    "gap": 31,
+    "gap": 4,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "oldhedge": {
-    "key": "family-74",
+    "key": "oldhedge",
     "family": "oldhedge",
-    "cycle": 900,
-    "size": 2.0922654776196192,
+    "cycle": 1230,
+    "size": 2.55,
     "stride": 65,
-    "gap": 31,
+    "gap": 24,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "reefmother": {
-    "key": "family-75",
+    "key": "reefmother",
     "family": "reefmother",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1240,
+    "size": 2.55,
     "stride": 65,
-    "gap": -2,
+    "gap": 79,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "galeborn": {
     "key": "galeborn",
@@ -2442,70 +2442,70 @@
     "recolor": false
   },
   "tempestkeeper": {
-    "key": "family-76",
+    "key": "tempestkeeper",
     "family": "tempestkeeper",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1080,
+    "size": 2.45,
     "stride": 65,
-    "gap": 26,
+    "gap": 44,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "maelstromkin": {
-    "key": "family-76",
+    "key": "maelstromkin",
     "family": "maelstromkin",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 720,
+    "size": 2.35,
     "stride": 65,
-    "gap": 26,
+    "gap": 9,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "skysliver": {
-    "key": "family-77",
+    "key": "skysliver",
     "family": "skysliver",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 700,
+    "size": 2.1,
     "stride": 65,
-    "gap": 8,
+    "gap": -11,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "cracked_fault": {
-    "key": "family-77",
+    "key": "cracked_fault",
     "family": "cracked_fault",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1000,
+    "size": 2.0,
     "stride": 65,
-    "gap": 8,
+    "gap": -39,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "azhar": {
-    "key": "family-78",
+    "key": "azhar",
     "family": "azhar",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1180,
+    "size": 2.7,
     "stride": 65,
-    "gap": 21,
+    "gap": 59,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "oren": {
-    "key": "family-78",
+    "key": "oren",
     "family": "oren",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1190,
+    "size": 2.75,
     "stride": 65,
-    "gap": 21,
+    "gap": 71,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "fieldsurgeon": {
     "key": "fieldsurgeon",
@@ -2530,26 +2530,26 @@
     "recolor": false
   },
   "tryworker": {
-    "key": "family-79",
+    "key": "tryworker",
     "family": "tryworker",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1020,
+    "size": 2.4,
     "stride": 65,
-    "gap": -6,
+    "gap": 18,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "assayer": {
-    "key": "family-79",
+    "key": "assayer",
     "family": "assayer",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1050,
+    "size": 2.35,
     "stride": 65,
-    "gap": -6,
+    "gap": 15,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "sluicekeeper": {
     "key": "sluicekeeper",
@@ -2563,92 +2563,92 @@
     "recolor": false
   },
   "bellcaster": {
-    "key": "family-80",
+    "key": "bellcaster",
     "family": "bellcaster",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1050,
+    "size": 2.4,
     "stride": 65,
-    "gap": 24,
+    "gap": 21,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "coinstriker": {
-    "key": "family-80",
+    "key": "coinstriker",
     "family": "coinstriker",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 980,
+    "size": 2.4,
     "stride": 65,
-    "gap": 24,
+    "gap": 17,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "relichunter": {
-    "key": "family-81",
+    "key": "relichunter",
     "family": "relichunter",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 930,
+    "size": 2.3,
     "stride": 65,
-    "gap": -12,
+    "gap": 19,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "thorngroom": {
-    "key": "family-81",
+    "key": "thorngroom",
     "family": "thorngroom",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1000,
+    "size": 2.4,
     "stride": 65,
-    "gap": -12,
+    "gap": 23,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "riftclimber": {
-    "key": "family-81",
+    "key": "riftclimber",
     "family": "riftclimber",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1030,
+    "size": 2.35,
     "stride": 65,
-    "gap": -12,
+    "gap": 8,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "dowager": {
-    "key": "family-82",
+    "key": "dowager",
     "family": "dowager",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1100,
+    "size": 2.45,
     "stride": 65,
-    "gap": 6,
+    "gap": 52,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "courtier": {
-    "key": "family-82",
+    "key": "courtier",
     "family": "courtier",
     "cycle": 900,
-    "size": 2.25,
+    "size": 2.35,
     "stride": 65,
-    "gap": 6,
+    "gap": 38,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "kingsfool": {
-    "key": "family-83",
+    "key": "kingsfool",
     "family": "kingsfool",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 720,
+    "size": 2.3,
     "stride": 65,
-    "gap": 20,
+    "gap": 21,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "juror": {
     "key": "juror",
@@ -2662,37 +2662,37 @@
     "recolor": false
   },
   "flagellant": {
-    "key": "family-84",
+    "key": "flagellant",
     "family": "flagellant",
-    "cycle": 900,
+    "cycle": 880,
     "size": 2.25,
     "stride": 65,
-    "gap": -17,
+    "gap": 24,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "unanointed": {
-    "key": "family-84",
+    "key": "unanointed",
     "family": "unanointed",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1100,
+    "size": 2.5,
     "stride": 65,
-    "gap": -17,
+    "gap": 41,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "martyr": {
-    "key": "family-84",
+    "key": "martyr",
     "family": "martyr",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1240,
+    "size": 2.2,
     "stride": 65,
-    "gap": -17,
+    "gap": 5,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "zealot": {
     "key": "zealot",
@@ -2706,81 +2706,81 @@
     "recolor": false
   },
   "pilgrimzealot": {
-    "key": "family-85",
+    "key": "pilgrimzealot",
     "family": "pilgrimzealot",
     "cycle": 900,
     "size": 2.25,
     "stride": 65,
-    "gap": 20,
+    "gap": 21,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "lightbringer": {
-    "key": "family-85",
+    "key": "lightbringer",
     "family": "lightbringer",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1040,
+    "size": 2.4,
     "stride": 65,
-    "gap": 20,
+    "gap": 24,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "trenchburner": {
-    "key": "family-85",
+    "key": "trenchburner",
     "family": "trenchburner",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1010,
+    "size": 2.3,
     "stride": 65,
-    "gap": 20,
+    "gap": -13,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "choir_haste": {
-    "key": "family-85",
+    "key": "choir_haste",
     "family": "choir_haste",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 860,
+    "size": 2.1,
     "stride": 65,
-    "gap": 20,
+    "gap": 1,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "yardmaster": {
-    "key": "family-86",
+    "key": "yardmaster",
     "family": "yardmaster",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1030,
+    "size": 2.45,
     "stride": 65,
-    "gap": 11,
+    "gap": 37,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "penitentbrute": {
-    "key": "family-87",
+    "key": "penitentbrute",
     "family": "penitentbrute",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1180,
+    "size": 2.6,
     "stride": 65,
-    "gap": -11,
+    "gap": 46,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "clapperboy": {
-    "key": "family-87",
+    "key": "clapperboy",
     "family": "clapperboy",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 820,
+    "size": 2.1,
     "stride": 65,
-    "gap": -11,
+    "gap": -10,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "wreckshaman": {
     "key": "wreckshaman",
@@ -2805,26 +2805,26 @@
     "recolor": false
   },
   "eyestorm": {
-    "key": "family-88",
+    "key": "eyestorm",
     "family": "eyestorm",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 880,
+    "size": 2.35,
     "stride": 65,
-    "gap": 16,
+    "gap": 3,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "fracturepriest": {
-    "key": "family-88",
+    "key": "fracturepriest",
     "family": "fracturepriest",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1090,
+    "size": 2.45,
     "stride": 65,
-    "gap": 16,
+    "gap": 47,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "oathwitness": {
     "key": "oathwitness",
@@ -2838,48 +2838,48 @@
     "recolor": false
   },
   "chorister": {
-    "key": "family-89",
+    "key": "chorister",
     "family": "chorister",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 980,
+    "size": 2.2,
     "stride": 65,
-    "gap": 2,
+    "gap": -2,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "gatecantor": {
-    "key": "family-89",
+    "key": "gatecantor",
     "family": "gatecantor",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1070,
+    "size": 2.4,
     "stride": 65,
-    "gap": 2,
+    "gap": 34,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "kingsvoice": {
-    "key": "family-89",
+    "key": "kingsvoice",
     "family": "kingsvoice",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1080,
+    "size": 2.45,
     "stride": 65,
-    "gap": 2,
+    "gap": 35,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "choir_mending": {
-    "key": "family-89",
+    "key": "choir_mending",
     "family": "choir_mending",
-    "cycle": 900,
+    "cycle": 1150,
     "size": 2.25,
     "stride": 65,
-    "gap": 2,
+    "gap": 15,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "morrow": {
     "key": "morrow",
@@ -2904,37 +2904,37 @@
     "recolor": false
   },
   "roadreeve": {
-    "key": "family-90",
+    "key": "roadreeve",
     "family": "roadreeve",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1040,
+    "size": 2.4,
     "stride": 65,
-    "gap": 3,
+    "gap": 37,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "lastarchivist": {
-    "key": "family-90",
+    "key": "lastarchivist",
     "family": "lastarchivist",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1180,
+    "size": 2.78,
     "stride": 65,
-    "gap": 3,
+    "gap": 73,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "chamberlain": {
-    "key": "family-90",
+    "key": "chamberlain",
     "family": "chamberlain",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1180,
+    "size": 2.67,
     "stride": 65,
-    "gap": 3,
+    "gap": 74,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "vosk": {
     "key": "vosk",
@@ -2948,48 +2948,48 @@
     "recolor": false
   },
   "hask": {
-    "key": "family-91",
+    "key": "hask",
     "family": "hask",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1090,
+    "size": 2.69,
     "stride": 65,
-    "gap": -9,
+    "gap": 72,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "harbourwatch": {
-    "key": "family-92",
+    "key": "harbourwatch",
     "family": "harbourwatch",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 990,
+    "size": 2.35,
     "stride": 65,
-    "gap": -1,
+    "gap": 20,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "fleetmarine": {
-    "key": "family-92",
+    "key": "fleetmarine",
     "family": "fleetmarine",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 960,
+    "size": 2.4,
     "stride": 65,
-    "gap": -1,
+    "gap": 23,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "footman": {
-    "key": "family-92",
+    "key": "footman",
     "family": "footman",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 960,
+    "size": 2.35,
     "stride": 65,
-    "gap": -1,
+    "gap": 24,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "stormrigger": {
     "key": "stormrigger",
@@ -3003,48 +3003,48 @@
     "recolor": false
   },
   "icefisher": {
-    "key": "family-93",
+    "key": "icefisher",
     "family": "icefisher",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1050,
+    "size": 2.35,
     "stride": 65,
-    "gap": 7,
+    "gap": 19,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "steersman": {
-    "key": "family-93",
+    "key": "steersman",
     "family": "steersman",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1200,
+    "size": 2.67,
     "stride": 65,
-    "gap": 7,
+    "gap": 74,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "sulphurman": {
-    "key": "family-94",
+    "key": "sulphurman",
     "family": "sulphurman",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 980,
+    "size": 2.35,
     "stride": 65,
-    "gap": 11,
+    "gap": 14,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "towermason": {
-    "key": "family-94",
+    "key": "towermason",
     "family": "towermason",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 980,
+    "size": 2.4,
     "stride": 65,
-    "gap": 11,
+    "gap": 28,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "gall": {
     "key": "gall",
@@ -3058,59 +3058,59 @@
     "recolor": false
   },
   "saltcaulker": {
-    "key": "family-95",
+    "key": "saltcaulker",
     "family": "saltcaulker",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1000,
+    "size": 2.35,
     "stride": 65,
-    "gap": 10,
+    "gap": 11,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "powdermonkey": {
-    "key": "family-95",
+    "key": "powdermonkey",
     "family": "powdermonkey",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 620,
+    "size": 2.05,
     "stride": 65,
-    "gap": 10,
+    "gap": -12,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "wolfshaman": {
-    "key": "family-96",
+    "key": "wolfshaman",
     "family": "wolfshaman",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1040,
+    "size": 2.35,
     "stride": 65,
-    "gap": 2,
+    "gap": 32,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "tuskseer": {
-    "key": "family-96",
+    "key": "tuskseer",
     "family": "tuskseer",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1070,
+    "size": 2.4,
     "stride": 65,
-    "gap": 2,
+    "gap": 22,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "queensgardener": {
-    "key": "family-96",
+    "key": "queensgardener",
     "family": "queensgardener",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1130,
+    "size": 2.76,
     "stride": 65,
-    "gap": 2,
+    "gap": 73,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "vossa": {
     "key": "vossa",
@@ -3124,268 +3124,276 @@
     "recolor": false
   },
   "asa": {
-    "key": "family-97",
+    "key": "asa",
     "family": "asa",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1200,
+    "size": 2.8,
     "stride": 65,
-    "gap": 15,
+    "gap": 69,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ulfhild": {
-    "key": "family-97",
+    "key": "ulfhild",
     "family": "ulfhild",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1220,
+    "size": 2.73,
     "stride": 65,
-    "gap": 15,
+    "gap": 73,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "borghild": {
-    "key": "family-97",
+    "key": "borghild",
     "family": "borghild",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1180,
+    "size": 2.8,
     "stride": 65,
-    "gap": 15,
+    "gap": 63,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "flensemaster": {
-    "key": "family-98",
+    "key": "flensemaster",
     "family": "flensemaster",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1160,
+    "size": 2.8,
     "stride": 65,
-    "gap": -10,
+    "gap": 64,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "crewless": {
-    "key": "family-98",
+    "key": "crewless",
     "family": "crewless",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": -10,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "lanternsister": {
-    "key": "family-99",
-    "family": "lanternsister",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": 4,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "boss_ossuar": {
-    "key": "family-100",
-    "family": "boss_ossuar",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": 11,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "liselle": {
-    "key": "family-101",
-    "family": "liselle",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": 16,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "choirdeep": {
-    "key": "family-101",
-    "family": "choirdeep",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": 16,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "boss_mother_vael": {
-    "key": "family-101",
-    "family": "boss_mother_vael",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": 16,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "boss_undertow": {
-    "key": "family-102",
-    "family": "boss_undertow",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": 13,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "boss_twin_regents": {
-    "key": "family-103",
-    "family": "boss_twin_regents",
-    "cycle": 900,
-    "size": 2.1903052064631954,
-    "stride": 65,
-    "gap": 31,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "unshriven": {
-    "key": "family-104",
-    "family": "unshriven",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": 11,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "riftwarden": {
-    "key": "family-104",
-    "family": "riftwarden",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": 11,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "ninthguard": {
-    "key": "family-104",
-    "family": "ninthguard",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": 11,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "boss_crownless": {
-    "key": "family-104",
-    "family": "boss_crownless",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": 11,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "odile": {
-    "key": "family-105",
-    "family": "odile",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": -10,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "aurelane": {
-    "key": "family-105",
-    "family": "aurelane",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": -10,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "boss_first_exile": {
-    "key": "family-105",
-    "family": "boss_first_exile",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": -10,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "boss_architect_ruin": {
-    "key": "family-106",
-    "family": "boss_architect_ruin",
-    "cycle": 900,
-    "size": 2.25,
-    "stride": 65,
-    "gap": 22,
-    "reach": 0,
-    "reviewed": false,
-    "recolor": true
-  },
-  "boss_void_sovereign": {
-    "key": "family-107",
-    "family": "boss_void_sovereign",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1010,
+    "size": 2.4,
     "stride": 65,
     "gap": 10,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
+  },
+  "lanternsister": {
+    "key": "lanternsister",
+    "family": "lanternsister",
+    "cycle": 1080,
+    "size": 2.35,
+    "stride": 65,
+    "gap": 17,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false
+  },
+  "boss_ossuar": {
+    "key": "boss_ossuar",
+    "family": "boss_ossuar",
+    "cycle": 2600,
+    "size": 3.6,
+    "stride": 65,
+    "gap": 155,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false,
+    "giant": true
+  },
+  "liselle": {
+    "key": "liselle",
+    "family": "liselle",
+    "cycle": 1130,
+    "size": 2.65,
+    "stride": 65,
+    "gap": 67,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false
+  },
+  "choirdeep": {
+    "key": "choirdeep",
+    "family": "choirdeep",
+    "cycle": 1220,
+    "size": 2.63,
+    "stride": 65,
+    "gap": 76,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false
+  },
+  "boss_mother_vael": {
+    "key": "boss_mother_vael",
+    "family": "boss_mother_vael",
+    "cycle": 2100,
+    "size": 3.6,
+    "stride": 65,
+    "gap": 170,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false,
+    "giant": true
+  },
+  "boss_undertow": {
+    "key": "boss_undertow",
+    "family": "boss_undertow",
+    "cycle": 1900,
+    "size": 3.8,
+    "stride": 65,
+    "gap": 130,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false,
+    "giant": true
+  },
+  "boss_twin_regents": {
+    "key": "boss_twin_regents",
+    "family": "boss_twin_regents",
+    "cycle": 1500,
+    "size": 4.2,
+    "stride": 65,
+    "gap": 203,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false,
+    "giant": true
+  },
+  "unshriven": {
+    "key": "unshriven",
+    "family": "unshriven",
+    "cycle": 1150,
+    "size": 2.75,
+    "stride": 65,
+    "gap": 55,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false
+  },
+  "riftwarden": {
+    "key": "riftwarden",
+    "family": "riftwarden",
+    "cycle": 1240,
+    "size": 2.95,
+    "stride": 65,
+    "gap": 75,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false
+  },
+  "ninthguard": {
+    "key": "ninthguard",
+    "family": "ninthguard",
+    "cycle": 1170,
+    "size": 2.58,
+    "stride": 65,
+    "gap": 76,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false
+  },
+  "boss_crownless": {
+    "key": "boss_crownless",
+    "family": "boss_crownless",
+    "cycle": 1300,
+    "size": 3.6,
+    "stride": 65,
+    "gap": 175,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false,
+    "giant": true
+  },
+  "odile": {
+    "key": "odile",
+    "family": "odile",
+    "cycle": 1110,
+    "size": 2.65,
+    "stride": 65,
+    "gap": 55,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false
+  },
+  "aurelane": {
+    "key": "aurelane",
+    "family": "aurelane",
+    "cycle": 1320,
+    "size": 2.44,
+    "stride": 65,
+    "gap": 80,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false
+  },
+  "boss_first_exile": {
+    "key": "boss_first_exile",
+    "family": "boss_first_exile",
+    "cycle": 2300,
+    "size": 3.6,
+    "stride": 65,
+    "gap": 166,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false,
+    "giant": true
+  },
+  "boss_architect_ruin": {
+    "key": "boss_architect_ruin",
+    "family": "boss_architect_ruin",
+    "cycle": 2000,
+    "size": 3.6,
+    "stride": 65,
+    "gap": 152,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false,
+    "giant": true
+  },
+  "boss_void_sovereign": {
+    "key": "boss_void_sovereign",
+    "family": "boss_void_sovereign",
+    "cycle": 1900,
+    "size": 3.8,
+    "stride": 65,
+    "gap": 193,
+    "reach": 0,
+    "reviewed": true,
+    "recolor": false,
+    "giant": true
   },
   "gildedknight": {
-    "key": "family-108",
+    "key": "gildedknight",
     "family": "gildedknight",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1220,
+    "size": 2.7,
     "stride": 65,
-    "gap": 2,
+    "gap": 66,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "mintmaster": {
-    "key": "family-108",
+    "key": "mintmaster",
     "family": "mintmaster",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1200,
+    "size": 2.85,
     "stride": 65,
-    "gap": 2,
+    "gap": 70,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "boss_umap_vaults": {
-    "key": "family-108",
+    "key": "boss_umap_vaults",
     "family": "boss_umap_vaults",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1350,
+    "size": 3.15,
     "stride": 65,
-    "gap": 2,
+    "gap": 69,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "lastreaper": {
     "key": "lastreaper",
@@ -3399,37 +3407,37 @@
     "recolor": false
   },
   "boss_umap_cowards": {
-    "key": "family-109",
+    "key": "boss_umap_cowards",
     "family": "boss_umap_cowards",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1240,
+    "size": 3.05,
     "stride": 65,
-    "gap": 30,
+    "gap": 72,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "milestonewalker": {
-    "key": "family-110",
+    "key": "milestonewalker",
     "family": "milestonewalker",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1240,
+    "size": 2.5,
     "stride": 65,
-    "gap": 23,
+    "gap": 6,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "boss_umap_olmecs": {
-    "key": "family-110",
+    "key": "boss_umap_olmecs",
     "family": "boss_umap_olmecs",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1360,
+    "size": 3.05,
     "stride": 65,
-    "gap": 23,
+    "gap": 40,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "tidecaller": {
     "key": "tidecaller",
@@ -3443,147 +3451,148 @@
     "recolor": false
   },
   "caller": {
-    "key": "family-111",
+    "key": "caller",
     "family": "caller",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1320,
+    "size": 2.83,
     "stride": 65,
-    "gap": 24,
+    "gap": 77,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "boss_umap_maelstrom": {
-    "key": "family-111",
+    "key": "boss_umap_maelstrom",
     "family": "boss_umap_maelstrom",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1300,
+    "size": 2.88,
     "stride": 65,
-    "gap": 24,
+    "gap": 74,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "boss_umap_grandmasters": {
-    "key": "family-112",
+    "key": "boss_umap_grandmasters",
     "family": "boss_umap_grandmasters",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1080,
+    "size": 2.77,
     "stride": 65,
-    "gap": -2,
+    "gap": 73,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "altarguard": {
-    "key": "family-113",
+    "key": "altarguard",
     "family": "altarguard",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1050,
+    "size": 2.45,
     "stride": 65,
-    "gap": 29,
+    "gap": 35,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "crownbearer": {
-    "key": "family-113",
+    "key": "crownbearer",
     "family": "crownbearer",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1190,
+    "size": 2.85,
     "stride": 65,
-    "gap": 29,
+    "gap": 70,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "thronewatcher": {
-    "key": "family-113",
+    "key": "thronewatcher",
     "family": "thronewatcher",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1020,
+    "size": 2.45,
     "stride": 65,
-    "gap": 29,
+    "gap": 36,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "boss_artisans_reliquary": {
-    "key": "family-113",
+    "key": "boss_artisans_reliquary",
     "family": "boss_artisans_reliquary",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1320,
+    "size": 2.63,
     "stride": 65,
-    "gap": 29,
+    "gap": 76,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "mirrawen": {
-    "key": "family-114",
+    "key": "mirrawen",
     "family": "mirrawen",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1150,
+    "size": 2.65,
     "stride": 65,
-    "gap": 24,
+    "gap": 65,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "sigrun": {
-    "key": "family-114",
+    "key": "sigrun",
     "family": "sigrun",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1200,
+    "size": 2.58,
     "stride": 65,
-    "gap": 24,
+    "gap": 75,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "astrologer": {
-    "key": "family-114",
+    "key": "astrologer",
     "family": "astrologer",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1200,
+    "size": 2.51,
     "stride": 65,
-    "gap": 24,
+    "gap": 77,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "boss_regent_luna": {
-    "key": "family-114",
+    "key": "boss_regent_luna",
     "family": "boss_regent_luna",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1350,
+    "size": 3.75,
     "stride": 65,
-    "gap": 24,
+    "gap": 173,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false,
+    "giant": true
   },
   "skaldi": {
-    "key": "family-115",
+    "key": "skaldi",
     "family": "skaldi",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1240,
+    "size": 2.68,
     "stride": 65,
-    "gap": 27,
+    "gap": 74,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "hollowking": {
-    "key": "family-115",
+    "key": "hollowking",
     "family": "hollowking",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1300,
+    "size": 2.57,
     "stride": 65,
-    "gap": 27,
+    "gap": 76,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "firebrand": {
     "key": "firebrand",
@@ -3597,26 +3606,26 @@
     "recolor": false
   },
   "marrowhound": {
-    "key": "family-116",
+    "key": "marrowhound",
     "family": "marrowhound",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 820,
+    "size": 2.3,
     "stride": 65,
-    "gap": -5,
+    "gap": -21,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "sineater": {
-    "key": "family-117",
+    "key": "sineater",
     "family": "sineater",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1060,
+    "size": 2.45,
     "stride": 65,
-    "gap": -24,
+    "gap": 15,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "saltcrawler": {
     "key": "saltcrawler",
@@ -3630,103 +3639,103 @@
     "recolor": false
   },
   "icespider": {
-    "key": "family-118",
+    "key": "icespider",
     "family": "icespider",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 760,
+    "size": 2.3,
     "stride": 65,
-    "gap": -12,
+    "gap": -6,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ribcrawler": {
-    "key": "family-118",
+    "key": "ribcrawler",
     "family": "ribcrawler",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 760,
+    "size": 2.35,
     "stride": 65,
-    "gap": -12,
+    "gap": -17,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "aune": {
-    "key": "family-119",
+    "key": "aune",
     "family": "aune",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1130,
+    "size": 2.75,
     "stride": 65,
-    "gap": 5,
+    "gap": 69,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "oldtusk": {
-    "key": "family-120",
+    "key": "oldtusk",
     "family": "oldtusk",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1300,
+    "size": 2.95,
     "stride": 65,
-    "gap": -12,
+    "gap": 60,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "lampfish": {
-    "key": "family-121",
+    "key": "lampfish",
     "family": "lampfish",
-    "cycle": 900,
-    "size": 2.225465158701204,
+    "cycle": 780,
+    "size": 2.15,
     "stride": 65,
-    "gap": 31,
+    "gap": -15,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "gunnvor": {
-    "key": "family-122",
+    "key": "gunnvor",
     "family": "gunnvor",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1170,
+    "size": 2.77,
     "stride": 65,
-    "gap": 12,
+    "gap": 74,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "creel": {
-    "key": "family-123",
+    "key": "creel",
     "family": "creel",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1150,
+    "size": 2.75,
     "stride": 65,
-    "gap": 16,
+    "gap": 63,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "kneelingknight": {
-    "key": "family-124",
+    "key": "kneelingknight",
     "family": "kneelingknight",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1170,
+    "size": 2.5,
     "stride": 65,
-    "gap": 4,
+    "gap": 14,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "hallvard": {
-    "key": "family-124",
+    "key": "hallvard",
     "family": "hallvard",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1180,
+    "size": 2.68,
     "stride": 65,
-    "gap": 4,
+    "gap": 74,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ashmonk": {
     "key": "ashmonk",
@@ -3740,70 +3749,70 @@
     "recolor": false
   },
   "streetzealot": {
-    "key": "family-125",
+    "key": "streetzealot",
     "family": "streetzealot",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 820,
+    "size": 2.2,
     "stride": 65,
-    "gap": 4,
+    "gap": 10,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "ascendedzealot": {
-    "key": "family-125",
+    "key": "ascendedzealot",
     "family": "ascendedzealot",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 960,
+    "size": 2.45,
     "stride": 65,
-    "gap": 4,
+    "gap": 65,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "stairrunner": {
-    "key": "family-126",
+    "key": "stairrunner",
     "family": "stairrunner",
-    "cycle": 900,
+    "cycle": 720,
     "size": 2.25,
     "stride": 65,
-    "gap": 2,
+    "gap": 14,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "sealclerk": {
-    "key": "family-126",
+    "key": "sealclerk",
     "family": "sealclerk",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1000,
+    "size": 2.35,
     "stride": 65,
-    "gap": 2,
+    "gap": 15,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "indexer": {
-    "key": "family-126",
+    "key": "indexer",
     "family": "indexer",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1030,
+    "size": 2.4,
     "stride": 65,
-    "gap": 2,
+    "gap": 30,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "maren": {
-    "key": "family-127",
+    "key": "maren",
     "family": "maren",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1130,
+    "size": 2.65,
     "stride": 65,
-    "gap": 3,
+    "gap": 41,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "priest": {
     "key": "priest",
@@ -3817,70 +3826,70 @@
     "recolor": false
   },
   "lashpriest": {
-    "key": "family-128",
+    "key": "lashpriest",
     "family": "lashpriest",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1040,
+    "size": 2.4,
     "stride": 65,
-    "gap": 18,
+    "gap": 26,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "railpriest": {
-    "key": "family-128",
+    "key": "railpriest",
     "family": "railpriest",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1070,
+    "size": 2.35,
     "stride": 65,
-    "gap": 18,
+    "gap": 15,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "precentor": {
-    "key": "family-128",
+    "key": "precentor",
     "family": "precentor",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1100,
+    "size": 2.45,
     "stride": 65,
-    "gap": 18,
+    "gap": 31,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "royalconfessor": {
-    "key": "family-128",
+    "key": "royalconfessor",
     "family": "royalconfessor",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1100,
+    "size": 2.4,
     "stride": 65,
-    "gap": 18,
+    "gap": 39,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "gatewarden": {
-    "key": "family-129",
+    "key": "gatewarden",
     "family": "gatewarden",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1060,
+    "size": 2.45,
     "stride": 65,
-    "gap": 16,
+    "gap": 37,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "hallguard": {
-    "key": "family-129",
+    "key": "hallguard",
     "family": "hallguard",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1000,
+    "size": 2.4,
     "stride": 65,
-    "gap": 16,
+    "gap": 39,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "bailiff": {
     "key": "bailiff",
@@ -3894,26 +3903,26 @@
     "recolor": false
   },
   "stairguard": {
-    "key": "family-130",
+    "key": "stairguard",
     "family": "stairguard",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1200,
+    "size": 2.6,
     "stride": 65,
-    "gap": 0,
+    "gap": 68,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "corvane": {
-    "key": "family-130",
+    "key": "corvane",
     "family": "corvane",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1150,
+    "size": 2.85,
     "stride": 65,
-    "gap": 0,
+    "gap": 72,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "acolyte": {
     "key": "acolyte",
@@ -3927,70 +3936,70 @@
     "recolor": false
   },
   "lampbearer": {
-    "key": "family-131",
+    "key": "lampbearer",
     "family": "lampbearer",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1000,
+    "size": 2.35,
     "stride": 65,
-    "gap": 2,
+    "gap": 17,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "censerboy": {
-    "key": "family-131",
+    "key": "censerboy",
     "family": "censerboy",
     "cycle": 900,
-    "size": 2.25,
+    "size": 2.15,
     "stride": 65,
-    "gap": 2,
+    "gap": -4,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "lastpage": {
-    "key": "family-131",
+    "key": "lastpage",
     "family": "lastpage",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 640,
+    "size": 2.15,
     "stride": 65,
-    "gap": 2,
+    "gap": 6,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "rimecaller": {
-    "key": "family-132",
+    "key": "rimecaller",
     "family": "rimecaller",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1000,
+    "size": 2.35,
     "stride": 65,
-    "gap": 6,
+    "gap": 31,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "hoarfrost": {
-    "key": "family-132",
+    "key": "hoarfrost",
     "family": "hoarfrost",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1050,
+    "size": 2.35,
     "stride": 65,
-    "gap": 6,
+    "gap": 21,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "skald": {
-    "key": "family-132",
+    "key": "skald",
     "family": "skald",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1120,
+    "size": 2.6,
     "stride": 65,
-    "gap": 6,
+    "gap": 62,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "grassseer": {
     "key": "grassseer",
@@ -4015,15 +4024,15 @@
     "recolor": false
   },
   "reefspeaker": {
-    "key": "family-133",
+    "key": "reefspeaker",
     "family": "reefspeaker",
-    "cycle": 900,
-    "size": 2.1550962727433314,
+    "cycle": 1060,
+    "size": 2.4,
     "stride": 65,
-    "gap": 31,
+    "gap": 35,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "pyre": {
     "key": "pyre",
@@ -4037,15 +4046,15 @@
     "recolor": false
   },
   "ashseer": {
-    "key": "family-134",
+    "key": "ashseer",
     "family": "ashseer",
-    "cycle": 900,
-    "size": 2.25,
+    "cycle": 1070,
+    "size": 2.35,
     "stride": 65,
-    "gap": 3,
+    "gap": 31,
     "reach": 0,
-    "reviewed": false,
-    "recolor": true
+    "reviewed": true,
+    "recolor": false
   },
   "sedge": {
     "key": "sedge",

@@ -884,8 +884,12 @@ The consolidated batch specification is retained below as a proposal. Its initia
 - [x] Rework Captain Harrow and the five Charred Copse enemies, inspect their sprite sheets and add single-frame review — done 2026-12-21.
 
 - [x] Revise Brinewick Shore and the first four Salvage Caves previews, check gallery playback and flag similar issues by family — done 2026-12-21.
-- [ ] Review the remaining Bestiary rows. Family flags are visual review notes, pending individual confirmation.
-  - 2026-12-22. Reviewed all 80 Act 1 and 2 enemies locally with 24 walk and 24 attack poses each. Act 3 is underway. Use the Reviewed this pass filter in the local Bestiary or check output/studies/reviewed.txt for the current position. Continue checking anatomy, full-body movement, natural recovery, clothing, grip, contact and spell origins individually. Local previews only.
+- [x] Redraw the remaining Bestiary enemies one by one, so all 370 have their own model, walk and attack — done 2026-12-24.
+  - Unreleased. Each enemy has its own 24-frame walk and 24-frame attack, checked frame by frame and in the local Bestiary. Packed into `src/assets/enemy-motion` with `scripts/pack_battlefield_models.py` from `output/studies` (local only, not in git). 34 of the tallest bosses are shown slightly smaller so their heads stay inside the battlefield. Checked in the game in four zones across Acts 4 to 7; the other fights and the Maps bosses were checked only in the Bestiary.
+
+- [x] Redraw the five hard bosses, three ubers and Regent Luna as giants that break from the other enemies' look — done 2026-12-24.
+- [x] Give each giant boss its own super attack that builds during its special and lands with it — done 2026-12-24.
+  - Unreleased. Visual only, no change to boss damage or timing. Shown by `src/ui/components/BossSuper.tsx`, packed into `src/assets/boss-super` with `scripts/pack_boss_supers.py` from `output/studies` (local only). The local Bestiary has a Super button for them.
 
 - [x] Build and check the five Salvage Caves enemy models in the slower moving battlefield preview — done 2026-12-21.
 
@@ -1297,6 +1301,10 @@ The consolidated batch specification is retained below as a proposal. Its initia
   - The other salvage commits are superseded (old trash-monster damage tuning, the gem shelf already on main) or are early-November playtest notes.
 
 ## Done
+
+- [x] Make the hard and uber bosses giants and give each its own super attack (unreleased) — done 2026-12-24
+
+- [x] Give all 370 enemies their own model, walk and attack, and pack them into the game (unreleased) — done 2026-12-24
 
 - [x] Show item tooltips in front of the Battlefield loot window — done 2026-12-24
 

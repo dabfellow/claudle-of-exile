@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { OrbSurface } from '../components/OrbSurface';
+import { BossSupers } from '../components/BossSuper';
 import { Landscape, Hero, Creature, position, FieldEffects } from '../components/FieldScene';
 import { attackContactMs } from '../components/HeroPose';
 import { useFieldTravel } from '../components/useFieldTravel';
@@ -511,6 +512,7 @@ function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime;
       <Landscape id={c.zoneId} terrain={zoneDef(c.zoneId).terrain} />
       <div className="battle-actors">
       <FieldEffects key={c.zoneId} />
+      <BossSupers monsters={alive} />
       {CELLS.map((cell, i) => {
         const m = byCell.get(i);
         const ground = c.ground.find((g) => g.cell === i);

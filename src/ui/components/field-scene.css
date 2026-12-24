@@ -500,6 +500,12 @@
 .field-scene .battle-actors {transform-origin:0 0}
 .field-scene .strike-fx {overflow:visible;z-index:900}
 .field-scene .field-drop {z-index:910;white-space:nowrap}
+/* Supers: a floor layer under the fighters, the set piece and its light over them. */
+.field-scene :is(.super-floor,.super-sky) {position:absolute;left:0;top:0;max-width:none;pointer-events:none}
+.field-scene .super-floor {z-index:0}
+.field-scene .super-stage {position:absolute;left:0;top:0;z-index:880;pointer-events:none}
+.field-scene .super-sky {z-index:890}
+.field-scene .boss-super {position:absolute;left:0;top:0;opacity:0;background-size:600% 400%;background-repeat:no-repeat;will-change:transform}
 .field-scene .bf-unit .bf-pips {position:absolute;top:calc(100% + 4px);left:50%;translate:-50% 0}
 
 /* Shadows: the fighter's own pose laid along the ground, away from the light,

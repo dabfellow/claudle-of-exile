@@ -3,8 +3,10 @@ import { EnemyIcon, enemyIcons } from './EnemyIcon';
 import type { MonsterInstance } from '../../engine/types';
 import manifest from './enemyMotion.json';
 import { facingDirection } from './fieldTravel';
-type Motion = {key:string;family:string;cycle:number;size:number;stride:number;gap:number;reach:number;reviewed:boolean;recolor:boolean};
+type Motion = {key:string;family:string;cycle:number;size:number;stride:number;gap:number;reach:number;reviewed:boolean;recolor:boolean;giant?:boolean};
 const models: Record<string,Motion> = manifest;
+/** The Hard and Uber bosses are drawn several times larger than anything else. */
+export const isGiant=(id:string)=>!!models[id]?.giant;
 const sheets = import.meta.glob('../../assets/enemy-motion/*.webp', {eager:true,import:'default',query:'?url'}) as Record<string,string>;
 // Each model keeps its authored cycle at a nominal physical march speed.
 export const ENEMY_STRIDE_SPEED=180;
@@ -64,7 +66,10 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
       const remain=m.casting>=0?m.casting:m.attackMs-m.attackTimer;
       if(previous>m.attackTimer || previousCasting>=0&&m.casting<0)recover=now;
       previous=m.attackTimer;previousCasting=m.casting;
+      // A giant rears back for its whole wind-up and holds there, shaking, until the blow.
+      const wind=model.giant&&m.casting>=0?1-m.casting/Math.max(1,m.castTotal):-1;
       const frame=isMoving?Math.floor(phase*24)%24:
+        wind>=0?(remain<=110?15:remain<=230?14:wind<.35?8+Math.floor(wind/.35*4):12+Math.floor(now/150)%2):
         remain<=800?Math.min(15,8+Math.max(0,Math.floor((800-remain)/100))):
         now-recover<760?Math.min(23,16+Math.floor((now-recover)/95)):Math.floor(now/175)%8;
       const clip=isMoving?'walk':'attack';if(el.dataset.motion!==clip)el.dataset.motion=clip;
@@ -99,7 +104,7 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
   // The shadow is this same frame laid flat along the ground from the feet.
   return <><span className="ground-cast enemy-cast" ref={cast} aria-hidden="true" style={{backgroundImage:'url("'+attack+'")',backgroundSize:'600% 400%',backgroundPosition:'0% 0%',
       transform:'translateY(50%) skewX(-50deg) scaleY(.36) translateY(-50%) '+pose}}/>
-  <span className="enemy-icon motion-enemy" ref={node} aria-hidden="true" data-model={model.key} data-family={model.family} data-reviewed={model.reviewed}
+  <span className={"enemy-icon motion-enemy"+(model.giant?" giant":"")} ref={node} aria-hidden="true" data-model={model.key} data-family={model.family} data-reviewed={model.reviewed}
     style={{display:'block',width:'100%',aspectRatio:'1',backgroundImage:'url("'+attack+'")',
       backgroundSize:'600% 400%',backgroundPosition:'0% 0%',
       transform:pose,
