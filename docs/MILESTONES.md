@@ -1,6 +1,6 @@
 # Roadmap and decisions
 
-Last updated 2026-12-23. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
+Last updated 2026-12-24. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
 
 ## Next steps
 
@@ -1295,6 +1295,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
   - The other salvage commits are superseded (old trash-monster damage tuning, the gem shelf already on main) or are early-November playtest notes.
 
 ## Done
+
+- [x] Show item tooltips in front of the Battlefield loot window — done 2026-12-24
 
 - [x] Put the combat floor and fighters on one plane, with a camera that follows the hero and packs scattered ahead on the map — done 2026-12-23
 

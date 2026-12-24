@@ -312,6 +312,8 @@
   .battle-console .vital-rail {margin-top:-27px}
 }
 .field-loot-screen {background:#09090dd9;z-index:350;backdrop-filter:blur(5px)}
+/* Both live on <body>; a tooltip opened from the tray is added after it and must sit above it. */
+.field-loot-screen ~ .tooltip-layer {z-index:360}
 .field-haul {background:#13151a;border:1px solid #997446;border-radius:8px;width:min(1200px,94vw);height:88dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 16px 64px #000b}
 .field-haul>header {position:sticky;top:0;background:#201d1c;z-index:4;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;color:#f6d7a1;font:20px Georgia}
 .field-haul .item-tiles {max-height:none;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(133px,1fr))}
