@@ -10,13 +10,19 @@ export interface NewsEntry {
  * Changes made since the last release, one plain line each for players. Not shown in game.
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
-export const UPCOMING: string[] = [
+export const UPCOMING: string[] = [];
+
+export const NEWS: NewsEntry[] = [
+  {
+    version: '0.7.8',
+    date: '23 Dec 2026',
+    title: 'The Living Patrol',
+    items: [
   'Your hero now travels at a natural stride between real encounters rather than crawling forward while running in place. Fleeing still keeps encounters sparse; walking and sprinting bring more enemies.',
   'Enemy packs approach during a shared encounter stage and close on distinct positions instead of marching through the hero. Attacks turn toward nearby targets on either side.',
   'The camera follows real travel through connected terrain, while hero and enemy walk animation speed follows actual movement.',
-];
-
-export const NEWS: NewsEntry[] = [
+    ],
+  },
   {
     version: '0.7.7',
     date: '23 Dec 2026',
