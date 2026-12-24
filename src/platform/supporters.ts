@@ -6,7 +6,7 @@ import { getSupabase } from './supabase';
  */
 
 /** The Ko-fi page. Leave it empty until the page is live: the Support card stays hidden until then. */
-export const KOFI_URL: string = 'https://ko-fi.com/thedabfellows';
+export const KOFI_URL: string = '';
 
 export const supportOpen = () => KOFI_URL !== '';
 
