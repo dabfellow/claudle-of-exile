@@ -4,6 +4,8 @@ Last updated 2026-12-24. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
+**0.8.0 - Giants** went live 2026-12-24 (Cloudflare version 4d93efcf-5f88-4f65-9b34-7331568cb509; all 2,313 tests passed). All 370 enemies have their own model, the hard and uber bosses are giants, and each has a super attack with its special. The Ko-fi news line is still held in `UPCOMING`.
+
 **0.7.10 - Loot Tooltips in Front** went live 2026-12-24 (Cloudflare version 24b6240c-c667-45ff-b6ec-36cfc1b946dc; all 2,313 tests passed). Item tooltips sit above the Battlefield loot window. The Ko-fi news line stays in `UPCOMING` until the Support card opens.
 
 **0.7.9 - One Battlefield** went live 2026-12-23 (Cloudflare version e15c2200-a475-4979-a20c-7ca1aa06ce38; all 2,313 tests passed). Ground, props, hexes and fighters now share one world scale and one camera transform (`--wu` in `field-scene.css`, `fieldTravel.ts`, `useFieldTravel.ts`). The camera follows on both axes with a soft spring. Reserved packs are placed scattered beyond the view edge and wait until the hero walks up. Feet sit on the ground with silhouette shadows, and rarity shows as light at the feet. The parallax haze from 0.7.7 is gone because it slid over the floor. After the owner's first look, attacks were reworked too: the wind-up follows the engine's action countdown (`attackPlan` in `HeroPose.tsx`), strike effects are drawn in real pixels to match each class's motion, misses still swing, and the fallen stay until the blow lands. Engine timing, encounters and saves are unchanged.
@@ -885,11 +887,11 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 - [x] Revise Brinewick Shore and the first four Salvage Caves previews, check gallery playback and flag similar issues by family — done 2026-12-21.
 - [x] Redraw the remaining Bestiary enemies one by one, so all 370 have their own model, walk and attack — done 2026-12-24.
-  - Unreleased. Each enemy has its own 24-frame walk and 24-frame attack, checked frame by frame and in the local Bestiary. Packed into `src/assets/enemy-motion` with `scripts/pack_battlefield_models.py` from `output/studies` (local only, not in git). 34 of the tallest bosses are shown slightly smaller so their heads stay inside the battlefield. Checked in the game in four zones across Acts 4 to 7; the other fights and the Maps bosses were checked only in the Bestiary.
+  - Live in 0.8.0. Each enemy has its own 24-frame walk and 24-frame attack, checked frame by frame and in the local Bestiary. Packed into `src/assets/enemy-motion` with `scripts/pack_battlefield_models.py` from `output/studies` (local only, not in git). 34 of the tallest bosses are shown slightly smaller so their heads stay inside the battlefield. Checked in the game in four zones across Acts 4 to 7; the other fights and the Maps bosses were checked only in the Bestiary.
 
 - [x] Redraw the five hard bosses, three ubers and Regent Luna as giants that break from the other enemies' look — done 2026-12-24.
 - [x] Give each giant boss its own super attack that builds during its special and lands with it — done 2026-12-24.
-  - Unreleased. Visual only, no change to boss damage or timing. Shown by `src/ui/components/BossSuper.tsx`, packed into `src/assets/boss-super` with `scripts/pack_boss_supers.py` from `output/studies` (local only). The local Bestiary has a Super button for them.
+  - Live in 0.8.0. Visual only, no change to boss damage or timing. Shown by `src/ui/components/BossSuper.tsx`, packed into `src/assets/boss-super` with `scripts/pack_boss_supers.py` from `output/studies` (local only). The local Bestiary has a Super button for them.
 
 - [x] Build and check the five Salvage Caves enemy models in the slower moving battlefield preview — done 2026-12-21.
 
@@ -1302,9 +1304,9 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Done
 
-- [x] Make the hard and uber bosses giants and give each its own super attack (unreleased) — done 2026-12-24
+- [x] Make the hard and uber bosses giants and give each its own super attack (0.8.0) — done 2026-12-24
 
-- [x] Give all 370 enemies their own model, walk and attack, and pack them into the game (unreleased) — done 2026-12-24
+- [x] Give all 370 enemies their own model, walk and attack, and pack them into the game (0.8.0) — done 2026-12-24
 
 - [x] Show item tooltips in front of the Battlefield loot window — done 2026-12-24
 
