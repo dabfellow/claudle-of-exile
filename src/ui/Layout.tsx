@@ -21,7 +21,7 @@ import { RubbingsCard } from './components/ScholarsDesk';
 import { DelveReplay, MineActivity } from './components/DelveView';
 import { IngotRack } from './components/FurnaceView';
 import { ForgeRack } from './components/AnvilView';
-import { WoodRack } from './components/WoodBench';
+import { FinishedRack } from './places/GearBench';
 import { GemTray } from './components/LapidaryBench';
 import { SeedPackets } from './components/ForagingBench';
 import { AwayVials } from './components/AlchemyBench';
@@ -552,7 +552,7 @@ export function OfflineModal({ onOpenDesk }: { onOpenDesk?: () => void }) {
         <DelveReplay />
         <IngotRack outputs={sum.smeltingOutputs ?? {}} />
         <ForgeRack />
-        <WoodRack />
+        <FinishedRack s={game.state} />
         <GemTray />
         <SeedPackets />
         <AwayVials />

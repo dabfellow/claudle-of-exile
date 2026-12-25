@@ -4,7 +4,6 @@ import { recipeMaterialCount } from '../../engine/bank';
 import type { GameState } from '../../engine/types';
 import { fmt, MatIcon } from './common';
 import { StationDock, type StationDockItem } from './StationDock';
-import './woodcrafting-station.css';
 
 /** Sawn parts come in Ash, Oak and Yew; planks in every wood. */
 const PART_WOODS = ['ash', 'oak', 'yew'];

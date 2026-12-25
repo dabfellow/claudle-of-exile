@@ -1,0 +1,97 @@
+/* Astrology: one sky you look at and click, then the constellation you build from what you find. */
+.stage.at-astrology { min-height: 0; background-position: center; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.stage.at-astrology::before { background: linear-gradient(180deg, rgba(4, 5, 18, 0.55), transparent 22%), linear-gradient(transparent 82%, var(--bg) 100%); }
+.stage.at-astrology .stage-work { z-index: 2; }
+.stage.at-astrology .stage-title, .stage.at-astrology .stage-stores { z-index: 2; }
+.stage.at-astrology .stage-thing { height: auto; }
+.stage.at-astrology .stage-glow { display: none; }
+.sky-scroll { overflow-x: auto; overflow-y: hidden; padding: 78px 0 62px; scrollbar-width: none; }
+.sky { display: block; width: 100%; min-width: 900px; }
+.sky-hit { fill: transparent; }
+.sky-figure { cursor: pointer; outline: none; }
+.sky-figure [role='button'] { outline: none; cursor: pointer; }
+.sky-drawing { fill: color-mix(in srgb, currentColor 7%, transparent); stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.42; transition: opacity 0.2s; }
+.sky-figure line { stroke: #cfd8ff; stroke-width: 1.3; stroke-dasharray: 3 6; opacity: 0.5; }
+.sky-figure line.lit { stroke: currentColor; stroke-width: 2.6; stroke-dasharray: none; opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
+.sky-figure text { fill: #e9ebff; font: 600 17px var(--font); text-anchor: middle; paint-order: stroke; stroke: rgba(5, 6, 20, 0.85); stroke-width: 5px; }
+.sky-figure .sky-lock { fill: #aab0d0; font-size: 15px; }
+.sky-figure:hover .sky-drawing, .sky-figure [role='button']:focus-visible .sky-drawing { opacity: 0.9; }
+.sky-figure.picked .sky-drawing { opacity: 1; stroke-width: 2.4; fill: color-mix(in srgb, currentColor 17%, transparent); filter: drop-shadow(0 0 9px currentColor); }
+.sky-figure.picked text { fill: #ffe6ae; }
+.sky-figure.locked { opacity: 0.42; }
+.sky-figure.live .sky-drawing { animation: sky-pulse 2.4s ease-in-out infinite; }
+@keyframes sky-pulse { 50% { opacity: 0.45; } }
+.sky-dormant { fill: #20264d; stroke: #d5dcff; stroke-width: 1.6; }
+.star-glow { fill: currentColor; opacity: 0.34; }
+.sky-star.found:hover { filter: brightness(1.6); }
+.sky-star.aimed > .sky-hit { stroke: #fff; stroke-width: 2; stroke-dasharray: 6 5; }
+@media (prefers-reduced-motion: reduce) { .sky-figure.live .sky-drawing { animation: none; } }
+
+.eyepiece { padding: 18px 20px 20px; border: 1px solid color-mix(in srgb, var(--cst) 45%, transparent); border-radius: var(--r-lg); background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--cst) 17%, #12142a), #10111d 72%); }
+html:not(#t) .page .eyepiece h2 { margin: 0; color: color-mix(in srgb, var(--cst) 55%, #fff); font: 700 23px/1.2 var(--font-display); }
+.eyepiece header { text-align: center; }
+.eyepiece header p { max-width: 640px; margin: 5px auto 0; color: #b9bdd8; font-style: italic; }
+.eyepiece ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 17px 0 0; padding: 0; list-style: none; }
+.eyepiece li { flex: 1 1 200px; max-width: 290px; }
+.eyepiece button { display: grid; justify-items: center; align-content: start; gap: 5px; width: 100%; height: 100%; padding: 13px 10px; border: 1px solid transparent; border-radius: 15px; background: none; color: #d7dbf2; font: inherit; font-size: 13px; cursor: pointer; }
+.eyepiece button:hover { background: rgba(255, 255, 255, 0.05); }
+.eyepiece button[aria-pressed='true'] { border-color: var(--cst); background: color-mix(in srgb, var(--cst) 14%, transparent); }
+.eyepiece button b { color: #fff; font-size: var(--fs-md); }
+.eyepiece button small { padding: 3px 11px; border-radius: 9px; background: rgba(0, 0, 0, 0.42); color: #ffe1a1; font-size: 12.5px; }
+.eyepiece button.hidden { opacity: 0.55; }
+.eyepiece button.live small { background: #2b7a48; color: #fff; }
+.star-ring { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: radial-gradient(closest-side, #0d0f20 86%, transparent 87%), conic-gradient(var(--cst) var(--p), rgba(255, 255, 255, 0.14) 0); }
+.star-medal { width: 72px; height: 72px; }
+.star-medal > circle { fill: #11142c; }
+.star-medal.dark { filter: grayscale(1) brightness(0.5); }
+
+.my-sky { position: relative; display: grid; justify-items: center; padding: 16px 16px 20px; border: 1px solid #46507a; border-radius: var(--r-lg); background: #0b0e20 center / cover; }
+html:not(#t) .page .my-sky h1 { margin: 0; color: #fff; font: 700 32px/1.2 var(--font-display); text-shadow: 0 2px 8px #000; }
+.my-sky > svg { width: 100%; max-height: 520px; }
+.my-sky line { stroke: #8f98c8; stroke-width: 0.35; stroke-dasharray: 1.2 1.6; opacity: 0.6; }
+.my-sky line.active { stroke: #b6c2ff; stroke-width: 0.5; stroke-dasharray: none; opacity: 0.9; }
+.my-sky line.matching { stroke: #ffd978; stroke-width: 0.8; stroke-dasharray: none; opacity: 1; filter: drop-shadow(0 0 0.7px #ffcf6b); }
+.my-slot { cursor: pointer; outline: none; }
+.my-socket { fill: rgba(12, 16, 38, 0.85); stroke: #b9c1ea; stroke-width: 0.35; }
+.my-slot.filled .my-socket { stroke: currentColor; }
+.my-slot:hover .my-socket, .my-slot:focus-visible .my-socket { stroke: #fff; stroke-width: 0.6; }
+.my-sky.placing .my-slot:not(.filled) .my-socket, .my-slot.near .my-socket, .my-slot.live .my-socket { stroke: #ffd978; stroke-width: 0.7; fill: rgba(120, 90, 30, 0.6); }
+.my-plus { stroke: #d5dcff; stroke-width: 0.35; }
+.my-slot text { fill: #fff; font: 600 2.1px var(--font); paint-order: stroke; stroke: rgba(5, 6, 20, 0.9); stroke-width: 0.7px; }
+.my-say { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 9px 14px; padding: 9px 17px; border-radius: 13px; background: rgba(7, 8, 20, 0.86); color: #ffe6ae; font-size: var(--fs-md); font-weight: 600; }
+.my-help { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(7, 8, 20, 0.8); border: 1px solid #7e88bb; color: #fff; font-weight: 700; cursor: help; }
+.sky-buffs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sky-buffs li { padding: 7px 14px; border-radius: 999px; background: #23361f; color: #b6f0b0; font-weight: 600; }
+.star-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; }
+.star-shelf button { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 11px 9px; border: 1px solid transparent; border-radius: 15px; background: radial-gradient(ellipse at 50% 28%, rgba(130, 142, 220, 0.2), rgba(18, 20, 36, 0.7) 72%); color: #cfd4ee; font: inherit; font-size: 12.5px; text-align: center; cursor: pointer; }
+.star-shelf button:hover { border-color: #7e88bb; }
+.star-shelf button[aria-pressed='true'] { border-color: #ffd978; box-shadow: 0 0 0 2px #ffd978; }
+.star-shelf b { color: #fff; font-size: var(--fs); }
+.star-shelf .placed .star-medal { opacity: 0.55; }
+.star-shelf i { position: absolute; top: 7px; right: 7px; padding: 1px 8px; border-radius: 9px; background: #2b7a48; color: #fff; font-size: 11px; font-style: normal; }
+
+.fallen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 13px 18px; border-radius: var(--r-lg); background: linear-gradient(100deg, #2c2140, #151628 60%); }
+.fallen > .astro-fallen-glyph { width: 46px; height: 46px; }
+.fallen > div { flex: 1; min-width: 200px; }
+html:not(#t) .page .fallen h2 { margin: 0; font: 700 var(--fs-md)/1.3 var(--font-display); color: #ffe1a1; }
+.fallen p { margin: 2px 0 0; color: #c3c6de; }
+.fallen ul { margin: 5px 0 0; padding: 0; list-style: none; }
+
+@media (max-width: 760px) {
+  .stage.at-astrology { min-height: 0; background-size: cover; }
+  .sky-scroll { padding: 172px 0 100px; }
+  .eyepiece { padding-inline: 10px; }
+  .eyepiece ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  html:not(#t) .page .my-sky h1 { font-size: 23px; }
+  .my-sky > svg { min-height: 300px; }
+  .my-slot text { font-size: 2.9px; }
+  .star-shelf { grid-template-columns: 1fr 1fr; }
+}
+.astro-fallen-glyph {
+  display: block;
+  width: 26px;
+  height: 26px;
+  /* game-icons.net "Falling star" (Delapouite, CC BY 3.0), filled with a warm meteor glow */
+  background: linear-gradient(225deg, #fff6dc, #f1d79a 40%, #e08a4a 85%);
+  mask: url('../../../public/assets/stations/astro-falling-star.svg') center / contain no-repeat;
+}

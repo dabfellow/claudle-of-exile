@@ -47,7 +47,7 @@ const SCENE: Partial<Record<SkillId, { place: Place; verb: string; doing: string
 };
 
 /** Special verbs for the odd recipe that isn't the skill's usual work. */
-function wordsFor(a: SkillAction): { verb: string; doing: string } {
+export function wordsFor(a: SkillAction): { verb: string; doing: string } {
   if (a.id.startsWith('weave_')) return { verb: 'Weave', doing: 'Weaving' };
   if (a.id.startsWith('tan_')) return { verb: 'Tan', doing: 'Tanning' };
   if (a.id.startsWith('watch_')) return { verb: 'Watch', doing: 'Watching' };
@@ -59,7 +59,7 @@ export function actionName(s: GameState, a: SkillAction): string {
   if (a.skill === 'mining') return `Depth ${s.action?.kind === 'skill' && s.action.actionId.startsWith('delve') ? s.action.delveLayer ?? s.delve.deepest : s.delve.deepest}`;
   if (a.id.startsWith('giant_') && s.giant.current) return giantName(s.giant.current);
   if (a.baseId) return baseDef(a.baseId).name;
-  return a.name.replace(/^(Smelt|Cut|Weave|Tan|Research|Watch|Saw|Refine) (the )?/, '');
+  return a.name.replace(/^(Smelt|Cut|Weave|Tan|Research|Watch|Saw|Refine|Make) (the )?/, '');
 }
 
 export function ActionArt({ a, size = 48 }: { a: SkillAction; size?: number }) {
@@ -79,6 +79,8 @@ export interface StageWork {
   /** full cost, where the bench adds to the recipe */
   missing?: MissingMaterial[];
   name?: string;
+  /** how to make a missing thing at this same bench */
+  make?: (id: string) => (() => void) | undefined;
 }
 
 /** Work for any recipe that starts the plain way. */
@@ -125,17 +127,19 @@ export function StageTitle({ skill, title }: { skill: SkillId; title?: string })
 }
 
 /** What's short, as pictures. Click one to go where it comes from. */
-function Missing({ list, skill, go }: { list: MissingMaterial[]; skill: SkillId; go?: (page: Page) => void }) {
+function Missing({ list, skill, go, make }: { list: MissingMaterial[]; skill: SkillId; go?: (page: Page) => void; make?: StageWork['make'] }) {
   return (
     <span className="stage-missing">
       {list.map((m) => {
         const map = m.id.startsWith('map_t') && !isMaterial(m.id);
         const name = map ? `Tier ${m.id.slice(5)} maps` : materialDef(m.id).name;
         const source = map ? undefined : resolveMaterialSource(m.id);
+        const here = make?.(m.id);
         const away = source && go && source.skill !== skill && source.skill !== 'combat';
-        const body = <>{map ? <GameIcon name="map" size={22} /> : <MatIcon id={m.id} size={26} />}<span>{name}<b className="num">{fmt(m.have)} / {fmt(m.need)}</b></span>{away && <em>Go to {SKILLS[source.skill].name} ›</em>}</>;
-        return away
-          ? <button type="button" key={m.id} onClick={() => go(source.skill)}>{body}</button>
+        const act = here ?? (away ? () => go(source.skill) : undefined);
+        const body = <>{map ? <GameIcon name="map" size={22} /> : <MatIcon id={m.id} size={26} />}<span>{name}<b className="num">{fmt(m.have)} / {fmt(m.need)}</b></span>{here ? <em>Make it ›</em> : away && <em>Go to {SKILLS[source.skill].name} ›</em>}</>;
+        return act
+          ? <button type="button" key={m.id} onClick={act}>{body}</button>
           : <span key={m.id}>{body}</span>;
       })}
     </span>
@@ -175,7 +179,7 @@ export function Stage({ skill, go, work, children, title }: { skill: SkillId; go
   const name = showing && (running && !swap ? actionName(s, showing) : offer?.name ?? actionName(s, showing));
 
   return (
-    <section className={`stage at-${skill} ${running ? 'running' : ''} ${blocked ? 'blocked' : ''}`} style={{ '--skill': SKILLS[skill].color, backgroundImage: scene && `url(${placeArt(scene.place)})` } as CSSProperties} aria-label={SKILLS[skill].name}>
+    <section className={`stage at-${skill} ${swap ? 'swap' : running ? 'running' : ''} ${blocked ? 'blocked' : ''}`} style={{ '--skill': SKILLS[skill].color, backgroundImage: scene && `url(${placeArt(scene.place)})` } as CSSProperties} aria-label={SKILLS[skill].name}>
       <StageTitle skill={skill} title={title} />
       <div className="stage-stores"><Stores s={s} skill={skill} /></div>
       {showing && words && (
@@ -194,7 +198,7 @@ export function Stage({ skill, go, work, children, title }: { skill: SkillId; go
               {running && !swap && <i className="stage-progress" style={{ width: `${progress * 100}%` }} />}
             </span>
           </button>
-          {blocked && (offer?.missing?.length ? <Missing list={offer.missing} skill={skill} go={go} /> : <span className="stage-why">{blocked}</span>)}
+          {blocked && (offer?.missing?.length ? <Missing list={offer.missing} skill={skill} go={go} make={offer.make} /> : <span className="stage-why">{blocked}</span>)}
           {swap && running && <span className="stage-also">{wordsFor(running).doing} {actionName(s, running)}<i><i style={{ width: `${progress * 100}%` }} /></i><button type="button" onClick={() => game.act(stopAction)}>Stop</button></span>}
           {pops.map((p) => <span key={p.key} className="stage-pop" aria-hidden="true"><MatIcon id={p.id} size={30} /><b className="num">+{fmt(p.n)}</b></span>)}
         </div>

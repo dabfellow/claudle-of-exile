@@ -29,8 +29,8 @@ export interface PageTutorial {
   waiting?: TutorialStep;
 }
 
-/** The start bar on a skill's page: its button, or the bar itself while the skill is running. */
-const start = (skill: string) => [`[data-tut="start-${skill}"]`, '.start-strip'];
+/** The thing you click in a skill's scene, which stays there while the skill is running. */
+const start = (skill: string) => [`[data-tut="start-${skill}"]`];
 
 const tab = (n: number) => `.page [role="tablist"] > [role="tab"]:nth-child(${n})`;
 
@@ -152,9 +152,9 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   astrology: {
     title: 'Astrology',
     steps: [
-      { text: 'Click to research. It earns Stardust and finds stars.', at: [...start('astrology'), '.star-region .btn'], click: true },
-      { text: 'Watch stars to rank them up.', at: ['[data-tut="skill-tab-watch"]'] },
-      { text: 'Place them on your Chart for bonuses.', at: ['[data-tut="skill-tab-chart"]'] },
+      { text: 'Click to research. It earns Stardust and finds stars.', at: start('astrology'), click: true },
+      { text: 'Pick a constellation above. Click a star you have found to watch it and rank it up.', at: ['.eyepiece'] },
+      { text: 'Place your stars here for bonuses.', at: ['[data-tut="skill-tab-chart"]'] },
     ],
   },
 
@@ -186,17 +186,17 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   sawmilling: {
     title: 'Sawmilling',
     steps: [
-      { text: 'Click to saw. Logs come from Woodcutting.', at: [...start('sawmilling'), '.sawmill-saw-button'], click: true },
-      { text: 'Trace the cut to go faster.', at: ['.page .minigame', '.sawmill-process'] },
-      { text: 'Pick a different cut here.', at: ['.sawmill-row'], click: true },
+      { text: 'Click to saw. Logs come from Woodcutting.', at: start('sawmilling'), click: true },
+      { text: 'Trace the cut to go faster.', at: ['.page .minigame', '.stage-thing'] },
+      { text: 'Pick a different cut here.', at: ['.shelf-item'], click: true },
       { text: 'Planks and parts go to Woodcrafting and Forging.', at: ['[data-tut="nav-woodcrafting"]'] },
     ],
   },
   woodcrafting: {
     title: 'Woodcrafting',
     steps: [
-      { text: 'Click to craft. Planks and parts come from Sawmilling.', at: [...start('woodcrafting'), '.wood-bench .btn.primary'], click: true },
-      { text: 'Pick a different recipe here.', at: ['.wood-bench-item'], click: true },
+      { text: 'Click to craft. Planks and parts come from Sawmilling.', at: start('woodcrafting'), click: true },
+      { text: 'Pick a different recipe here.', at: ['.shelf-item'], click: true },
       { text: 'Slide the dials to trade one stat for another.', at: ['.wood-dials'] },
     ],
   },
@@ -204,8 +204,8 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
     title: 'Tailoring',
     steps: [
       { text: 'Click to start. Flax comes from Foraging.', at: start('tailoring'), click: true },
-      { text: 'Make cloth and leather here.', at: [tab(2)], click: true, press: true },
-      { text: 'Then pick a pattern under Sew.', at: [tab(1)], click: true, press: true },
+      { text: 'Make cloth and leather at the loom and vats.', at: ['[data-tut="bench-prep"]'], click: true, press: true },
+      { text: 'Then pick something to sew.', at: ['[data-tut="bench-cloth"]'], click: true, press: true },
       { text: 'Set the dials to trade one stat for another.', at: ['.wood-dials'] },
     ],
   },

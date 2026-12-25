@@ -2,11 +2,11 @@ import { fallenKind, GILDED_STARDUST, STARDUST } from '../../data/astrology';
 import type { GameState } from '../../engine/types';
 import { fmt, MatIcon } from './common';
 import { StationDock } from './StationDock';
-import './astrology-station.css';
+import '../places/observatory.css';
 
 /**
  * Right-hand dock in the Astrology banner (The Observatory): Stardust, Gilded Stardust and Fallen Stars
- * in round brass sockets. Banner art and rim colours live in astrology-station.css.
+ * in round brass sockets. Banner art and rim colours live in observatory.css.
  */
 export function AstrologyHeroDock({ s }: { s: GameState }) {
   const dust = s.storage.bank[STARDUST] ?? 0;

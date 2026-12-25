@@ -3,7 +3,6 @@ import { recipeMaterialCount } from '../../engine/bank';
 import type { GameState } from '../../engine/types';
 import { fmt, MatIcon } from './common';
 import { StationDock } from './StationDock';
-import './sawmill-station.css';
 
 const DOCK_LOGS = [
   ['ash_log', 'Ash Log'],

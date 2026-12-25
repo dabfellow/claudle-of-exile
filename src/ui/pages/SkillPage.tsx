@@ -30,7 +30,7 @@ import { Art, Badge, fmt, GameIcon, MatIcon, ProgressBar } from '../components/c
 import { ExpeditionBoard } from '../components/ExpeditionBoard';
 import { HeistBoard } from '../components/HeistBoard';
 import { MapCaseBoard } from '../components/MapCaseBoard';
-import { Observatory } from '../components/StarChart';
+import { Observatory } from '../places/Observatory';
 import { PantryBoard } from '../components/PantryBoard';
 import { RuneBoard } from '../components/RuneBoard';
 import { SkillMinigame } from '../components/SkillMinigame';
@@ -39,9 +39,8 @@ import { Stage } from '../places/Stage';
 import { FurnaceView } from '../components/FurnaceView';
 import { DelveView } from '../components/DelveView';
 import { AnvilView } from '../components/AnvilView';
-import { WoodBench } from '../components/WoodBench';
-import { SawmillPage } from '../components/Sawmill';
-import { TailorBench } from '../components/TailorBench';
+import { GearBench } from '../places/GearBench';
+import { SawBench } from '../places/SawBench';
 import { CraftOutputSettings } from '../components/CraftOutputSettings';
 import { LapidaryBench } from '../components/LapidaryBench';
 import { ForagingBench } from '../components/ForagingBench';
@@ -489,7 +488,6 @@ function getSkillTabs(skill: SkillId): { id: string; label: string }[] | null {
   else if (skill === 'runecarving') baseTabs = RUNECARVING_TABS;
   else if (skill === 'harvesting') baseTabs = HARVESTING_TABS;
   else if (skill === 'cartography') baseTabs = [{ id: 'charts', label: 'Map Case' }];
-  else if (skill === 'astrology') baseTabs = [{ id: 'research', label: 'Research' }, { id: 'watch', label: 'Watch' }, { id: 'chart', label: 'Chart' }, { id: 'fallen', label: 'Fallen' }];
   else if (skill === 'woodcutting') baseTabs = [...GIANT_TABS];
 
   // masterworks have their own page under Mastery, so a skill page only lists its own tabs
@@ -502,7 +500,6 @@ function defaultSkillTab(skill: SkillId): string {
   if (skill === 'harvesting') return 'forage';
   if (skill === 'cartography') return 'charts';
   if (skill === 'woodcutting') return 'giant';
-  if (skill === 'astrology') return 'research';
   return 'all';
 }
 
@@ -716,7 +713,7 @@ function ForgePrepRecipes() {
 }
 
 /** Benches that lay a recipe out themselves, so the scene above them shows that one. */
-const OWN_STAGE = new Set<SkillId>([]);
+const OWN_STAGE = new Set<SkillId>(['woodcrafting', 'tailoring', 'sawmilling']);
 
 function WorkshopPage({ skill, go }: { skill: 'mining' | 'smelting' | 'smithing' | 'woodcrafting' | 'tailoring' | 'sawmilling' | 'gemcutting' | 'harvesting' | 'alchemy' | 'cartography'; go?: (page: Page) => void }) {
   const catalysts = <details className="profession-supplies"><summary>Catalysts & crafting output</summary><CatalystPanel /><CraftOutputSettings /></details>;
@@ -725,9 +722,9 @@ function WorkshopPage({ skill, go }: { skill: 'mining' | 'smelting' | 'smithing'
     {skill === 'mining' && <DelveView />}
     {skill === 'smelting' && <FurnaceView />}
     {skill === 'smithing' && <AnvilView bossKeys={<BossKeyRecipes />} catalysts={catalysts} />}
-    {skill === 'woodcrafting' && <WoodBench skill="woodcrafting" catalysts={catalysts} />}
-    {skill === 'tailoring' && <TailorBench catalysts={catalysts} />}
-    {skill === 'sawmilling' && <SawmillPage />}
+    {skill === 'woodcrafting' && <GearBench skill="woodcrafting" go={go} catalysts={catalysts} />}
+    {skill === 'tailoring' && <GearBench skill="tailoring" go={go} catalysts={catalysts} />}
+    {skill === 'sawmilling' && <SawBench go={go} />}
     {skill === 'gemcutting' && <LapidaryBench />}
     {skill === 'harvesting' && <ForagingBench onOpenGreenhouse={() => go?.('greenhouse')} />}
     {skill === 'alchemy' && <AlchemyBench />}
@@ -787,7 +784,7 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
   return (
     <div className={`page ${skill === 'thieving' ? 'thieving-page' : `profession-page profession-${skill}`}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
       {skill !== 'astrology' && <Stage skill={skill} go={go} />}
-      {skill !== 'thieving' && skill !== 'archaeology' && skill !== 'woodcutting' && !showActivities && <SkillMinigame skill={skill} />}
+      {skill !== 'thieving' && skill !== 'archaeology' && skill !== 'woodcutting' && skill !== 'astrology' && !showActivities && <SkillMinigame skill={skill} />}
 
       {tabs && (
         <div className="smith-tabs" style={{ marginTop: 8 }}>
@@ -859,7 +856,7 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
         </div>
       )}
 
-      {skill === 'astrology' && <Observatory tab={tab} onTab={setTab} />}
+      {skill === 'astrology' && <Observatory go={go} />}
       {skill === 'agility' && <AgilityShortcuts level={level} />}
       {skill === 'woodcutting' && isGiantTab(tab) && <GiantView tab={tab} />}
 
