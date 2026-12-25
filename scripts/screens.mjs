@@ -105,6 +105,7 @@ for (const [size, [width, height]] of Object.entries(sizes)) {
   for (const [i, page] of PAGES.entries()) {
     if (only.length && !only.includes(page)) continue;
     const label = `${String(i + 1).padStart(2, '0')}-${page}`;
+    if (page === 'greenhouse') continue; // part of Foraging now; the number stays so older sets still line up
     const nav = `document.querySelector('[data-tut="nav-${page}"]') ?? [...document.querySelectorAll('.nav-item')].find((b) => b.textContent.trim() === 'Settings')`;
     try {
       await js(`(${nav}).click()`);

@@ -4,7 +4,7 @@ Last updated 2026-12-25. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
-**Built, waiting for the owner's look and go-ahead to ship** (branch `claude/zen-roentgen-c76127`, based on 0.8.0): one theme on every page, a start bar on every skill, and crafting previews. Before and after screenshots of 95 screens at desktop and phone size are in that checkout's `tmp/ui-pass/`; open `tmp/ui-pass/compare.html`. Player lines are in `UPCOMING`.
+**Built, waiting for the owner's look and go-ahead to ship** (branch `claude/zen-roentgen-c76127`, based on 0.8.0): every screen rebuilt around its own painted place, a grand title screen, a seasonal sidebar, and crafting previews. Before, middle and after screenshots at desktop and phone size are in that checkout's `tmp/ui-pass-2/`; open `compare.html` there. Player lines are in `UPCOMING`.
 
 **0.8.0 - Giants** went live 2026-12-24 (Cloudflare version 4d93efcf-5f88-4f65-9b34-7331568cb509; all 2,313 tests passed). All 370 enemies have their own model, the hard and uber bosses are giants, and each has a super attack with its special. The Ko-fi news line is still held in `UPCOMING`.
 
@@ -187,8 +187,10 @@ Ashen Codex world-map illustration and general campaign route integrated 2026-11
 
 ## Decisions
 
-- 2026-12-25 — One interface theme, in [theme.css](../src/ui/theme.css): dark slate panels with thin lines, one gold used only for the main action and what's selected, Cinzel for page titles only, and a painted banner on every page. Rarity, element and skill colours keep their meaning. Ornate gold stays on the title and login screens. New pages use the shared classes, not their own frames.
-- 2026-12-25 — Every skill page opens with a start bar under its banner: the action it would run, how long it takes and one button. It picks the best action you can afford, or the easiest one with what's missing and a link to the skill that makes it. Upgrades, collections and lore sit behind it. Greenhouse has no start bar because plants grow by themselves; Fishing gets one when it opens.
+- 2026-12-25 — Every page is a place. It opens on its own painted scene with its own character (a mine shaft, a hall of plinths, a fireside, a portal), and the thing in the scene is what you click. Pictures, icons and short labels come first; details sit on hover, tap or in a fold. What stays shared, in [theme.css](../src/ui/theme.css) and [places/](../src/ui/places/): fonts, buttons, tooltips, picture tabs, and one gold for the main action and what's selected. This replaces the same day's earlier rule of one dark panel look on every page.
+- 2026-12-25 — No start bars. The page's main object (the ore, the tree, the anvil, the recipe on the bench) starts the work in one click, says what it is doing, and shows what's missing right there with a link to where it comes from. It picks the best action you can afford, or the easiest one.
+- 2026-12-25 — Fewer pages and tabs. Greenhouse, Seeds and Herbarium are part of Foraging; Astrology has two tabs, the sky and your constellation. Nothing was removed from the game.
+- 2026-12-25 — No banners across the top. The demo note and the running event sit in the sidebar above Hideout, and the sidebar wears a painting for Christmas, Halloween and Valentine's Day by itself while that event runs.
 - 2026-12-25 — Crafting shows before it does. Pointing at a tool marks each modifier line (replaced, removed, may go, rerolls, new) and says what could be added. A click uses it; on a phone the first tap shows and the second uses. Valor Orbs, Recombination and Containment Prisms ask once more. Previews describe the possible results and never the actual roll.
 
 - 2026-12-20 — Study one main attack per class with original characters. Keep study exports separate from gameplay using `scripts/class_attacks.py` with `--study`.
@@ -889,6 +891,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 - [x] Tutorials replayed at desktop and phone size after the start bar: guided tour, page tips and combat hints, with wrong targets fixed (not released) — done 2026-12-25
 - [x] One consistent theme across every page, with before and after screenshots (not released) — done 2026-12-25
 - [x] Every skill opens on a screen where one click starts it (not released) — done 2026-12-25
+- [x] Second interface pass from the owner's review: start bars gone, every page rebuilt around its own scene, new Town, Inventory, Stash, Guild Stash and title, fewer pages, seasonal sidebar (not released) — done 2026-12-25
 - [x] Crafting previews for every currency, material, bench and skilling craft, on gear, flasks, gems, Sextants and Creep-Mist, tested against real results (not released) — done 2026-12-25
 
 - [ ] Ko-fi supporters (Torchbearers): cosmetic perks for players who support the game ([setup](ops/SETUP.md#supporters-ko-fi-torchbearers)).
@@ -1318,6 +1321,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
   - The other salvage commits are superseded (old trash-monster damage tuning, the gem shelf already on main) or are early-November playtest notes.
 
 ## Done
+
+- [x] Every screen rebuilt around its own painted place, start bars and top banners removed, seasonal sidebar (built, not released) — done 2026-12-25
 
 - [x] One theme on every page, a start bar on every skill, and crafting previews (built, not released) — done 2026-12-25
 

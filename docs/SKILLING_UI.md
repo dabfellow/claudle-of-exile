@@ -1,5 +1,7 @@
 # Profession workspaces
 
+The table below is the 2026-11-17 layout. Since 2026-12-25 every profession is a painted place: see the Decisions in [MILESTONES.md](MILESTONES.md).
+
 Approved and implemented 2026-11-17. The owner wants minimalist, readable, game-like screens with a different identity for each profession. Thieving and Woodcutting are the visual references. Small existing assets and CSS materials replace large scene illustrations; no new recipe, drop, unlock, timing or balance rules are introduced.
 
 | Profession | Workspace |
@@ -18,11 +20,11 @@ Approved and implemented 2026-11-17. The owner wants minimalist, readable, game-
 | Cartography | Chart index above a survey-grid drafting surface |
 | Archaeology | Paper site index beside a single excavation tray, with restoration workbench and merchants retained |
 
-## Start bar
+## One click to start
 
-`StartStrip` sits under the header of every skill page and starts one action with one click. `src/engine/quickStart.ts` picks it: the running action, else the best one the character can afford, else the easiest one with its missing materials and the skills that make them. `tests/quickStart.test.ts` checks that every skill offers a start.
+There is no start bar. Each skill page opens on its scene (`Stage` in `src/ui/places/Stage.tsx`, or the skill's own place such as `MineShaft`, `GiantGrove` or `ForgeBench`), and the object in the middle starts the work. `src/engine/quickStart.ts` picks it: the running action, else the best one the character can afford, else the easiest one with its missing materials and the skills that make them. `tests/quickStart.test.ts` checks that every skill offers a start.
 
-Each skill's tutorial in `src/data/tutorial.ts` begins at the bar's button, `[data-tut="start-<skill>"]`. `tests/onboarding.test.ts` fails if a tutorial step names a class or `data-tut` the interface no longer has.
+Each skill's tutorial in `src/data/tutorial.ts` begins at that object, `[data-tut="start-<skill>"]`. `tests/onboarding.test.ts` fails if a tutorial step names a class or `data-tut` the interface no longer has.
 
 ## Connected controls
 

@@ -117,7 +117,7 @@ describe('tutorial', () => {
     }
   });
 
-  it('a skill page starts its tutorial at the start bar whenever it has one', () => {
+  it('a skill page starts its tutorial at the thing you click to begin', () => {
     const s = newGame(1);
     for (const [page, tut] of Object.entries(PAGE_TUTORIALS)) {
       if (!(page in SKILLS) || page === 'combat' || SKILLS[page as SkillId].soon) continue;

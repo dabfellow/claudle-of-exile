@@ -83,9 +83,9 @@ Content additions must cover data, engine behavior, requirements/gates, save com
 
 `src/data/artManifest.ts` declares requested art; `src/ui/assets.ts` maps fallback pack files. Custom files in `src/assets/art` override fallbacks. `npm run art` imports/resizes PNG/JPG/WebP and supported sprite sheets; it can replace/remove imported raw inputs, so review what is being imported first. Attribution and licence evidence belong in `src/assets/CREDITS.md` and bundled licences. Existing recolour provenance is preserved there. The old 187-slot coverage report was stale; use current manifest/mappings and art tests. Real campaign landscapes, reused skill icons and weak monster stand-ins remain art work, not undocumented mechanics.
 
-### One theme
+### Shared look and places
 
-`src/ui/theme.css` loads last and holds the shared look: page banners, panels, tabs, buttons, chips and the start bar. Change a shared look there rather than in a page's own file. `node scripts/screens.mjs <folder>` captures every page, sub-tab and main popup with the `midGame` scenario; `--size desktop|phone` and `--only mining,popups` narrow it.
+`src/ui/theme.css` loads last and holds the shared look: fonts, panels, tabs, buttons and chips. Each page's own scene lives in `src/ui/places/` with its CSS beside it. The painted scenes in `src/assets/places/` are rendered in Blender from `scripts/scenes.py`; `places/art.ts` lists them, and each loads only when its page opens. Change a shared look there rather than in a page's own file. `node scripts/screens.mjs <folder>` captures every page, sub-tab and main popup with the `midGame` scenario; `--size desktop|phone` and `--only mining,popups` narrow it.
 
 ### Crafting previews
 

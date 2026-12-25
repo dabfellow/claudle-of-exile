@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeEvents, easterSunday, eventBoost, eventCalendar, eventChangeTimes, eventDef, eventFromRow, eventStatus, HOLIDAYS, thanksgivingDay, weekendFrom, type EventBoost, type EventRow, type LiveEvent } from '../src/data/events';
+import { activeEvents, easterSunday, eventBoost, eventCalendar, eventChangeTimes, eventDef, eventFromRow, eventStatus, HOLIDAYS, seasonAt, thanksgivingDay, weekendFrom, type EventBoost, type EventRow, type LiveEvent } from '../src/data/events';
 import { zoneDef } from '../src/data/zones';
 import { makeMonster } from '../src/engine/combat';
 import { makeCtx } from '../src/engine/context';
@@ -19,6 +19,15 @@ const ctx = (event: EventBoost | null) => ({ ...makeCtx(seeded(3)), event });
 const player = () => newGame(1, { name: 'T', classId: 'warrior' });
 
 describe('limited-time events', () => {
+  it('paints the sidebar for a holiday only while an event runs', () => {
+    const at = (day: string, rows: EventRow[] = []) => { const now = Date.parse(`${day}T12:00:00Z`); return seasonAt(eventCalendar(rows, now).live, now); };
+    expect(at('2026-12-25')).toBe('christmas');
+    expect(at('2026-10-31')).toBe('halloween');
+    expect(at('2027-02-14')).toBe('valentines');
+    expect(at('2026-07-01')).toBeNull();
+    const custom: EventRow = { id: 'custom-orbs', name: 'Orb weekend', target: 'currencyDrops', multiplier: 1.25, banner: '', enabled: true, starts_at: null, ends_at: null };
+    expect(at('2026-07-01', [custom])).toBeNull();
+  });
   it('supports custom scheduled modifiers and distinguishes Live, Scheduled and Inactive',()=>{
     const row:EventRow={id:'custom-orbs',name:'Orb weekend',target:'currencyDrops',multiplier:1.25,banner:'More orbs!',enabled:false,starts_at:'2026-11-06T00:00:00Z',ends_at:'2026-11-07T00:00:00Z'};
     expect(eventStatus(row,Date.parse('2026-11-05T00:00:00Z'))).toBe('Scheduled');
