@@ -56,7 +56,7 @@ export function Pack({ s, onPick, selected, actions }: { s: GameState; onPick: (
     done();
   };
   // a rune or a gear set is a deliberate choice, so bulk salvage leaves that gear alone; click it to salvage it
-  const bulk = (r: Rarity) => items.filter((i) => i.rarity === r && !i.rune && !inGearSet(s, i.uid)).map((i) => i.uid);
+  const bulk = (r: Rarity) => shown.filter((i) => i.rarity === r && !i.rune && !inGearSet(s, i.uid)).map((i) => i.uid);
   const clickRarity = (r: Rarity) => {
     const list = bulk(r);
     const clicks = armed?.rarity === r ? armed.clicks + 1 : 1;
@@ -96,7 +96,7 @@ export function Pack({ s, onPick, selected, actions }: { s: GameState; onPick: (
           {SHELVES.map((x) => {
             const n = x.id === 'all' ? items.length : items.filter((i) => onShelf(s, i, x.id)).length;
             return (
-              <button key={x.id} type="button" className={`${x.id} ${shelf === x.id ? 'on' : ''}`} aria-pressed={shelf === x.id} title={`${x.label} (${n})`} aria-label={`${x.label} (${n})`} onClick={() => setShelf(x.id)}>
+              <button key={x.id} type="button" className={`${x.id} ${shelf === x.id ? 'on' : ''}`} aria-pressed={shelf === x.id} title={`${x.label} (${n})`} aria-label={`${x.label} (${n})`} onClick={() => { setShelf(x.id); setMarked(new Set()); setArmed(null); setSure(false); }}>
                 {x.id === 'better' ? <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden><path fill="currentColor" d="M10 2 18 11H13V18H7V11H2Z" /></svg> : <Icon name={x.icon} size={16} />}
                 {x.id === 'better' && n > 0 && <b>{n}</b>}
               </button>
@@ -130,7 +130,7 @@ export function Pack({ s, onPick, selected, actions }: { s: GameState; onPick: (
           <>
             <span className="warn small">Click items, or a rarity twice</span>
             {RARITIES.map((r) => (
-              <button key={r} className={`btn sm salvage-rarity rar-${r} ${armed?.rarity === r ? 'armed' : ''}`} disabled={!items.some((i) => i.rarity === r)} onClick={() => clickRarity(r)}>
+              <button key={r} className={`btn sm salvage-rarity rar-${r} ${armed?.rarity === r ? 'armed' : ''}`} disabled={!bulk(r).length} onClick={() => clickRarity(r)}>
                 {rarityLabel(r)}
               </button>
             ))}

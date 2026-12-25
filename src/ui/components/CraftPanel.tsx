@@ -253,7 +253,7 @@ function GearCraft({ s, item, onClear }: { s: GameState; item: Item; onClear: ()
   // a new item starts at the top of the panel, wherever the last one was scrolled to
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    top.current?.closest('.inv-side, .inv-sheet-body')?.scrollTo?.({ top: 0 });
+    top.current?.closest('.inv-side, .inv-sheet-body, .room-panel')?.scrollTo?.({ top: 0 });
   }, []);
 
   return (

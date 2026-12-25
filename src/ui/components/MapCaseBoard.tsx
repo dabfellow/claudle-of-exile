@@ -5,7 +5,7 @@ import { stationLockReason } from '../../engine/hideout';
 import { doomedHeld, mapsHeld, uniqueMapHeld } from '../../engine/maps';
 import { useGame } from '../../game';
 import { fmt, MatIcon } from './common';
-import { TIER_ART, tierColor, zoneArt } from './mapLook';
+import { doomedArt, tierArt, tierColor } from './mapLook';
 import '../round2-session2.css';
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
@@ -40,10 +40,10 @@ export function MapCaseBoard() {
         </div>
         <div className="mc-tiles">
           {MAP_TIERS.map((tier) => (
-            <Tile key={tier.tier} mark={tier.tier} count={mapsHeld(s, tier.tier)} name={`Lv ${tier.level} · ${tier.modName}`} color={tierColor(tier.tier)} art={zoneArt(TIER_ART[tier.tier - 1])} title={`Map Tier ${tier.tier}: ${tier.modDesc}`} />
+            <Tile key={tier.tier} mark={tier.tier} count={mapsHeld(s, tier.tier)} name={`Lv ${tier.level} · ${tier.modName}`} color={tierColor(tier.tier)} art={tierArt(tier.tier)} title={`Map Tier ${tier.tier}: ${tier.modDesc}`} />
           ))}
           {DOOMED_TIERS.filter((d) => doomedHeld(s, d.tier) > 0).map((d) => (
-            <Tile key={`doomed-${d.tier}`} mark={ROMAN[d.tier]} count={doomedHeld(s, d.tier)} name={d.name} color="#c0433b" art={zoneArt('shatteredthrone')} />
+            <Tile key={`doomed-${d.tier}`} mark={ROMAN[d.tier]} count={doomedHeld(s, d.tier)} name={d.name} color="#c0433b" art={doomedArt(d.tier)} />
           ))}
           {UNIQUE_MAPS.filter((u) => uniqueMapHeld(s, u.id) > 0).map((u) => (
             <Tile key={u.id} mark={`T${u.tier}`} count={uniqueMapHeld(s, u.id)} name={<span className="rar-unique">{u.name}</span>} color="var(--unique)" title={u.desc} />

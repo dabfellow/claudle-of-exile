@@ -186,6 +186,38 @@ function SideNotices({ live, upcoming, now, season }: { live: TimedEvent[]; upco
   );
 }
 
+/** Phones: the places you go most, always under your thumb, and a button for everywhere else. */
+export function PhoneBar({ page, go, open, setOpen }: { page: Page; go: (p: Page) => void; open: boolean; setOpen: (open: boolean) => void }) {
+  const s = useGame();
+  const points = pointsLeft(s) + (choiceWaiting(s) ? 1 : 0);
+  const loot = s.ground.length + s.offlineHaul.length;
+  const seeds = s.foraging.plots.some((plot) => plot && plot.readyAt <= Date.now());
+  const links: { page: Page; label: string; icon: string; badge?: string }[] = [
+    { page: 'hideout', label: 'Hideout', icon: 'home' },
+    { page: 'combat', label: 'Combat', icon: 'combat', badge: loot > 0 ? fmt(loot) : undefined },
+    { page: 'campaign', label: 'Map', icon: 'campaign' },
+    { page: 'equipment', label: 'Items', icon: 'stash' },
+    { page: 'vendor', label: 'Town', icon: 'vendor' },
+  ];
+  const elsewhere = !open && !links.some((l) => l.page === page);
+  return (
+    <nav className="phone-bar" aria-label="Go to">
+      {links.map((l) => (
+        <button key={l.page} type="button" className={!open && page === l.page ? 'on' : ''} aria-current={page === l.page ? 'page' : undefined} onClick={() => go(l.page)}>
+          <GameIcon name={l.icon} size={21} />
+          <span>{l.label}</span>
+          {l.badge && <i className="num">{l.badge}</i>}
+        </button>
+      ))}
+      <button type="button" data-tut="nav-menu" className={open || elsewhere ? 'on' : ''} aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? <GameIcon name="close" size={21} /> : <svg viewBox="0 0 20 20" width="21" height="21" aria-hidden><path fill="currentColor" d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2zM11 11h7v7h-7z" /></svg>}
+        <span>{open ? 'Close' : 'Menu'}</span>
+        {!open && (points > 0 || seeds || game.account?.provider === 'demo') && <i className="num">{points > 0 ? `+${points}` : '!'}</i>}
+      </button>
+    </nav>
+  );
+}
+
 export function Sidebar({ page, go, openJournal }: { page: Page; go: (p: Page) => void;openJournal?:()=>void }) {
   const s = useGame();
   const active = activeSkill(s);
@@ -339,7 +371,7 @@ export function XpBar() {
           {p.text}
         </span>
       ))}
-      <span className="xp-rate">{rate > 0 ? `${fmt(rate)} XP/h` : 'idle'}</span>
+      <span className="xp-rate">{rate > 0 ? `${fmt(rate)} XP/h` : s.action?.kind === 'combat' ? 'Fighting' : s.action ? '' : 'Resting'}</span>
       {training && (
         <div className="xp-skill" title={`${SKILLS[training].name} ${(progressOf(training, s.skills[training]) * 100).toFixed(1)}%`}>
           <GameIcon name={training} size={14} color={SKILLS[training].color} />

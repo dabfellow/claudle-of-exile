@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { isLateCraft } from '../../data/lateCrafts';
 import { materialDef } from '../../data/materials';
 import { actionsFor, type SkillAction } from '../../data/skills';
@@ -50,10 +50,40 @@ export function CostChips({ s, inputs }: { s: GameState; inputs: Record<string, 
   );
 }
 
-/** On a narrow screen the card sits below the shelves, so bring it into view once it has changed. */
-function showCard() {
-  if (window.matchMedia('(max-width: 1080px)').matches) requestAnimationFrame(() => document.querySelector('.bench-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+const OPEN_CARD = 'bench-card-open';
+/** On a narrow screen the card is a panel that slides up when you pick something. */
+export const showCard = () => { window.dispatchEvent(new Event(OPEN_CARD)); };
+
+/** The card beside the shelves. On a narrow screen it's a slim bar above them that opens into a panel over the page. */
+export function BenchAside({ title, art, line, children, style }: { title: string; art: ReactNode; line: ReactNode; children: ReactNode; style?: CSSProperties }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = () => setOpen(true);
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener(OPEN_CARD, show);
+    window.addEventListener('keydown', esc);
+    return () => { window.removeEventListener(OPEN_CARD, show); window.removeEventListener('keydown', esc); };
+  }, []);
+  return (
+    <>
+      {open && <button type="button" className="bench-shade" aria-label="Close" onClick={() => setOpen(false)} />}
+      <aside className={`bench-card ${open ? 'open' : ''}`} style={style} aria-label={title}>
+        <header>
+          <span className="bench-card-art">{art}</span>
+          <div>
+            <h2>{title}</h2>
+            <p className="num">{line}</p>
+          </div>
+          <button type="button" className="bench-toggle" aria-expanded={open} aria-label={open ? 'Close' : `Look closer at ${title}`} onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'plus'} size={20} /></button>
+        </header>
+        {children}
+      </aside>
+    </>
+  );
 }
+
+/** Locked recipes past the next couple stay folded away until you ask for them. */
+const LOCKED_SHOWN = 2;
 
 /** Recipes standing on a shelf. Click one and it goes on the bench above. */
 export function RecipeShelf({ s, label, recipes, picked, onPick, name = (a) => a.name, counts, art }: {
@@ -65,11 +95,15 @@ export function RecipeShelf({ s, label, recipes, picked, onPick, name = (a) => a
   if (!recipes.length) return null;
   const level = skillLevel(s, recipes[0].skill);
   const runningId = s.action?.kind === 'skill' ? s.action.actionId : null;
+  const [all, setAll] = useState(false);
+  let locks = 0;
+  const shown = all ? recipes : recipes.filter((a) => a.level <= level || a.id === picked || locks++ < LOCKED_SHOWN);
+  const later = recipes.filter((a) => !shown.includes(a));
   return (
     <section className="shelf">
       {label && <h3>{label}</h3>}
       <div className="shelf-row">
-        {recipes.map((a) => {
+        {shown.map((a) => {
           const locked = a.level > level;
           const missing = locked ? [] : missingMaterials(s, a);
           const out = Object.keys(a.protectedOutputs ?? a.outputs ?? {})[0];
@@ -94,6 +128,13 @@ export function RecipeShelf({ s, label, recipes, picked, onPick, name = (a) => a
             </button>
           );
         })}
+        {later.length > 0 && (
+          <button type="button" className="shelf-item later" onClick={() => setAll(true)}>
+            <span className="shelf-art"><b className="num">+{later.length}</b></span>
+            <b>Show later ones</b>
+            <span className="shelf-state num"><Icon name="lock" size={11} /> {later[0].level}{later.at(-1)!.level !== later[0].level && `–${Math.max(...later.map((a) => a.level))}`}</span>
+          </button>
+        )}
       </div>
     </section>
   );
@@ -136,18 +177,12 @@ export function BatchPick({ s, a, onPick }: { s: GameState; a: SkillAction; onPi
 export function BenchCard({ s, a, title, children, inputs = a.inputs ?? {}, style, work, art }: { art?: ReactNode; s: GameState; a: SkillAction; title: string; /** also offered here on narrow screens, where the scene is out of sight */ work?: StageWork; children?: ReactNode; inputs?: Record<string, number>; style?: CSSProperties }) {
   const d = deriveStats(s);
   return (
-    <aside className="bench-card" style={style} aria-label={title}>
-      <header>
-        <span className="bench-card-art">{art ?? <ActionArt a={a} size={72} />}</span>
-        <div>
-          <h2>{title}</h2>
-          <p className="num"><span title="Time for each one"><Icon name="clock" size={13} /> {fmtTime(actionIntervalMs(s, a, d))}</span><span title="Experience for each one"><Icon name="bolt" size={13} /> {fmt(a.xp)} XP</span></p>
-        </div>
-      </header>
+    <BenchAside style={style} title={title} art={art ?? <ActionArt a={a} size={72} />}
+      line={<><span title="Time for each one"><Icon name="clock" size={13} /> {fmtTime(actionIntervalMs(s, a, d))}</span><span title="Experience for each one"><Icon name="bolt" size={13} /> {fmt(a.xp)} XP</span></>}>
       <CostChips s={s} inputs={inputs} />
       {children}
       {work && <button type="button" className="btn primary bench-start" disabled={!!work.blocker} onClick={work.start}>{work.blocker ?? wordsFor(a).verb}</button>}
       {a.level <= skillLevel(s, a.skill) && <MasteryProgress s={s} mastery={a.mastery} compact />}
-    </aside>
+    </BenchAside>
   );
 }

@@ -115,7 +115,7 @@ export function SmeltBench({ go }: { go?: (page: Page) => void }) {
     setRoom(r);
     if (r === 'furnace' || roomOf(a) === r) return;
     const list = (r === 'bars' ? bars : r === 'fuel' ? fuels : alloys).filter((x) => x.level <= level);
-    const next = [...list].reverse().find((x) => !workFor(s, x).blocker) ?? list[0];
+    const next = [...list].reverse().find((x) => !workFor(s, x).blocker) ?? list[0] ?? (r === 'alloys' ? alloys[0] : undefined);
     if (next) setA(next);
   };
   const name = (r: SkillAction) => (r.batchOf ? r.name.replace(/^Smelt /, '') : materialDef(out(r)).name.replace(/^Refined /, ''));
@@ -125,7 +125,7 @@ export function SmeltBench({ go }: { go?: (page: Page) => void }) {
   const makes = smeltMetal(a.batchOf ?? a.id) ? furnaceBatchSize(s, a) : Object.values(a.outputs ?? a.protectedOutputs ?? {})[0] ?? 1;
   return (
     <>
-      <Stage skill="smelting" go={go} work={work} />
+      <Stage skill="smelting" go={go} work={room === 'furnace' ? null : work} />
       <div className="bench smelt">
         <PictureTabs label="Smelting" value={room} onChange={enter} tabs={[
           { id: 'bars', label: 'Bars', art: <MatIcon id="iron_bar" size={38} />, note: 'From ore' },

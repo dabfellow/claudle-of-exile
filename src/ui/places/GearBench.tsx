@@ -8,7 +8,7 @@ import { JIGS, JIG_TIERS, WOOD_FAMILIES, woodFamily, type Jig, type WoodFamily }
 import { recipeMaterialCount } from '../../engine/bank';
 import { itemName } from '../../engine/items';
 import { missingMaterials, quickStart } from '../../engine/quickStart';
-import { actionBlocker, skillLevel } from '../../engine/skills';
+import { actionBlocker, resinBonus, skillLevel, smithIlvl } from '../../engine/skills';
 import { buyHides, hideBlocker } from '../../engine/tailoring';
 import type { GameState, Item } from '../../engine/types';
 import {
@@ -255,6 +255,7 @@ export function GearBench({ skill, go, catalysts }: { skill: TunedSkill; go?: (p
           <BenchCard s={s} a={a} work={work} inputs={inputs} title={base?.name ?? materialDef(outputOf(a)).name}>
             {base && family && <>
               <EquipmentBasePreview base={base} />
+              <p className="bench-ilvl num"><b>Item level {smithIlvl(s, resinBonus(s))}</b></p>
               <Lean s={s} recipe={a} dials={dials} living={!!embed} change={setManual} />
               <SavedSettings key={family} s={s} family={family} manual={!!manual} dials={dials} clear={() => setManual(null)} say={say} />
               {skill === 'woodcrafting' && level >= 80 && (

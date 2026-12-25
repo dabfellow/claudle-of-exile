@@ -73,7 +73,8 @@ function PartTag({ g, p, active, locked }: { g: Giant; p: GiantPart; active: boo
 /** The woods, each as its own tree. */
 function Woods({ s }: { s: GameState }) {
   const level = woodcuttingLevel(s);
-  const here = s.giant.current?.worldTree ? null : targetRegion(s);
+  const at = s.giant.current?.worldTree ? null : s.giant.current?.region ?? targetRegion(s);
+  const next = targetRegion(s);
   return (
     <nav className="woods-row" aria-label="Choose which woods to cut in">
       {WOODS.map((w) => {
@@ -84,12 +85,12 @@ function Woods({ s }: { s: GameState }) {
         const find = collectibleFor('woodcutting', w.id);
         const found = !!find && s.collectibles.includes(find.id);
         return (
-          <button key={w.id} type="button" className={open ? '' : 'shut'} style={{ '--wood-c': w.color } as CSSProperties} disabled={!open || here === w.id} aria-pressed={here === w.id}
+          <button key={w.id} type="button" className={open ? '' : 'shut'} style={{ '--wood-c': w.color } as CSSProperties} disabled={!open || (at === w.id && next === w.id)} aria-pressed={at === w.id}
             title={open ? `${fmt(n)} giants felled here${bonus > 0 ? `, so special giants are ${bonus}% more common` : ''}.${found ? ` Found here: ${find!.name}.` : ''}` : `Opens at Woodcutting level ${w.level}`}
             onClick={() => game.act((st, ctx) => chooseRegion(st, ctx, w.id))}>
             <img src={TREE_ART[w.id] ?? TREE_ART.ash} alt="" draggable={false} />
             <b>{w.region}</b>
-            <small className="num">{!open ? <><Icon name="lock" size={12} /> Level {w.level}</> : waiting ? 'Tree waiting' : `Mastery ${masteryLevel(s, `task.giant_${w.id}`)}`}</small>
+            <small className="num">{!open ? <><Icon name="lock" size={12} /> Level {w.level}</> : at === w.id ? 'You are here' : next === w.id && at ? 'Next' : waiting ? 'Tree waiting' : `Mastery ${masteryLevel(s, `task.giant_${w.id}`)}`}</small>
           </button>
         );
       })}

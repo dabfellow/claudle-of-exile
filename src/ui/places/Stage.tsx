@@ -169,7 +169,7 @@ function Missing({ list, skill, go, make }: { list: MissingMaterial[]; skill: Sk
  * The top of a skill's page: the place it happens. The thing in the middle of the picture is what you click to start;
  * it carries a label with what you'll make, and shows its progress and a Stop button once it's going.
  */
-export function Stage({ skill, go, work, children, title, place }: { /** another scene than the skill's own */ place?: Place; skill: SkillId; go?: (page: Page) => void; work?: StageWork; children?: ReactNode; title?: string }) {
+export function Stage({ skill, go, work, children, title, place }: { /** another scene than the skill's own */ place?: Place; skill: SkillId; go?: (page: Page) => void; /** null when the page is showing something there is nothing to make in */ work?: StageWork | null; children?: ReactNode; title?: string }) {
   const s = useGame();
   const scene = SCENE[skill];
   const active = s.action?.kind === 'skill' ? s.action : null;
@@ -185,7 +185,7 @@ export function Stage({ skill, go, work, children, title, place }: { /** another
     setTimeout(() => setPops((p) => p.filter((x) => x.key !== key)), 1300);
   }, [skill]));
 
-  const quick = work || SKILLS[skill].soon ? null : quickStart(s, skill);
+  const quick = work !== undefined || SKILLS[skill].soon ? null : quickStart(s, skill);
   const offer: StageWork | null = work ?? (quick && { action: quick.action, blocker: quick.blocker, missing: quick.missing, start: () => { game.act((st, ctx) => startQuick(st, ctx, skill)); } });
   const d = deriveStats(s);
   /** something else is laid out while this runs: a click swaps to it */

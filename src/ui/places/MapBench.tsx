@@ -63,7 +63,7 @@ export function MapBench({ go }: { go?: (page: Page) => void }) {
 
   return (
     <>
-      <Stage skill="cartography" go={go} work={work} />
+      <Stage skill="cartography" go={go} work={room === 'atlas' ? null : work} />
       <div className="bench chartroom">
         <AwayMaps />
         <SkillMinigame skill="cartography" />

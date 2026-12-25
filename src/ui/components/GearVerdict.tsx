@@ -24,6 +24,18 @@ export function VerdictMark({ verdict }: { verdict: Verdict | null }) {
   );
 }
 
+/** The two numbers on one line, for a card on a shelf. */
+export function VerdictLine({ verdict, why }: { verdict: Verdict | null; why: string | null }) {
+  if (why) return <span className="verdict-line bad">{why.replace(/^Requires level /i, 'Level ')}</span>;
+  if (!verdict) return null;
+  return (
+    <span className="verdict-line num">
+      <span className={tone(verdict.damage)} title="Your damage"><Icon name="weapon" size={13} />{pct(verdict.damage)}</span>
+      <span className={tone(verdict.toughness)} title="Your toughness"><Icon name="offhand" size={13} />{pct(verdict.toughness)}</span>
+    </span>
+  );
+}
+
 /** The same answer in two big numbers, for the item panel. */
 export function VerdictStrip({ s, item }: { s: GameState; item: Item }) {
   const v = gearVerdict(s, item);

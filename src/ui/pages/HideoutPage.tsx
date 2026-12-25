@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { classDef } from '../../data/classes';
 import { heistJob } from '../../data/heist';
 import { professionTheme } from '../../data/professionProjects';
@@ -10,7 +10,6 @@ import { canAfford, recipeMaterialCount } from '../../engine/bank';
 import { hideoutCost, isClassic, isSolo } from '../../engine/challenge';
 import { skillSummary } from '../../engine/gems';
 import { nextUpgradeCost, professionStationRoute, stationLevel, stationLockReason, stationPerks, upgradeStation } from '../../engine/hideout';
-import { pointsLeft } from '../../engine/passives';
 import { actionIntervalMs } from '../../engine/skills';
 import { deriveStats } from '../../engine/stats';
 import { cartographyOpen } from '../../engine/cartography';
@@ -97,7 +96,6 @@ export function HideoutPage({ go }: { go: (p: Page) => void }) {
       </div>
       <StationLedger go={go} />
       <EventsCard />
-      <GoToBar go={go} />
     </div>
   );
 }
@@ -220,36 +218,6 @@ function SkillDoors({ go }: { go: (p: Page) => void }) {
   );
 }
 
-// ---------- where to go ----------
-
-/** Shortcuts when the sidebar is a horizontal strip. */
-function GoToBar({ go }: { go: (p: Page) => void }) {
-  const s = useGame();
-  const points = pointsLeft(s);
-  const loot = s.ground.length + s.offlineHaul.length;
-  const links: { page: Page; label: string; short?: string; icon: string; badge?: ReactNode }[] = [
-    { page: 'combat', label: 'Combat', icon: 'combat', badge: loot > 0 ? <span className="nav-badge loot">{loot}</span> : undefined },
-    { page: 'campaign', label: 'World Map', icon: 'campaign' },
-    { page: 'equipment', label: 'Inventory', short: 'Items', icon: 'stash', badge: s.inventory.length > 0 ? <span className="nav-badge">{s.inventory.length}</span> : undefined },
-    { page: 'skills', label: 'Skills', icon: 'gems' },
-    { page: 'tree', label: 'Passive Tree', short: 'Tree', icon: 'tree', badge: points > 0 ? <span className="nav-badge hot">+{points}</span> : undefined },
-    { page: 'vendor', label: 'Town', icon: 'vendor' },
-  ];
-  return (
-    <nav className="home-goto" aria-label="Go to">
-      {links.map((l) => (
-        <button key={l.page} className="home-goto-btn" onClick={() => go(l.page)} aria-label={l.label}>
-          <span className="home-goto-icon">
-            <GameIcon name={l.icon} size={18} />
-            {l.badge}
-          </span>
-          <span className="home-goto-label">{l.short ?? l.label}</span>
-        </button>
-      ))}
-    </nav>
-  );
-}
-
 // ---------- stations ----------
 
 /** Each material as "have / need", red where you're short. Hover for where to get it; click to go to the first place. */
@@ -348,7 +316,7 @@ function StationLedger({ go }: { go: (p: Page) => void }) {
   const classic = isClassic(s);
   const stations = STATIONS.filter((st) => !classic || (st.id !== 'forge' && st.id !== 'alchemy_table' && st.id !== 'rune_board'));
   const ready = (st: StationDef) => { const cost = nextUpgradeCost(s, st.id); return !stationLockReason(s, st.id) && !!cost && canAfford(s, cost); };
-  const [picked, pick] = useState<StationId>(() => (stations.find(ready) ?? stations[0]).id);
+  const [picked, pick] = useState<StationId>(() => (stations.find(ready) ?? stations.find((st) => !stationLockReason(s, st.id) && nextUpgradeCost(s, st.id)) ?? stations[0]).id);
   const card = useRef<HTMLDivElement>(null);
   return (
     <section className="stations" aria-label="Upgrades">

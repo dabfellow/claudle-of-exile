@@ -651,13 +651,13 @@ export const SCENE_ART: Record<string, string> = {
 
 /** Woodcutting Giant tree sprites (`src/assets/trees/*.png`, CC0 — see src/assets/CREDITS.md). */
 export const TREE_ART: Record<string, string> = {
-  ash: new URL('../assets/trees/ash.png', import.meta.url).href,
-  oak: new URL('../assets/trees/oak.png', import.meta.url).href,
-  yew: new URL('../assets/trees/yew.png', import.meta.url).href,
-  ironwood: new URL('../assets/trees/ironwood.png', import.meta.url).href,
-  ancient: new URL('../assets/trees/ancient.png', import.meta.url).href,
-  spirit: new URL('../assets/trees/spirit.png', import.meta.url).href,
-  worldwood: new URL('../assets/trees/worldwood.png', import.meta.url).href,
+  ash: new URL('../assets/trees/ash.webp', import.meta.url).href,
+  oak: new URL('../assets/trees/oak.webp', import.meta.url).href,
+  yew: new URL('../assets/trees/yew.webp', import.meta.url).href,
+  ironwood: new URL('../assets/trees/ironwood.webp', import.meta.url).href,
+  ancient: new URL('../assets/trees/ancient.webp', import.meta.url).href,
+  spirit: new URL('../assets/trees/spirit.webp', import.meta.url).href,
+  worldwood: new URL('../assets/trees/worldwood.webp', import.meta.url).href,
 };
 
 const PACK_ART: Record<string, Record<string, string>> = {

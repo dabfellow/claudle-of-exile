@@ -79,7 +79,7 @@ import {
 import type { GameState } from '../../engine/types';
 import { game, useGame } from '../../game';
 import { Badge, fmt, fmtTime, GameIcon, MatIcon } from '../components/common';
-import { TIER_ART, tierColor, zoneArt } from '../components/mapLook';
+import { doomedArt, tierArt, tierColor, uniqueMapArt } from '../components/mapLook';
 import { EnemyIcon } from '../components/EnemyIcon';
 import { Icon } from '../components/Icon';
 import type { Page } from '../Layout';
@@ -114,8 +114,6 @@ type Loaded =
 
 const sameLoaded = (a: Loaded, b: Loaded) => JSON.stringify(a) === JSON.stringify(b);
 
-const UNIQUE_ART: Record<UniqueMapDef['id'], string> = { umap_artisans_reliquary: 'reliquary', umap_vaults: 'kingsmint', umap_cowards_trial: 'crypt', umap_olmecs: 'pyretemple', umap_maelstrom: 'maelstrom', umap_grandmasters: 'hallofcrowns' };
-const artFor = zoneArt;
 
 /** Whose head hangs on each boss's card. */
 const HARD_FACE: Record<HardBossDef['id'], string> = { ossuar: 'boss_ossuar', mother_vael: 'boss_mother_vael', undertow: 'boss_undertow', twin_regents: 'boss_twin_regents', crownless: 'boss_crownless' };
@@ -127,14 +125,14 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 function face(l: Loaded): { art?: string; enemy?: string; color: string; mark: string; name: string; kicker: string } {
   switch (l.kind) {
     case 'tier':
-      return { art: artFor(TIER_ART[l.tier - 1]), color: tierColor(l.tier), mark: String(l.tier), name: `Map Tier ${l.tier}`, kicker: mapTier(l.tier).modName };
+      return { art: tierArt(l.tier), color: tierColor(l.tier), mark: String(l.tier), name: `Map Tier ${l.tier}`, kicker: mapTier(l.tier).modName };
     case 'unique': {
       const u = uniqueMapDef(l.id);
-      return { art: artFor(UNIQUE_ART[l.id]), color: 'var(--unique)', mark: `T${u.tier}`, name: u.name, kicker: 'Unique map' };
+      return { art: uniqueMapArt(l.id), color: 'var(--unique)', mark: `T${u.tier}`, name: u.name, kicker: 'Unique map' };
     }
     case 'doomed': {
       const d = doomedTier(l.tier);
-      return { art: artFor('shatteredthrone'), color: '#c0433b', mark: ROMAN[l.tier], name: d.name, kicker: 'Doomed map' };
+      return { art: doomedArt(d.tier), color: '#c0433b', mark: ROMAN[l.tier], name: d.name, kicker: 'Doomed map' };
     }
     case 'hard': {
       const hb = HARD_BOSSES.find((b) => b.id === l.id)!;
@@ -733,7 +731,7 @@ function TierCards({ loaded, onLoad }: { loaded: Loaded | null; onLoad: (l: Load
         return (
           <PortalCard
             key={t.tier}
-            art={artFor(TIER_ART[t.tier - 1])}
+            art={tierArt(t.tier)}
             color={tierColor(t.tier)}
             mark={String(t.tier)}
             title={`Tier ${t.tier}`}
@@ -766,7 +764,7 @@ function UniqueCards({ loaded, onLoad }: { loaded: Loaded | null; onLoad: (l: Lo
         return (
           <PortalCard
             key={u.id}
-            art={artFor(UNIQUE_ART[u.id])}
+            art={uniqueMapArt(u.id)}
             color="var(--unique)"
             mark={`T${u.tier}`}
             title={<span className="rar-unique">{u.name}</span>}
@@ -844,7 +842,7 @@ function DoomedPanel({ loaded, onLoad }: { loaded: Loaded | null; onLoad: (l: Lo
           return (
             <PortalCard
               key={d.tier}
-              art={artFor('shatteredthrone')}
+              art={doomedArt(d.tier)}
               color="#c0433b"
               mark={ROMAN[d.tier]}
               title={d.name}

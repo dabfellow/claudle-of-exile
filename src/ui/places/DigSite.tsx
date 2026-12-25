@@ -23,7 +23,7 @@ import { CodexView, DeskView } from '../components/ScholarsDesk';
 import { SkillMinigame } from '../components/SkillMinigame';
 import type { Page } from '../Layout';
 import { placeArt, type Place } from './art';
-import { BenchCard, PictureTabs, RecipeShelf } from './Bench';
+import { BenchAside, BenchCard, PictureTabs, RecipeShelf } from './Bench';
 import { Stage, workFor, type StageWork } from './Stage';
 import './dig-site.css';
 
@@ -201,15 +201,14 @@ export function DigSite({ go }: { go?: (page: Page) => void }) {
               </section>
             </div>
             {form ? (
-              <aside className="bench-card" aria-label={form.name}>
-                <header><span className="bench-card-art"><Art src={`items/${form.baseId}`} alt="" size={72} fallback={<Icon name={baseDef(form.baseId).slot} size={50} />} /></span><div><h2>{form.name}</h2><p><span>{baseDef(form.baseId).name}</span><span>Item level {RELIC_ILVL}</span></p></div></header>
+              <BenchAside title={form.name} art={<Art src={`items/${form.baseId}`} alt="" size={72} fallback={<Icon name={baseDef(form.baseId).slot} size={50} />} />} line={<><span>{baseDef(form.baseId).name}</span><span>Item level {RELIC_ILVL}</span></>}>
                 <ul className="map-perks">{baseStatLines(baseDef(form.baseId)).map((l) => <li key={l}>{l}</li>)}</ul>
                 <p className="bench-note">{form.lore}</p>
                 <ul className="cost-chips"><li className={sealed ? '' : 'short'}><MatIcon id={SEALED_RELIC} size={34} /><b className="num">{fmt(sealed)}<i>/1</i></b><span>Sealed Relic</span></li><li title="You choose each modifier next, and pay for it in Ancient Data"><MatIcon id={ANCIENT_DATA} size={34} /><b className="num">{fmt(s.storage.bank[ANCIENT_DATA] ?? 0)}</b><span>Ancient Data for modifiers</span></li></ul>
                 <button type="button" className="btn primary bench-start" disabled={!formOpen || !sealed} onClick={() => game.act((st, ctx) => unsealRelic(st, ctx, form.id))}>
                   {!formOpen ? (from ? `Read ${scriptDef(from.script).name} chapter ${from.n}` : 'Read more of the story') : sealed ? 'Break the seal' : `Sealed Relics lie in ${siteOf('dig_reliquary')!.name}`}
                 </button>
-              </aside>
+              </BenchAside>
             ) : a && <BenchCard s={s} a={a} work={benchWork} title={a.name}>{a.baseId && <p className="bench-note">{baseDef(a.baseId).name}, item level {Math.min(45, level)}</p>}</BenchCard>}
           </div>
         ))}

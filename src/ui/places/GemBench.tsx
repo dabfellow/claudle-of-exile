@@ -6,7 +6,7 @@ import { actionDef, actionsFor, type SkillAction } from '../../data/skills';
 import { recipeMaterialCount } from '../../engine/bank';
 import { activeCutPlan, cutSlots, quickFacetsFor, roughForCut, setQuickFacets, type CutSetup } from '../../engine/gemFacets';
 import { getUnequippedGems } from '../../engine/gemcutting';
-import { missingMaterials, quickStart } from '../../engine/quickStart';
+import { quickStart } from '../../engine/quickStart';
 import { ROUGH_TYPES, STAR_ROUGH, type RoughGem } from '../../engine/roughGems';
 import { actionBlocker, skillLevel, startSkillAction } from '../../engine/skills';
 import { game, useGame } from '../../game';
@@ -79,16 +79,15 @@ export function GemBench({ go }: { go?: (page: Page) => void }) {
     action: a,
     art: <RecipeArt recipe={a} size={46} />,
     blocker: actionBlocker(s, a, setup),
-    missing: missingMaterials(s, a),
+    missing: Object.entries(inputs).map(([id, need]) => ({ id, need, have: recipeMaterialCount(s.storage.bank, id) })).filter((m) => m.have < m.need),
     start: () => say(game.act((st, ctx) => startSkillAction(st, ctx, a.id, setup)) ?? ''),
   };
   const shelf = (label: string, list: SkillAction[], counts = false) => <RecipeShelf s={s} label={label} counts={counts} recipes={list} picked={a.batchOf ?? a.id} onPick={pick} art={(x) => <RecipeArt recipe={x} size={62} />} name={(x) => x.name.replace(/^Cut /, '')} />;
   const here = recipes.filter((x) => roomOf(x) === room && !isLateCraft(x) && x.name.toLowerCase().includes(find.trim().toLowerCase()));
-  const isCrushing = s.action?.kind === 'skill' && s.action.actionId === 'recycle_gem';
 
   return (
     <>
-      <Stage skill="gemcutting" go={go} work={isCrushing && room === 'crusher' ? undefined : work} />
+      <Stage skill="gemcutting" go={go} work={room === 'crusher' || room === 'catalogue' ? null : work} />
       <div className="bench gemworks">
         <SkillMinigame skill="gemcutting" />
         <GemTray />

@@ -199,7 +199,7 @@ export function ForgeBench({ go, catalysts }: { go?: (page: Page) => void; catal
 
   return (
     <>
-      <Stage skill="smithing" go={go} work={work}>
+      <Stage skill="smithing" go={go} work={room === 'saved' || room === 'book' ? null : work}>
         {last && <Tooltip content={<ItemTip item={last} state={s} />}><span className="forge-made" role="status" tabIndex={0}><ItemIcon item={last} size={44} /><span>Finished<b>{itemName(last)}</b></span></span></Tooltip>}
       </Stage>
       <div className="bench smithy">

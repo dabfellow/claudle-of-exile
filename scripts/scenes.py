@@ -658,41 +658,73 @@ def tailoring():
         shelf(-1.9, 2.1, 5.15, z)
         for i in range(9): bolt((-1.62 + i * .42, 5.05, z + .19), R.choice(cs), .42, .16, (math.pi / 2, 0, 0))
     dressform((4.6, 4.4, 0), '2f6a4a', 'c0c6d0', .95); dressform((-4.9, 4.2, 0), '7a4a2a', 'e0a63a', .95, False); lantern((-2.6, 2.8, 3.4), 80); lantern((2.6, 3, 3.5), 80); render('tailoring')
-def person(loc, skin='c98f66', robe='3a2a4a', trim='e0a63a', head='hat', hair='c9ccd8', eyes='1a1a1a', mask=None, beard=None, bulk=1.0, s=1, rz=0, arms=True, scarf=None, glow=0):
-    """a shopkeeper from the waist up, hands on the counter"""
+def sculpt(parts, m, voxel=.014, smooth=6, keep=None, folds=0, seed=0):
+    """melts overlapping balls and limbs into one soft shape. parts: (centre, radii, rotation) or ((from, radius), (to, radius))"""
+    vs, fs = [], []
+    for q in parts:
+        if len(q) == 2:
+            (a, ra), (b, rb) = (V(q[0][0]), q[0][1]), (V(q[1][0]), q[1][1]); n = max(2, int((b - a).length / (min(ra, rb) * .35))); todo = [(a.lerp(b, k / n), (ra + (rb - ra) * k / n,) * 3, (0, 0, 0)) for k in range(n + 1)]
+        else: todo = [q]
+        for c, r, rot in todo: bv, bf = unit('ico', 3); e = Euler(rot).to_matrix(); o = len(vs); vs += [tuple(V(c) + e @ V((v[0] * r[0], v[1] * r[1], v[2] * r[2]))) for v in bv]; fs += [tuple(o + k for k in f) for f in bf]
+    o = mesh(vs, fs, (0, 0, 0), m, smooth=True); x = o.modifiers.new('r', 'REMESH'); x.mode = 'VOXEL'; x.voxel_size = voxel; x.use_smooth_shade = True; x = o.modifiers.new('s', 'SMOOTH'); x.factor = .5; x.iterations = smooth
+    bpy.context.view_layer.update(); d = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); vv = [V(v.co) for v in d.vertices]; nn = [V(v.normal) for v in d.vertices]; ff = [tuple(f.vertices) for f in d.polygons]; o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh_clear(); bpy.data.objects.remove(o)
+    if folds: k = V((seed, seed * 2, 0)); vv = [v + n * folds * (noise.noise(V((v.x * 7, v.y * 7, v.z * 2.2)) + k) + .5 * noise.noise(V((v.x * 15, v.y * 15, v.z * 5)) + k)) for v, n in zip(vv, nn)]
+    if keep: ff = [f for f in ff if all(keep(vv[k]) for k in f)]
+    return mesh([tuple(v) for v in vv], ff, (0, 0, 0), m, smooth=True)
+
+def person(loc, skin='c98f66', robe='3a2a4a', trim='e0a63a', hair='c9ccd8', eyes='3a2412', glow=0, head='hat', mask=None, beard=None, bulk=1.0, s=1, rz=0, hands=((-.36, -.72, -.08), (.36, -.72, -.08)), sleeve=None, tilt=(0, 0, 0), jaw=1.0, brow='', hold=None, extra=None):
+    """a shopkeeper from the waist up behind the counter"""
     def f():
-        rb = mat(robe, .85, 0, .25, 4, sheen=.4); sk = mat(skin, .6, 0, .08, 4, bump=.05); tr = mat(trim, .4, .7); b = bulk
-        o = lathe([(.3, -.7), (.34, -.2), (.38, .2), (.42, .5), (.36, .68), (.16, .78), (.11, .86)], (0, 0, 0), rb); o.scale = (b, .68 * b, 1)
-        rope([(-.02, -.27 * b, -.6), (0, -.3 * b, .1), (-.09, -.28 * b, .5), (-.14, -.12, .76)], .03, tr); rope([(.02, -.27 * b, -.6), (0, -.3 * b, .1), (.09, -.28 * b, .5), (.14, -.12, .76)], .03, tr)
-        for a in (-1, 1):
-            ball(.19, (.4 * b * a, 0, .5), rb, (1, .85, .9))
-            if arms:
-                e = V((.62 * b * a, -.2, .1)); h = V((.34 * a, -.72, -.1)); sh = V((.44 * b * a, 0, .5))
-                for p0, p1, r0, r1 in ((sh, e, .15, .14), (e, h, .15, .19)): d = p1 - p0; cyl(r0, d.length, p0 + d / 2, rb, d.to_track_quat('Z', 'Y').to_euler(), r2=r1)
-                ball(.14, e, rb); q = (h - e).normalized(); ball(.095, h + q * .05, sk, (1, 1.25, .75)); [ball(.034, h + q * .14 + V((.045 * (k - 1), 0, -.03)), sk, (1, 1.9, 1)) for k in range(3)]
-                cyl(.2, .05, h - q * .02, tr, q.to_track_quat('Z', 'Y').to_euler())
-        cyl(.12, .2, (0, 0, .88), sk); ball(.3, (0, -.02, 1.16), sk, (.9, .95, 1.06)); ball(.055, (0, -.32, 1.12), sk, (.85, 1, 1.25))
-        for a in (-1, 1):
-            ball(.062, (.115 * a, -.262, 1.2), mat('f4efe2', .3), (1.1, .6, 1)); ball(.036, (.115 * a, -.3, 1.2), mat(eyes, emit=glow) if glow else mat(eyes, .2), (1, .6, 1.2)); box((.14, .04, .03), (.12 * a, -.285, 1.3), mat(beard or hair, .9), (0, .22 * a, 0))
-        if mask: o = lathe([(.05, -.2), (.2, -.17), (.285, -.06), (.3, .05)], (0, -.03, 1.12), mat(mask, .9, 0, .2, 5)); o.scale = (.95, 1.04, 1); ball(.075, (0, -.31, 1.12), mat(mask, .9, 0, .2, 5), (.8, .8, 1.1))
-        if beard:
-            m = mat(beard, .9, 0, .4, 6)
-            for k in range(46): a = R.uniform(-1.35, 1.35); t = R.random(); rope([(.26 * math.sin(a), -.25 * math.cos(a) - .02, 1.08 - .04 * t), (.27 * math.sin(a) * .9, -.33 * math.cos(a) - .03, .92 - .08 * t), (.17 * math.sin(a), -.32 * math.cos(a), .68 + .14 * abs(math.sin(a)) - .1 * t)], .036, m)
-            for a in (-1, 1): rope([(0, -.32, 1.05), (.12 * a, -.34, 1.03), (.24 * a, -.27, .96)], .042, m)
-        if head == 'hat':
-            m = mat(robe, .85, 0, .25, 4, sheen=.4); o = lathe([(.68, 0), (.64, .04), (.33, .05), (.29, .2), (.2, .48), (.09, .72), (0, .78)], (0, 0, 1.33), m, (-.1, .12, 0)); cyl(.325, .09, (0, 0, 1.43), tr, (-.1, .12, 0))
-            for k in range(26): a = .75 + k / 25 * (math.tau - 1.5) - math.pi / 2 - math.pi + math.pi; a = math.pi / 2 + (k / 25 - .5) * 4.4; rope([(.27 * math.cos(a), .25 * math.sin(a), 1.36), (.33 * math.cos(a), .27 * math.sin(a), 1.05), (.37 * math.cos(a), .2 * math.sin(a) - .04, .55 + R.random() * .12)], .038, mat(hair, .7, 0, .2, 5))
-        elif head == 'hood':
-            n = 36; vs, fs = [], []; prof = [(.36, .62, .0), (.41, .85, .02), (.4, 1.1, .02), (.38, 1.3, .03), (.3, 1.5, .06), (.12, 1.62, .12), (0, 1.64, .14)]
-            for r, z, dy in prof:
-                for j in range(n + 1): a = -math.pi / 2 + .62 + j / n * (math.tau - 1.24) if z < 1.4 else -math.pi / 2 + .3 + j / n * (math.tau - .6); vs.append((r * math.cos(a), r * math.sin(a) + dy, z))
-            for k in range(len(prof) - 1):
-                for j in range(n): q = n + 1; fs.append((k * q + j, k * q + j + 1, (k + 1) * q + j + 1, (k + 1) * q + j))
-            mesh(vs, fs, (0, 0, 0), rb, smooth=True, solid=.05); rope([vs[k * (n + 1)] for k in range(7)], .028, tr); rope([vs[k * (n + 1) + n] for k in range(7)], .028, tr)
-        elif head == 'helm':
-            m = mat(trim, .35, .85, .3, 5); lathe([(.335, -.02), (.345, .1), (.3, .28), (.18, .4), (0, .44)], (0, 0, 1.28), m); cyl(.355, .07, (0, 0, 1.3), BRASS() if trim != 'b88a45' else IRON()); box((.05, .06, .24), (0, -.335, 1.22), m)
-            for a in (-1, 1): box((.05, .26, .3), (.3 * a, -.06, 1.12), m, bevel=.02)
-        if scarf: lathe([(.17, 0), (.27, .05), (.28, .14), (.2, .2)], (0, -.02, .76), mat(scarf, .9, 0, .3, 6, sheen=.4)); flat([(-.09, 0), (.09, 0), (.13, -.42), (-.05, -.4)], (.16, -.31, .8), mat(scarf, .9, 0, .3, 6), thick=.04)
+        rb = mat(robe, .85, 0, .3, 5, sheen=.35); sk = mat(skin, .55, 0, .12, 5, bump=.06); tr = mat(trim, .35, .8); b = bulk; hr = mat(brow or hair, .8, 0, .3, 8)
+        body = [((0, 0, -.35), (.33 * b, .24 * b, .5), (0, 0, 0)), ((0, -.02, .2), (.37 * b, .26 * b, .4), (0, 0, 0)), ((0, .0, .5), (.36 * b, .2 * b, .2), (0, 0, 0)), ((0, .02, .68), (.17, .15, .16), (0, 0, 0))]
+        arms = []
+        for a, h in zip((-1, 1), hands):
+            sh = V((.38 * b * a, .02, .5)); h = V(h); mid = (sh + h) / 2; out = V((.3 * a * b, .12, -.24)); e = mid + out * (1 - min(.75, (h - sh).length * .45)); arms.append((sh, e, h)); w = e + (h - e) * (.82 if not sleeve else .12)
+            body += [((sh, .16 * b), (e, .115 * b)), ((e, .115 * b), (w, .15 if not sleeve else .125))]
+        sculpt(body, rb, .02, 5, folds=.035, seed=len(robe) + b)
+        for a, (sh, e, h) in zip((-1, 1), arms):
+            q = (h - e).normalized(); wr = h - q * .1
+            if sleeve: sculpt([((e + q * .06, .085), (wr, .06))], mat(sleeve, .55, 0, .12, 5, bump=.06), .016, 4)
+            up = V((0, 0, 1)); side = q.cross(up).normalized() * a; palm = [(tuple(h), (.075, .075, .06), (0, 0, 0)), ((wr, .055), (h, .06))]
+            for k in range(4): r0 = h + q * .05 + side * (-.05 + .034 * k); r1 = r0 + q * .075 + V((0, 0, .015)); palm += [((r0, .024), (r1, .021)), ((r1, .021), (r1 + q * .045 + V((0, 0, -.035)), .018))]
+            palm.append(((h - side * .05, .027), (h + q * .06 - side * .085 + V((0, 0, .03)), .021))); sculpt(palm, sk, .009, 3)
+        if hold: hold([a[2] for a in arms])
+        if extra: extra(tr, rb)
+        def hd():
+            face = [((0, .02, .3), (.235, .265, .27), (0, 0, 0)), ((0, -.06, .1), (.165 * jaw, .185, .16), (0, 0, 0)), ((0, -.17, .0), (.075 * jaw, .07, .055), (0, 0, 0)), (((0, -.235, .31), .032), ((0, -.3, .19), .04)), ((0, -.31, .175), (.042, .04, .036), (0, 0, 0)), ((0, -.235, .075), (.075, .03, .02), (0, 0, 0)), ((0, -.228, .045), (.06, .03, .02), (0, 0, 0)), (((0, .03, -.2), .1), ((0, .02, .05), .11))]
+            for a in (-1, 1): face += [((.034 * a, -.28, .168), (.026, .028, .024), (0, 0, 0)), ((.1 * a, -.205, .345), (.075, .04, .026), (0, .12 * a, 0)), ((.13 * a, -.165, .195), (.06, .06, .045), (0, 0, 0)), ((.235 * a, .03, .22), (.02, .045, .065), (0, 0, 0))]
+            sculpt(face, sk, .009, 5)
+            for a in (-1, 1):
+                x, y, z = .092 * a, -.218, .268; ball(.046, (x, y, z), mat('efe6d6', .25), (1, .95, 1)); ball(.026, (x * .97, y - .027, z), mat(eyes, .2, emit=glow), (1, .75, 1)); ball(.013, (x * .97, y - .042, z), mat('080606', .15), (1, .6, 1)) if not glow else None
+                lid = lathe([(.0, .053), (.026, .046), (.045, .028), (.053, .006), (.05, .0)], (x, y, z + .008), sk, (.02, 0, 0)); lid = lathe([(.0, -.052), (.03, -.043), (.048, -.022), (.052, -.012)], (x, y, z - .01), sk, (.25, 0, 0))
+                sculpt([((V((x - .055, y - .032 + .012 * (a < 0), .338 - .004 * (a > 0))), .015), (V((x, y - .055, .352)), .02)), ((V((x, y - .055, .352)), .02), (V((x + .055, y - .032 + .012 * (a > 0), .338 - .004 * (a < 0))), .015))], hr, .008, 2)
+            if mask: sculpt([(c, tuple(k + .016 for k in r), rt) for c, r, rt in [q for q in face if len(q) == 3][:3]] + [((0, -.3, .18), (.055, .05, .05), (0, 0, 0)), (((0, .03, -.22), .13), ((0, .02, .02), .15))], mat(mask, .9, 0, .3, 6, sheen=.3), .012, 7, lambda v: v.z < .215 - .25 * max(0, v.y + .1))
+            if beard:
+                bm, long, wide = beard; m = mat(bm, .75, 0, .4, 9, 0, (4, 4, 1), .8)
+                for k in range(90):
+                    a = R.uniform(-1.45, 1.45); u = R.random(); c, q = math.sin(a), math.cos(a); top = .12 + .1 * abs(c) ** 2 - .1 * u; ln = long * (1 - .55 * abs(c)) * R.uniform(.75, 1.05)
+                    rope([(.17 * c * wide, -.2 * q - .03 + .02 * u, top), (.2 * c * wide, -.26 * q - .03, top - ln * .4), (.1 * c * wide + .015 * math.sin(k), -.25 * q * .9 - .02, top - ln)], R.uniform(.016, .026), m)
+                for a in (-1, 1):
+                    for k in range(7): rope([(.008 * a, -.285 - .004 * k, .12 + .004 * k), (.07 * a, -.285, .115 - .006 * k), (.15 * a * wide, -.2, .06 - .012 * k)], .017, m)
+            if head == 'hat':
+                m = mat(robe, .85, 0, .3, 5, sheen=.35); vs, fs, H = [], [], [(.56, .4), (.5, .385), (.27, .41), (.262, .47), (.235, .6), (.18, .78), (.12, .95), (.07, 1.06), (.02, 1.12)]; n = 48
+                for k, (r, z) in enumerate(H):
+                    bend = max(0, z - .62)
+                    for q in range(n): a = math.tau * q / n; w = .035 * math.sin(a * 2 + .6) + .02 * math.sin(a * 5) if k < 2 else .01 * math.sin(a * 6 + k * 2); vs.append((r * math.cos(a) + bend ** 2 * 1.1, r * math.sin(a) * 1.02 + .02 + bend * .12, z + w - bend ** 2 * .7 + (.09 * bend * math.sin(z * 30))))
+                for k in range(len(H) - 1):
+                    for q in range(n): e = (q + 1) % n; fs.append((k * n + q, k * n + e, (k + 1) * n + e, (k + 1) * n + q))
+                o = mesh(vs, fs, (0, 0, 0), m, smooth=True, solid=.022); x = o.modifiers.new('u', 'SUBSURF'); x.levels = x.render_levels = 1; cyl(.275, .065, (0, .02, .455), tr, (0, 0, 0), .268); flat([(-.055, 0), (0, -.05), (.055, 0), (0, .05)], (0, -.262, .457), mat('ffcf5a', .2, 0, emit=1.2), thick=.03)
+                for k in range(70): a = math.pi / 2 + R.uniform(-2.1, 2.1); r = R.uniform(.2, .25); rope([(r * math.cos(a), r * math.sin(a), .42), (.265 * math.cos(a), .23 * math.sin(a), .16), (.29 * math.cos(a) + .015 * math.sin(k), .17 * math.sin(a) - .05, -.12), (.27 * math.cos(a) + .03 * math.sin(k * 2), .12 * math.sin(a) - .13, -.38 - R.random() * .14)], R.uniform(.014, .024), mat(hair, .5, 0, .3, 8))
+            elif head == 'hood':
+                sculpt([((0, .06, .3), (.31, .32, .33), (0, 0, 0)), ((0, .1, .0), (.32, .27, .3), (0, 0, 0)), ((0, .14, .55), (.12, .16, .12), (.5, 0, 0)), ((0, .04, -.24), (.4, .28, .14), (0, 0, 0))], rb, .018, 6, lambda v: not (v.y < -.02 and ((v.x / .215) ** 2 + ((v.z - .2) / .35) ** 2) < 1), folds=.03, seed=3)
+                rope([(.225 * math.cos(q) * 1.02, -.2 + .09 * abs(math.cos(q)) + .03 * math.sin(q), .2 + .365 * math.sin(q)) for q in (math.pi / 2 + .02 + math.tau * k / 40 for k in range(41))], .026, tr)
+                for k in range(26): a = R.uniform(-1.1, 1.1); rope([(.05 * math.sin(a), -.1, .56), (.16 * math.sin(a), -.235, .46), (.21 * math.sin(a * 1.2), -.235 + .05 * abs(math.sin(a)), .36 + .04 * math.sin(k))], .018, hr)
+            elif head == 'helm':
+                m = mat(trim, .3, .9, .4, 6); lathe([(.262, .3), (.268, .36), (.255, .46), (.2, .57), (.1, .63), (0, .645)], (0, .02, 0), m); cyl(.28, .05, (0, .02, .365), BRASS()); box((.045, .035, .2), (0, -.262, .29), m, (.12, 0, 0), .012); [ball(.014, (.283 * math.cos(q), .02 + .283 * math.sin(q), .365), GOLD(), sub=2) for q in (math.tau * k / 16 for k in range(16))]; rope([(0, -.25, .4), (0, -.12, .6), (0, .02, .67), (0, .2, .57)], .022, BRASS())
+                for a in (-1, 1): o = flat([(-.075, .12), (.075, .12), (.06, -.12), (0, -.19), (-.07, -.08)], (.255 * a, -.03, .22), m, (0, .06 * a, math.pi / 2), .025, .008)
+            elif head == 'bald':
+                for k in range(60): a = math.pi / 2 + R.uniform(-1.5, 1.5); rope([(.232 * math.cos(a), .02 + .262 * math.sin(a), .36 - .02 * R.random()), (.25 * math.cos(a), .02 + .28 * math.sin(a), .22), (.24 * math.cos(a), .02 + .25 * math.sin(a), .06)], .02, hr)
+        group(hd, (0, -.03, .92), tilt)
     return group(f, loc, (0, 0, rz), s)
 
 def counter(y=1.5, w=9, m=None, top=None, z=1.05):
@@ -705,7 +737,7 @@ def shop(back, sky, floor_='6b452a', seed=7, key='ffd2a0', win=None):
 
 @scene
 def town_magic():
-    shop(lambda: mat('3a2a4e', .9, 0, .3, 1.5), '3a2a5a', '4a3228', 4, 'e8c0ff'); counter(top=wood('5a3a52', .45), m=wood('402a40')); person((0, 2.3, 1.24), 'b07850', '43265c', 'c85ae0', 'hat', 'd3d8e6', 'ffb31a', '241c2c', glow=2.5, s=1.12)
+    shop(lambda: mat('3a2a4e', .9, 0, .3, 1.5), '3a2a5a', '4a3228', 4, 'e8c0ff'); counter(top=wood('5a3a52', .45), m=wood('402a40')); person((0, 2.3, 1.24), 'c08a66', '4a2a68', 'c9a04a', 'dfe3ee', 'e08a1a', .9, 'hat', None, tilt=(.03, 0, .1), jaw=.86, brow='b8bcc8', s=1.16, hands=((-.52, -.62, .3), (.34, -.74, -.07)), hold=lambda h: (ball(.13, tuple(h[0] + V((-.02, -.03, .24))), mat('8a5cff', emit=2.2)), [rope([tuple(h[0] + V((-.02 + .2 * math.cos(q + k), -.03 + .2 * math.sin(q + k), .24 + .06 * math.sin(q * 2 + k)))) for q in (math.tau * i / 14 for i in range(12))], .008, mat('d9b8ff', emit=5)) for k in (0, 2)], light('POINT', tuple(h[0] + V((0, -.2, .3))), 26, 'a070ff', .1)), extra=lambda tr, rb: (rope([(-.17, -.17, .64), (-.1, -.27, .5), (0, -.31, .36), (.1, -.27, .5), (.17, -.17, .64)], .022, tr), ball(.05, (0, -.33, .32), mat('b05aff', .1, emit=1.2), (1, .6, 1.2)), sculpt([((V((-.3, -.05, .6)), .07), (V((0, .16, .72)), .09)), ((V((0, .16, .72)), .09), (V((.3, -.05, .6)), .07))], mat('2c1840', .9, sheen=.4), .018, 4, folds=.02)))
     for z in (1.55, 2.4, 3.25):
         for a in (-1, 1): shelf(*((-4.7, -1.5) if a < 0 else (1.5, 4.7)), 5.0, z)
     for x0 in (-4.6, 1.6): books(x0, x0 + 1.5, 5, 1.58, .5); books(x0 + 1.4, x0 + 3, 5, 3.28, .5)
@@ -717,7 +749,7 @@ def town_magic():
 
 @scene
 def town_armour():
-    shop(lambda: STONE('4e4744'), '5a3a2a', '5a3d28', 6, 'ffe6cc'); counter(); person((0, 2.3, 1.12), 'd09a72', '6b4326', 'b88a45', 'helm', '8a4a1a', '7a1a10', None, 'd9791f', 1.28, 1.12)
+    shop(lambda: STONE('4e4744'), '5a3a2a', '5a3d28', 6, 'ffe6cc'); counter(); person((0, 2.3, 1.2), 'c98a62', 'd8c8a8', 'b88a45', '8a3f14', '3a2210', 0, 'bald', None, ('a84a16', .42, 1.12), 1.3, 1.16, sleeve='c98a62', jaw=1.15, brow='7a3410', tilt=(.05, 0, -.08), hands=((-.36, -.74, -.07), (.62, -.5, .32)), hold=lambda h: hammer(tuple(h[1] + V((0, -.03, -.34))), (0, .12, .3), .95), extra=lambda tr, rb: (sculpt([((0, -.09, .02), (.36, .37, .66), (0, 0, 0))], mat('5a3018', .7, 0, .4, 5), .02, 5, lambda v: v.y < -.13 and v.z < .4 and abs(v.x) < .31, folds=.015), [rope([(.24 * a, -.37, .36), (.28 * a, -.3, .62), (.22 * a, .0, .78)], .03, mat('4a2814', .7)) for a in (-1, 1)], [ball(.03, (.24 * a, -.4, .36), BRASS()) for a in (-1, 1)]))
     box((5.4, .1, 1.9), (0, 5.2, 3.15), wood('5e4029')); [sword((x, 5.05, 2.25), (0, 0, 0), .95) for x in (-2.1, -1.65)]; [axe((x, 5.05, 2.3), (0, 0, 0), 1.05) for x in (-1.05, 1.05)]; [sword((x, 5.05, 2.25), (0, 0, 0), .95) for x in (1.65, 2.1)]
     shield((-3.6, 5.1, 3.1), '8a2a2a', s=.95); shield((3.6, 5.1, 3.1), '2a4a7a', s=.95); armour_stand((-3.7, 3.6, 0), mat('8d949c', .3, .9, .3, 5), s=1.15, cloth='7a2020'); armour_stand((3.7, 3.6, 0), mat('b88a45', .32, .95, .3, 5), IRON(), 1.15, cloth='22405a')
     helm((-2.5, 1.5, 1.42), mat('8d949c', .3, .9, .3, 5)); helm((2.3, 1.5, 1.42), mat('5a5f68', .35, .9, .3, 5)); shield((3.4, 1.35, 1.5), '7a4a2a', (-.35, 0, 0), .7, True); axe((-3.6, 1.3, 1.16), (math.pi / 2, 0, 1.1), .8); sword((1.4, 1.1, 1.14), (math.pi / 2, 0, -1.2), .7)
@@ -727,9 +759,10 @@ def town_armour():
 
 @scene
 def town_gems():
-    shop(lambda: mat('24443c', .9, 0, .25, 1.5), '2a4a4a', '4a3a2a', 9, 'ffe2b0'); counter(top=mat('2a1a30', .5, 0, .2)); person((0, 2.3, 1.24), 'cfa27a', '2f7a3c', '7ce05a', 'hood', '5a3a20', '14100c', '5a3a22', s=1.12)
+    shop(lambda: mat('24443c', .9, 0, .25, 1.5), '2a4a4a', '4a3a2a', 9, 'ffe2b0'); counter(top=mat('2a1a30', .5, 0, .2))
     cs = ['ff3a4a', '3a8aff', '35e07a', 'ffc23a', 'b05aff', '3af0f0']
     def cut(loc, c, r, e=.42): return group(lambda: (cyl(r, r * .5, (0, 0, r * .25), mat(c, emit=e), r2=r * .62, n=8, bevel=0, smooth=False), cyl(r * .02, r * .95, (0, 0, -r * .47), mat(c, emit=e * .7), r2=r, n=8, bevel=0, smooth=False)), loc)
+    person((0, 2.3, 1.24), 'd2a680', '1f5a38', 'c9a04a', '6a4526', '2f5a3a', 0, 'hood', None, ('6a4526', .1, .92), tilt=(.1, 0, -.12), jaw=.92, s=1.16, hands=((-.34, -.74, -.07), (.4, -.62, .42)), hold=lambda h: (cut(tuple(h[1] + V((-.02, -.09, .22))), 'ff3a5a', .13, 1.0), light('POINT', tuple(h[1] + V((-.05, -.35, .3))), 14, 'ff5a6a', .1)), extra=lambda tr, rb: (cyl(.062, .05, (.115, -.262, 1.2), BRASS(), (math.pi / 2 - .1, 0, -.12)), cyl(.047, .054, (.115, -.264, 1.2), mat('bfe8ff', .05, emit=.5), (math.pi / 2 - .1, 0, -.12)), rope([(.16, -.24, 1.2), (.24, -.12, 1.18), (.22, -.1, .9), (.1, -.25, .6)], .007, BRASS()), rope([(-.17, -.17, .6), (0, -.29, .42), (.17, -.17, .6)], .02, tr), cut((0, -.31, .4), '35e07a', .06, .8)))
     for z in (1.5, 2.2, 2.9, 3.6):
         for a in (-1, 1):
             shelf(*((-4.8, -1.4) if a < 0 else (1.4, 4.8)), 5.0, z, .5); box((3.4, .42, .05), (3.1 * a, 4.98, z + .05), mat('3a1430', .95, sheen=.6))
@@ -741,7 +774,7 @@ def town_gems():
 
 @scene
 def town_pawn():
-    shop(lambda: mat('5a3426', .9, 0, .25, 1.5), '4a3a3a', '5a3d28', 12); counter(top=mat('2f5a3c', .9, sheen=.5)); person((0, 2.3, 1.24), 'cfa27a', '39434f', '8d99a6', 'helm', '3a2a20', '14100c', '6f7b88', scarf='c02a22', s=1.12, bulk=1.1)
+    shop(lambda: mat('5a3426', .9, 0, .25, 1.5), '4a3a3a', '5a3d28', 12); counter(top=mat('2f5a3c', .9, sheen=.5)); person((0, 2.3, 1.22), 'c4926a', '3a3a48', '9aa4ae', '2a1c14', '2a1a10', 0, 'helm', None, ('2a1c14', .16, .95), 1.12, 1.16, tilt=(.02, 0, .12), hands=((-.5, -.58, .3), (.36, -.74, -.07)), hold=lambda h: cyl(.1, .022, tuple(h[0] + V((.01, -.07, .16))), GOLD(), (math.pi / 2, 0, .2)), extra=lambda tr, rb: (sculpt([((V((.3 * math.cos(q), .02 + .25 * math.sin(q), .7 + .02 * math.sin(3 * q))), .085), (V((.3 * math.cos(q + .5), .02 + .25 * math.sin(q + .5), .7 + .02 * math.sin(3 * q + 1.5))), .085)) for q in (k * .5 for k in range(13))] + [((V((.16, -.27, .66)), .08), (V((.21, -.33, .22)), .1))], mat('a8241c', .9, 0, .3, 6, sheen=.4), .016, 5, folds=.03), box((.7, .07, .08), (0, -.36, -.08), mat('4a2a16', .7)), rope([(-.4, -.22, .56), (-.05, -.44, .15), (.34, -.36, -.25)], .035, mat('5a3520', .7))))
     coins((-2.3, 1.45, 1.1), .55, 170, .55); coins((3.4, 1.45, 1.1), .45, 120, .5); coins((-3.8, 1.5, 1.1), .3, 60, .5)
     b = BRASS(); cyl(.24, .06, (2, 1.4, 1.13), b); cyl(.035, 1.15, (2, 1.4, 1.7), b); box((1.3, .05, .05), (2, 1.4, 2.24), b, (0, .12, 0)); ball(.06, (2, 1.4, 2.32), b)
     for a in (-1, 1): z = 2.24 - .08 * a; [rope([(2 + .62 * a, 1.4, z), (2 + .62 * a + .2 * math.cos(q), 1.4 + .2 * math.sin(q), z - .55)], .008, b) for q in (0, 2.1, 4.2)]; lathe([(0, 0), (.16, .02), (.25, .1)], (2 + .62 * a, 1.4, z - .66), b); [cyl(.06, .02, (2 + .62 * a + R.uniform(-.1, .1), 1.4 + R.uniform(-.1, .1), z - .6 + .02 * k), GOLD(), n=12) for k in range(5)]
@@ -815,6 +848,65 @@ def grove():
     for i in range(3):
         for j in range(3 - i): log((4.2 + j * .68 + i * .34, 1.0, .34 + i * .58), 2.2, .33, wood('5a3a22', .95), (math.pi / 2, 0, .12))
     ball(1.1, (0, 3, -.1), mat('5a4630', .95, 0, .4, 3), (1.7, 1, .16), .1); cloud((0, 24, 3), 50, 9, 'ffe0b0', .3, 4, 2, .8, .45); render('grove')
+
+def giant(id, build):
+    """one kind of tree on its own, standing in front of the grove"""
+    def f():
+        reset(900, 930, .5, 160, transparent=True, paint=4, seed=11); world('ffd9a0', .75, top=[(.09, 'f0b070'), (.35, '6f9ac0')]); light('SUN', (-14, -8, 16), 4.2, 'ffd09a', .05, (0, 3, 3)); light('SUN', (12, -16, 12), 1.6, 'b8d0ff', .3, (0, 3, 3)); light('SUN', (0, 26, 14), 3, 'ffc27a', .05, (0, 0, 4)); camera((0, -19, 4.1), (0, 0, 4.55), 62); build(); render(f'tree_{id}')
+    SCENES[f'tree_{id}'] = f
+
+def leaves(points, size, cols, n):
+    lf = [(-.5, 0, 0), (0, -.14, .5), (.5, 0, 0), (0, .14, -.5)]
+    for c in cols:
+        vs, fs = [], []
+        for _ in range(n // len(cols)): p, q = R.choice(points); d = V((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, .8))).normalized() * q * R.random() ** .4; e = Euler((R.random() * 6, R.random() * 6, R.random() * 6)).to_matrix(); k = size * R.uniform(.6, 1.2); o = len(vs); vs += [tuple(V(p) + d + (e @ V(v)) * k) for v in lf]; fs.append((o, o + 1, o + 2, o + 3))
+        mesh(vs, fs, (0, 0, 0), mat(c, .8, 0, .4, 1.5, emit=.06))
+
+def timber(col, h, r, limbs, lean=0, twist=.13, roots=1.0, top=.45, stripes=None, glow=0):
+    """a trunk that flares into roots, with limbs; gives back where the limbs end"""
+    b = mat(col, .92, 0, .55, 2, glow, (3, 3, .6), .9); k, H = 32, 22; vs, fs = [], []
+    for j in range(H + 1):
+        u = j / H; q = r * (1 - (1 - top) * u) + r * roots * max(0, .2 - u) ** 1.4 * 7; cx = lean * math.sin(u * 3.2); cy = lean * .3 * math.sin(u * 5)
+        for i in range(k): a = math.tau * i / k; w = 1 + (twist + .32 * roots * max(0, .2 - u) * 4) * math.sin(a * 5 + u * 3) + .05 * math.sin(a * 11 + u * 9); vs.append((cx + q * w * math.cos(a), cy + q * w * math.sin(a), u * h - .1))
+    for j in range(H):
+        for i in range(k): p = (i + 1) % k; fs.append((j * k + i, j * k + p, (j + 1) * k + p, (j + 1) * k + i))
+    mesh(vs, fs, (0, 0, 0), b, smooth=True); ends = []
+    for u, (x, y, z), w in limbs:
+        a = V((lean * math.sin(u * 3.2), lean * .3 * math.sin(u * 5), u * h - .15)); e = V((x, y, z)); m = a.lerp(e, .45) + V((0, 0, -.12 * (e - a).length)) ; ends.append(e)
+        for q in range(3): v = [a, m, e]; rope([tuple(p + V((R.uniform(-.05, .05),) * 3)) for p in v], w * (1 - .27 * q), b) if q == 0 else None
+        for _ in range(4): d = V((R.uniform(-1, 1), R.uniform(-.7, .7), R.uniform(-.2, 1))) * (e - a).length * .3; rope([tuple(m.lerp(e, .5)), tuple(m.lerp(e, .8) + d * .5), tuple(e + d)], w * .4, b)
+    return ends
+
+def ash_tree():
+    e = timber('d9d2c2', 7.2, .3, [(.45, (-1.7, 0, 5), .09), (.5, (1.6, .3, 5.2), .09), (.65, (-1.4, .4, 6.6), .08), (.7, (1.5, -.3, 6.9), .08), (.9, (0, 0, 8), .08)], .12, .05, .5, .4); m = mat('2a2622', .9)
+    [box((R.uniform(.1, .3), .04, R.uniform(.03, .07)), (R.uniform(-.14, .14) + .12 * math.sin(z / 7.2 * 3.2), -.3 - max(0, 1 - z) * .1 + z * .02, z), m, bevel=0) for z in (.4 + .33 * i for i in range(17))]
+    leaves([(p, 1.05) for p in e] + [((0, 0, 7), 1.3), ((-.7, 0, 5.7), .9), ((.9, 0, 6), .9)], .2, ['9ac04a', '7aa83a', 'c0d45a'], 9000)
+
+def oak_tree():
+    e = timber('5a3f28', 4.6, .72, [(.6, (-3, 0, 4.6), .24), (.65, (3, .3, 4.9), .24), (.8, (-1.9, .4, 6.3), .2), (.85, (1.9, -.3, 6.5), .2), (.95, (0, 0, 7), .2)], .1, .14, 1.1, .7)
+    leaves([(p, 1.45) for p in e] + [((0, 0, 6.1), 1.9), ((-1.6, 0, 5.4), 1.4), ((1.6, 0, 5.6), 1.4)], .26, ['4f7a2c', '6a963a', '3c6426'], 14000)
+
+def yew_tree():
+    timber('6a3a28', 7.6, .42, [], .05, .16, .8, .15); g = [((math.cos(a) * r * u, math.sin(a) * r * u, 1.5 + k * .62 - .22 * u), .34) for k in range(11) for r in (2.5 * (1 - k / 11.5),) for u in (1, .62) for a in (R.random() * 6.28 for _ in range(int(20 * r * u) + 3))]
+    leaves(g + [((0, 0, 7.9), .3)] * 3, .17, ['1f4a30', '2f6a3c', '17382a'], 24000); [ball(.07, tuple(V(R.choice(g)[0]) + V((0, -.3, 0))), mat('e0342a', .3, emit=.4), sub=2) for _ in range(70)]
+
+def ironwood_tree():
+    e = timber('5c6470', 5.4, .62, [(.5, (-2.5, 0, 5.2), .2), (.55, (2.6, .2, 5.0), .2), (.75, (-1.9, .3, 7.3), .17), (.8, (1.7, -.2, 7.6), .17), (.95, (.2, 0, 8.4), .16)], .22, .22, 1.3, .6); s_ = mat('8d98a6', .3, .85, .4, 4)
+    [(rope([tuple(p), tuple(p + d * .5 + V((0, 0, .1))), tuple(p + d)], .05, s_)) for p in e for d in (V((R.uniform(-1, 1), R.uniform(-.6, .6), R.uniform(.1, 1))) * 1.1 for _ in range(5))]; leaves([(p, 1.15) for p in e] + [(tuple(V(p) * .82 + V((0, 0, .8))), .9) for p in e], .18, ['6f8aa0', '9ab0c0', '4a6070'], 5200)
+
+def ancient_tree():
+    e = timber('6b4a2c', 4.9, 1.15, [(.7, (-3.6, 0, 5.4), .3), (.75, (3.6, .3, 5.6), .3), (.85, (-2, .5, 6.8), .26), (.88, (2.1, -.4, 6.9), .26), (.95, (0, 0, 7.4), .26)], .16, .2, 1.4, .75)
+    leaves([(tuple(V(p) + V((0, 0, .1))), 1.35) for p in e] + [((x, 0, 6.4 + .3 * math.cos(x)), 1.3) for x in (-2.6, -1.2, .2, 1.4, 2.7)], .26, ['c8862a', 'e0a83a', 'a8602a'], 14000); [ball(.09, (R.uniform(-.9, .9), -1.12, R.uniform(.6, 3.6)), mat('ffc04a', .2, emit=1.6), (1, .5, 1.5), sub=2) for _ in range(9)]
+
+def spirit_tree():
+    e = timber('8fa6d8', 5.6, .5, [(.6, (-2.4, 0, 5.8), .15), (.65, (2.3, .3, 6.2), .15), (.85, (-1.2, .3, 7.4), .13), (.95, (.9, 0, 7.8), .13)], .75, .2, 1, .45, glow=.12)
+    leaves([(p, 1.25) for p in e] + [((0, 0, 6.9), 1.5)], .22, ['7ad8ff', 'a8f0ff', '6a9aff'], 9000); [ball(R.uniform(.02, .05), (R.gauss(0, 1.8), R.uniform(-2, 0), R.uniform(.6, 8.4)), mat('c8f6ff', emit=9), sub=1) for _ in range(90)]; light('POINT', (0, -2.4, 6), 260, '7ad0ff', 1)
+
+def worldwood_tree():
+    e = timber('4f5a34', 5.4, 1.25, [(.7, (-3, 0, 6.6), .3), (.75, (3, .3, 6.7), .3), (.88, (-1.5, .4, 7.8), .26), (.9, (1.6, -.3, 7.9), .26)], .2, .24, 1.5, .8, glow=.03); g = ([(p, 1.3) for p in e] + [((x, 0, 7.7 - .06 * x * x), 1.4) for x in (-2.8, -1.4, 0, 1.4, 2.8)]) * 110
+    for _ in range(80): x = R.uniform(-3.9, 3.9); y = R.uniform(-1.3, 1); z0 = 7.3 - .09 * x * x; ln = R.uniform(1.2, 4.2) * (.4 + abs(x) / 4); n = int(ln / .2); g += [((x + .1 * math.sin(k * .5), y, z0 - k * .2), .1) for k in range(n)] * 2
+    leaves(g, .2, ['3fc07a', '6ae0a0', '2a8a5a'], 34000); v = mat('8affc0', emit=3); [rope([(1.1 * math.cos(a) * (1 + .5 * (z < 1)), 1.1 * math.sin(a) * (1 + .5 * (z < 1)), z) for z, a in ((.1 + .8 * k, a0 + .25 * k) for k in range(6))], .03, v) for a0 in (-2.4, -1.8, -1.2, -.7)]; [ball(.045, (R.gauss(0, 2), -1.6, R.uniform(.5, 8)), mat('b0ffd8', emit=8), sub=1) for _ in range(60)]
+for _t in ('ash', 'oak', 'yew', 'ironwood', 'ancient', 'spirit', 'worldwood'): giant(_t, globals()[f'{_t}_tree'])
 
 @scene
 def woodcutting():
@@ -1142,5 +1234,137 @@ def dig_reliquary():
     lathe([(0, 0), (.24, 0), (.08, .1), (.06, .34), (.3, .55), (.36, .95), (.31, .95), (.25, .6), (0, .5)], (0, 3.7, 2.25), g); [ball(.02, (R.gauss(0, .7), 3.6 + R.gauss(0, .3), 2.4 + R.random() * 2), mat('ffe08a', emit=18), sub=1) for _ in range(70)]
     cyl(1.35, .1, (0, 6.1, 3.3), g, (math.pi / 2, 0, 0), n=40); cyl(1.1, .12, (0, 6.05, 3.3), mat('2a2036', .6), (math.pi / 2, 0, 0), n=40); [cyl(.62, .16, (0, 6.0, 3.3), g, (math.pi / 2, 0, 0), n=n) for n in (3,)]; [box((.08, .1, .5), (1.2 * math.cos(q), 5.98, 3.3 + 1.2 * math.sin(q)), mat('ffd070', emit=4), (0, math.pi / 2 - q, 0), 0) for q in (math.tau * i / 9 for i in range(9))]
     coins((-3.1, 2.6, 0), .8, 160); coins((3.3, 2.5, 0), .7, 130); sword((3.3, 2.6, .2), (.2, .3, 0), .9); shield((-3.2, 2.9, .75), '3a2a6a', (-.3, .2, 0), .8); light('AREA', (0, -3.6, 5), 170, 'ffe0c0', 3, (0, 3, 1)); render('dig_reliquary')
+
+# ---- the little pictures on map cards ----
+def view(id, sky='6a7a9a', strength=.5, top=None, cam=((0, -9, 2.4), (0, 6, 2.2)), lens=34, exposure=.5, seed=3):
+    def deco(f):
+        def go(): reset(720, 460, exposure, 96, paint=4, seed=seed); world(sky, strength, top); camera(*cam, lens); f(); render(f'map_{id}')
+        SCENES[f'map_{id}'] = go; return f
+    return deco
+
+def sun(col, e, loc=(-14, 20, 9)): light('SUN', loc, e, col, .03, (0, 4, 1))
+def key(col='ffe8d0', e=1.4): light('SUN', (9, -20, 16), e, col, .3, (0, 4, 1))
+def pillar(x, y, h, st, r=.42, broken=False): cyl(r * 1.45, .35, (x, y, .17), st, n=8, smooth=False); cyl(r, h, (x, y, h / 2), st, n=14, r2=r * .88, smooth=False); None if broken else cyl(r * 1.4, .35, (x, y, h), st, n=8, smooth=False)
+def throne(loc, st, glow, s=1):
+    def f():
+        for i in range(4): box((4.6 - i * .8, 3.2 - i * .5, .3), (0, 0, .15 + i * .3), st, bevel=.04)
+        box((1.5, 1.2, .8), (0, 0, 1.6), st); flat([(-.8, 0), (.8, 0), (.95, 2.4), (.55, 2.9), (.45, 3.7), (.15, 3), (0, 4.4), (-.15, 3), (-.45, 3.7), (-.55, 2.9), (-.95, 2.4)], (0, .6, 1.4), st, thick=.35); [box((.35, 1.2, 1), (.85 * a, -.05, 1.9), st) for a in (-1, 1)]; flat([(-.42, 0), (.42, 0), (.5, 1.6), (0, 2.2), (-.5, 1.6)], (0, .4, 1.95), mat(glow, emit=2.2), thick=.05)
+    group(f, loc, scale=s)
+
+@view('t1', 'c8b890', .7, [(.12, 'e0c890'), (.4, '8aa0a8')])
+def _():
+    sun('ffd8a0', 3); key(); ground((60, 60), mat('6a5a40', .5, 0, .4, .6), .35, .3, 140, (0, 18, 0)); water((60, 60), (0, 18, .06), '7a7458'); grass(1500, -9, 9, -2, 14, ['a09050', '7a7a3a'], 1.3)
+    for x, y, h in ((-3.6, 5, 4.2), (3.9, 7, 5), (.4, 15, 5)): group(lambda: deadtree((0, 0, 0), h, 0, '3a2c20'), (x, y, 0))
+    [cyl(.07, R.uniform(.8, 1.6), (-1.8 + i * .62, 2 + i * .9, .4), wood('5a4430'), (0, R.uniform(-.2, .2), 0)) for i in range(8)]; cloud((0, 20, 1.6), 40, 5, 'f0dcb0', .4)
+@view('t2', '7a4030', .5, [(.12, 'e07838'), (.45, '3a2430')])
+def _():
+    sun('ff8a40', 3.4); key('ffc0a0', .8); ground((60, 60), mat('2a2422', .95, 0, .5, .6), .5, .2, 140, (0, 18, 0)); [group(lambda: deadtree((0, 0, 0), R.uniform(5, 8), 0, '181214'), (x, y, 0)) for x, y in ((-4, 4), (4.4, 5), (-1.8, 10), (2.4, 11), (-7, 9), (7.4, 10), (0, 17))]; fire((-2.3, 3.4, .05), .7, 160); fire((2.8, 6.5, .1), .9, 200); [ball(.03, (R.uniform(-5, 5), R.uniform(0, 8), R.uniform(.3, 6)), mat('ff9a40', emit=14), sub=1) for _ in range(90)]; cloud((0, 22, 3), 40, 8, 'c05a30', .4)
+@view('t3', '5a8a7a', .5, [(.12, 'a0c8a0'), (.45, '34606a')])
+def _():
+    sun('e0ffc0', 2.6); key('d0ffe8', 1); water((60, 60), (0, 18, 0), '1a4a40'); [grass(1700, x0, x1, -3, 13, ['1c2a22', '34502c', '587a3a'], 3.2) for x0, x1 in ((-9, -1.5), (1.5, 9))]; [box((1.3, .3, .1), (.25 * math.sin(i), -4 + i * .4, .25), wood('6a5034')) for i in range(38)]; [cyl(.05, 1.5, (a * .7 + .25 * math.sin(i * 4), -3 + i * 1.6, .6), wood('4a3626')) for i in range(8) for a in (-1, 1)]; [lantern((.95, 1 + i * 4.6, 1.7), 90, .8, chain=0) for i in range(2)]; cloud((0, 14, 1.4), 26, 4, 'c0f0d0', .5)
+@view('t4', '3a6a8a', .5, [(.12, '90c0d0'), (.45, '24506a')])
+def _():
+    sun('d0f0ff', 3); key('ffe8c8', 1.3); ground((60, 60), mat('b09a70', .95, 0, .3, .6), .3, .2, 120, (0, 18, -.1)); water((60, 40), (0, 26, .1), '1a5a6a'); w = wood('5a4028', .9)
+    def hull():
+        rows = []; [rows.append([(1.5 * math.sin(math.pi * min(1, .16 + k / 12)) ** .7 * math.cos(q), -4 + k * .75, 1.6 - 1.6 * math.sin(q)) for q in (math.pi * j / 12 for j in range(13))]) for k in range(12)]; vs = [p for r in rows for p in r]; mesh(vs, [(k * 13 + j, k * 13 + j + 1, (k + 1) * 13 + j + 1, (k + 1) * 13 + j) for k in range(11) for j in range(12) if not (4 < k < 8 and 2 < j < 5)], (0, 0, 0), w, solid=.12); [rope(r[:7] + [(x * 1.02, y, z) for x, y, z in r[7:]], .09, wood('3a2818')) for r in rows[::2]]; cyl(.14, 6, (0, 0, 3), w); cyl(.09, 3.4, (0, 0, 4.4), w, (0, math.pi / 2, .2)); flat([(-1.5, 0), (1.3, .1), (1.1, -1), (.5, -.8), (.1, -1.7), (-.5, -1.2), (-1.2, -1.9)], (0, -.1, 4.3), mat('c8b890', .95), thick=.03)
+    group(hull, (0, 6, .1), (.1, .34, .9), 1.15); barrel((-3, 2.6, 0), .8, (1.4, 0, .5)); crate((3.2, 2.2, 0), .8, .4); [ball(R.uniform(.3, .9), (x, R.uniform(2, 9), 0), mat('4a5058', .9), rough=.4) for x in (-6, -4.8, 5, 6.2, 7)]
+@view('t5', '3a4058', .45, [(.12, '707890'), (.45, '1c2034')])
+def _():
+    key('b0c0ff', 1.6); water((80, 60), (0, 24, 0), '16283a'); st = mat('4a4a58', .95, 0, .5, 1); [mountain((x, y, -.4), r, h, st, seed=x, sharp=.55, res=110) for x, y, r, h in ((-6.2, 7, 4.2, 6.5), (6.8, 9, 4.4, 7.5), (-9, 18, 5, 8))]; tower(5.2, 8.2, 3.6, .5, 2.2, STONE('6a6a78'), mat('3a2430')); b = mat('d8e4ff', emit=16); [rope(p, .035, b) for p in ([(-.8, 22, 13), (-.2, 22, 10), (-1.2, 22, 8), (-.3, 22, 5), (-1, 22, 2), (-.6, 22, .2)], [(-.6, 22, 8), (1, 22, 6.6), (1.4, 22, 4.6)])]; light('POINT', (0, 20, 9), 2600, 'a0c0ff', .4); [cloud((R.uniform(-8, 8), 24, 8 + i), 26, 6, '606880', .7, i, lit=.6) for i in range(3)]
+@view('t6', '1a2030', .3, cam=((0, -7, 2.4), (0, 6, 1.9)))
+def _():
+    st = STONE('5a5e68'); room(9, 12, 5.4, STONE('444854'), STONE('4a4e58'), False, False); [pillar(a * 2.9, y, 4.8, st) for a in (-1, 1) for y in (1, 4.6, 8.2)]; [(box((1.3, 2.3, .8), (a * 1.45, 5.6, .4), st, bevel=.05), box((1.45, 2.45, .2), (a * 1.45 + .15, 5.6, .9), st, (0, 0, .12 * a), .05)) for a in (-1, 1)]; cyl(1.0, .1, (0, 11.8, 3), mat('6ac0a0', emit=3), (math.pi / 2, 0, 0)); light('POINT', (0, 9, 3), 500, '6affc0', .8); [candle((a * R.uniform(1.6, 2.4), 1.2 + i * .5, 0), .35, 26) for i in range(3) for a in (-1, 1)]; [ball(.2, (a * .7, 2.4, .2), mat('d8d0b8', .7), (1, 1.1, 1)) for a in (-1.6, 1.9)]; cloud((0, 7, .6), 9, 2, '80ffd0', .3)
+@view('t7', '1a5a70', .35, cam=((0, -6, 2.2), (0, 5, 1.8)))
+def _():
+    cave('3a7a8a'); water((12, 9), (0, 5, .12), '0a5a6a'); [crystal((x, y, 0), c, s, .7, 7) for x, y, c, s in ((-3, 4, '3af0e0', 1.8), (3.2, 4.6, '5ac0ff', 2.1), (-1.8, 7, '8affd8', 1.3), (4, 2, '3af0e0', 1))]; light('POINT', (0, 5, 2.4), 420, '5af0ff', .8); light('AREA', (0, -4, 4), 160, 'c0f0ff', 3, (0, 4, 1)); [cyl(.3, h, (x, y, 4.6 - h / 2), mat('5a9aa8'), (math.pi, 0, 0), .01, n=9) for x, y, h in ((-1.6, 5, 1.6), (1.4, 6, 2.1), (.1, 7, 1.2), (2.6, 4, 1.3))]
+@view('t8', '40304a', .4, cam=((0, -7, 2.4), (0, 6, 2.6)))
+def _():
+    st = STONE('c8b8a0'); room(10, 12, 7, STONE('8a7a72'), STONE('a89880'), False, False); [pillar(a * 3, y, 6, st, .5) for a in (-1, 1) for y in (1.5, 5, 8.5)]
+    for a in (-1, 0, 1): h = 4.4 if a == 0 else 3.2; flat([(-.7, 0), (.7, 0), (.7, h * .72), (0, h), (-.7, h * .72)], (a * 1.9, 11.9, 1.7), mat(('ff6a4a', 'ffd86a', '5a9aff')[a + 1], emit=4), thick=.06); light('SPOT', (a * 1.9, 11, 5), 900, ('ff8a6a', 'ffe08a', '8ab8ff')[a + 1], .5, (a * 1.2, 2, 0), .6)
+    [box((3.6 - i * .7, 2 - i * .3, .25), (0, 9, .12 + i * .25), st) for i in range(3)]; box((1.4, .7, .8), (0, 9, 1.1), GOLD()); [candle((a * 1.1, 8.6, .75), .5, 30) for a in (-1, 1)]; light('AREA', (0, -4, 6), 260, 'ffe8d0', 3, (0, 4, 1))
+@view('t9', '141c3a', .35, [(.12, '5a4a9a'), (.45, '0c1028')], ((0, -11, 6.5), (0, 6, .6)), 34)
+def _():
+    m = mat('2a5a8a', .15, 0, .5, 1.2); w = mat('c8e8ff', .6, emit=.5); vs, fs = [], []; H, K = 60, 120
+    for h in range(H + 1):
+        for k in range(K): r = .4 + 13 * (h / H) ** 1.3; q = math.tau * k / K; vs.append((r * math.cos(q), 6 + r * math.sin(q), -3.4 * math.exp(-r / 2.4) + .28 * math.sin(q * 3 - math.log(r) * 6) * min(1, r / 3)))
+    mesh(vs, [(h * K + k, h * K + (k + 1) % K, (h + 1) * K + (k + 1) % K, (h + 1) * K + k) for h in range(H) for k in range(K)], (0, 0, 0), m, smooth=True); [rope([(r * math.cos(q), 6 + r * math.sin(q), -3.4 * math.exp(-r / 2.4) + .3) for r, q in ((.6 + i * .5, s0 + 2 * math.log(.6 + i * .5)) for i in range(22))], .07, w) for s0 in (0, 1.05, 2.1, 3.15, 4.2, 5.25)]; light('POINT', (0, 6, .4), 700, '8a7aff', .6); key('a0b0ff', 1.8); [box((R.uniform(.3, .9), .2, .14), (6 * math.cos(q), 6 + 5 * math.sin(q), .3), wood('6a4a2c'), (0, .3, q)) for q in (.4, 1.3, 2.6, 3.6, 5.2)]; [cloud((x, 24, 6), 20, 7, '6a5aa0', .7, x) for x in (-8, 8)]
+@view('t10', '3a2418', .35, cam=((0, -8, 2.6), (0, 6, 2.6)))
+def _():
+    st = STONE('5a4a48'); room(11, 13, 7, STONE('4a3634'), STONE('5a4440'), False, False); [(pillar(a * 3.3, y, 6.2, st, .5), cyl(.62, .2, (a * 3.3, y, 5), GOLD())) for a in (-1, 1) for y in (2, 5.6, 9.2)]; throne((0, 10.6, 0), GOLD(), 'c02a2a', 1.0); box((1.7, 16, .04), (0, 3, .02), mat('8a1a1e', .9, sheen=.5)); [fire((a * 2.4, 7.4, .9), .6, 160) for a in (-1, 1)]; [cyl(.35, .9, (a * 2.4, 7.4, .45), IRON()) for a in (-1, 1)]; light('AREA', (0, -4, 6), 240, 'ffd8b0', 3, (0, 5, 1)); coins((-2, 4.4, 0), .7, 140); coins((2.1, 3.8, 0), .6, 120)
+
+def doomed(k, sky, glow, build):
+    @view(f'd{k}', sky, .4, [(.12, glow), (.5, '14080c')])
+    def _():
+        gm = mat(glow, emit=5); ground((60, 60), mat('241a1e', .95, 0, .5, .5), .45, .25, 140, (0, 18, 0)); key('ffc0b0', .9); light('SUN', (-12, 22, 9), 3, glow, .04, (0, 4, 1)); [rope([(x + R.uniform(-.5, .5) * i, -2 + i * 2.2, .06) for i in range(9)], .06, gm) for x in (-3.4, -1, 1.6, 3.8)]; build(mat('2a2028', .95, 0, .4, 2), gm); [ball(.035, (R.uniform(-6, 6), R.uniform(0, 9), R.uniform(.2, 7)), gm, sub=1) for _ in range(80)]
+def _gate(st, g): [(cyl(.7, 5, (a * 1.8, 7, 2.5), st, n=6, smooth=False), cyl(.75, 1.4, (a * 1.8, 7, 5.6), st, r2=0, n=6, smooth=False)) for a in (-1, 1)]; box((4.6, .9, .8), (0, 7, 4.5), st); box((2.3, .1, 4.1), (0, 7.2, 2.05), g, bevel=0); [deadtree((x, 6, 0), 5, 0) for x in (-5, 5.4)]
+def _skull(st, g): b = mat('b8a890', .8, 0, .3, 3); ball(1.9, (0, 8, 2.9), b, (1, 1, 1.02), sub=5); box((1.8, 1.4, 1.1), (0, 7.1, 1.1), b, bevel=.25); [ball(.52, (a * .72, 6.35, 2.75), g, (1, .5, 1.1)) for a in (-1, 1)]; flat([(-.22, 0), (.22, 0), (0, .5)], (0, 6.15, 1.75), mat('180c0c'), thick=.2); [box((.2, .2, .45), (-.72 + i * .29, 6.38, .85), b, bevel=.05) for i in range(6)]; [cyl(.22, 3.4, (a * 1.9, 8, 5), b, (0, .7 * a, 0), .02, n=10) for a in (-1, 1)]
+def _castle(st, g): mountain((0, 14, -.2), 9, 4.6, st, seed=4, sharp=.9); [spire(x, 13, z, r, h, st, mat('3a1418'), k=3.4) for x, z, r, h in ((0, 3.4, .85, 4), (-1.9, 2.8, .6, 2.6), (1.9, 2.8, .6, 3), (-3.6, 1.6, .5, 2), (3.7, 1.6, .5, 2.3))]; [deadtree((x, 4, 0), 4.4, 0) for x in (-4.2, 4.6)]
+def _eye(st, g): group(lambda: _eye0(st, g), (0, 2, -.2), scale=.72)
+def _eye0(st, g): cyl(.8, 7, (0, 9, 3.5), st, n=7, r2=.5, smooth=False); [rope([(a * .4, 9, 6.6), (a * 1.7, 9, 7.6), (a * .7, 9, 9.4)], .24, st) for a in (-1, 1)]; ball(.95, (0, 8.8, 8), g, (1.25, .5, .8)); ball(.4, (0, 8.35, 8), mat('0a0406', .2), (.35, .5, 1.5)); light('POINT', (0, 6, 8), 900, 'ff4a2a', .6); [pillar(x, y, h, st, .4, True) for x, y, h in ((-3.4, 5, 2.4), (3.6, 6, 3), (-5, 9, 3.6), (5.2, 10, 2))]
+def _shatter(st, g): throne((0, 8, 0), st, 'ff3a4a', 1.15); [ball(R.uniform(.2, .6), (3.4 * math.cos(q) * R.uniform(.8, 1.4), 9, 4.4 + 2.8 * math.sin(q)), st, rough=.5, sub=2) for q in (math.tau * i / 16 for i in range(16))]; cyl(2.9, .05, (0, 11, 4.4), g, (math.pi / 2, 0, 0)); cyl(2.6, .1, (0, 10.9, 4.4), mat('12040a'), (math.pi / 2, 0, 0))
+for _k, _s, _g, _b in ((1, '4a2030', 'ff6a3a', _gate), (2, '3a1a3a', 'ff3a7a', _skull), (3, '3a1420', 'e03030', _castle), (4, '40180c', 'ff8a1a', _eye), (5, '2a0c30', 'c83aff', _shatter)): doomed(_k, _s, _g, _b)
+
+@view('vaults', '4a3010', .4, cam=((0, -7, 2.6), (0, 6, 2.2)))
+def _():
+    st = STONE('b08a4a'); room(10, 11, 6, STONE('7a5a30'), STONE('8a6a3a'), False, False); [pillar(a * 3.2, y, 5.4, GOLD(), .45) for a in (-1, 1) for y in (2, 6)]; cyl(2, .4, (0, 10.8, 2.7), GOLD(), (math.pi / 2, 0, 0), n=40); cyl(1.6, .5, (0, 10.7, 2.7), st, (math.pi / 2, 0, 0), n=40); [box((.22, .3, 1.5), (0, 10.4, 2.7), GOLD(), (0, q, 0)) for q in (0, math.pi / 3, -math.pi / 3)]; [coins((x, y, 0), r, 260, .9) for x, y, r in ((-2, 6, 1.1), (2.1, 5.6, 1.2), (0, 8, 1.4), (-1.5, 3.2, .7), (1.8, 2.8, .6))]; light('POINT', (0, 6, 4), 600, 'ffd070', 1); light('AREA', (0, -4, 5), 200, 'ffe8c0', 3, (0, 4, 1))
+@view('trial', '241a2a', .35, cam=((0, -7, 3), (0, 6, 1.7)))
+def _():
+    st = STONE('6a5a5a'); room(11, 11, 5.6, STONE('4a3e42'), STONE('5a4c4c'), False, False); b = IRON(); [cyl(.06, 4.2, (-1.8 + i * .45, 9.6, 2.1), b) for i in range(9)]; [box((4.2, .12, .12), (0, 9.6, z), b) for z in (1, 2.6, 4)]; box((4, .1, 4), (0, 10.4, 2), mat('ff4a2a', emit=2), bevel=0); cyl(2.6, .12, (0, 5, .06), st, n=40); [rope([(2.2 * math.cos(q + d), 5 + 2.2 * math.sin(q + d), .16) for q in (math.tau * i / 5 * 2 for i in range(6))], .05, mat('ff3a2a', emit=6)) for d in (.3,)]; [(ball(.24, (x, y, .24), mat('d8ccb0', .7)), sword((x + .4, y, .1), (.1, .3, .4), .8)) for x, y in ((-3, 4), (3.1, 3.6), (-2.2, 7.4), (2.8, 7))]; [fire((a * 4, 7, 1.2), .7, 200) for a in (-1, 1)]; [cyl(.3, 1.2, (a * 4, 7, .6), IRON()) for a in (-1, 1)]; light('AREA', (0, -4, 5), 200, 'ffd0c0', 3, (0, 4, 1))
+@view('olmec', '3a6a4a', .5, [(.12, 'f0c070'), (.45, '3a7a8a')])
+def _():
+    sun('ffd080', 3); key('ffe8c0', 1.6); ground((60, 60), mat('4a6a30', .95, 0, .4, .5), .4, .2, 120, (0, 18, 0)); st = STONE('a89a70'); [box((10 - i * 1.5, 7 - i * .9, 1), (0, 14, .5 + i), st, bevel=.06) for i in range(5)]; box((2.6, 2, 1.6), (0, 14, 5.8), st); box((1, .2, 1.2), (0, 12.95, 5.7), mat('ffb040', emit=4), bevel=0); [box((2, .3, .16), (0, 9.8 + i * .28, .2 + i * .33), st) for i in range(15)]; grass(2500, -10, 10, -2, 9, ['3a6a2a', '5a8a34'], .8); [bigtree((x, y, 0), 8, .5, leaf='3a7a34', n=300, spread=3) for x, y in ((-7, 9), (7.4, 8))]; group(lambda: (box((1.5, 1.2, 1.9), (0, 0, .95), st, bevel=.2), box((1.7, 1.3, .4), (0, 0, 1.9), st, bevel=.1), [box((.35, .1, .2), (a * .38, -.62, 1.25), mat('40ffb0', emit=5)) for a in (-1, 1)], box((.9, .1, .25), (0, -.62, .5), mat('3a3020')), box((.3, .3, .5), (0, -.65, .95), st)), (-2.7, 4.5, 0), (0, 0, .25), 1.15)
+@view('grand', '2a3050', .4, cam=((0, -8, 2.6), (0, 6, 2.4)))
+def _():
+    st = STONE('7a80a0'); room(11, 12, 6.6, STONE('4a5070'), STONE('5a6080'), False, False)
+    for a in (-1, 1):
+        for y in (3, 6.4, 9.6): box((1.2, 1.2, .9), (a * 3.2, y, .45), st, bevel=.05); armour_stand((a * 3.2, y, .9), GOLD() if y > 9 else IRON(), GOLD(), 1.25, (0, 0, -a * .5), ('7a2030', '20407a')[a > 0])
+    cyl(1.8, .1, (0, 11.8, 3.6), mat('8ab0ff', emit=3), (math.pi / 2, 0, 0)); [sword((a * .3, 11.5, 2.4), (0, a * .5, 0), 2.2) for a in (-1, 1)]; light('POINT', (0, 8, 3.6), 500, '8aa8ff', 1); light('AREA', (0, -4, 6), 260, 'ffe8d0', 3, (0, 5, 1)); box((1.8, 16, .04), (0, 3, .02), mat('24407a', .9, sheen=.5))
+
+# ---- small things for the bags: planks, horns, grave idols and reliquaries ----
+def thing(id, build, cam=((0, -6, 2.6), (0, 0, .72)), lens=70):
+    def f(): reset(432, 432, .6, 96, transparent=True, paint=0, seed=5); world('c8d0e0', .7); light('SUN', (-6, -7, 9), 4, 'fff0d8', .1, (0, 0, .7)); light('SUN', (8, 4, 6), 2.4, 'a0c0ff', .1, (0, 0, .7)); camera(*cam, lens); build(); render(f'item_{id}')
+    SCENES[f'item_{id}'] = f
+
+def _planks(c, glow=0):
+    def f():
+        m = mat(c, .7, 0, .45, 2.2, glow, (.6, 6, 6), .5); e = mat(c, .8, 0, .2, 3, glow)
+        for x, y, z, r in ((0, .42, .2, .05), (0, -.42, .2, -.03), (0, 0, .56, .12), (.05, .02, .92, -.16)): group(lambda: (box((2.5, .74, .3), (0, 0, 0), m, bevel=.03), [box((.04, .66, .22), (1.25 * a, 0, 0), e, bevel=.01) for a in (-1, 1)]), (x, y, z), (0, 0, .5 + r))
+    return f
+for _id, _c, _g in (('ash', 'dcc8a0', 0), ('oak', '9a6234', 0), ('yew', 'b8583a', 0), ('ironwood', '5c6674', 0), ('ancient', '7a7a48', 0), ('spirit', '8ac8f0', .3), ('worldwood', 'e0b040', .25)): thing(f'{_id}_plank', _planks(_c, _g))
+
+def _horn(c, trim, k, glow=None):
+    def f():
+        h = mat(c, .5, 0, .5, 3, bump=.5); t = mat(trim, .3, .9, .3, 4); n = 26; pts = []
+        for i in range(n): u = i / (n - 1); a = -.5 + u * 2.5; pts.append((V((-1.15 * math.cos(a) + .1, 0, 1.15 * math.sin(a) + .35)), .07 + .42 * u ** 1.7))
+        vs, fs, m = [], [], 20
+        for i, (p, r) in enumerate(pts):
+            d = (pts[min(n - 1, i + 1)][0] - pts[max(0, i - 1)][0]).normalized(); s = V((0, 1, 0)); w = d.cross(s)
+            for j in range(m): q = math.tau * j / m; vs.append(tuple(p + s * r * math.cos(q) + w * r * math.sin(q)))
+        fs = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(n - 1) for j in range(m)]; mesh(vs, fs, (0, 0, 0), h, smooth=True, solid=.03)
+        for i in ([0, n - 1] + [6, 12, 18][:k]):
+            p, r = pts[i]; d = (pts[min(n - 1, i + 1)][0] - pts[max(0, i - 1)][0]).normalized(); cyl(r * 1.1 + .03, .15, tuple(p), t, d.to_track_quat('Z', 'Y').to_euler())
+        p, r = pts[-1]; d = (pts[-1][0] - pts[-2][0]).normalized(); cyl(r * .92, .02, tuple(p + d * .08), mat(glow, emit=4) if glow else mat('1a1008', 1), d.to_track_quat('Z', 'Y').to_euler()); rope([tuple(pts[2][0]), (-.7, -.2, -.5), (.3, -.2, -.5), tuple(pts[18][0])], .035, mat('8a2a22', .8))
+    return f
+for _id, _a in (('cracked_horn', ('b8a888', '6a6a70', 0)), ('raiders_horn', ('5a4030', '9aa4ae', 1)), ('kings_horn', ('e8dcc0', 'e0a83a', 2)), ('godcaller_horn', ('3a2a4a', 'ffc84a', 3, 'ffb040'))): thing(_id, _horn(*_a), ((0, -6.4, 1.2), (0, 0, .42)), 74)
+
+def _idol(c, eye, k):
+    def f():
+        m = mat(c, .7, .1 if k < 3 else .5, .4, 3, bump=.5); g = mat(eye, emit=5); box((1.25, .9, .3), (0, 0, .15), m, bevel=.05); sculpt([((0, 0, .65), (.44, .34, .5), (0, 0, 0)), ((0, -.02, 1.42), (.42, .36, .42), (0, 0, 0)), ((0, -.12, 1.12), (.26, .24, .2), (0, 0, 0)), (((-.45, 0, .85), .14), ((-.2, -.34, .55), .12)), (((.45, 0, .85), .14), ((.2, -.34, .55), .12))], m, .03, 3)
+        [ball(.115, (a * .16, -.35, 1.44), g, (1, .5, 1.1), sub=3) for a in (-1, 1)]; [box((.05, .06, .12), (-.12 + i * .08, -.345, 1.1), mat('140c10'), bevel=0) for i in range(4)]
+        if k > 0: [rope([(a * .3, 0, 1.7), (a * .62, 0, 1.9), (a * .5, 0, 2.2)], .08, m) for a in (-1, 1)]
+        if k > 1: ball(.12, (0, -.42, .62), g, sub=3)
+        if k > 2: [flat([(-.09, 0), (.09, 0), (0, .5)], (x, 0, 1.78 + z), GOLD(), thick=.08) for x, z in ((-.2, 0), (0, .1), (.2, 0))]
+    return f
+for _id, _a in (('bone_idol', ('e0d4b8', '1a1010', 0)), ('barrow_idol', ('6a7058', '8aff6a', 1)), ('wraith_idol', ('4a5a7a', '6ad8ff', 2)), ('oblivion_idol', ('2c2038', 'e04aff', 3))): thing(_id, _idol(*_a), ((0, -6.8, 2.4), (0, 0, 1.02)), 74)
+
+def _relic(c, trim, glow, k):
+    def f():
+        m = mat(c, .5, .2, .3, 4); t = mat(trim, .3, .9, .3, 4); box((1.7, 1, .2), (0, 0, .1), t, bevel=.04); box((1.45, .8, .9), (0, 0, .6), m, bevel=.03); [box((.14, .14, 1.0), (a * .73, b * .4, .62), t, bevel=.02) for a in (-1, 1) for b in (-1, 1)]; flat([(-.92, 0), (.92, 0), (0, .68)], (0, 0, 1.08), t, thick=1.0); flat([(-.66, .06), (.66, .06), (0, .52)], (0, -.53, 1.1), m, thick=.05); flat([(-.24, 0), (.24, 0), (.24, .42), (0, .68), (-.24, .42)], (0, -.43, .24), mat(glow, emit=3.5), thick=.06); box((.09, .09, .5), (0, 0, 1.95), t); box((.32, .09, .09), (0, 0, 2.02), t)
+        if k > 0: [flat([(-.12, 0), (.12, 0), (.12, .3), (0, .45), (-.12, .3)], (a * .47, -.43, .32), mat(glow, emit=2), thick=.06) for a in (-1, 1)]
+        if k > 1: [cyl(.09, .5, (a * .78, -.42, 1.3), t, r2=0, n=6) for a in (-1, 1)]
+        if k > 2: [rope([(a * .75, 0, 1.0), (a * 1.25, 0, 1.6), (a * 1.15, 0, 2.1)], .06, t) for a in (-1, 1)]; [flat([(0, 0), (.5, .35), (.42, .7), (.1, .4)] if a > 0 else [(0, 0), (-.5, .35), (-.42, .7), (-.1, .4)], (a * .8, .1, 1.1), t, thick=.05) for a in (-1, 1)]
+    return f
+for _id, _a in (('chapel_reliquary', ('7a5230', 'a8a8b0', 'ffd080', 0)), ('martyrs_reliquary', ('7a2024', 'c08a40', 'ff7a50', 1)), ('saints_reliquary', ('e8e0d0', 'e0a83a', '6ac8ff', 2)), ('empyrean_reliquary', ('2a3a7a', 'ffd060', 'fff0a0', 3))): thing(_id, _relic(*_a), ((-2, -6.4, 2.8), (0, 0, 1.05)), 72)
+
 if __name__ == '__main__':
     for a in ARGS[1:]: SCENES[a]()

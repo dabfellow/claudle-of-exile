@@ -12,13 +12,16 @@ const GAP = 16;
 const EDGE = 10;
 /** room left for the XP bar */
 const BOTTOM = 54;
+/** on phones, room for the XP bar and the row of buttons under it */
+const PHONE_BOTTOM = 92;
 
 /** The first thing the step points at that's drawn on the page. */
 function findTarget(at: string[]): Element | null {
   for (const selector of at) {
     for (const el of document.querySelectorAll(selector)) if (el.getClientRects().length > 0) return el;
   }
-  return null;
+  // on a phone the page list is behind the Menu button
+  return at.some((selector) => selector.includes('nav-')) ? document.querySelector('.phone-bar [data-tut="nav-menu"]') : null;
 }
 
 /** Where a target can be seen: itself, cut off by whatever scrolls around it. Null once it's scrolled away. */
@@ -86,7 +89,7 @@ function usePointer(step: TutorialStep, key: string) {
       const w = c.offsetWidth;
       const h = c.offsetHeight;
       const maxX = window.innerWidth - w - EDGE;
-      const maxY = window.innerHeight - h - BOTTOM;
+      const maxY = window.innerHeight - h - (window.innerWidth <= 860 ? PHONE_BOTTOM : BOTTOM);
       let x = maxX;
       let y = maxY;
       if (at) {

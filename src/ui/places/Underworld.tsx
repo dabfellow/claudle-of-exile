@@ -151,7 +151,7 @@ const Pips = ({ n, of }: { n: number; of: number }) => <span className="pips" ar
 
 // ---------- heists ----------
 
-function Heists({ s, bar, toMarks, toCrew }: { s: GameState; bar: ReactNode; toMarks: () => void; toCrew: () => void }) {
+function Heists({ s, bar, toMarks, toCrew }: { s: GameState; bar: ReactNode; toMarks: (mark?: string) => void; toCrew: () => void }) {
   const live = s.action?.kind === 'heist' ? s.action.jobId : s.heist.auto || null;
   const [picked, setPicked] = useState(() => live ?? HEIST_JOBS.filter((j) => !jobBlocker(s, j)).at(-1)?.id ?? HEIST_JOBS[0].id);
   const job = HEIST_JOBS.find((j) => j.id === picked) ?? HEIST_JOBS[0];
@@ -183,7 +183,7 @@ function Heists({ s, bar, toMarks, toCrew }: { s: GameState; bar: ReactNode; toM
   );
 }
 
-function JobSheet({ s, job, toMarks }: { s: GameState; job: HeistJob; toMarks: () => void }) {
+function JobSheet({ s, job, toMarks }: { s: GameState; job: HeistJob; toMarks: (mark?: string) => void }) {
   const blocker = jobBlocker(s, job);
   const exit = jobExit(s, job);
   const run = s.action?.kind === 'heist' && s.action.jobId === job.id ? s.action : null;
@@ -244,7 +244,7 @@ function JobSheet({ s, job, toMarks }: { s: GameState; job: HeistJob; toMarks: (
                 <b>{def.name}</b>
                 <Pips n={held[e.kind] ?? 0} of={PREP_CAP} />
                 <small>{def.effect}</small>
-                <button type="button" className="btn sm" disabled={!mark || working} title={`${fine(prepChance(s, e.mark))} each time`} onClick={() => { game.act((st, ctx) => { startSkillAction(st, ctx, e.mark); }); toMarks(); }}>{working ? 'Working' : `Rob ${mark?.name ?? 'the mark'}`}</button>
+                <button type="button" className="btn sm" disabled={!mark || working} title={`${fine(prepChance(s, e.mark))} each time`} onClick={() => { game.act((st, ctx) => { startSkillAction(st, ctx, e.mark); }); toMarks(e.mark); }}>{working ? 'Working' : `Rob ${mark?.name ?? 'the mark'}`}</button>
               </div>
             );
           })}
@@ -418,7 +418,7 @@ export function Underworld({ go }: { go?: (p: Page) => void }) {
       { id: 'crew', label: 'Crew', art: <Icon name="skull" size={30} color="#d9d1c2" />, note: `${s.heist.crew.length}/${crewSlots(s)} seats`, tut: 'skill-tab-crew', alert: spend || (met.length > s.heist.crew.length && s.heist.crew.length < crewSlots(s)) },
     ]} />
   );
-  if (room === 'heists') return <Heists s={s} bar={bar} toMarks={() => setRoom('marks')} toCrew={() => setRoom('crew')} />;
+  if (room === 'heists') return <Heists s={s} bar={bar} toMarks={(id) => { if (id) setMark(id); setRoom('marks'); }} toCrew={() => setRoom('crew')} />;
   if (room === 'crew') return <Crew s={s} bar={bar} toMarks={() => setRoom('marks')} />;
   return <Marks s={s} go={go} bar={bar} picked={mark} onPick={setMark} toHeists={() => setRoom('heists')} />;
 }

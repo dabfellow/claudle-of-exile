@@ -99,9 +99,9 @@ function Bed({ s, i, open, onOpen, say }: { s: GameState; i: number; open: boole
 }
 
 /** Two pots and what comes out of them. */
-function Potting({ s, bed, seeds, onClose, say }: { s: GameState; bed: number; seeds: string[]; onClose: () => void; say: (msg: string) => void }) {
+function Potting({ s, bed, seeds, first, onClose, say }: { s: GameState; bed: number; seeds: string[]; first?: string; onClose: () => void; say: (msg: string) => void }) {
   const [cross, setCross] = useState(false);
-  const [pots, setPots] = useState<[string, string]>([seeds[0] ?? '', '']);
+  const [pots, setPots] = useState<[string, string]>([first ?? seeds[0] ?? '', '']);
   const [slot, setSlot] = useState<0 | 1>(0);
   const [only, setOnly] = useState<StrainRarity | 'stable' | null>(null);
   const [p1, p2] = pots.map((k) => (seeds.includes(k) ? k : ''));
@@ -193,6 +193,7 @@ function Glass({ s, say, toWild, bar }: { s: GameState; say: (msg: string) => vo
   const plots = greenhousePlotCount(s);
   const level = skillLevel(s, 'harvesting');
   const [bed, setBed] = useState<number | null>(null);
+  const [first, setFirst] = useState<string>();
   const seeds = Object.keys(s.foraging.strains).filter((k) => (s.foraging.seeds[k] ?? 0) > 0 || s.foraging.strains[k]?.stable).sort(byRarity);
   const beds = Array.from({ length: plots }, (_, i) => i);
   const empty = beds.find((i) => !s.foraging.plots[i]);
@@ -208,15 +209,15 @@ function Glass({ s, say, toWild, bar }: { s: GameState; say: (msg: string) => vo
         {ready.length > 1 && <button type="button" className="btn primary harvest-all" onClick={() => { for (const i of ready) game.act((st, ctx) => harvestPlot(st, ctx, i, Date.now())); say(`Harvested ${ready.length} beds.`); }}>Harvest all {ready.length}</button>}
         {plots === 0
           ? <p className="glass-shut"><Icon name="lock" size={22} /> Opens at Foraging level 5</p>
-          : <div className="gh-beds">{beds.map((i) => <Bed key={i} s={s} i={i} open={open === i} onOpen={() => (seeds.length ? setBed(i) : toWild())} say={say} />)}</div>}
+          : <div className="gh-beds">{beds.map((i) => <Bed key={i} s={s} i={i} open={open === i} onOpen={() => { setFirst(undefined); if (seeds.length) setBed(i); else toWild(); }} say={say} />)}</div>}
         {plots > 0 && more && <small className="next-bed">Next bed {more}</small>}
       </section>
       <div className="bench garden">
         {bar}
-        {plots > 0 && open !== null && <Potting key={open} s={s} bed={open} seeds={seeds} onClose={() => setBed(null)} say={say} />}
+        {plots > 0 && open !== null && <Potting key={open} s={s} bed={open} seeds={seeds} first={first} onClose={() => setBed(null)} say={say} />}
         {seeds.length === 0
           ? <div className="garden-none"><Icon name="harvesting" size={40} color="#9ccf86" /><b>No seeds yet</b><span>You find them while you forage.</span><button type="button" className="btn primary" onClick={toWild}>Go foraging</button></div>
-          : open === null && <section><h3 className="garden-h">Your seeds</h3><SeedTray s={s} seeds={seeds} onPick={() => { if (empty === undefined) say(plots ? 'Every bed is full.' : 'The greenhouse opens at Foraging level 5.'); else setBed(empty); }} /></section>}
+          : open === null && <section><h3 className="garden-h">Your seeds</h3><SeedTray s={s} seeds={seeds} onPick={(k) => { if (empty === undefined) say(plots ? 'Every bed is full.' : 'The greenhouse opens at Foraging level 5.'); else { setFirst(k); setBed(empty); } }} /></section>}
       </div>
     </>
   );
@@ -268,6 +269,7 @@ function Book({ s, bar }: { s: GameState; bar: React.ReactNode }) {
               return (
                 <li key={k} className={`rar-${strainRarity(k)}`}>
                   <b>{strainLabel(k)}</b>
+                  {(s.foraging.strainHerbs[k] ?? 0) > 0 && <small className="num">{fmt(s.foraging.strainHerbs[k])} herbs to brew with</small>}
                   {rec.stable ? <small>★ Stable</small> : rec.generation > 0 ? <small className="num" title="Cross it with itself to make it stable">{rec.generation}/{mutations.includes('deep_rooted') ? 3 : 5} to stable</small> : null}
                   {mutations.length > 0 && <MutationTags mutations={mutations} />}
                 </li>

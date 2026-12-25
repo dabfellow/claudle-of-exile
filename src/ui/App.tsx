@@ -4,7 +4,7 @@ import { PinDock } from './components/common';
 import { ItemMenuHost } from './components/ItemMenu';
 import { TutorialChoice, TutorialCoach } from './components/TutorialCoach';
 import { PinnedCurrencies } from './components/CurrencyPins';
-import { JournalDialog, OfflineModal, Sidebar, Toasts, useFlaskHotkeys, usePage, XpBar, type Page } from './Layout';
+import { JournalDialog, OfflineModal, PhoneBar, Sidebar, Toasts, useFlaskHotkeys, usePage, XpBar, type Page } from './Layout';
 import { CampaignPage } from './pages/CampaignPage';
 import { CombatPage } from './pages/CombatPage';
 import { SkillGemsPage } from './pages/SkillGemsPage';
@@ -89,8 +89,11 @@ function GameScreen() {
   const [guildCategory, setGuildCategory] = useState<GuildStashCategory>('gear');
   const [focusStash, setFocusStash] = useState(false);
   const [journalOpen,setJournalOpen]=useState(false);
+  /** phones: the full menu is over the page */
+  const [menu, setMenu] = useState(false);
   // the Stash and Crafting Bench pages became the Inventory screen: send old links there so the sidebar lights up
   const go = (p: Page) => {
+    setMenu(false);
     setQuestMapZone(null);
     setFocusStash(p === 'stash');
     setPage(p === 'stash' || p === 'bench' ? 'equipment' : p);
@@ -112,8 +115,8 @@ function GameScreen() {
     mainRef.current?.scrollTo({ top: 0 });
   }, [page]);
   return (
-    <div className={`app ${page === 'hideout' ? 'hideout-app' : ''} ${s.settings.reducedMotion ? 'reduced-motion' : ''}`}>
-      <Sidebar page={page} go={go} openJournal={()=>setJournalOpen(true)} />
+    <div className={`app ${page === 'hideout' ? 'hideout-app' : ''} ${s.settings.reducedMotion ? 'reduced-motion' : ''} ${menu ? 'menu-open' : ''}`}>
+      <Sidebar page={page} go={go} openJournal={() => { setMenu(false); setJournalOpen(true); }} />
       <div className="game-content">
         <PinnedCurrencies s={s} />
         <main className="main" ref={mainRef}>
@@ -126,6 +129,7 @@ function GameScreen() {
       </div>
       {journalOpen&&<PageErrorBoundary where="journal" onLeave={()=>setJournalOpen(false)}><JournalDialog onClose={()=>setJournalOpen(false)}/></PageErrorBoundary>}
       <XpBar />
+      <PhoneBar page={page} go={go} open={menu} setOpen={setMenu} />
       <PinDock />
       <ItemMenuHost />
       <OfflineModal onOpenDesk={() => setPage('archaeology')} />

@@ -20,7 +20,7 @@ import { FlaskIcon } from '../components/FlaskView';
 import { Icon } from '../components/Icon';
 import { SkillMinigame } from '../components/SkillMinigame';
 import type { Page } from '../Layout';
-import { BatchPick, BenchCard, LateShelf, PictureTabs, RecipeShelf } from './Bench';
+import { BatchPick, BenchAside, BenchCard, LateShelf, PictureTabs, RecipeShelf } from './Bench';
 import { Stage, workFor, type StageWork } from './Stage';
 import './brew-bench.css';
 
@@ -197,7 +197,7 @@ export function BrewBench({ go }: { go?: (page: Page) => void }) {
 
   return (
     <>
-      <Stage skill="alchemy" go={go} work={work} />
+      <Stage skill="alchemy" go={go} work={room === 'belt' ? null : work} />
       <div className="bench brewery">
         <LineUp s={s} say={say} />
         <SkillMinigame skill="alchemy" />
@@ -220,8 +220,7 @@ export function BrewBench({ go }: { go?: (page: Page) => void }) {
               </>}
             </div>
             {room === 'infusions' ? (
-              <aside className="bench-card" aria-label={def.name}>
-                <header><span className="bench-card-art"><Bottle id={def.id} size={78} /></span><div><h2>{def.name}</h2><p className="num"><span><Icon name="clock" size={13} /> {fmtTime(actionIntervalMs(s, actionDef('brew_infusion'), deriveStats(s)))}</span><span>{def.grandOnly ? 'Grand flasks' : def.flaskKinds ? 'Life and Mana flasks' : 'Any flask'}</span></p></div></header>
+              <BenchAside title={def.name} art={<Bottle id={def.id} size={78} />} line={<><span><Icon name="clock" size={13} /> {fmtTime(actionIntervalMs(s, actionDef('brew_infusion'), deriveStats(s)))}</span><span>{def.grandOnly ? 'Grand flasks' : def.flaskKinds ? 'Life and Mana flasks' : 'Any flask'}</span></>}>
                 <p className="bench-note">{def.effect}</p>
                 {learned ? <>
                   <div className="brew-herbs"><b>Brew it with</b><div>
@@ -232,7 +231,7 @@ export function BrewBench({ go }: { go?: (page: Page) => void }) {
                   {herb && <button type="button" className="btn" onClick={() => say(game.act((st) => queueInfusion(st, def.id, herb)) ?? 'Lined up next')}>Line it up for later</button>}
                 </> : <p className="shelf-state"><Icon name="lock" size={12} /> {infWork.blocker}</p>}
                 {note && <p className="bench-note" role="status">{note}</p>}
-              </aside>
+              </BenchAside>
             ) : (
               <BenchCard s={s} a={a} work={work} title={a.name}>
                 {a.grandFlask && <ul className="cost-chips"><li className={flawless ? '' : 'short'}><MatIcon id={flawless ?? 'copper_bar_flawless'} size={34} /><b className="num">{fmt(flawless ? s.storage.bank[flawless] ?? 0 : 0)}<i>/{GRAND_FLAWLESS_BARS}</i></b><span>Flawless bars</span></li></ul>}
