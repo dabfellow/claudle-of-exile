@@ -12,3 +12,8 @@ export type Place =
 export function placeArt(place: Place): string {
   return FILES[`../../assets/places/${place}.webp`] ?? '';
 }
+
+const THUMBS = import.meta.glob('../../assets/places/thumb/*.webp', { eager: true, import: 'default', query: '?url' }) as Record<string, string>;
+
+/** A small cut of a place's scene, for a page that shows many places at once. Falls back to the full picture. */
+export const thumbArt = (place: Place): string => THUMBS[`../../assets/places/thumb/${place}.webp`] ?? placeArt(place);

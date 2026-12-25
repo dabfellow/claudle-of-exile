@@ -48,6 +48,8 @@ const SCENE: Partial<Record<SkillId, { place: Place; verb: string; doing: string
   cartography: { place: 'cartography', verb: 'Draft', doing: 'Drafting' },
 };
 
+export const scenePlace = (skill: SkillId): Place | undefined => SCENE[skill]?.place;
+
 /** Special verbs for the odd recipe that isn't the skill's usual work. */
 export function wordsFor(a: SkillAction): { verb: string; doing: string } {
   if (a.id.startsWith('weave_')) return { verb: 'Weave', doing: 'Weaving' };

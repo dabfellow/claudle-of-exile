@@ -1,6 +1,6 @@
-import type { TimedEvent } from '../../data/events';
+import { seasonAt, type TimedEvent } from '../../data/events';
 import { game, useGame } from '../../game';
-import { Badge } from './common';
+import { placeArt } from '../places/art';
 
 /** "3 days", "1d 4h", "5h 20m", "12m": how long until a moment, at a glance. */
 export function fmtUntil(ms: number): string {
@@ -30,35 +30,23 @@ export function EventsCard() {
   useGame();
   const now = Date.now();
   const { live, upcoming } = game.eventCalendar(now);
+  if (!live.length && !upcoming.length) return null;
+  const tile = (t: TimedEvent, on: boolean) => {
+    const day = new Date((on ? t.end : t.start) ?? now);
+    const season = seasonAt([t], t.start ?? now);
+    return (
+      <li key={`${t.event.id}-${t.start}`} className={`event-page ${on ? 'on' : ''}`} style={season ? { backgroundImage: `url(${placeArt(`season_${season === 'valentines' ? 'valentine' : season}`)})` } : undefined}
+        title={`${t.event.blurb}. ${on ? (t.end !== null ? `Ends ${dateText(t.end)}` : '') : when(t, now)}`}>
+        <span className="event-day"><small>{day.toLocaleString(undefined, { month: 'short' })}</small><b>{day.getDate()}</b></span>
+        <span className="event-words"><b>{t.event.name}</b><span>{on ? (t.end !== null ? `On now, ${fmtUntil(t.end - now)} left` : 'On now') : `In ${fmtUntil((t.start ?? now) - now)}`}</span></span>
+      </li>
+    );
+  };
   return (
-    <div className="card events-card">
-      <div className="card-title">Events</div>
-      {live.length > 0 && (
-        <ul className="events-list">
-          {live.map((t) => (
-            <li key={t.event.id} className="events-live">
-              <b>{t.event.name}</b> <Badge tone="success" live>On now</Badge>
-              <div className="dim small">{t.event.blurb}{t.end !== null ? ` · ends in ${fmtUntil(t.end - now)}` : ''}</div>
-            </li>
-          ))}
-        </ul>
-      )}
-      {live.length === 0 && <p className="dim small">No event is running right now.</p>}
-      {upcoming.length > 0 && (
-        <>
-          <div className="events-sub dim small">Coming up</div>
-          <ul className="events-list">
-            {upcoming.slice(0, SHOWN).map((t) => (
-              <li key={t.event.id}>
-                <b>{t.event.name}</b>
-                <div className="dim small">{t.event.blurb} · {when(t, now)}</div>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {live.length > 1 && <p className="dim small">Events running together add up: two Double XP events give triple XP.</p>}
-    </div>
+    <section className="event-calendar" aria-label="Events" title={live.length > 1 ? 'Events running together add up: two Double XP events give triple XP.' : undefined}>
+      <h2>Events</h2>
+      <ul>{live.map((t) => tile(t, true))}{upcoming.slice(0, SHOWN).map((t) => tile(t, false))}</ul>
+    </section>
   );
 }
 

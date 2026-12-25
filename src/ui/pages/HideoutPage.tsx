@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { classDef } from '../../data/classes';
 import { heistJob } from '../../data/heist';
 import { professionTheme } from '../../data/professionProjects';
@@ -17,31 +17,29 @@ import { cartographyOpen } from '../../engine/cartography';
 import { SKILL_IDS, type GameState, type SkillId } from '../../engine/types';
 import { levelOf, maxLevelOf, progressOf, xpToReach } from '../../engine/xp';
 import { game, useGame } from '../../game';
-import { Badge, Cost, fmt, fmtTime, GameIcon, MatIcon, ProgressBar, sceneStyle, Tooltip } from '../components/common';
-import { Fold } from '../components/Fold';
+import { Cost, fmt, fmtTime, GameIcon, MatIcon, Tooltip } from '../components/common';
 import { EventsCard } from '../components/EventCalendar';
+import { Icon } from '../components/Icon';
 import { openItemMenu } from '../components/ItemMenu';
 import { materialSources } from '../components/materialSources';
 import { PaperDoll } from '../components/PaperDoll';
 import type { Page } from '../Layout';
-import { Crest } from '../screens/Screens';
+import { placeArt, thumbArt, type Place } from '../places/art';
+import { heroArt } from '../places/heroes';
+import { scenePlace } from '../places/Stage';
+import { skillLock } from '../skillLock';
+import '../places/stage.css';
+import '../places/fireside.css';
 import '../round2-session2.css';
 
-const STATION_ICON: Record<StationId, string> = {
-  map_device: 'map',
-  stash: 'stash',
-  forge: 'forge',
-  smelter: 'forge',
-  woodcrafting_bench: 'woodcutting',
-  alchemy_table: 'alchemy',
-  bench: 'bench',
-  vendor: 'vendor',
-  war_table: 'combat',
-  quartermaster: 'stash',
-  watchtower: 'clock',
-  trophy_altar: 'trophy',
-  rune_board: 'runecarving',
+/** Each station's picture: the place it opens, or one that suits it. */
+const STATION_ART: Record<StationId, Place> = {
+  map_device: 'portal', stash: 'vault', forge: 'smithing', smelter: 'smelting', woodcrafting_bench: 'woodcrafting', alchemy_table: 'alchemy', bench: 'armoury',
+  vendor: 'town_pawn', war_table: 'cartography', quartermaster: 'guildvault', watchtower: 'observatory', trophy_altar: 'mastery', rune_board: 'shrine',
 };
+
+/** Skills that were taken out of the game. What they earned still counts, so their pages stay reachable. */
+const RETIRED = new Set<SkillId>(['agility', 'runecarving', 'cooking']);
 
 export function Embers() {
   const embers = useMemo(
@@ -87,23 +85,15 @@ function lifeSkills(s: GameState, group: 'gathering' | 'production'): SkillId[] 
   return SKILL_IDS.filter((id) => id !== 'combat' && SKILLS[id].group === group && (id !== 'cartography' || cartographyOpen(s)));
 }
 
-/**
- * The Hideout shows character stats and gear, life skills, station upgrades and mobile shortcuts.
- */
+/** Home: you by the fire, what you're doing, your skills as places to go, and the stations you can build up. */
 export function HideoutPage({ go }: { go: (p: Page) => void }) {
   const s = useGame();
-  const training = trainingNow(s);
-  const classic = isClassic(s);
   return (
     <div className="page hideout">
-      <div className="card hideout-scene hideout-hero" style={sceneStyle('scenes/hideout')}>
-        <Embers />
-        <CharacterBanner training={training === 'combat'} onClick={() => go('combat')} />
-      </div>
-      <div className="home-top">
-        <StatsCard go={go} />
-        <GearCard go={go} />
-        {!classic && <LifeSkillsCard go={go} training={training} />}
+      <Fireside go={go} />
+      <div className="home-floor">
+        <section className="home-worn" aria-label="What you're wearing"><h2>Worn</h2><PaperDoll s={s} onItem={(_, it) => openItemMenu(it.uid)} onEmpty={() => go('equipment')} onFlask={() => go('equipment')} /></section>
+        {!isClassic(s) && <SkillDoors go={go} />}
       </div>
       <StationLedger go={go} />
       <EventsCard />
@@ -112,133 +102,39 @@ export function HideoutPage({ go }: { go: (p: Page) => void }) {
   );
 }
 
-/** The character's own level, set apart from the trade skills, with the numbers that keep you alive. */
-function CharacterBanner({ training, onClick }: { training: boolean; onClick: () => void }) {
+/** You, by the fire, with your level, your life and what you're up to. */
+function Fireside({ go }: { go: (p: Page) => void }) {
   const s = useGame();
-  const xp = s.skills.combat;
-  const lvl = levelOf('combat', xp);
-  const floor = xpToReach('combat', lvl);
-  const span = xpToReach('combat', lvl + 1) - floor;
-  const progress = progressOf('combat', xp);
   const c = classDef(s.character.classId);
   const d = deriveStats(s, []);
-  const res = (n: number) => <b className={n >= 75 ? 'good' : n < 0 ? 'bad' : ''}>{n}%</b>;
-  return (
-    <button className={`card char-banner ${training ? 'running' : ''}`} style={{ ['--class' as string]: c.color }} onClick={onClick}>
-      <Crest classId={s.character.classId} size={72} />
-      <span className="char-banner-body">
-        <span className="char-banner-kicker">{c.name}</span>
-        <span className="char-banner-name">{s.character.name}</span>
-        <ProgressBar value={progress} color="linear-gradient(90deg, var(--accent), var(--accent-2))" smooth size="md" label={`${fmt(Math.floor(xp - floor))} / ${fmt(span)} XP`} />
-        <span className="dim small num">
-          {Math.floor(progress * 100)}% to level {lvl + 1}
-          {training && ' · fighting now'}
-        </span>
-      </span>
-      <span className="char-banner-level">
-        <small>Level</small>
-        <b className="num">{lvl}</b>
-      </span>
-      <span className="char-vitals" aria-label="Vitals and defences">
-        <span className="char-vital life" title="Maximum Life">
-          <small>Life</small>
-          <b className="num">{fmt(d.maxLife)}</b>
-        </span>
-        {d.maxEs > 0 && (
-          <span className="char-vital es" title="Maximum Energy Shield">
-            <small>Energy Shield</small>
-            <b className="num">{fmt(d.maxEs)}</b>
-          </span>
-        )}
-        <span className="char-vital mana" title="Maximum Mana">
-          <small>Mana</small>
-          <b className="num">{fmt(d.maxMana)}</b>
-        </span>
-        <span className="char-vital" title="Armour">
-          <small>Armour</small>
-          <b className="num">{fmt(d.armour)}</b>
-        </span>
-        <span className="char-vital" title="Evasion">
-          <small>Evasion</small>
-          <b className="num">{fmt(d.evasion)}</b>
-        </span>
-        <span className="char-vital res" title="Fire, Cold and Lightning resistance (75% is the cap)">
-          <small>Resists</small>
-          <span className="num">
-            <span style={{ color: 'var(--fire)' }}>{res(d.res.fire)}</span> <span style={{ color: 'var(--cold)' }}>{res(d.res.cold)}</span> <span style={{ color: 'var(--light)' }}>{res(d.res.light)}</span>
-          </span>
-        </span>
-      </span>
-    </button>
-  );
-}
-
-function OpenButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button className="btn sm ghost" onClick={onClick}>
-      Open →
-    </button>
-  );
-}
-
-// ---------- stats ----------
-
-function StatsCard({ go }: { go: (p: Page) => void }) {
-  const s = useGame();
-  const d = deriveStats(s, []);
+  const xp = s.skills.combat;
+  const level = levelOf('combat', xp);
+  const progress = progressOf('combat', xp);
   // your strongest skill on the bar, or the Default Attack
   const best = Math.max(d.dps, ...s.skillBar.map((g) => (g ? skillSummary(d, g).perSecond : 0)));
-  const res = (n: number) => <span className={n >= 75 ? 'good' : n < 0 ? 'bad' : ''}>{n}%</span>;
-  const rows: [string, ReactNode][] = [
-    ['Life', <span style={{ color: 'var(--life-2)' }}>{fmt(d.maxLife)}</span>],
-    ...(d.maxEs > 0 ? ([['Energy Shield', <span style={{ color: 'var(--es-2, var(--es))' }}>{fmt(d.maxEs)}</span>]] as [string, ReactNode][]) : []),
-    ['Mana', <span style={{ color: 'var(--mana-2)' }}>{fmt(d.maxMana)}</span>],
-    ['Best skill DPS', <b>{fmt(Math.round(best))}</b>],
-    ['Armour', fmt(d.armour)],
-    ['Evasion', fmt(d.evasion)],
-    ['Crit chance', `${d.critChance.toFixed(1)}%`],
+  const figures: [string, string, string, string?][] = [
+    ['heart', 'Life', fmt(d.maxLife), 'life'], ...(d.maxEs > 0 ? [['offhand', 'Energy Shield', fmt(d.maxEs), 'es'] as [string, string, string, string]] : []), ['drop', 'Mana', fmt(d.maxMana), 'mana'],
+    ['combat', 'Best damage a second', fmt(Math.round(best))], ['target', 'Critical chance', `${d.critChance.toFixed(1)}%`], ['body', 'Armour', fmt(d.armour)], ['wind', 'Evasion', fmt(d.evasion)],
   ];
   return (
-    <Fold id="home-character" title="Character" className="home-character" actions={<OpenButton onClick={() => go('equipment')} />}>
-      <div className="home-stats">
-        {rows.map(([label, value]) => (
-          <div key={label} className="home-stat">
-            <span className="muted">{label}</span>
-            <span className="num">{value}</span>
-          </div>
-        ))}
-        <div className="home-stat">
-          <span className="muted">Resistances</span>
-          <span className="num home-res">
-            <span style={{ color: 'var(--fire)' }}>F</span> {res(d.res.fire)} <span style={{ color: 'var(--cold)' }}>C</span> {res(d.res.cold)}{' '}
-            <span style={{ color: 'var(--light)' }}>L</span> {res(d.res.light)}
-          </span>
-        </div>
-        <div className="home-stat">
-          <span className="muted">Attributes</span>
-          <span className="num home-res">
-            <span style={{ color: 'var(--str)' }}>{d.attributes.str}</span> / <span style={{ color: 'var(--dex)' }}>{d.attributes.dex}</span> /{' '}
-            <span style={{ color: 'var(--int)' }}>{d.attributes.int}</span>
-          </span>
+    <section className="stage fireside" style={{ '--skill': c.color, backgroundImage: `url(${placeArt('hideout')})` } as CSSProperties} aria-label="Your hideout">
+      <Embers />
+      <div className="stage-title">
+        <h1>{s.character.name}</h1>
+        <div className="stage-level" title={`${fmt(Math.floor(xp - xpToReach('combat', level)))} of ${fmt(xpToReach('combat', level + 1) - xpToReach('combat', level))} XP`}>
+          <b className="num">{level}</b><span className="stage-xp" role="progressbar" aria-label="Character experience" aria-valuenow={Math.round(progress * 100)}><i style={{ width: `${progress * 100}%` }} /></span><small className="num">{c.name}, {Math.floor(progress * 100)}% to {level + 1}</small>
         </div>
       </div>
-    </Fold>
+      <button type="button" className="fireside-hero" title="Open your inventory" aria-label="Open your inventory" onClick={() => go('equipment')}><img src={heroArt(s.character.classId)} alt="" draggable={false} /></button>
+      <NowRunning go={go} />
+      <ul className="fireside-figures">
+        {figures.map(([icon, label, value, tone]) => <li key={label} className={tone} title={label}><Icon name={icon} size={19} /><b className="num">{value}</b><small>{label}</small></li>)}
+        <li className="res" title="Fire, Cold and Lightning resistance. 75% is the cap.">{(['fire', 'cold', 'light'] as const).map((r) => <b key={r} className={`num ${r} ${d.res[r] < 0 ? 'under' : ''}`}>{d.res[r]}%</b>)}<small>Resistances</small></li>
+        <li className="res" title="Strength, Dexterity and Intelligence"><b className="num str">{d.attributes.str}</b><b className="num dex">{d.attributes.dex}</b><b className="num int">{d.attributes.int}</b><small>Attributes</small></li>
+      </ul>
+    </section>
   );
 }
-
-// ---------- gear ----------
-
-/** The same paper doll as the Inventory screen; a worn item opens its menu, empty slots and flasks open that screen. */
-function GearCard({ go }: { go: (p: Page) => void }) {
-  const s = useGame();
-  return (
-    <Fold id="home-equipment" title="Equipment" className="home-doll" actions={<OpenButton onClick={() => go('equipment')} />}>
-      <PaperDoll s={s} onItem={(_, it) => openItemMenu(it.uid)} onEmpty={() => go('equipment')} onFlask={() => go('equipment')} />
-    </Fold>
-  );
-}
-
-// ---------- life skills ----------
 
 /** What's running right now, if it's a life skill: its name, the skill it trains and how far along it is. */
 function NowRunning({ go }: { go: (p: Page) => void }) {
@@ -269,87 +165,58 @@ function NowRunning({ go }: { go: (p: Page) => void }) {
     sub = `Room ${s.action.room} of ${s.action.lastRoom}`;
   }
   if (!skill) {
-    const elsewhere = s.action?.kind === 'combat' && s.combat ? `You're fighting in ${zoneDef(s.combat.zoneId).name}.` : s.action?.kind === 'craft' ? "You're crafting at the bench." : "You're idle.";
+    const zone = s.action?.kind === 'combat' && s.combat ? zoneDef(s.combat.zoneId).name : null;
+    const crafting = s.action?.kind === 'craft';
     return (
-      <div className="hl-now idle">
-        <GameIcon name="clock" size={16} color="var(--dim)" />
-        <span>
-          <b>No life skill running.</b> <span className="dim">{elsewhere} Pick a skill below to start one.</span>
-        </span>
-      </div>
+      <button type="button" className="stage-plate fireside-now" onClick={() => go(crafting ? 'bench' : zone ? 'combat' : 'campaign')}>
+        <span className="stage-art"><GameIcon name="combat" size={30} color="#ffb48a" /></span>
+        <span className="stage-words"><b>{zone ? 'Fighting' : crafting ? 'Crafting' : 'Resting'}</b><span>{zone ?? (crafting ? 'At the bench' : 'Go on an adventure')}</span></span>
+        <small>{zone || crafting ? 'Watch' : 'Go'} ›</small>
+      </button>
     );
   }
-  const color = SKILLS[skill].color;
-  const lvl = levelOf(skill, s.skills[skill]);
   return (
-    <button className="hl-now" style={{ ['--skill' as string]: color }} onClick={() => go(skill!)}>
-      <span className="hl-now-icon">
-        <GameIcon name={skill} size={20} color={color} />
-      </span>
-      <span className="hl-now-body">
-        <span className="hl-now-kicker">
-          Running now · {SKILLS[skill].name} {lvl}
-        </span>
-        <b>{title}</b>
-        <ProgressBar value={progress} color={color} smooth />
-        <span className="dim small num">{sub}</span>
-      </span>
+    <button type="button" className="stage-plate fireside-now going" onClick={() => go(skill!)}>
+      <span className="stage-art"><GameIcon name={skill} size={30} color={SKILLS[skill].color} /></span>
+      <span className="stage-words"><b>{SKILLS[skill].name}</b><span>{title}</span></span>
+      <small className="num">{sub}</small>
+      <i className="stage-progress" style={{ width: `${Math.min(1, progress) * 100}%` }} />
     </button>
   );
 }
 
-/** One life skill as a row: level, progress to the next, and the next thing it unlocks. */
-function SkillRow({ id, s, running, go }: { id: SkillId; s: GameState; running: boolean; go: (p: Page) => void }) {
-  const xp = s.skills[id];
-  const lvl = levelOf(id, xp);
-  const floor = xpToReach(id, lvl);
-  const progress = progressOf(id, xp);
-  const maxed = lvl >= maxLevelOf(id);
-  const next = nextUnlock(id, lvl);
-  const color = SKILLS[id].color;
-  return (
-    <Tooltip
-      content={
-        <div className="tip">
-          <div className="tip-title">{SKILLS[id].name}</div>
-          <div className="num">{maxed ? 'Max level' : `${fmt(Math.floor(xp - floor))} / ${fmt(xpToReach(id, lvl + 1) - floor)} XP to level ${lvl + 1}`}</div>
-          {next && (
-            <div className="dim small">
-              Next unlock: {next.name} at Lv {next.level}
-            </div>
-          )}
-        </div>
-      }
-    >
-      <button className={`hl-skill ${running ? 'running' : ''} ${SKILLS[id].soon ? 'is-soon' : ''}`} style={{ ['--skill' as string]: color }} onClick={() => go(id)}>
-        <GameIcon name={id} size={16} color={color} />
-        <span className="hl-skill-name">{SKILLS[id].name}</span>
-        <b className="hl-skill-lvl num">{lvl}</b>
-        <span className="hl-skill-bar">
-          <span style={{ width: `${Math.round(progress * 100)}%` }} />
-        </span>
-        <span className="hl-skill-next dim">{SKILLS[id].soon ? 'Coming soon' : next ? `${next.name} · Lv ${next.level}` : 'All unlocked'}</span>
-      </button>
-    </Tooltip>
-  );
-}
-
-function LifeSkillsCard({ go, training }: { go: (p: Page) => void; training: SkillId | null }) {
+/** Every life skill as the place it happens. */
+function SkillDoors({ go }: { go: (p: Page) => void }) {
   const s = useGame();
+  const training = trainingNow(s);
+  const retired = SKILL_IDS.filter((id) => RETIRED.has(id) && s.skills[id] > 0);
   return (
-    <Fold id="home-skills" title="Life skills" className="home-skills">
-      <NowRunning go={go} />
+    <section className="skill-doors" aria-label="Life skills">
       {(['gathering', 'production'] as const).map((group) => (
-        <div key={group} className="hl-group">
-          <div className="io-label">{group === 'gathering' ? 'Gathering' : 'Production'}</div>
+        <div key={group}>
+          <h2>{group === 'gathering' ? 'Gathering' : 'Production'}</h2>
           <div className="hl-skills">
-            {lifeSkills(s, group).map((id) => (
-              <SkillRow key={id} id={id} s={s} running={training === id} go={go} />
-            ))}
+            {lifeSkills(s, group).filter((id) => !RETIRED.has(id)).map((id) => {
+              const xp = s.skills[id];
+              const level = levelOf(id, xp);
+              const maxed = level >= maxLevelOf(id);
+              const next = nextUnlock(id, level);
+              const lock = skillLock(s, id);
+              const place = scenePlace(id);
+              return (
+                <button key={id} type="button" className={`skill-door ${training === id ? 'going' : ''} ${lock || SKILLS[id].soon ? 'shut' : ''}`} style={{ '--skill': SKILLS[id].color, backgroundImage: place && `url(${thumbArt(place)})` } as CSSProperties}
+                  title={lock ? `Opens at ${lock}` : SKILLS[id].soon ? 'Coming soon' : `${maxed ? 'Max level' : `${fmt(xpToReach(id, level + 1) - xp)} XP to level ${level + 1}`}${next ? `. Next: ${next.name} at level ${next.level}` : ''}`} onClick={() => go(id)}>
+                  <b>{SKILLS[id].name}</b>
+                  {lock || SKILLS[id].soon ? <i>{SKILLS[id].soon ? 'Soon' : <Icon name="lock" size={14} />}</i> : <i className="num">{level}</i>}
+                  <u><s style={{ width: `${(maxed ? 1 : progressOf(id, xp)) * 100}%` }} /></u>
+                </button>
+              );
+            })}
           </div>
         </div>
       ))}
-    </Fold>
+      {retired.length > 0 && <p className="skill-retired">No longer trained: {retired.map((id) => <button key={id} type="button" onClick={() => go(id)}>{SKILLS[id].name} {levelOf(id, s.skills[id])}</button>)}</p>}
+    </section>
   );
 }
 
@@ -385,16 +252,6 @@ function GoToBar({ go }: { go: (p: Page) => void }) {
 
 // ---------- stations ----------
 
-function Pips({ lvl, max }: { lvl: number; max: number }) {
-  return (
-    <span className="pips">
-      {Array.from({ length: max }, (_, i) => (
-        <span key={i} className={`pip ${i < lvl ? 'on' : ''}`} />
-      ))}
-    </span>
-  );
-}
-
 /** Each material as "have / need", red where you're short. Hover for where to get it; click to go to the first place. */
 function HaveNeed({ cost, have, go }: { cost: Record<string, number>; have: Record<string, number>; go: (p: Page) => void }) {
   return (
@@ -427,7 +284,7 @@ function HaveNeed({ cost, have, go }: { cost: Record<string, number>; have: Reco
             }
           >
             <button className={`hx-mat ${got >= n ? 'ok' : 'short'}`} onClick={() => go(sources[0].page)}>
-              <MatIcon id={id} size={14} />
+              <MatIcon id={id} size={30} />
               <span className="num">
                 {fmt(got)}/{fmt(n)}
               </span>
@@ -439,175 +296,82 @@ function HaveNeed({ cost, have, go }: { cost: Record<string, number>; have: Reco
   );
 }
 
-type TierState = 'done' | 'next' | 'later';
-
-/** One step of a station's ladder. Later tiers show their cost on hover. */
-function Tier({ n, effect, cost, state, have }: { n: number; effect: string; cost: Record<string, number>; state: TierState; have: Record<string, number> }) {
-  const later = state === 'later' && Object.keys(cost).length > 0;
-  return (
-    <li className={`hx-tier ${state}`}>
-      <span className="hx-tier-mark num">{state === 'done' ? '✓' : n}</span>
-      <div className="hx-tier-body">
-        {later ? (
-          <Tooltip
-            content={
-              <div className="tip">
-                <div className="tip-title">Level {n} cost</div>
-                <Cost cost={cost} have={have} />
-              </div>
-            }
-          >
-            <span>{effect}</span>
-          </Tooltip>
-        ) : (
-          <span>{effect}</span>
-        )}
-      </div>
-    </li>
-  );
-}
-
-/** How many of a cost's materials you're still short of. */
-function shortBy(cost: Record<string, number>, have: Record<string, number>): number {
-  return Object.entries(cost).filter(([id, n]) => recipeMaterialCount(have, id) < n).length;
-}
-
-/**
- * A station: what it gives you now, then the next upgrade on its own with its cost and button,
- * and the whole ladder folded away underneath.
- */
+/** One station up close: what it does now, what comes next, and the whole ladder. */
 function StationCard({ st, go }: { st: StationDef; go: (p: Page) => void }) {
   const s = useGame();
   const route = professionStationRoute(s, st.id);
-  const lvl = stationLevel(s, st.id);
+  const level = stationLevel(s, st.id);
   const locked = stationLockReason(s, st.id);
   const cost = nextUpgradeCost(s, st.id);
   const affordable = !locked && !!cost && canAfford(s, cost);
-  const hasPage = !locked && st.page !== 'hideout';
-  const next = st.levels[lvl];
-  const short = cost ? shortBy(cost, s.storage.bank) : 0;
+  const next = st.levels[level];
   return (
-    <div className={`card hx-station ${affordable ? 'ready' : ''} ${locked ? 'locked' : ''} ${!cost && !locked ? 'maxed' : ''}`} style={{ ['--station' as string]: st.color }}>
-      <div className="hx-station-head" title={st.desc}>
-        <span className="hx-station-icon">
-          <GameIcon name={STATION_ICON[st.id]} size={18} color={locked ? 'var(--dim)' : st.color} />
-        </span>
-        <span className="hx-station-title">
-          <b>{st.name}</b>
-          <span className="hx-station-level">
-            <span className="dim small num">
-              Level {lvl} of {st.levels.length}
-            </span>
-            <Pips lvl={lvl} max={st.levels.length} />
-          </span>
-        </span>
-        <span className="grow" />
-        {affordable && <Badge tone="success">Ready</Badge>}
-        {!cost && !locked && <Badge tone="gold">Max</Badge>}
-        {hasPage && (
-          <button className="btn sm ghost" onClick={() => go(st.page as Page)}>
-            Open →
-          </button>
-        )}
-      </div>
-      {locked ? (
-        <div className="hx-have">
-          <div className="io-label">
-            <GameIcon name="lock" size={11} /> Locked
-          </div>
-          <div className="dim small">{locked}</div>
-        </div>
-      ) : (
-        <div className="hx-have">
-          <div className="io-label">You have</div>
-          <div className="hx-perks">
-            {stationPerks(s, st.id).map((p) => (
-              <span key={p} className="hx-perk">
-                {p}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+    <aside className="station-card" aria-label={st.name} title={st.desc}>
+      <header style={{ backgroundImage: `url(${thumbArt(STATION_ART[st.id])})` }}><h3>{st.name}</h3>{!locked && st.page !== 'hideout' && <button type="button" className="btn sm" onClick={() => go(st.page as Page)}>Go there ›</button>}</header>
+      {locked ? <p className="station-lock"><Icon name="lock" size={16} /> {locked}</p> : <ul className="station-has">{stationPerks(s, st.id).map((p) => <li key={p}><Icon name="trophy" size={15} /> {p}</li>)}</ul>}
       {!locked && cost && next && (
-        <div className={`hx-next ${affordable ? 'ready' : ''}`}>
-          <div className="hx-next-head">
-            <span className="io-label">Next · Level {lvl + 1}</span>
-            <span className="grow" />
-            <span className={`small ${affordable ? 'good' : 'dim'}`}>{affordable ? 'You can afford this' : `Short of ${short} material${short === 1 ? '' : 's'}`}</span>
-          </div>
-          <div className="hx-next-effect">{next.effect}</div>
-          <div className="hx-next-buy">
-            <HaveNeed cost={cost} have={s.storage.bank} go={go} />
-            <button data-tut={`upgrade-${st.id}`} className={`btn sm ${affordable ? 'primary' : ''}`} disabled={!affordable} title={affordable ? `Upgrade to level ${lvl + 1}` : 'Not enough materials'} onClick={() => game.act((g, ctx) => upgradeStation(g, ctx, st.id))}>
-              Upgrade
-            </button>
-          </div>
+        <div className="station-next">
+          <b>{next.effect}</b>
+          <HaveNeed cost={cost} have={s.storage.bank} go={go} />
+          <button type="button" data-tut={`upgrade-${st.id}`} className={`btn ${affordable ? 'primary' : ''}`} disabled={!affordable} onClick={() => game.act((g, ctx) => upgradeStation(g, ctx, st.id))}>{affordable ? `Upgrade to level ${level + 1}` : 'Not enough yet'}</button>
         </div>
       )}
-        {route && <div className="hx-next">
-          <div className="io-label">Profession route · alternative payment</div>
-          <p className="small">{route.requirement}. Gold comes from Thieving; bars from Smithing; planks from Woodcutting.</p>
+      {route && (
+        <div className="station-next">
+          <b>Or pay another way</b>
+          <small>{route.reason ?? route.requirement}</small>
           <HaveNeed cost={route.cost} have={s.storage.bank} go={go} />
-          <button className="btn sm" disabled={!!route.reason || !canAfford(s, route.cost)} title={route.reason ?? 'Pay this cost instead of the original upgrade cost'} onClick={() => game.act((g, ctx) => upgradeStation(g, ctx, st.id, 'profession'))}>Upgrade through profession</button>
-          {route.reason && <p className="small muted">{route.reason}</p>}
-        </div>}
-      <details className="hx-ladder">
-        <summary>
-          All {st.levels.length} levels <span className="dim">· hover a later one for its cost</span>
-        </summary>
-        <ol className="hx-tiers">
-          {st.levels.map((tier, i) => {
-            const state: TierState = locked || i > lvl ? 'later' : i < lvl ? 'done' : 'next';
-            return <Tier key={i} n={i + 1} effect={tier.effect} cost={hideoutCost(s, tier.cost)} state={state} have={s.storage.bank} />;
-          })}
-        </ol>
+          <button type="button" className="btn" disabled={!!route.reason || !canAfford(s, route.cost)} onClick={() => game.act((g, ctx) => upgradeStation(g, ctx, st.id, 'profession'))}>Upgrade this way</button>
+        </div>
+      )}
+      <details className="station-ladder">
+        <summary>All {st.levels.length} levels</summary>
+        <ol>{st.levels.map((tier, i) => {
+          const price = hideoutCost(s, tier.cost);
+          const later = i >= level && Object.keys(price).length > 0;
+          return <li key={i} className={i < level ? 'done' : i === level ? 'next' : ''}>{later ? <Tooltip content={<div className="tip"><div className="tip-title">Level {i + 1}</div><Cost cost={price} have={s.storage.bank} /></div>}><span tabIndex={0}>{tier.effect}</span></Tooltip> : <span>{tier.effect}</span>}</li>;
+        })}</ol>
       </details>
       {st.id === 'quartermaster' && (
-        <div className="quartermaster-station">
-          <button
-            className="btn sm"
-            onClick={() => {
-              try {
-                localStorage.setItem('poi-settings-tab', 'loot');
-              } catch {
-                // Settings just opens on its usual tab
-              }
-              go('settings');
-            }}
-          >
-            Loot filters are in Settings →
-          </button>
-        </div>
+        <button type="button" className="btn sm" onClick={() => {
+          try { localStorage.setItem('poi-settings-tab', 'loot'); } catch { /* Settings just opens on its usual tab */ }
+          go('settings');
+        }}>Loot filters ›</button>
       )}
-    </div>
+    </aside>
   );
 }
 
+/** The stations, each as its picture. An arrow means you can upgrade it now. */
 function StationLedger({ go }: { go: (p: Page) => void }) {
   const s = useGame();
   const classic = isClassic(s);
   const stations = STATIONS.filter((st) => !classic || (st.id !== 'forge' && st.id !== 'alchemy_table' && st.id !== 'rune_board'));
-  const ready = stations.filter((st) => {
-    const cost = nextUpgradeCost(s, st.id);
-    return !stationLockReason(s, st.id) && !!cost && canAfford(s, cost);
-  }).length;
+  const ready = (st: StationDef) => { const cost = nextUpgradeCost(s, st.id); return !stationLockReason(s, st.id) && !!cost && canAfford(s, cost); };
+  const [picked, pick] = useState<StationId>(() => (stations.find(ready) ?? stations[0]).id);
+  const card = useRef<HTMLDivElement>(null);
   return (
-    <Fold
-      id="home-upgrades"
-      title={
-        <>
-          Upgrades {ready > 0 && <Badge tone="success">{ready} ready</Badge>}
-        </>
-      }
-      className="hx-stations-wrap"
-    >
-      <div className="dim small hx-stations-note">Stations and their unlocks {isSolo(s) ? "are this character's alone" : 'are shared by all your characters in this mode'}. Each card shows what the station gives you now and its next upgrade.</div>
-      <div className="hx-stations">
-        {stations.map((st) => (
-          <StationCard key={st.id} st={st} go={go} />
-        ))}
+    <section className="stations" aria-label="Upgrades">
+      <h2>Build up your hideout <small>{isSolo(s) ? 'for this character' : 'shared by all your characters in this mode'}</small></h2>
+      <div className="station-floor">
+        <div className="station-row">
+          {stations.map((st) => {
+            const level = stationLevel(s, st.id);
+            const locked = stationLockReason(s, st.id);
+            const can = ready(st);
+            return (
+              <button key={st.id} type="button" className={`station ${locked ? 'shut' : ''} ${can ? 'can' : ''}`} style={{ '--station': st.color, backgroundImage: `url(${thumbArt(STATION_ART[st.id])})` } as CSSProperties} aria-pressed={picked === st.id} title={locked ?? st.desc}
+                onClick={() => { pick(st.id); if (window.matchMedia('(max-width: 1080px)').matches) requestAnimationFrame(() => card.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })); }}>
+                {can && <em aria-label="You can upgrade this">▲</em>}
+                <b>{st.name}</b>
+                <span className="num">{locked ? <Icon name="lock" size={13} /> : level >= st.levels.length ? 'Finished' : `${level} / ${st.levels.length}`}</span>
+                <u><s style={{ width: `${(level / st.levels.length) * 100}%` }} /></u>
+              </button>
+            );
+          })}
+        </div>
+        <div ref={card}><StationCard key={picked} st={stations.find((x) => x.id === picked) ?? stations[0]} go={go} /></div>
       </div>
-    </Fold>
+    </section>
   );
 }
