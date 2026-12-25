@@ -1,150 +1,55 @@
-import { useState, type CSSProperties } from 'react';
-import { activeGemDef, gemReqLevel, supportGemDef, type GemAttr } from '../../data/gems';
+import { useState, type ReactNode } from 'react';
+import { ACTIVE_GEMS, activeGemDef, gemReqLevel, supportGemDef, type GemAttr } from '../../data/gems';
 import { supportReason } from '../../engine/gems';
 import { GemFilters, GemKindChips, kindMatches, nameHas, type GemKind } from '../components/GemFilters';
 import { currencyDef, MATERIALS } from '../../data/materials';
 import { characterLevel } from '../../engine/character';
 import { flaskName, flaskValue, sellFlasks } from '../../engine/flasks';
-import { buyGem, buyOffer, gemShopOffers, nextGemShopArea, offerName, rerollCost, rerollVendor, sellItems, sellMaterial, stationLevel } from '../../engine/hideout';
-import { allMods, describeMod, itemName, sellValue } from '../../engine/items';
-import { defaultSlot, equipReason } from '../../engine/equipment';
-import type { EquipSlot, GameState, Item, Rarity, ShopId, VendorOffer } from '../../engine/types';
+import { buyGem, buyOffer, gemShopOffers, nextGemShopArea, offerName, rerollCost, rerollVendor, sellItems, sellMaterial } from '../../engine/hideout';
+import { itemName, sellValue } from '../../engine/items';
+import { equipReason } from '../../engine/equipment';
+import type { GameState, Item, Rarity, ShopId, VendorOffer } from '../../engine/types';
 import '../round2-session3.css';
-import '../components/station-hero.css';
-import './bazaar.css';
+import '../places/inventory.css';
+import './town.css';
 import { baseDef } from '../../data/bases';
 import { game, useGame } from '../../game';
-import { Art, EmptyState, fmt, fmtTime, GameIcon, MatIcon, PixelArt, Tabs, Tooltip } from '../components/common';
+import { fmt, fmtTime, GameIcon, MatIcon, Tabs, Tooltip } from '../components/common';
 import { FlaskIcon, FlaskTip } from '../components/FlaskView';
 import { GemIcon, GemTip, SupportTip } from '../components/GemView';
 import { ItemTiles } from '../components/Inventory';
+import { gearVerdict } from '../../engine/gearVerdict';
+import { VerdictMark, VerdictStrip } from '../components/GearVerdict';
+import { Icon } from '../components/Icon';
+import { placeArt, type Place } from '../places/art';
 import { bagFull, stashedItems } from '../../engine/storage';
 import { ItemIcon, ItemTip } from '../components/ItemView';
 
-/** Stall paintings and keeper portraits in public/assets/town (credited in its CREDITS.md). */
-const townArt = import.meta.glob<string>('../../../public/assets/town/*.{png,webp}', { eager: true, import: 'default', query: '?url&no-inline' });
-const town = (file: string) => townArt[`../../../public/assets/town/${file}`];
+type Stall = ShopId | 'sell';
 
-/** Who stands behind each stall of the Bazaar, and the painting behind them. */
-interface Stall {
-  keeper: string;
-  blurb: string;
-  portrait: string;
-  art: string;
-  /** background-position of the stall painting */
-  artPos: string;
-}
-
-/** The Sell tab's stall: any shop buys, but the Pawn Counter does the weighing. */
-const PAWN: Stall = {
-  keeper: 'The Pawn Counter',
-  blurb: 'Any shop will buy gear, flasks and materials.',
-  portrait: 'keeper-pawn.png',
-  art: 'stall-pawn.webp',
-  artPos: 'center 55%',
-};
-
-/** The three Town shops: who runs each one and how its wares are shelved. */
-const SHOPS: (Stall & { id: ShopId; name: string; icon: string; shelves: { label: string; match: (o: VendorOffer) => boolean }[] })[] = [
-  {
-    id: 'magic',
-    name: 'Magic shop',
-    keeper: 'Ilsa the Curio-seller',
-    blurb: 'Wands, staves, sceptres and jewellery, flasks and orbs.',
-    portrait: 'keeper-ilsa.png',
-    art: 'stall-curio.webp',
-    artPos: 'center 40%',
-    icon: 'gems',
-    shelves: [
-      { label: 'Wands, staves & sceptres', match: (o) => !!o.item && baseDef(o.item.baseId).slot === 'weapon' },
-      { label: 'Rings, amulets & belts', match: (o) => !!o.item && baseDef(o.item.baseId).slot !== 'weapon' },
-      { label: 'Flasks', match: (o) => o.kind === 'flask' },
-      { label: 'Orbs', match: (o) => o.kind === 'currency' },
-    ],
-  },
-  {
-    id: 'armour',
-    name: 'Weapon & Armour shop',
-    keeper: 'Varro the Armourer',
-    blurb: 'Blades, bows, maces and shields; helmets, body armour, gloves and boots.',
-    portrait: 'keeper-varro.png',
-    art: 'stall-armoury.webp',
-    artPos: 'center 60%',
-    icon: 'equipment',
-    shelves: [
-      { label: 'Weapons', match: (o) => !!o.item && baseDef(o.item.baseId).slot === 'weapon' },
-      { label: 'Shields & off hands', match: (o) => !!o.item && baseDef(o.item.baseId).slot === 'offhand' },
-      { label: 'Armour', match: (o) => !!o.item && !['weapon', 'offhand'].includes(baseDef(o.item.baseId).slot) },
-    ],
-  },
-  {
-    id: 'gems',
-    name: 'Gem shop',
-    keeper: 'The Gemwright',
-    blurb: 'Every skill and support gem from the zones you’ve opened, and it never sells out. Each new zone brings a few more. Completing the campaign adds the Maps gems.',
-    portrait: 'keeper-gemwright.png',
-    art: 'stall-gemwright.webp',
-    artPos: 'center 45%',
-    icon: 'gemcutting',
-    shelves: [
-      { label: 'Skill gems', match: (o) => o.kind === 'gem' },
-      { label: 'Support gems', match: (o) => o.kind === 'support' },
-    ],
-  },
+/** The four stalls: who stands behind each, the place they stand in, and what they say. */
+const STALLS: { id: Stall; name: string; keeper: string; line: string; place: Place; sign: ReactNode }[] = [
+  { id: 'magic', name: 'Magic', keeper: 'Ilsa', line: 'Everything glows. Most of it is meant to.', place: 'town_magic', sign: <ItemIcon item={{ baseId: 'driftwood_wand' } as Item} size={26} /> },
+  { id: 'armour', name: 'Armoury', keeper: 'Varro', line: 'If it dents, bring it back. If you dent, don\u2019t.', place: 'town_armour', sign: <ItemIcon item={{ baseId: 'plate_vest' } as Item} size={26} /> },
+  { id: 'gems', name: 'Gems', keeper: 'The Gemwright', line: 'Every cut I know, and I never run out.', place: 'town_gems', sign: <GemIcon def={ACTIVE_GEMS[0]} size={34} /> },
+  { id: 'sell', name: 'Sell', keeper: 'The Pawnbroker', line: 'Put it on the scale. I pay in gold.', place: 'town_pawn', sign: <MatIcon id="gold" size={34} /> },
 ];
 
-const SLOT_NAME: Record<string, string> = {
-  weapon: 'weapon',
-  offhand: 'off hand',
-  helmet: 'helmet',
-  body: 'body armour',
-  gloves: 'gloves',
-  boots: 'boots',
-  belt: 'belt',
-  amulet: 'amulet',
-  ring: 'ring',
+/** How each gear shop's stock is laid out, shelf by shelf. */
+const slotOf = (o: VendorOffer) => (o.item ? baseDef(o.item.baseId).slot : '');
+const SHELVES: Record<'magic' | 'armour', { label: string; match: (o: VendorOffer) => boolean }[]> = {
+  magic: [
+    { label: 'Wands & staves', match: (o) => slotOf(o) === 'weapon' },
+    { label: 'Jewellery', match: (o) => !!o.item && slotOf(o) !== 'weapon' },
+    { label: 'Flasks', match: (o) => o.kind === 'flask' },
+    { label: 'Orbs', match: (o) => o.kind === 'currency' },
+  ],
+  armour: [
+    { label: 'Weapons', match: (o) => slotOf(o) === 'weapon' },
+    { label: 'Shields', match: (o) => slotOf(o) === 'offhand' },
+    { label: 'Armour', match: (o) => !!o.item && !['weapon', 'offhand'].includes(slotOf(o)) },
+  ],
 };
-const slotLabel = (item: Item) => {
-  try {
-    return SLOT_NAME[baseDef(item.baseId).slot] ?? 'equipment';
-  } catch {
-    return 'equipment';
-  }
-};
-
-const KIND_LABEL: Record<VendorOffer['kind'], string> = {
-  item: 'Equipment',
-  flask: 'Flask',
-  currency: 'Currency',
-  gem: 'Skill gem',
-  support: 'Support gem',
-};
-
-/** The short category badge in the corner of each pedestal. */
-const BADGE: Record<string, string> = {
-  weapon: 'Weapon',
-  offhand: 'Off hand',
-  helmet: 'Helmet',
-  body: 'Body',
-  gloves: 'Gloves',
-  boots: 'Boots',
-  belt: 'Belt',
-  amulet: 'Amulet',
-  ring: 'Ring',
-};
-function offerBadge(o: VendorOffer): string {
-  if (o.item) {
-    try {
-      return BADGE[baseDef(o.item.baseId).slot] ?? 'Gear';
-    } catch {
-      return 'Gear';
-    }
-  }
-  if (o.flask) return 'Flask';
-  if (o.gemId) return 'Skill';
-  if (o.supportId) return 'Support';
-  return 'Orb';
-}
 
 /** A gem's attribute (Str, Dex or Int), which colours its card. */
 function offerAttr(o: VendorOffer): GemAttr | null {
@@ -159,31 +64,12 @@ function gemOwnedCount(s: GameState, o: VendorOffer): number {
   return s.storage.supportGems.filter((g) => g.supportId === o.supportId).length + s.skillBar.reduce((a, g) => a + (g?.supports.filter((x) => x?.supportId === o.supportId).length ?? 0), 0);
 }
 
-/** The first couple of modifiers on a shop item, so a pedestal says what it does at a glance. */
-function ModSummary({ item }: { item: Item }) {
-  const mods = allMods(item);
-  if (!mods.length) return null;
-  return (
-    <span className="bz-mods">
-      {mods.slice(0, 2).map((m, i) => (
-        <span key={i}>{describeMod(m)}</span>
-      ))}
-      {mods.length > 2 && <span className="dim">+{mods.length - 2} more</span>}
-    </span>
-  );
-}
-
 function OfferIcon({ o }: { o: VendorOffer }) {
-  if (o.item)
-    return (
-      <span className={`offer-icon rar-${o.item.rarity}`}>
-        <ItemIcon item={o.item} size={30} />
-      </span>
-    );
-  if (o.flask) return <FlaskIcon f={o.flask} size={40} />;
-  if (o.gemId) return <GemIcon def={activeGemDef(o.gemId)} size={40} />;
-  if (o.supportId) return <GemIcon def={supportGemDef(o.supportId)} size={36} support />;
-  return <MatIcon id={o.currencyId!} size={34} />;
+  if (o.item) return <ItemIcon item={o.item} size={48} />;
+  if (o.flask) return <FlaskIcon f={o.flask} size={66} />;
+  if (o.gemId) return <GemIcon def={activeGemDef(o.gemId)} size={60} />;
+  if (o.supportId) return <GemIcon def={supportGemDef(o.supportId)} size={54} support />;
+  return <MatIcon id={o.currencyId!} size={62} />;
 }
 
 function offerTip(s: GameState, o: VendorOffer) {
@@ -217,88 +103,82 @@ function nameClass(o: VendorOffer): string {
   return '';
 }
 
-/** What you wear where a shop item would go, so you can weigh it up before buying. */
-function WornNow({ s, item }: { s: GameState; item: Item }) {
-  let slot: EquipSlot;
-  try {
-    slot = defaultSlot(s, item);
-  } catch {
-    return null;
-  }
-  const worn = s.equipment[slot];
-  const why = equipReason(s, item);
-  return (
-    <span className="r2-offer-worn">
-      {why ? (
-        <span className="r2-offer-warn">{why}</span>
-      ) : worn ? (
-        <Tooltip content={<ItemTip item={worn} state={s} />}>
-          <span>
-            Wearing <b className={`rarity-${worn.rarity}`}>{itemName(worn)}</b>
-          </span>
-        </Tooltip>
-      ) : (
-        <span className="r2-offer-good">Slot empty: an easy upgrade</span>
-      )}
-    </span>
-  );
-}
-
-/** For a gem: how many you already have, and for a support, which skills on your bar it would fit. */
-function GemOwned({ s, o }: { s: GameState; o: VendorOffer }) {
-  const n = gemOwnedCount(s, o);
-  if (o.gemId) return n ? <span className="r2-offer-worn">You have {n}</span> : null;
-  const fits = s.skillBar.flatMap((b, i) => (b && !supportReason(b, o.supportId!) ? [i] : []));
-  return (
-    <span className="r2-offer-worn">
-      {n ? `You have ${n} · ` : ''}
-      {fits.length ? `fits ${fits.map((i) => activeGemDef(s.skillBar[i]!.gemId).name).join(', ')}` : 'fits nothing on your bar'}
-    </span>
-  );
-}
-
-/** One pedestal on the counter: badge, socketed sprite, name, a short summary, and the gold price button. */
-function OfferCard({ s, o, gold }: { s: GameState; o: VendorOffer; gold: number }) {
-  const afford = gold >= o.price;
-  const full = o.kind === 'item' && bagFull(s);
+/** Why an offer can't be bought right now, in a word or two for its price tag. */
+function cantBuy(s: GameState, o: VendorOffer): string | null {
   const gem = o.gemId ?? o.supportId;
-  const needLevel = gem && gemReqLevel(gem) > characterLevel(s) ? gemReqLevel(gem) : 0;
-  const attr = offerAttr(o);
-  const isNew = !!gem && gemOwnedCount(s, o) === 0;
-  const ok = afford && !full && !needLevel;
+  if (gem && gemReqLevel(gem) > characterLevel(s)) return `Level ${gemReqLevel(gem)}`;
+  if (o.kind === 'item' && bagFull(s)) return 'Bag full';
+  return null;
+}
+
+function buy(o: VendorOffer) {
+  const gem = o.gemId ?? o.supportId;
+  game.act((st, ctx) => (gem ? buyGem(st, ctx, gem) : buyOffer(st, ctx, o.id)));
+}
+
+function PriceTag({ s, o, big }: { s: GameState; o: VendorOffer; big?: boolean }) {
+  const short = o.price - (s.storage.bank.gold ?? 0);
+  const why = cantBuy(s, o);
   return (
-    <Tooltip content={offerTip(s, o)}>
-      <div className={`bz-card ${rarityClass(o)} ${attr ? `attr-${attr}` : ''} ${afford ? '' : 'poor'}`}>
-        <span className="bz-badge">{offerBadge(o)}</span>
-        {isNew && <span className="bz-new">NEW</span>}
-        <div className="bz-socket">
-          <OfferIcon o={o} />
-        </div>
-        <div className="bz-text">
+    <button type="button" className={`tw-tag ${big ? 'big' : ''}`} disabled={!!why || short > 0} title={why ?? (short > 0 ? `${fmt(short)} gold short` : `Buy for ${fmt(o.price)} gold`)} aria-label={`Buy ${offerName(o)} for ${fmt(o.price)} gold`} onClick={() => buy(o)}>
+      <MatIcon id="gold" size={big ? 22 : 16} />
+      <b className="num">{fmt(o.price)}</b>
+      {big && <span>{why ?? (short > 0 ? `${fmt(short)} short` : 'Buy')}</span>}
+    </button>
+  );
+}
+
+/** One thing standing on a shelf: its picture, its name and its price tag. Click it for a closer look. */
+function Good({ s, o, looking, onLook }: { s: GameState; o: VendorOffer; looking: boolean; onLook: () => void }) {
+  const attr = offerAttr(o);
+  const owned = o.gemId || o.supportId ? gemOwnedCount(s, o) : 0;
+  const fits = o.supportId ? s.skillBar.some((b) => b && !supportReason(b, o.supportId!)) : false;
+  const verdict = o.item ? gearVerdict(s, o.item) : null;
+  const why = o.item ? equipReason(s, o.item) : null;
+  return (
+    <div className={`tw-good ${rarityClass(o)} ${attr ?? ''} ${looking ? 'looking' : ''}`}>
+      <Tooltip content={offerTip(s, o)}>
+        <button type="button" className="tw-ware" aria-pressed={looking} onClick={onLook}>
+          <span className="tw-ware-art"><OfferIcon o={o} /></span>
+          <VerdictMark verdict={verdict} />
+          {why && <span className="tw-locked" title={why}><Icon name="lock" size={14} /></span>}
+          {owned > 0 && <span className="tw-owned num" title={`You have ${owned}`}>×{owned}</span>}
+          {(o.gemId || o.supportId) && owned === 0 && <span className="tw-new">New</span>}
+          {fits && <span className="tw-fits" title="Fits a skill on your bar">Fits</span>}
           <b className={nameClass(o)}>{offerName(o)}</b>
-          <span className="offer-kind">
-            {o.item ? `${o.item.rarity[0].toUpperCase()}${o.item.rarity.slice(1)} ${slotLabel(o.item)} · item level ${o.item.ilvl}` : KIND_LABEL[o.kind]}
-          </span>
-          {o.item && <ModSummary item={o.item} />}
-          {o.item && <WornNow s={s} item={o.item} />}
-          {gem && <GemOwned s={s} o={o} />}
-        </div>
-        <div className="bz-buy">
-          {!afford && <span className="r2-offer-short">{fmt(o.price - gold)} short</span>}
-          <button
-            className={`bz-price ${ok ? 'ready' : ''}`}
-            disabled={!ok}
-            title={needLevel ? `Needs character level ${needLevel}` : full ? 'Inventory full' : afford ? '' : 'Not enough gold'}
-            onClick={() => game.act((st, ctx) => (gem ? buyGem(st, ctx, gem) : buyOffer(st, ctx, o.id)))}
-          >
-            <span className="bz-price-gold">
-              <MatIcon id="gold" size={14} /> <span className="num">{fmt(o.price)}</span>
-            </span>
-            <span className="bz-price-label">{needLevel ? `Level ${needLevel}` : full ? 'Bag full' : afford ? 'Buy' : 'Too costly'}</span>
-          </button>
-        </div>
+        </button>
+      </Tooltip>
+      <PriceTag s={s} o={o} />
+    </div>
+  );
+}
+
+function Shelf({ s, label, goods, look, setLook }: { s: GameState; label?: string; goods: VendorOffer[]; look: string | null; setLook: (id: string | null) => void }) {
+  if (!goods.length) return null;
+  return (
+    <div className="tw-shelf">
+      {label && <h3>{label}</h3>}
+      <div className="tw-goods">
+        {goods.map((o) => <Good key={o.id} s={s} o={o} looking={look === String(o.id)} onLook={() => setLook(look === String(o.id) ? null : String(o.id))} />)}
       </div>
-    </Tooltip>
+    </div>
+  );
+}
+
+/** The thing you picked up off the shelf: everything about it, what it would do for you, and a big Buy button. */
+function CloserLook({ s, o, onClose }: { s: GameState; o: VendorOffer; onClose: () => void }) {
+  const fits = o.supportId ? s.skillBar.flatMap((b) => (b && !supportReason(b, o.supportId!) ? [activeGemDef(b.gemId).name] : [])) : [];
+  const why = o.item ? equipReason(s, o.item) : null;
+  return (
+    <aside className="tw-look" aria-label={offerName(o)}>
+      <button type="button" className="btn sm ghost tw-look-close" aria-label="Close" onClick={onClose}><Icon name="close" size={12} /></button>
+      <span className={`tw-look-art ${rarityClass(o)} ${offerAttr(o) ?? ''}`}><OfferIcon o={o} /></span>
+      {why && <p className="bad small">{why}</p>}
+      {o.item && <VerdictStrip s={s} item={o.item} />}
+      {offerTip(s, o)}
+      {o.supportId && <p className="small">{fits.length ? `Fits ${fits.join(', ')}` : 'Fits nothing on your skill bar'}</p>}
+      <PriceTag s={s} o={o} big />
+    </aside>
   );
 }
 
@@ -307,32 +187,21 @@ function shopWares(s: GameState, shop: ShopId): VendorOffer[] {
   return shop === 'gems' ? gemShopOffers(s) : s.vendor.stock.filter((o) => o.shop === shop);
 }
 
-function ShopTab({ s, shop }: { s: GameState; shop: (typeof SHOPS)[number] }) {
-  const gold = s.storage.bank.gold ?? 0;
-  const wares = shopWares(s, shop.id);
-  if (wares.length === 0)
-    return (
-      <div className="card">
-        <EmptyState icon={<PixelArt name="stall" alt="" scale={2} />} title="Sold out">
-          “Come back when the tide brings more.”
-        </EmptyState>
-      </div>
-    );
-  if (shop.id === 'gems') return <GemStall s={s} wares={wares} gold={gold} />;
-  // one counter, shelf by shelf in order (weapons, then jewellery, flasks, orbs…)
-  const shelved = shop.shelves.flatMap((shelf) => wares.filter(shelf.match));
-  const goods = [...shelved, ...wares.filter((o) => !shelved.includes(o))];
+function GearStall({ s, shop, look, setLook }: { s: GameState; shop: 'magic' | 'armour'; look: string | null; setLook: (id: string | null) => void }) {
+  const wares = shopWares(s, shop);
+  if (!wares.length) return <div className="tw-bare"><b>Sold out</b><span>New stock in {fmtTime(Math.max(0, s.vendor.refreshAt - s.clock))}</span></div>;
+  const rest = wares.filter((o) => !SHELVES[shop].some((x) => x.match(o)));
   return (
-    <div className="bz-counter">
-      {goods.map((o) => (
-        <OfferCard key={o.id} s={s} o={o} gold={gold} />
-      ))}
+    <div className="tw-shelves">
+      {SHELVES[shop].map((x) => <Shelf key={x.label} s={s} label={x.label} goods={wares.filter(x.match)} look={look} setLook={setLook} />)}
+      <Shelf s={s} label="More" goods={rest} look={look} setLook={setLook} />
     </div>
   );
 }
 
 /** The Gem shop's wares: a tab each for skill and support gems, with the same filters as the Skills page. */
-function GemStall({ s, wares, gold }: { s: GameState; wares: VendorOffer[]; gold: number }) {
+function GemStall({ s, look, setLook }: { s: GameState; look: string | null; setLook: (id: string | null) => void }) {
+  const wares = shopWares(s, 'gems');
   const [tab, setTab] = useState<'gem' | 'support'>('gem');
   const [search, setSearch] = useState('');
   const [attr, setAttr] = useState<GemAttr | null>(null);
@@ -350,45 +219,31 @@ function GemStall({ s, wares, gold }: { s: GameState; wares: VendorOffer[]; gold
   });
   const next = nextGemShopArea(s);
   return (
-    <div className="card bz-gem-stall">
-      <div className="bz-gem-arrivals muted small">
-        {next ? (
-          <>
-            <b className="num">{next.count}</b> more gem{next.count === 1 ? '' : 's'} arrive when {next.zone.name} opens
-          </>
-        ) : (
-          'Every gem from the open acts is on the shelf.'
-        )}
+    <>
+      <div className="tw-gem-tools">
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { id: 'gem', label: 'Skills', count: wares.filter((o) => o.kind === 'gem').length },
+            { id: 'support', label: 'Supports', count: wares.filter((o) => o.kind === 'support').length },
+          ]}
+        />
+        <GemFilters search={search} setSearch={setSearch} attr={attr} setAttr={setAttr}>
+          {tab === 'gem' ? (
+            <GemKindChips kind={kind} setKind={setKind} />
+          ) : (
+            <div className="gem-chips">
+              <button className={`gem-chip ${fits ? 'active' : ''}`} onClick={() => setFits(!fits)} title="Only supports that fit a skill on your bar">
+                Fits my skills
+              </button>
+            </div>
+          )}
+        </GemFilters>
       </div>
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { id: 'gem', label: 'Skill gems', count: wares.filter((o) => o.kind === 'gem').length },
-          { id: 'support', label: 'Support gems', count: wares.filter((o) => o.kind === 'support').length },
-        ]}
-      />
-      <GemFilters search={search} setSearch={setSearch} attr={attr} setAttr={setAttr}>
-        {tab === 'gem' ? (
-          <GemKindChips kind={kind} setKind={setKind} />
-        ) : (
-          <div className="gem-chips">
-            <button className={`gem-chip ${fits ? 'active' : ''}`} onClick={() => setFits(!fits)} title="Only supports that fit a skill on your bar">
-              Fits my skills
-            </button>
-          </div>
-        )}
-      </GemFilters>
-      {shelf.length === 0 && <div className="dim small">None in stock right now.</div>}
-      {shelf.length > 0 && goods.length === 0 && <div className="dim small">No gems match these filters.</div>}
-      {goods.length > 0 && (
-        <div className="bz-counter bz-gem-counter">
-          {goods.map((o) => (
-            <OfferCard key={o.id} s={s} o={o} gold={gold} />
-          ))}
-        </div>
-      )}
-    </div>
+      {goods.length ? <Shelf s={s} goods={goods} look={look} setLook={setLook} /> : <div className="tw-bare"><b>{shelf.length ? 'No gems match these filters' : 'None in stock right now'}</b></div>}
+      {next && <p className="tw-arrivals"><b className="num">{next.count}</b> more gem{next.count === 1 ? '' : 's'} when {next.zone.name} opens</p>}
+    </>
   );
 }
 
@@ -408,7 +263,7 @@ function SellTab({ s }: { s: GameState }) {
   const pickedGold = pickedItems.reduce((a, i) => a + sellValue(i), 0);
   const flaskGold = pickedFlasks.reduce((a, f) => a + flaskValue(f), 0);
   const byRarity = (r: Rarity) => pool.filter((i) => i.rarity === r);
-  const mats = MATERIALS.filter((m) => m.kind !== 'gold' && (s.storage.bank[m.id] ?? 0) > 0);
+  const mats = MATERIALS.filter((m) => m.kind !== 'gold' && (s.storage.bank[m.id] ?? 0) > 0).sort((a, b) => b.value - a.value);
   const count = pickedItems.length + pickedFlasks.length;
   const sell = () => {
     const items = pickedItems.map((i) => i.uid);
@@ -422,219 +277,115 @@ function SellTab({ s }: { s: GameState }) {
   };
 
   return (
-    <div className="bz-sell">
-      <div className="bz-sell-main">
-      <div className="card">
-        <div className="card-title">
-          Items
+    <div className="tw-sell">
+      <div className="tw-sell-main">
+        <div className="tw-sell-head">
+          <h3>Your bag</h3>
+          <label className="check"><input type="checkbox" checked={withStash} onChange={(e) => (setWithStash(e.target.checked), setPicked(new Set()))} /> Show stash too</label>
           <span className="grow" />
-          <label className="row small" style={{ gap: 6, cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={withStash}
-              onChange={(e) => {
-                setWithStash(e.target.checked);
-                setPicked(new Set());
-              }}
-            />
-            Show stash too
-          </label>
-        </div>
-        <div className="row wrap" style={{ marginBottom: 10 }}>
           {(['normal', 'magic', 'rare'] as Rarity[]).map((r) => {
             const list = byRarity(r);
             return (
-              <button key={r} className="btn sm" disabled={!list.length} onClick={() => setPicked(new Set(list.map((i) => i.uid)))}>
+              <button key={r} className={`btn sm rar-${r}`} disabled={!list.length} onClick={() => setPicked(new Set(list.map((i) => i.uid)))}>
                 Select all {r} ({list.length})
               </button>
             );
           })}
-          <span className="spacer" />
-          {picked.size > 0 && (
-            <button className="btn sm ghost" onClick={() => setPicked(new Set())}>
-              Clear
-            </button>
-          )}
         </div>
-        {pool.length === 0 ? (
-          <EmptyState small title="Nothing to sell">
-            {withStash ? 'Your bag and stash have no gear.' : 'Your bag is empty. Tick "Show stash too" to sell stashed gear.'}
-          </EmptyState>
-        ) : (
-          <ItemTiles s={s} items={[...pool].reverse()} selected={(i) => picked.has(i.uid)} onClick={(i) => toggle(picked, i.uid, setPicked)} />
+        <ItemTiles s={s} items={[...pool].reverse()} compact verdicts figure={(i) => fmt(sellValue(i))} selected={(i) => picked.has(i.uid)} onClick={(i) => toggle(picked, i.uid, setPicked)}
+          empty={withStash ? 'Your bag and stash have no gear.' : 'Your bag is empty. Tick "Show stash too" to sell stashed gear.'} />
+        {s.storage.flaskStash.length > 0 && (
+          <>
+            <h3>Spare flasks</h3>
+            <div className="tw-mats">
+              {s.storage.flaskStash.map((f) => (
+                <Tooltip key={f.uid} content={<FlaskTip f={f} />}>
+                  <button type="button" className="tw-mat" aria-pressed={flasks.has(f.uid)} onClick={() => toggle(flasks, f.uid, setFlasks)}>
+                    <FlaskIcon f={f} size={46} />
+                    <span className={f.rarity === 'magic' ? 'magic-text' : ''}>{flaskName(f)}</span>
+                    <small><MatIcon id="gold" size={12} /> {fmt(flaskValue(f))}</small>
+                  </button>
+                </Tooltip>
+              ))}
+            </div>
+          </>
         )}
-        <div className="dim small" style={{ marginTop: 10 }}>
-          Sell filters and auto-sell rules are planned for a later update.
-        </div>
-      </div>
-
-      {s.storage.flaskStash.length > 0 && (
-        <div className="card">
-          <div className="card-title">
-            Spare flasks
-            <span className="grow" />
-            {flasks.size > 0 && (
-              <button className="btn sm ghost" onClick={() => setFlasks(new Set())}>
-                Clear
-              </button>
-            )}
-          </div>
-          <div className="gem-bag">
-            {s.storage.flaskStash.map((f) => (
-              <Tooltip key={f.uid} content={<FlaskTip f={f} />}>
-                <button className={`gem-card ${flasks.has(f.uid) ? 'selected' : ''}`} onClick={() => toggle(flasks, f.uid, setFlasks)}>
-                  <FlaskIcon f={f} size={28} />
-                  <span>
-                    <b className={f.rarity === 'magic' ? 'magic-text' : ''}>{flaskName(f)}</b>
-                    <span className="dim"> · {flaskValue(f)}g</span>
-                  </span>
-                </button>
-              </Tooltip>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div className="card">
-        <div className="card-title">Materials</div>
-        {mats.length === 0 && (
-          <EmptyState small title="No materials">
-            Gather or loot materials to sell them here.
-          </EmptyState>
-        )}
-        <div className="material-grid">
+        <h3>Materials</h3>
+        {mats.length === 0 && <p className="dim small">Gather or loot materials to sell them here.</p>}
+        <div className="tw-mats">
           {mats.map((m) => (
-            <div key={m.id} className="material-tile sell">
-              <Art src={`materials/${m.id}.png`} alt={m.name} size={34} fallback={<MatIcon id={m.id} size={20} />} />
-              <span className="material-name">
-                {m.name}
-                <span className="price" style={{ fontSize: 'var(--fs-xs)', marginLeft: 6 }}>
-                  {m.value}g
-                </span>
-              </span>
-              <b className="num">{fmt(s.storage.bank[m.id] ?? 0)}</b>
-              <div className="row" style={{ gridColumn: '1 / -1', justifyContent: 'flex-end' }}>
-                <button className="btn sm" onClick={() => game.act((st, ctx) => sellMaterial(st, ctx, m.id, 10, m.value))}>
-                  Sell 10
-                </button>
-                <button className="btn sm ghost" onClick={() => game.act((st, ctx) => sellMaterial(st, ctx, m.id, st.storage.bank[m.id] ?? 0, m.value))}>
-                  All
-                </button>
+            <div key={m.id} className="tw-mat">
+              <MatIcon id={m.id} size={46} />
+              <span>{m.name}</span>
+              <i className="num">{fmt(s.storage.bank[m.id] ?? 0)}</i>
+              <small><MatIcon id="gold" size={12} /> {fmt(m.value)} each</small>
+              <div>
+                <button className="btn sm" onClick={() => game.act((st, ctx) => sellMaterial(st, ctx, m.id, 10, m.value))}>Sell 10</button>
+                <button className="btn sm ghost" onClick={() => game.act((st, ctx) => sellMaterial(st, ctx, m.id, st.storage.bank[m.id] ?? 0, m.value))}>All</button>
               </div>
             </div>
           ))}
         </div>
       </div>
-      </div>
-
-      <aside className="card bz-ledger">
-        <div className="bz-ledger-head">
-          <span>Appraisal Ledger</span>
-          {count > 0 && (
-            <button
-              className="btn sm ghost"
-              onClick={() => {
-                setPicked(new Set());
-                setFlasks(new Set());
-              }}
-            >
-              Clear
-            </button>
-          )}
+      <aside className="tw-scale" aria-label="On the scale">
+        <h3>On the scale</h3>
+        <div className="tw-pan">
+          {count === 0 && <p>Click things to put them here</p>}
+          {pickedItems.map((i) => <Tooltip key={i.uid} content={<ItemTip item={i} state={s} />}><button type="button" className={`rar-${i.rarity}`} aria-label={`Take ${itemName(i)} off the scale`} onClick={() => toggle(picked, i.uid, setPicked)}><ItemIcon item={i} size={28} /></button></Tooltip>)}
+          {pickedFlasks.map((f) => <button key={f.uid} type="button" aria-label={`Take ${flaskName(f)} off the scale`} title={flaskName(f)} onClick={() => toggle(flasks, f.uid, setFlasks)}><FlaskIcon f={f} size={38} /></button>)}
         </div>
-        {count === 0 ? (
-          <div className="bz-ledger-empty dim small">Pick items and flasks on the left. The Pawn Counter weighs them up here.</div>
-        ) : (
-          <ul className="bz-ledger-lines">
-            {pickedItems.map((i) => (
-              <li key={`i${i.uid}`}>
-                <span className={`rarity-${i.rarity}`}>{itemName(i)}</span>
-                <span className="num">{fmt(sellValue(i))}</span>
-              </li>
-            ))}
-            {pickedFlasks.map((f) => (
-              <li key={`f${f.uid}`}>
-                <span className={f.rarity === 'magic' ? 'magic-text' : ''}>{flaskName(f)}</span>
-                <span className="num">{fmt(flaskValue(f))}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="bz-ledger-total">
-          <span>
-            {count} piece{count === 1 ? '' : 's'}
-          </span>
-          <span className="gold-amount">
-            <MatIcon id="gold" size={20} /> {fmt(pickedGold + flaskGold)}
-          </span>
-        </div>
-        <button className="bz-sell-btn" disabled={!count} onClick={sell}>
-          Sell Items
-        </button>
+        <div className="tw-total"><MatIcon id="gold" size={34} /><b className="num">{fmt(pickedGold + flaskGold)}</b></div>
+        <button className="btn primary tw-sell-go" disabled={!count} onClick={sell}>{count ? `Sell ${count} item${count === 1 ? '' : 's'}` : 'Sell'}</button>
+        {count > 0 && <button className="btn sm ghost" onClick={() => (setPicked(new Set()), setFlasks(new Set()))}>Clear</button>}
       </aside>
     </div>
   );
 }
 
-/** The banner over every stall: awning, keeper, and the purse tray with gold and the gear shops' restock. */
-function StallBanner({ s, stall, title, gemTab }: { s: GameState; stall: Stall; title: string; gemTab: boolean }) {
-  const gold = s.storage.bank.gold ?? 0;
-  const cost = rerollCost(s);
-  const lvl = stationLevel(s, 'vendor');
-  const style = { '--bz-stall': `url(${town(stall.art)})`, '--bz-stall-pos': stall.artPos } as CSSProperties;
-  return (
-    <header className="card bz-hero station-hero" style={style}>
-      <div className="bz-keeper">
-        <img className="bz-portrait" src={town(stall.portrait)} alt={stall.keeper} width={92} height={92} draggable={false} />
-      </div>
-      <div className="bz-hero-text">
-        <span className="bz-kicker">The Exile’s Bazaar · Market level {lvl}</span>
-        <h1>{title}</h1>
-        <p>
-          <b>{stall.keeper}.</b> {stall.blurb}
-        </p>
-      </div>
-      <div className="bz-purse">
-        <div className="bz-purse-gold">
-          <span className="label">Your gold</span>
-          <span className="gold-amount">
-            <MatIcon id="gold" size={22} /> {fmt(gold)}
-          </span>
-        </div>
-        <div className={`bz-purse-timer ${gemTab ? 'dim' : ''}`} title={gemTab ? 'The Gem shop never sells out; this is the gear shops’ restock' : undefined}>
-          <GameIcon name="clock" size={12} /> New stock in <b className="num">{fmtTime(Math.max(0, s.vendor.refreshAt - s.clock))}</b>
-        </div>
-        <button
-          className="btn sm bz-restock"
-          disabled={gold < cost}
-          title={(s.vendor.rerolls ?? 0) > 0 ? 'Price doubles each restock until the next free one' : undefined}
-          onClick={() => game.act((st, ctx) => rerollVendor(st, ctx))}
-        >
-          Restock gear shops · {fmt(cost)} gold
-        </button>
-      </div>
-    </header>
-  );
-}
-
-/** The Town as The Exile's Bazaar: three shops and a place to sell, with one shared restock timer (the Town Market station speeds it up). */
+/** The Town: walk up to a stall, see who's behind it, and buy straight off their shelves. */
 export function TraderPage() {
   const s = useGame();
-  const [tab, setTab] = useState<ShopId | 'sell'>('magic');
-  const shop = SHOPS.find((x) => x.id === tab);
+  const [tab, setTab] = useState<Stall>('magic');
+  const [look, setLook] = useState<string | null>(null);
+  const stall = STALLS.find((x) => x.id === tab)!;
+  const gold = s.storage.bank.gold ?? 0;
+  const cost = rerollCost(s);
+  const looking = tab !== 'sell' && look !== null ? shopWares(s, tab).find((o) => String(o.id) === look) : undefined;
+  const walk = (next: Stall) => {
+    setTab(next);
+    setLook(null);
+  };
   return (
-    <div className="page bazaar-page">
-      <StallBanner s={s} stall={shop ?? PAWN} title={shop ? shop.name : 'Sell your wares'} gemTab={tab === 'gems'} />
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          ...SHOPS.map((x) => ({ id: x.id, label: x.name, count: shopWares(s, x.id).length })),
-          { id: 'sell' as const, label: 'Sell', count: s.inventory.length },
-        ]}
-      />
-      {shop ? <ShopTab s={s} shop={shop} /> : <SellTab s={s} />}
-      <div className="dim small">Prices in gold. Upgrade the Town Market in your Hideout for more stock and faster restocks in the gear shops, and signature supports in the Gem shop.</div>
+    <div className={`page town-page at-${tab}`}>
+      <header className="tw-scene" style={{ backgroundImage: `url(${placeArt(stall.place)})` }}>
+        <div className="tw-signs" role="tablist" aria-label="Shops">
+          {STALLS.map((x) => (
+            <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => walk(x.id)}>
+              {x.sign}
+              <b>{x.name}</b>
+            </button>
+          ))}
+        </div>
+        <div className="tw-keeper">
+          <h1>{stall.keeper}</h1>
+          <p>{stall.line}</p>
+        </div>
+        <div className="tw-purse">
+          <span className="tw-gold" title="Your gold"><MatIcon id="gold" size={26} /><b className="num">{fmt(gold)}</b></span>
+          {(tab === 'magic' || tab === 'armour') && (
+            <button type="button" className="btn" disabled={gold < cost} title={`New goods in both gear shops now.${(s.vendor.rerolls ?? 0) > 0 ? ' The price doubles each time until the next free restock.' : ''} Upgrade the Town Market in your Hideout for more stock and faster restocks.`} onClick={() => game.act((st, ctx) => rerollVendor(st, ctx))}>
+              Restock <MatIcon id="gold" size={14} /> {fmt(cost)}
+              <small><GameIcon name="clock" size={11} /> free in {fmtTime(Math.max(0, s.vendor.refreshAt - s.clock))}</small>
+            </button>
+          )}
+        </div>
+      </header>
+      <div className="tw-counter">
+        <div className="tw-counter-main">
+          {tab === 'sell' ? <SellTab s={s} /> : tab === 'gems' ? <GemStall s={s} look={look} setLook={setLook} /> : <GearStall key={tab} s={s} shop={tab} look={look} setLook={setLook} />}
+        </div>
+        {looking && <CloserLook key={look} s={s} o={looking} onClose={() => setLook(null)} />}
+      </div>
     </div>
   );
 }

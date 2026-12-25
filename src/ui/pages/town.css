@@ -1,0 +1,123 @@
+/* Town: four stalls. The keeper stands behind the counter, their goods stand on wooden shelves in front of you. */
+.page.town-page { --wood: #6b4526; --wood-hi: #a06c3b; --wall: #1d1511; max-width: 1500px; gap: 0; }
+.page.town-page.at-magic { --wood: #4b3569; --wood-hi: #7f5fb0; --wall: #171226; }
+.page.town-page.at-gems { --wood: #24535a; --wood-hi: #4aa0a4; --wall: #0e1e22; }
+.page.town-page.at-sell { --wood: #54492c; --wood-hi: #a08c4c; --wall: #1a180f; }
+
+.tw-scene { position: relative; min-height: 430px; border: 1px solid var(--line-2); border-bottom: 0; border-radius: var(--r-lg) var(--r-lg) 0 0; background: #120e0c center 30% / cover no-repeat; }
+.tw-scene::after { content: ''; position: absolute; inset: 60% 0 0; background: linear-gradient(transparent, var(--wall)); pointer-events: none; }
+.tw-scene > * { position: absolute; z-index: 1; }
+
+/* the signs hang from the top edge */
+.tw-signs { left: 14px; top: 0; display: flex; gap: 10px; }
+.tw-signs button { position: relative; display: grid; justify-items: center; align-content: end; gap: 2px; width: 112px; height: 92px; padding: 8px 6px 9px; border: 2px solid #3c2614; border-radius: 4px 4px 12px 12px; background: linear-gradient(180deg, #7a5230, #4a2f1a); box-shadow: inset 0 0 0 2px #a87a48, 0 8px 16px rgba(0, 0, 0, 0.6); color: #f3dfba; cursor: pointer; transform-origin: top; transition: transform 0.15s; margin-top: 12px; }
+.tw-signs button::before { content: ''; position: absolute; top: -15px; left: 16px; right: 16px; height: 14px; border-inline: 3px solid #83827f; }
+.tw-signs button:hover { transform: rotate(-1.5deg) translateY(2px); }
+.tw-signs button[aria-selected='true'] { background: linear-gradient(180deg, #d3a352, #8a5c26); border-color: #f5d58d; color: #fff; box-shadow: inset 0 0 0 2px #f1cf86, 0 10px 22px rgba(0, 0, 0, 0.65); height: 102px; }
+.tw-signs img { max-height: 48px; }
+.tw-signs b { font-size: var(--fs-sm); text-shadow: 0 1px 3px #000; }
+
+.tw-keeper { left: 24px; bottom: 26px; max-width: 330px; }
+html:not(#t) .page .tw-keeper h1 { margin: 0; font: 700 34px/1.1 var(--font-display); color: #fff; text-shadow: 0 2px 8px #000, 0 0 20px #000; }
+.tw-keeper p { margin: 8px 0 0; padding: 9px 14px; border-radius: 14px 14px 14px 3px; background: #f4ead3; color: #2c2016; font-size: var(--fs-md); font-weight: 600; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); width: fit-content; }
+.tw-purse { right: 16px; bottom: 26px; display: grid; justify-items: end; gap: 8px; }
+.tw-gold { display: flex; align-items: center; gap: 8px; padding: 7px 16px 7px 11px; border-radius: 999px; background: rgba(10, 8, 6, 0.85); border: 1px solid #c79a4a; color: #ffdf95; font-size: 23px; }
+.tw-purse .btn { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1px 6px; max-width: 150px; padding: 7px 12px; }
+.tw-purse .btn small { flex-basis: 100%; color: var(--muted); font-weight: 500; }
+
+.tw-counter { display: grid; padding: 10px 16px 24px; border: 1px solid var(--line-2); border-top: 0; border-radius: 0 0 var(--r-lg) var(--r-lg); background: linear-gradient(180deg, var(--wall), color-mix(in srgb, var(--wall) 60%, #0b0c10)); }
+.tw-counter-main { grid-area: 1 / 1; display: grid; gap: 20px; align-content: start; min-width: 0; }
+html:not(#t) .town-page h3 { margin: 0 0 4px; color: var(--accent-2); font: 700 var(--fs-md)/1.3 var(--font-display); }
+
+/* goods stand on a plank that runs the width of the shelf; the price tag hangs off its edge */
+.tw-goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 0; overflow-x: clip; }
+.tw-shelves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 22px 26px; }
+.tw-goods > :last-child::before { right: -3000px !important; }
+.tw-good { --glow: #a9b0bd; position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; }
+.tw-good.rar-magic { --glow: var(--magic); }
+.tw-good.rar-rare { --glow: var(--rare); }
+.tw-good.rar-unique { --glow: var(--unique); }
+.tw-good.rar-currency { --glow: #e6c56d; }
+.tw-good.str, .tw-look-art.str { --glow: #d0574a; }
+.tw-good.dex, .tw-look-art.dex { --glow: #5fbf6a; }
+.tw-good.int, .tw-look-art.int { --glow: #5f8de0; }
+.tw-ware { position: relative; display: grid; grid-template-rows: auto 1fr; justify-items: center; gap: 5px; width: 100%; min-height: 134px; padding: 14px 6px 14px; border: 0; background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--glow) 34%, transparent), transparent 62%); color: var(--text); cursor: pointer; }
+.tw-ware-art { display: grid; place-items: center; height: 74px; filter: drop-shadow(0 9px 5px rgba(0, 0, 0, 0.65)); transition: transform 0.14s; }
+.tw-ware:hover .tw-ware-art, .tw-good.looking .tw-ware-art { transform: translateY(-6px) scale(1.08); }
+.tw-ware > b { max-width: 122px; font-size: 12.5px; line-height: 1.25; text-align: center; text-shadow: 0 1px 3px #000; }
+.tw-good::before { content: ''; position: absolute; left: 0; right: 0; bottom: 26px; height: 13px; background: linear-gradient(180deg, var(--wood-hi), var(--wood) 45%, color-mix(in srgb, var(--wood) 45%, #000)); box-shadow: 0 9px 12px rgba(0, 0, 0, 0.5); }
+.tw-good.looking::before { background: linear-gradient(180deg, #ffe2a0, var(--accent) 60%, #7d5a21); }
+.tw-tag { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 5px; min-width: 78px; min-height: 34px; justify-content: center; padding: 4px 13px; border: 1px solid #8d6d38; border-radius: 5px 5px 14px 14px; background: linear-gradient(180deg, #fff1ca, #e6c989); color: #2e2110; font-size: 14px; cursor: pointer; box-shadow: 0 4px 9px rgba(0, 0, 0, 0.5); }
+.tw-tag:hover:not(:disabled) { background: linear-gradient(180deg, #fffbe9, #ffd981); transform: translateY(2px); }
+.tw-tag:disabled { background: #4b4438; border-color: #5b5142; color: #b9ad97; cursor: not-allowed; }
+.tw-tag.big { position: sticky; bottom: -4px; width: 100%; min-height: 52px; border-radius: var(--r); font-size: 19px; gap: 9px; }
+
+.town-page .verdict-mark { position: absolute; left: 14px; top: 10px; width: 21px; height: 21px; filter: drop-shadow(0 0 2px #000); }
+.tw-locked { position: absolute; left: 14px; top: 10px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #7c2b22; color: #ffd6cd; }
+.tw-owned, .tw-new, .tw-fits { position: absolute; top: 8px; padding: 1px 7px; border-radius: 9px; font-size: 11px; font-weight: 700; }
+.tw-owned { right: 12px; background: #090a0d; color: #ffe3a3; }
+.tw-new { right: 12px; background: #2fa866; color: #04160c; }
+.tw-fits { left: 12px; background: var(--accent); color: var(--on-accent); }
+
+/* a closer look, over the right end of the shelves */
+.tw-look { grid-area: 1 / 1; z-index: 4; justify-self: end; align-self: start; position: sticky; top: 10px; display: grid; justify-items: center; gap: 12px; width: min(100%, 370px); max-height: calc(100dvh - 90px); overflow-y: auto; padding: 18px 16px 16px; border: 1px solid var(--accent); border-radius: var(--r-lg); background: #14161d; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.8); }
+.tw-look-close { position: absolute; top: 8px; right: 8px; }
+.tw-look-art { display: grid; place-items: center; width: 130px; height: 104px; background: radial-gradient(circle, color-mix(in srgb, var(--glow, #a9b0bd) 45%, transparent), transparent 68%); transform: scale(1.15); }
+.tw-look .tip, .tw-look .verdict-strip { width: 100%; max-width: none; }
+.tw-look p { margin: 0; text-align: center; }
+
+.tw-gem-tools { display: grid; gap: 10px; }
+.tw-arrivals { margin: 0; color: var(--muted); text-align: center; }
+.tw-arrivals b { color: var(--accent-2); }
+.tw-bare { display: grid; justify-items: center; gap: 6px; padding: 70px 10px; color: var(--muted); }
+.tw-bare b { color: var(--text); font-size: var(--fs-lg); }
+
+/* ---------- selling ---------- */
+.tw-sell { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+.tw-sell-main { display: grid; gap: 12px; min-width: 0; }
+.tw-sell-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.tw-sell-head .grow { flex: 1; }
+.tw-sell .item-tiles.compact { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); grid-auto-rows: auto; gap: 6px; max-height: none; }
+.tw-sell .item-tile.compact { aspect-ratio: 1; min-height: 0; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--rar, transparent) 30%, transparent), transparent 72%), #101116; border-radius: 8px; }
+.tw-sell .item-tile.compact img { width: 50px; height: 50px; object-fit: contain; }
+.tw-sell .item-tile.selected { box-shadow: 0 0 0 3px var(--accent); transform: translateY(-3px); }
+.tw-sell .item-tile-corner { color: #ffdf95; font-weight: 700; font-size: 10.5px; right: 4px; bottom: 3px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.town-page .item-tile .verdict-mark { left: 3px; top: 3px; width: 16px; height: 16px; }
+.tw-mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
+.tw-mat { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 6px 8px; border: 1px solid var(--line-2); border-radius: 9px; background: rgba(10, 10, 12, 0.6); color: var(--text); font-size: 12px; text-align: center; }
+button.tw-mat { cursor: pointer; }
+button.tw-mat[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.tw-mat small { display: inline-flex; align-items: center; gap: 4px; color: #ffdf95; }
+.tw-mat i { position: absolute; top: 5px; right: 6px; padding: 1px 6px; border-radius: 9px; background: #07080b; color: #ffe3a3; font-size: 11px; font-style: normal; font-weight: 700; }
+.tw-mat > div { display: flex; gap: 4px; margin-top: auto; }
+.tw-scale { position: sticky; top: 10px; display: grid; gap: 12px; padding: 16px; border: 2px solid #8a733c; border-radius: 16px; background: linear-gradient(180deg, #3b321c, #1f1a10); text-align: center; }
+.tw-pan { display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 5px; min-height: 130px; max-height: 260px; overflow-y: auto; padding: 14px; border-bottom: 9px solid #c7a451; border-radius: 10px 10px 90px 90px / 10px 10px 34px 34px; background: rgba(0, 0, 0, 0.35); }
+.tw-pan p { margin: auto; color: #c8b88c; }
+.tw-pan button { display: grid; place-items: center; width: 50px; height: 50px; border: 1px solid var(--rar, var(--line-2)); border-radius: 8px; background: #15130e; cursor: pointer; }
+.tw-pan img { width: 40px; height: 40px; object-fit: contain; }
+.tw-total { display: flex; align-items: center; justify-content: center; gap: 10px; color: #ffdf95; font-size: 34px; }
+.tw-sell-go { min-height: 50px; font-size: var(--fs-md); }
+
+@media (max-width: 1000px) {
+  .tw-sell { grid-template-columns: minmax(0, 1fr); }
+  .tw-scale { position: sticky; top: auto; bottom: 6px; z-index: 3; grid-template-columns: auto 1fr auto; align-items: center; padding: 10px 12px; }
+  .tw-scale h3, .tw-pan { display: none; }
+  .tw-total { font-size: 22px; justify-content: start; }
+}
+@media (max-width: 760px) {
+  .tw-scene { min-height: 440px; background-position: center 0; background-size: auto 84%; }
+  .tw-signs { left: 8px; right: 8px; gap: 6px; }
+  .tw-signs button, .tw-signs button[aria-selected='true'] { flex: 1; width: auto; min-width: 0; height: 80px; padding: 5px 2px 7px; }
+  .tw-signs img { max-height: 48px; }
+.tw-signs b { font-size: 11px; line-height: 1.1; }
+  .tw-keeper { left: 12px; right: 12px; bottom: 84px; max-width: none; }
+  html:not(#t) .page .tw-keeper h1 { font-size: 27px; }
+  .tw-keeper p { font-size: var(--fs-sm); margin-top: 5px; }
+  .tw-purse { left: 12px; right: 12px; bottom: 16px; display: flex; justify-content: space-between; }
+  .tw-gold { font-size: 19px; }
+  .tw-counter { padding-inline: 8px; }
+  .tw-goods { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tw-ware { min-height: 128px; padding-inline: 2px; }
+  .tw-ware > b { max-width: 104px; font-size: 11.5px; }
+  .tw-look { position: fixed; inset: auto 0 0; z-index: 80; width: auto; justify-self: stretch; max-height: 78dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.6); }
+}
