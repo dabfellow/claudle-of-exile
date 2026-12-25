@@ -1,8 +1,10 @@
 # Roadmap and decisions
 
-Last updated 2026-12-24. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
+Last updated 2026-12-25. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
 
 ## Next steps
+
+**Built, waiting for the owner's look and go-ahead to ship** (branch `claude/zen-roentgen-c76127`, based on 0.8.0): one theme on every page, a start bar on every skill, and crafting previews. Before and after screenshots of 95 screens at desktop and phone size are in that checkout's `tmp/ui-pass/`; open `tmp/ui-pass/compare.html`. Player lines are in `UPCOMING`.
 
 **0.8.0 - Giants** went live 2026-12-24 (Cloudflare version 4d93efcf-5f88-4f65-9b34-7331568cb509; all 2,313 tests passed). All 370 enemies have their own model, the hard and uber bosses are giants, and each has a super attack with its special. The Ko-fi news line is still held in `UPCOMING`.
 
@@ -184,6 +186,10 @@ Ashen Codex world-map illustration and general campaign route integrated 2026-11
 | 1.0 | Launch designation | Fresh wipe decided 2026-11-08; old saves move to a Legacy area (see Decisions); needs a clear announcement |
 
 ## Decisions
+
+- 2026-12-25 — One interface theme, in [theme.css](../src/ui/theme.css): dark slate panels with thin lines, one gold used only for the main action and what's selected, Cinzel for page titles only, and a painted banner on every page. Rarity, element and skill colours keep their meaning. Ornate gold stays on the title and login screens. New pages use the shared classes, not their own frames.
+- 2026-12-25 — Every skill page opens with a start bar under its banner: the action it would run, how long it takes and one button. It picks the best action you can afford, or the easiest one with what's missing and a link to the skill that makes it. Upgrades, collections and lore sit behind it. Greenhouse has no start bar because plants grow by themselves; Fishing gets one when it opens.
+- 2026-12-25 — Crafting shows before it does. Pointing at a tool marks each modifier line (replaced, removed, may go, rerolls, new) and says what could be added. A click uses it; on a phone the first tap shows and the second uses. Valor Orbs, Recombination and Containment Prisms ask once more. Previews describe the possible results and never the actual roll.
 
 - 2026-12-20 — Study one main attack per class with original characters. Keep study exports separate from gameplay using `scripts/class_attacks.py` with `--study`.
 
@@ -880,6 +886,10 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Other open items
 
+- [x] One consistent theme across every page, with before and after screenshots (not released) — done 2026-12-25
+- [x] Every skill opens on a screen where one click starts it (not released) — done 2026-12-25
+- [x] Crafting previews for every currency, material, bench and skilling craft, on gear, flasks, gems, Sextants and Creep-Mist, tested against real results (not released) — done 2026-12-25
+
 - [ ] Ko-fi supporters (Torchbearers): cosmetic perks for players who support the game ([setup](ops/SETUP.md#supporters-ko-fi-torchbearers)).
   - 2026-12-23. Client, SQL and webhook written on branch `supporters-kofi`. 2026-12-24: SQL applied and webhook deployed in Supabase; `KOFI_URL` set to the Ko-fi page. Token secret is in place, but no test payment has arrived yet, so 0.7.9 shipped with `KOFI_URL` empty (card hidden). To open it: send a Ko-fi test payment, check Admin → Supporters, set `KOFI_URL` back to `https://ko-fi.com/thedabfellows`, then release; its news line is waiting in `UPCOMING`. A monthly feature vote for members is planned but not built.
 
@@ -1252,6 +1262,10 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Ideas / later
 
+- A Core Shard on a full side can remove a modifier and add nothing, when the one it rolls belongs to a group already on the item. The preview says so; the rule is unchanged. Noticed 2026-12-25.
+- An item may keep its "elevated" mark after a lifeforce reforge replaces the elevated modifier. Not confirmed. Noticed 2026-12-25.
+- After levelling past a new woods, the Woodcutting region list says "Cutting here" on the new woods while the current tree is still from the old one. Noticed 2026-12-25.
+
 - Measure level pacing across the full campaign for several classes after this combat pacing pass. Act 1 Warrior and Mage simulations stayed near zone levels, while the Mage still struggled at bosses. Noticed 2026-12-08.
 
 - Twin Hexes: recasting the same curse twice in a row still drops the other curse's kept effect (unchanged by the 2026-11-30 fix). Noticed 2026-11-30.
@@ -1303,6 +1317,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
   - The other salvage commits are superseded (old trash-monster damage tuning, the gem shelf already on main) or are early-November playtest notes.
 
 ## Done
+
+- [x] One theme on every page, a start bar on every skill, and crafting previews (built, not released) — done 2026-12-25
 
 - [x] Make the hard and uber bosses giants and give each its own super attack (0.8.0) — done 2026-12-24
 

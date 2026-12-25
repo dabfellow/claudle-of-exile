@@ -12,6 +12,11 @@ export interface NewsEntry {
  */
 export const UPCOMING: string[] = [
   'You can now support Path of Idle on Ko-fi from Settings → Account. Torchbearers get a torch by their name, a gold name and glowing portrait frame while supporting monthly, and a spot on the thanks list. Perks are cosmetic only.',
+  'Every page now shares one look, on desktop and on phones.',
+  'Every skill page opens with a start bar: one click and you are mining, brewing or forging. If you are short of something, it says what and where to get it.',
+  'Crafting shows you what will happen first. Point at any orb or material to see which modifiers it replaces, removes or rerolls, what it could add, and whether the rarity changes. On a phone, tap once to see and again to use.',
+  'Clicking an item shows every orb with how many you own, and dims the ones that will not work on it along with the reason.',
+  'Valor Orbs, Recombination and Containment Prisms now ask before risking your item.',
 ];
 
 export const NEWS: NewsEntry[] = [

@@ -83,6 +83,14 @@ Content additions must cover data, engine behavior, requirements/gates, save com
 
 `src/data/artManifest.ts` declares requested art; `src/ui/assets.ts` maps fallback pack files. Custom files in `src/assets/art` override fallbacks. `npm run art` imports/resizes PNG/JPG/WebP and supported sprite sheets; it can replace/remove imported raw inputs, so review what is being imported first. Attribution and licence evidence belong in `src/assets/CREDITS.md` and bundled licences. Existing recolour provenance is preserved there. The old 187-slot coverage report was stale; use current manifest/mappings and art tests. Real campaign landscapes, reused skill icons and weak monster stand-ins remain art work, not undocumented mechanics.
 
+### One theme
+
+`src/ui/theme.css` loads last and holds the shared look: page banners, panels, tabs, buttons, chips and the start bar. Change a shared look there rather than in a page's own file. `node scripts/screens.mjs <folder>` captures every page, sub-tab and main popup with the `midGame` scenario; `--size desktop|phone` and `--only mining,popups` narrow it.
+
+### Crafting previews
+
+`src/engine/craftPreview.ts` works out what a craft could do from the same rules and modifier pools the craft uses, never by rolling it. `tests/craftPreview.test.ts` runs the real crafts over many seeds and fails if a result falls outside its preview. A new currency needs a case in `craftPreview.ts` and a place in `CraftPanel.tsx` or `SkillingCraftTab.tsx`. `CraftBench.tsx` holds the shared hover, tap and confirm behaviour.
+
 ## Documentation rules
 
 Keep three manually maintained internal game documents: GAME, DEVELOPMENT and MILESTONES. Setup is a separate operations runbook; UNIQUES is generated. `docs/wiki/*.html` is published website content with stable URLs, not duplicate internal design documents. Do not merge/delete those files solely to reduce a document count. Preserve attribution/licence material and executable SQL.
