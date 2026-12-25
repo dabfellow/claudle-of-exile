@@ -52,7 +52,7 @@ html .profession-page.profession-cartography .profession-header {
   margin: 0;
   list-style: none;
 }
-.carto-stocks li { display: grid; justify-items: center; gap: 4px; color: #ffe6bc; font-size: 10px; line-height: 1.25; text-align: center; text-shadow: 0 1px 4px #000, 0 1px 2px #000; }
+.carto-stocks li { display: grid; justify-items: center; gap: 4px; color: var(--text); font-size: 10px; line-height: 1.25; text-align: center; text-shadow: 0 1px 4px #000, 0 1px 2px #000; }
 .carto-socket {
   position: relative;
   display: grid;
@@ -69,23 +69,23 @@ html .profession-page.profession-cartography .profession-header {
 
 .carto-board { display: grid; gap: 14px; min-width: 0; }
 .carto-station > .tabs { margin: 0; }
-.carto-station > .tabs button { color: #c7ab83; }
-.carto-station > .tabs .active { color: #ffe2aa; background: #3b2a19; border-color: #ab7847; }
+.carto-station > .tabs button { color: var(--muted); }
+.carto-station > .tabs .active { color: var(--text); background: var(--accent-soft); border-color: var(--line-2); }
 .carto-split { display: grid; grid-template-columns: minmax(220px, min(34%, 340px)) minmax(0, 1fr); gap: 14px; align-items: start; }
 .carto-panel {
   min-width: 0;
   padding: clamp(13px, 2cqi, 22px);
   border: 1px solid var(--carto-line);
   border-radius: 4px;
-  background: linear-gradient(145deg, #2a1d13, #17120e 67%);
+  background: var(--panel);
   box-shadow: inset 0 0 0 3px #130e0a8f, 0 4px 13px #08060470;
   color: var(--carto-text);
 }
 .carto-panel h2,
-.carto-card-head h3 { margin: 0; font-family: var(--font-display, Georgia, serif); color: #f0d7a9; font-weight: 600; }
+.carto-card-head h3 { margin: 0; font-family: var(--font); color: var(--accent-2); font-weight: 600; }
 .carto-panel h2 { margin-bottom: 13px; font-size: 20px; }
 .carto-section-heading { display: flex; gap: 6px 12px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
-.carto-folio { display: grid; gap: 7px; background: linear-gradient(115deg, #312318, #1e1711 75%); }
+.carto-folio { display: grid; gap: 7px; background: var(--panel); }
 .carto-folio h2 { margin-bottom: 5px; }
 .carto-folio-row {
   display: flex;
@@ -95,23 +95,23 @@ html .profession-page.profession-cartography .profession-header {
   min-height: 57px;
   min-width: 0;
   padding: 6px 10px;
-  border: 1px solid #71553b;
+  border: 1px solid var(--line-2);
   border-radius: 2px 6px 3px 2px;
   background: linear-gradient(90deg, #30251aeb, #35271dcc), url('../../../public/assets/cartography/folio-texture.webp') center / cover, #2a2119;
   box-shadow: inset 0 0 0 2px #190f092e, 0 2px 2px #09060377;
-  color: #f1e0c3;
+  color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 .carto-folio-row:hover:not(:disabled), .carto-folio-row[aria-pressed='true'] {
-  border-color: #dda972;
+  border-color: var(--accent-line);
   background: linear-gradient(90deg, #583820d4, #3b2b1db5), url('../../../public/assets/cartography/folio-texture.webp') center / cover, #39291c;
 }
-.carto-folio-row:disabled { color: #b4a28f; cursor: default; }
+.carto-folio-row:disabled { color: var(--muted); cursor: default; }
 .carto-folio-row strong, .carto-folio-row small { display: block; }
-.carto-folio-row strong { font: 600 15px var(--font-display, Georgia, serif); }
-.carto-folio-row small { margin-top: 2px; font-size: 11px; color: #ccb899; }
+.carto-folio-row strong { font: 600 15px var(--font); }
+.carto-folio-row small { margin-top: 2px; font-size: 11px; color: var(--muted); }
 .carto-seal {
   flex: 0 0 29px;
   height: 29px;
@@ -119,12 +119,12 @@ html .profession-page.profession-cartography .profession-header {
   background: var(--seal);
   mask: url('../../../public/assets/cartography/wax-seal.png') center / contain no-repeat;
 }
-.carto-show-locked { display: flex; gap: 6px; align-items: center; font-size: 12px; color: #decaab; }
+.carto-show-locked { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--accent-2); }
 .carto-tier-list .carto-folio-row { min-height: 42px; padding-block: 2px; }
-.carto-tier-white strong { color: #f1e9db; }
-.carto-tier-yellow strong { color: #edcc74; }
-.carto-tier-red strong { color: #f49a89; }
-.carto-running { margin-left: auto; font-size: 10px; color: #d7b77a; }
+.carto-tier-white strong { color: var(--text); }
+.carto-tier-yellow strong { color: var(--accent-2); }
+.carto-tier-red strong { color: var(--accent-2); }
+.carto-running { margin-left: auto; font-size: 10px; color: var(--accent-2); }
 
 .carto-worktop {
   display: grid;
@@ -132,13 +132,13 @@ html .profession-page.profession-cartography .profession-header {
   background: linear-gradient(120deg, #1b120be8, #21180fbf 52%, #1c130cde),
     url('../../../public/assets/cartography/cartography-bench-bg.webp') 58% center / cover, var(--carto-wood);
 }
-.carto-worktop h2 { margin-bottom: 2px; border-bottom: 1px solid #aa84565c; padding-bottom: 8px; }
+.carto-worktop h2 { margin-bottom: 2px; border-bottom: 1px solid var(--line-2); padding-bottom: 8px; }
 .carto-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
 .carto-card-head h3 { font-size: 16px; line-height: 1.25; }
 .carto-worktop .carto-card-head h3 { font-size: clamp(18px, 2.25cqi, 28px); }
-.carto-description { margin: 0; font-size: 12px; line-height: 1.5; color: #e0caaa; }
+.carto-description { margin: 0; font-size: 12px; line-height: 1.5; color: var(--accent-2); }
 .carto-tier-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; font-size: 12px; }
-.carto-tier-pick select { width: auto; max-width: 100%; background-color: #21170f; border-color: #a37a50; color: #f3dcba; }
+.carto-tier-pick select { width: auto; max-width: 100%; background-color: var(--bg-2); border-color: var(--line-2); color: var(--text); }
 
 .carto-process {
   display: grid;
@@ -153,7 +153,7 @@ html .profession-page.profession-cartography .profession-header {
 .carto-costs li { display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; width: 78px; max-width: 100%; font-size: 11px; text-align: center; line-height: 1.2; }
 .carto-quantity { color: #cbd9ad; font-size: 11px; white-space: nowrap; }
 .carto-costs .short .carto-socket { border-color: #a66955; }
-.carto-costs .short .carto-quantity { color: #f5a38c; }
+.carto-costs .short .carto-quantity { color: var(--accent-2); }
 .carto-costs li.carto-extra-cost {
   grid-template-columns: auto 1fr;
   justify-items: start;
@@ -164,7 +164,7 @@ html .profession-page.profession-cartography .profession-header {
 }
 .carto-extra-cost .carto-socket { width: 30px; grid-row: span 2; }
 .carto-extra-cost .carto-socket img { width: 25px; height: 25px; }
-.carto-process-arrow { color: #e5ba7b; font-size: 27px; text-shadow: 0 0 10px #f8c0725e; }
+.carto-process-arrow { color: var(--accent-2); font-size: 27px; text-shadow: 0 0 10px #f8c0725e; }
 .carto-astrolabe {
   aspect-ratio: 1;
   display: grid;
@@ -174,19 +174,19 @@ html .profession-page.profession-cartography .profession-header {
 }
 .carto-astrolabe .carto-item-art { width: 52%; height: auto; image-rendering: pixelated; filter: drop-shadow(0 2px 4px #0e0805) drop-shadow(0 0 8px #f5b75655); }
 .carto-control { display: grid; gap: 6px; align-content: end; }
-.carto-recipe-meta { color: #c7ad8a; font-size: 11px; }
+.carto-recipe-meta { color: var(--muted); font-size: 11px; }
 .carto-draft-control { position: relative; isolation: isolate; }
 .carto-station .btn.carto-draft-button {
   position: relative;
   overflow: hidden;
   width: 100%;
   min-height: 36px;
-  border: 1px solid #d0a56a;
+  border: 1px solid var(--accent-line);
   border-radius: 3px;
   background: linear-gradient(180deg, #8e6136, #553820 52%, #754d2c);
   box-shadow: inset 0 0 0 2px #23160850;
-  color: #fff0d3;
-  font: 600 15px var(--font-display, Georgia, serif);
+  color: var(--text);
+  font: 600 15px var(--font);
   text-shadow: 0 1px 3px #2d1706;
 }
 .carto-station .btn.carto-draft-button:hover:not(:disabled) { background: linear-gradient(180deg, #af814c, #6e4c2d 52%, #8d6137); }
@@ -204,11 +204,11 @@ html .profession-page.profession-cartography .profession-header {
   gap: 8px;
   min-width: 0;
   padding: 10px;
-  border: 1px solid #745637;
+  border: 1px solid var(--line-2);
   border-radius: 3px;
-  background: linear-gradient(150deg, #332619, #1b1511 70%);
+  background: var(--bg-2);
 }
-.carto-card.locked { border-color: #66513e; }
+.carto-card.locked { border-color: var(--line-2); }
 .carto-card-art {
   display: grid;
   place-items: center;
@@ -228,7 +228,7 @@ html .profession-page.profession-cartography .profession-header {
   background: linear-gradient(145deg, #131927e6, #17151dac 65%, #1e1914e0),
     url('../../../public/assets/cartography/celestial-atlas.webp') center 52% / cover, #17171d;
 }
-.carto-atlas .carto-section-heading b { color: #f1cc96; }
+.carto-atlas .carto-section-heading b { color: var(--accent-2); }
 .carto-milestones, .carto-atlas-grid { display: grid; padding: 0; list-style: none; }
 .carto-milestones { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 15px 0; }
 .carto-milestones li {
@@ -237,29 +237,29 @@ html .profession-page.profession-cartography .profession-header {
   align-content: start;
   gap: 4px;
   padding: 6px 4px;
-  border-bottom: 2px solid #84684b;
-  color: #d8c5a8;
+  border-bottom: 2px solid var(--line-2);
+  color: var(--muted);
   font-size: 11px;
   text-align: center;
 }
-.carto-milestones strong { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid #a37b4e; border-radius: 50%; background: #1c1713; color: #f5d39a; }
-.carto-milestones .reached { border-color: #e8ae66; color: #f9ddb0; }
-.carto-milestones .reached strong { background: #76522f; border-color: #ffd48a; box-shadow: 0 0 14px #eda9568c; }
+.carto-milestones strong { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--panel); color: var(--accent-2); }
+.carto-milestones .reached { border-color: var(--accent-line); color: var(--text); }
+.carto-milestones .reached strong { background: #76522f; border-color: var(--accent-line); box-shadow: 0 0 14px #eda9568c; }
 .carto-atlas-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0; }
-.carto-atlas-grid li { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; padding: 7px 4px; text-align: center; font-size: 11px; color: #ddc5a0; border: 1px solid #93734f; border-radius: 3px; background: #1d1816db; box-shadow: inset 0 0 0 2px #362719; }
-.carto-atlas-grid li.filed { border-color: #d6a565; background: radial-gradient(ellipse at center, #6d4a28c7, #241a14ed); color: #ffe6b8; }
+.carto-atlas-grid li { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; padding: 7px 4px; text-align: center; font-size: 11px; color: var(--accent-2); border: 1px solid var(--line-2); border-radius: 3px; background: var(--bg-2); box-shadow: inset 0 0 0 2px #362719; }
+.carto-atlas-grid li.filed { border-color: var(--accent-line); background: radial-gradient(ellipse at center, #6d4a28c7, #241a14ed); color: var(--text); }
 .carto-atlas-grid li.unfiled img { filter: grayscale(.86) brightness(.76); }
-.carto-atlas-grid li small { color: #c4ab87; }
+.carto-atlas-grid li small { color: var(--muted); }
 .carto-atlas-pages { display: flex; gap: 8px; justify-content: end; margin-top: 12px; }
-.carto-atlas-pages [aria-pressed='true'] { color: #f5d39a; border-color: #af8351; }
+.carto-atlas-pages [aria-pressed='true'] { color: var(--accent-2); border-color: var(--accent-line); }
 
-html .carto-focus .card.minigame { margin: 0; border-color: #8b684450; background: #16110de6; }
-.carto-focus .minigame .card-hint { color: #d7c1a3; }
+html .carto-focus .card.minigame { margin: 0; border-color: var(--line-2); background: var(--bg-2); }
+.carto-focus .minigame .card-hint { color: var(--muted); }
 .carto-focus .carto-sighting-wrap .carto-sighting {
   background: linear-gradient(#21160b77, #20150b77), url('../../../public/assets/cartography/folio-texture.webp') center / cover;
-  border-color: #ba8e5b;
+  border-color: var(--accent-line);
 }
-.carto-focus .carto-sighting-wrap .carto-landmark { border-color: #fff0b6; background: #dba74b66; }
+.carto-focus .carto-sighting-wrap .carto-landmark { border-color: var(--accent-line); background: #dba74b66; }
 
 @container (max-width: 860px) {
   html .profession-page.profession-cartography .profession-header { grid-template-columns: 54px minmax(140px, 1fr) auto; padding-inline: 15px; }

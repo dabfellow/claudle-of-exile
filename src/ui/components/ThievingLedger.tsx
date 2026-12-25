@@ -6,6 +6,7 @@ import { actionsFor, type SkillAction } from '../../data/skills';
 import { crewSlots, jobBlocker, prepChance, prepHeld, prepKindsHeld } from '../../engine/heist';
 import { activeCrew } from '../../engine/rogues';
 import { actionBlocker, actionIntervalMs, skillLevel, startSkillAction, stopAction } from '../../engine/skills';
+import { quickStart } from '../../engine/quickStart';
 import { masteryLevel } from '../../engine/skillingMastery';
 import { skillTreeStats } from '../../engine/skillTree';
 import { deriveStats } from '../../engine/stats';
@@ -116,7 +117,7 @@ export function ThievingLedger() {
   const s = useGame();
   const skillActionId = s.action?.kind === 'skill' ? s.action.actionId : null;
   const activeId = MARKS.some((a) => a.id === skillActionId) ? skillActionId : null;
-  const [selectedId, setSelectedId] = useState(() => activeId ?? MARKS[0].id);
+  const [selectedId, setSelectedId] = useState(() => activeId ?? quickStart(s, 'thieving')?.action.id ?? MARKS[0].id);
   const [onlyUnlocked, setOnlyUnlocked] = useState(true);
   const [groupOverrides, setGroupOverrides] = useState<Record<string, boolean>>({});
   const [pops, setPops] = useState<{ id: number; text: string }[]>([]);
@@ -155,7 +156,7 @@ export function ThievingLedger() {
 
   return <>
     <SkillIntro
-      step="Start here: Pick a Street Mark and click Pickpocket"
+      step="Street Marks"
       action={unlockedCount < 3 ? <Badge tone="neutral">Recruits: {unlockedCount}/3</Badge> : undefined}
     >
       Pickpocket targets for gold, Heist prep items, and rogues looking for work
@@ -212,7 +213,6 @@ export function ThievingLedger() {
     </section>
 
     <section className="thief-dossier" aria-label={`${a.name} dossier`}>
-      <div className="thief-paper-clip" aria-hidden />
       {running && <span className="thief-wax-seal" aria-label="Currently active">Active</span>}
       <div className="thief-dossier-heading"><TargetPortrait a={a} large /><div><span className="thief-dossier-kicker">Street mark · Lv {a.level}</span><h2>{a.name}</h2><span className="num">{(interval / 1000).toFixed(1)}s per attempt · {xpFor(a)} XP</span></div></div>
       <div className="thief-rewards"><h3>Rewards per lift</h3>

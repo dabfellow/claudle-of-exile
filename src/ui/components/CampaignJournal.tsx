@@ -5,7 +5,7 @@ import { materialDef } from '../../data/materials';
 import { zoneDef } from '../../data/zones';
 import { game, useGame } from '../../game';
 import { actRevealed } from '../campaignExploration';
-import { Badge, GameIcon, MatIcon, PageHeader, ProgressBar } from './common';
+import { Badge, GameIcon, MatIcon, ProgressBar } from './common';
 import './campaign-journal.css';
 
 /** Main story lives beside the map; it never replaces the onboarding tutorial. */
@@ -59,7 +59,6 @@ export function CampaignJournal({ chapter, onSelectZone, showRewards = false }: 
   const status = view.complete ? 'completed' : view.locked ? 'sealed' : 'active';
   return (
     <div className="page quests-page chronicle-page">
-      <PageHeader title="Quests" kicker="Hideout Chronicle" />
       <section className="campaign-journal chronicle" aria-label="Campaign journal">
         <header className="chronicle-banner">
           <span className="chronicle-banner-emblem" aria-hidden="true"><GameIcon name="campaign" size={26} /></span>

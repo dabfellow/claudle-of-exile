@@ -2,6 +2,17 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 // loads before styles.css (main.tsx imports the app first), so its overrides start with `html` to win ties
 import '../round2-session1.css';
 import { createPortal } from 'react-dom';
+import codexArt from '../../assets/scenes/scholars-desk.webp';
+import tavernArt from '../../assets/scenes/gegx-tavern-night.webp';
+import treeArt from '../../assets/zones/gegx-forest-night.webp';
+import forestArt from '../../assets/zones/gegx-forest-fog.webp';
+import seaArt from '../../assets/zones/terrain-coast-storm.webp';
+import forgeArt from '../../assets/zones/terrain-workshop-forge.webp';
+import workshopArt from '../../assets/zones/terrain-workshop.webp';
+import ruinsArt from '../../assets/zones/terrain-ruins.webp';
+import townArt from '../../assets/zones/terrain-town.webp';
+import mapsArt from '../../../public/assets/cartography/celestial-atlas.webp?url&no-inline';
+import skillsArt from '../../../public/assets/stations/war-table-kivshenko-fili.webp?url&no-inline';
 import { isCurrency, materialDef } from '../../data/materials';
 import { recipeMaterialCount } from '../../engine/bank';
 import type { ZoneDef } from '../../data/zones';
@@ -54,10 +65,13 @@ export function ProgressBar({
 
 // ---------- Ashen Codex building blocks (docs/DEVELOPMENT.md) ----------
 
-/** The title block every page starts with. */
-export function PageHeader({ title, kicker, children, actions }: { title: ReactNode; kicker?: ReactNode; children?: ReactNode; actions?: ReactNode }) {
+/** The painting behind a page's title. Skill pages have their own station banners (station-hero.css). */
+const HEAD_ART = { codex: codexArt, forest: forestArt, forge: forgeArt, maps: mapsArt, ruins: ruinsArt, sea: seaArt, skills: skillsArt, tavern: tavernArt, town: townArt, tree: treeArt, workshop: workshopArt };
+
+/** The title block every page starts with. Every page in the sidebar gives it an `art`. */
+export function PageHeader({ title, kicker, children, actions, art }: { title: ReactNode; kicker?: ReactNode; children?: ReactNode; actions?: ReactNode; art?: keyof typeof HEAD_ART }) {
   return (
-    <div className="page-head">
+    <div className={`page-head ${art ? 'has-art' : ''}`} style={art && { ['--head-art' as string]: `url(${HEAD_ART[art]})` }}>
       <div className="grow">
         {kicker && <span className="page-kicker">{kicker}</span>}
         <h1>{title}</h1>

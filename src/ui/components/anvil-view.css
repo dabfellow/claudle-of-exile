@@ -8,8 +8,8 @@
 .anvil-book,
 .anvil-patterns,
 .anvil-rack {
-  background: #151515;
-  border: 1px solid #41372c;
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
   border-radius: .5rem;
   padding: clamp(.7rem, 2vw, 1.1rem);
 }
@@ -40,7 +40,7 @@
 
 .forge-main-nav {
   justify-content: space-between;
-  border-bottom: 1px solid #34312b;
+  border-bottom: 1px solid var(--line-2);
 }
 
 .forge-main-nav .tabs { border-bottom: 0; }
@@ -78,8 +78,8 @@
 
 .forge-selection h2 {
   margin: 0;
-  color: #f1dfc4;
-  font-family: var(--font-display, Georgia, serif);
+  color: var(--text);
+  font-family: var(--font);
   font-size: clamp(1.35rem, 2.4vw, 1.9rem);
   line-height: 1.15;
 }
@@ -114,14 +114,14 @@
 }
 
 .forge-option {
-  border: 1px solid #46382e;
+  border: 1px solid var(--line-2);
   border-radius: .35rem;
-  background: #1b1917;
+  background: var(--bg-2);
 }
 
 .forge-option > summary,
 .forge-picker > summary {
-  color: #e2c49b;
+  color: var(--accent-2);
   cursor: pointer;
   font-weight: 600;
 }
@@ -129,7 +129,7 @@
 .forge-option > summary { padding: .65rem .8rem; }
 .forge-picker > summary { font-size: .875rem; }
 .forge-picker[open] > summary { margin-bottom: .5rem; }
-.forge-option[open] > summary { border-bottom: 1px solid #46382e; }
+.forge-option[open] > summary { border-bottom: 1px solid var(--line-2); }
 .forge-option .anvil-plan { padding: .8rem; }
 .forge-option .anvil-actions { align-items: end; }
 .anvil-workspace > .anvil-hammer { margin-top: .75rem; }
@@ -186,8 +186,8 @@
   width: 100%;
   padding: .35rem;
   color: var(--text, #e0d8ca);
-  background: #201d1b;
-  border: 1px solid #4f4135;
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
   border-radius: .25rem;
 }
 
@@ -230,7 +230,7 @@
 
 .anvil-guarantee {
   margin: 0;
-  color: #e1bc83;
+  color: var(--accent-2);
 }
 
 .anvil-hammer,
@@ -240,19 +240,19 @@
   display: grid;
   gap: .45rem;
   padding: .65rem;
-  border: 1px solid #40352c;
+  border: 1px solid var(--line-2);
   border-radius: .35rem;
   min-width: 0;
-  background: #1d1a19;
+  background: var(--accent-soft);
 }
 
 .anvil-strike {
   position: relative;
   min-height: 10rem;
   overflow: hidden;
-  border: 1px solid #665044;
+  border: 1px solid var(--line-2);
   border-radius: .35rem;
-  color: #f5e5d2;
+  color: var(--text);
   background: radial-gradient(ellipse at center, #372620, #151515);
 }
 
@@ -306,19 +306,19 @@
   position: absolute;
   width: 2.6rem;
   aspect-ratio: 1;
-  border: 1px dashed #ecbe80;
+  border: 1px dashed var(--accent-line);
   border-radius: 50%;
   pointer-events: none;
 }
 
 .anvil-beat {
-  border: 2px solid #b57b58;
+  border: 2px solid var(--accent-line);
   transform: scale(2.45);
 }
 
 .anvil-beat.on-beat {
   border-width: 4px;
-  border-color: #ffd488;
+  border-color: var(--accent-line);
   box-shadow: 0 0 .8rem #de924877;
 }
 
@@ -328,7 +328,7 @@
   align-items: center;
   gap: .5rem;
   padding: .55rem 0;
-  border-top: 1px solid #3a2e27;
+  border-top: 1px solid var(--line-2);
 }
 
 .anvil-pattern > :first-child {
@@ -340,7 +340,7 @@
 }
 
 .anvil-rack-item.singing {
-  border-color: #d3a064;
+  border-color: var(--accent-line);
   box-shadow: inset 0 0 .85rem #b46e2633;
 }
 
@@ -359,9 +359,9 @@
   display: grid;
   gap: .5rem;
   padding: .65rem;
-  border: 1px solid #3c3229;
+  border: 1px solid var(--line-2);
   border-radius: .4rem;
-  background: #1a1816;
+  background: var(--bg-2);
 }
 
 .anvil-blank-head {

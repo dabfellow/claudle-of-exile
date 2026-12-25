@@ -44,6 +44,7 @@ import { PantryBoard } from '../components/PantryBoard';
 import { RuneBoard } from '../components/RuneBoard';
 import { SkillMinigame } from '../components/SkillMinigame';
 import { ThievingHeader, ThievingLedger } from '../components/ThievingLedger';
+import { StartStrip } from '../components/StartStrip';
 import { FurnaceView } from '../components/FurnaceView';
 import { DelveView } from '../components/DelveView';
 import { AnvilView } from '../components/AnvilView';
@@ -512,7 +513,7 @@ const THIEVING_TABS: { id: string; label: string }[] = [
 ];
 
 const ARCHAEOLOGY_TABS: { id: string; label: string }[] = [
-  { id: 'desk', label: 'Desk' },
+  { id: 'desk', label: 'Dig & Desk' },
   { id: 'codex', label: 'Codex & Story' },
   { id: 'relics', label: 'Relics' },
   { id: 'merchants', label: 'Merchants' },
@@ -553,7 +554,7 @@ function getSkillTabs(skill: SkillId): { id: string; label: string }[] | null {
   else if (skill === 'runecarving') baseTabs = RUNECARVING_TABS;
   else if (skill === 'harvesting') baseTabs = HARVESTING_TABS;
   else if (skill === 'cartography') baseTabs = [{ id: 'charts', label: 'Map Case' }];
-  else if (skill === 'astrology') baseTabs = [{ id: 'chart', label: 'Chart' }, { id: 'research', label: 'Research' }, { id: 'watch', label: 'Watch' }, { id: 'fallen', label: 'Fallen' }];
+  else if (skill === 'astrology') baseTabs = [{ id: 'research', label: 'Research' }, { id: 'watch', label: 'Watch' }, { id: 'chart', label: 'Chart' }, { id: 'fallen', label: 'Fallen' }];
   else if (skill === 'woodcutting') baseTabs = [...GIANT_TABS];
 
   // masterworks have their own page under Mastery, so a skill page only lists its own tabs
@@ -566,7 +567,7 @@ function defaultSkillTab(skill: SkillId): string {
   if (skill === 'harvesting') return 'forage';
   if (skill === 'cartography') return 'charts';
   if (skill === 'woodcutting') return 'giant';
-  if (skill === 'astrology') return 'chart';
+  if (skill === 'astrology') return 'research';
   return 'all';
 }
 
@@ -740,7 +741,7 @@ export function SkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => 
   const lockedAt = skillLock(s, skill);
   if (lockedAt) return <LockedSkill skill={skill} place={lockedAt} />;
   if (skill === 'mining' || skill === 'smelting' || skill === 'smithing' || skill === 'woodcrafting' || skill === 'tailoring' || skill === 'sawmilling' || skill === 'gemcutting' || skill === 'harvesting' || skill === 'alchemy' || skill === 'cartography') return <WorkshopPage key={skill} skill={skill} go={go} />;
-  return <OpenSkillPage skill={skill} />;
+  return <OpenSkillPage skill={skill} go={go} />;
 }
 
 function BossKeyRecipes() {
@@ -783,6 +784,7 @@ function WorkshopPage({ skill, go }: { skill: 'mining' | 'smelting' | 'smithing'
   const catalysts = <details className="profession-supplies"><summary>Catalysts & crafting output</summary><CatalystPanel /><CraftOutputSettings /></details>;
   return <div className={`page profession-page profession-${skill}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
     <SkillHeader skill={skill} />
+    <StartStrip skill={skill} go={go} />
     {skill === 'mining' && <DelveView />}
     {skill === 'smelting' && <FurnaceView />}
     {skill === 'smithing' && <AnvilView bossKeys={<BossKeyRecipes />} catalysts={catalysts} />}
@@ -798,7 +800,7 @@ function WorkshopPage({ skill, go }: { skill: 'mining' | 'smelting' | 'smithing'
   </div>;
 }
 
-function OpenSkillPage({ skill }: { skill: SkillId }) {
+function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => void }) {
   const s = useGame();
   const level = skillLevel(s, skill);
   const isUnlocked = (a: SkillAction) =>
@@ -817,8 +819,7 @@ function OpenSkillPage({ skill }: { skill: SkillId }) {
   // Keep mastery batches in line with normal activities, hiding them until unlocked.
   const actions = allActions.filter((a) => !a.batchMastery || isUnlocked(a));
   const [skillTabs, setSkillTabs] = useState<Record<string, string>>({});
-  const fallbackTab = skill === 'astrology' && !Object.keys(s.astrology.stars).length && !s.astrology.fallen.length ? 'research' : defaultSkillTab(skill);
-  const tab = skillTabs[skill] ?? fallbackTab;
+  const tab = skillTabs[skill] ?? defaultSkillTab(skill);
   const setTab = (t: string) => setSkillTabs((prev) => ({ ...prev, [skill]: t }));
   const tabs = getSkillTabs(skill);
   const selectedActions = actions;
@@ -849,7 +850,7 @@ function OpenSkillPage({ skill }: { skill: SkillId }) {
   return (
     <div className={`page ${skill === 'thieving' ? 'thieving-page' : `profession-page profession-${skill}`}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
       {skill === 'thieving' ? <ThievingHeader /> : <SkillHeader skill={skill} />}
-      <GlobalBuffLadder s={s} skill={skill} />
+      <StartStrip skill={skill} go={go} />
       {skill !== 'thieving' && skill !== 'archaeology' && skill !== 'woodcutting' && !showActivities && <SkillMinigame skill={skill} />}
 
       {tabs && (
@@ -976,6 +977,7 @@ function OpenSkillPage({ skill }: { skill: SkillId }) {
       {skill === 'runecarving' && <details className="profession-supplies"><summary>Equipped runes & resonance reference</summary><RuneBoard /></details>}
       {skill === 'cooking' && <details className="profession-supplies"><summary>Pantry & active meal</summary><PantryBoard /></details>}
       {skill === 'cartography' && <details className="profession-supplies"><summary>Map case & Sextant supplies</summary><MapCaseBoard /></details>}
+      <GlobalBuffLadder s={s} skill={skill} />
       <LateCraftRecipes skill={skill} />
     </div>
   );

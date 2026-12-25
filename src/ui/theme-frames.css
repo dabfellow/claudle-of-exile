@@ -8,11 +8,6 @@
   padding: calc(var(--s-4) - 6px);
 }
 
-.profession-woodcutting .profession-station {
-  border: 7px solid #795a3b;
-  border-image: url('../assets/ui/frames/frame-wood.png') 9 stretch;
-}
-
 @media (max-width: 680px) {
   .screen .title-card:not(.fallen-card) {
     border-width: 10px;

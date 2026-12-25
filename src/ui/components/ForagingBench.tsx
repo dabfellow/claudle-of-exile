@@ -16,6 +16,7 @@ import {
   focusMult, focusOf, maxFocusSpeed, minigameSwing, overflowOf, type SwingResult,
 } from '../../engine/minigame';
 import { actionIntervalMs, skillLevel, startSkillAction, stopAction } from '../../engine/skills';
+import { quickStart } from '../../engine/quickStart';
 import { deriveStats } from '../../engine/stats';
 import type { GameState } from '../../engine/types';
 import { xpToReach } from '../../engine/xp';
@@ -848,7 +849,7 @@ function WildTab({ s, notify, onOpenGreenhouse }: { s: GameState; notify: (msg: 
   const patches = actionsFor('harvesting');
   const running = s.action?.kind === 'skill' && actionDef(s.action.actionId).skill === 'harvesting' ? s.action : null;
 
-  const [selectedId, setSelectedId] = useState<string>(() => running?.actionId ?? patches[0]?.id ?? 'forage_sunpetal');
+  const [selectedId, setSelectedId] = useState<string>(() => running?.actionId ?? quickStart(s, 'harvesting')?.action.id ?? 'forage_sunpetal');
   const [swingResult, setSwingResult] = useState<{ id: number; r: SwingResult } | null>(null);
 
   const selectedAction = patches.find((a) => a.id === selectedId) ?? patches[0];

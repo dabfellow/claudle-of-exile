@@ -262,7 +262,7 @@ function MarketClosing({ s }: { s: GameState }) {
   };
   return (
     <div className="page">
-      <PageHeader title="Player Market" kicker="Closed">
+      <PageHeader title="Player Market" art="town" kicker="Closed">
         The Player Market is closed for now. Nothing of yours is lost: collect anything waiting for you and take down your listings here. Auctions that already
         have a bid run to their end, and the item or your refund arrives the same way.
       </PageHeader>
@@ -308,6 +308,7 @@ export function MarketPage() {
   return (
     <div className="page">
       <PageHeader
+        art="town"
         title="Player Market"
         kicker="Trade gear with other exiles"
         actions={

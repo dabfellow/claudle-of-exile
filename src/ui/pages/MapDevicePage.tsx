@@ -1082,7 +1082,7 @@ function MapDeviceContent({ go, openGuildMaps }: { go: (p: Page) => void; openGu
 
   return (
     <div className="page md-page">
-      <PageHeader title="Map Device" actions={MAPS_PREVIEW.enabled ? <Badge tone="neutral">Dev preview</Badge> : undefined}>
+      <PageHeader title="Map Device" art="maps" actions={MAPS_PREVIEW.enabled ? <Badge tone="neutral">Dev preview</Badge> : undefined}>
         Load a map from this character’s supply and open a portal. Each run borrows a campaign zone’s visuals, monsters and boss mechanics and adds its tier’s dangers and rewards.
       </PageHeader>
 
@@ -1194,7 +1194,7 @@ export function MapDevicePage({ go, openGuildMaps }: { go: (p: Page) => void; op
   const device = stationDef('map_device');
   return (
     <div className="page">
-      <PageHeader title="Map Device" actions={<Badge tone="locked">Locked</Badge>}>
+      <PageHeader title="Map Device" art="maps" actions={<Badge tone="locked">Locked</Badge>}>
         {device.desc}
       </PageHeader>
       <div className="card md-stage sealed">

@@ -29,7 +29,7 @@ export function CodexPage({ onSelectZone }: { onSelectZone: (zoneId: string) => 
 
   return (
     <div className="page">
-      <PageHeader title="Codex">Your quests and achievements, the monsters you've met, and the Uniques and relics you've found.</PageHeader>
+      <PageHeader title="Codex" art="codex">Your quests and achievements, the monsters you've met, and the Uniques and relics you've found.</PageHeader>
 
       <Tabs<CodexTab>
         tabs={[

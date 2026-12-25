@@ -14,6 +14,7 @@ import { flaskName } from '../../engine/flasks';
 import { parseStrain, strainLabel } from '../../engine/foraging';
 import { masteryLevel } from '../../engine/skillingMastery';
 import { actionBlocker, actionIntervalMs, skillLevel, startSkillAction, stopAction } from '../../engine/skills';
+import { quickStart } from '../../engine/quickStart';
 import { deriveStats } from '../../engine/stats';
 import type { FlaskInstance, GameState } from '../../engine/types';
 import { game, useGame } from '../../game';
@@ -99,8 +100,8 @@ function Cauldron({ s, notify }: { s: GameState; notify: (msg: string) => void }
         </div>
       </> : <>
         <span className="alch-kicker">The cauldron is cold</span>
-        <h3>Pick something to brew</h3>
-        <p className="small muted">Choose a recipe from the book below. Flasks brew back to back; infusions brew one vial at a time and can be lined up.</p>
+        <h3>Nothing brewing</h3>
+        <p className="small muted">Press Brew above, or choose a recipe from the book below. Flasks brew back to back; infusions brew one vial at a time and can be lined up.</p>
       </>}
 
       <div className="alch-rack">
@@ -402,9 +403,15 @@ function RecipePage({ s, a, notify }: { s: GameState; a: SkillAction; notify: (m
 
 function RecipeBook({ s, notify }: { s: GameState; notify: (msg: string) => void }) {
   const level = skillLevel(s, 'alchemy');
-  const [page, setPage] = useState<BookPage>('infusions');
+  const [page, setPage] = useState<BookPage>(() => {
+    const offer = quickStart(s, 'alchemy')?.action;
+    return offer && offer.id !== 'brew_infusion' ? alchemyCategory(offer) : 'infusions';
+  });
   const entries = entriesFor(page);
-  const [chosen, setChosen] = useState<Record<string, string>>({});
+  const [chosen, setChosen] = useState<Record<string, string>>(() => {
+    const offer = quickStart(s, 'alchemy')?.action;
+    return offer ? { [page]: offer.id } : {};
+  });
   const current = entries.find((e) => e.id === chosen[page]) ?? entries.find((e) => (e.kind === 'infusion' ? infusionUnlocked(s, e.id) : e.action.level <= level)) ?? entries[0];
   const pages: BookPage[] = ['infusions', ...ALCHEMY_CATEGORIES.map((c) => c.id)];
 
@@ -463,7 +470,7 @@ export function AlchemyBench() {
     <Cauldron s={s} notify={setNotice} />
     {notice && <p role="status" className="alch-notice small">{notice}</p>}
     <SkillMinigame skill="alchemy" />
-    <FlaskBelt s={s} notify={setNotice} />
     <RecipeBook s={s} notify={setNotice} />
+    <FlaskBelt s={s} notify={setNotice} />
   </section>;
 }

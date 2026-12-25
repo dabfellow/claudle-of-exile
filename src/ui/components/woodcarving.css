@@ -28,13 +28,13 @@ html .profession-woodcrafting > .smith-tabs {
 
 html .profession-woodcrafting > .smith-tabs .gem-chip {
   padding: 9px 13px;
-  color: #cfaf8c;
+  color: var(--muted);
 }
 
 html .profession-woodcrafting > .smith-tabs .gem-chip.active {
-  background: #4b301e;
+  background: var(--accent-soft);
   border-radius: 5px 5px 0 0;
-  color: #ffe1ad;
+  color: var(--text);
   box-shadow: inset 0 -2px #d39756;
 }
 
@@ -43,7 +43,7 @@ html .profession-woodcrafting > .smith-tabs .gem-chip.active {
 }
 
 html .profession-page.profession-woodcrafting .profession-catalogue {
-  background: linear-gradient(150deg, #302016, #1e1713);
+  background: var(--panel);
   border: 1px solid var(--bench-edge);
   box-shadow: inset 0 3px #8d61383d;
 }
@@ -53,22 +53,22 @@ html .profession-page.profession-woodcrafting .profession-catalogue {
   color: var(--bench-ink);
 }
 
-.profession-woodcrafting .profession-catalogue-head h2 { color: #f1d0a2; }
-.profession-woodcrafting .profession-group { border-color: #513726; background: #231910; }
-.profession-woodcrafting .profession-group.selected { border-color: #95683d; }
-.profession-woodcrafting .profession-group.selected > .profession-group-head { background: #513623; }
+.profession-woodcrafting .profession-catalogue-head h2 { color: var(--accent-2); }
+.profession-woodcrafting .profession-group { border-color: var(--line-2); background: var(--panel); }
+.profession-woodcrafting .profession-group.selected { border-color: var(--line-2); }
+.profession-woodcrafting .profession-group.selected > .profession-group-head { background: var(--accent-soft); }
 .profession-woodcrafting .profession-group-head,
-.profession-woodcrafting .profession-activity { color: #ebd2ae; }
+.profession-woodcrafting .profession-activity { color: var(--accent-2); }
 .profession-woodcrafting .profession-group-head small,
-.profession-woodcrafting .profession-activity small { color: #c2a990; }
-.profession-woodcrafting .profession-activity.locked { color: #a48e79; }
-.profession-woodcrafting .profession-activity.selected { border-color: #b8844c; background: #422b1c; }
-.profession-woodcrafting .profession-specimen { background: #1b1510; border: 1px solid #745032; border-radius: 3px; }
+.profession-woodcrafting .profession-activity small { color: var(--muted); }
+.profession-woodcrafting .profession-activity.locked { color: var(--muted); }
+.profession-woodcrafting .profession-activity.selected { border-color: var(--accent-line); background: var(--accent-soft); }
+.profession-woodcrafting .profession-specimen { background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 3px; }
 
 .profession-woodcrafting .profession-station {
-  background: #271a13;
-  border: 1px solid #865a36;
-  border-bottom: 5px solid #603820;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-bottom: 5px solid var(--line-2);
   box-shadow: 0 10px 22px #08050370, inset 0 0 0 3px #20140f;
 }
 
@@ -82,18 +82,18 @@ html .profession-page.profession-woodcrafting .profession-catalogue {
   background: radial-gradient(ellipse at 50% 5%, #bf824121, transparent 65%);
 }
 
-.profession-woodcrafting .profession-workpiece { border-color: #80533175; }
+.profession-woodcrafting .profession-workpiece { border-color: var(--line-2); }
 .profession-woodcrafting .profession-eyebrow,
 .profession-woodcrafting .profession-readout { color: var(--bench-ink); }
-.profession-woodcrafting .profession-workpiece h2 { color: #f4d8aa; margin-block: 4px 0; }
-.profession-woodcrafting .profession-readout .working { color: #efc482; }
+.profession-woodcrafting .profession-workpiece h2 { color: var(--accent-2); margin-block: 4px 0; }
+.profession-woodcrafting .profession-readout .working { color: var(--accent-2); }
 
 .woodcraft-pattern-icon {
   display: grid;
   place-items: center;
   flex: 0 0 52px;
   height: 48px;
-  border: 1px solid #be9463;
+  border: 1px solid var(--accent-line);
   border-radius: 3px;
   background: repeating-linear-gradient(0deg, transparent 0 7px, #80583042 8px), #b08c62;
   box-shadow: 2px 3px #1e130d;
@@ -102,13 +102,13 @@ html .profession-page.profession-woodcrafting .profession-catalogue {
 html .profession-woodcrafting .profession-station .woodcarving-focus,
 html .profession-woodcrafting > .woodcarving-focus {
   margin: 0 0 16px;
-  background: #201610;
+  background: var(--panel);
   border: 1px solid var(--bench-edge);
   padding: 12px;
 }
 
-.woodcarving-focus .card-title { color: #f1cca0; }
-.woodcarving-focus .card-hint { color: #c8af96; }
+.woodcarving-focus .card-title { color: var(--accent-2); }
+.woodcarving-focus .card-hint { color: var(--muted); }
 .woodcraft-surface { margin-block: 12px 16px; }
 html .profession-woodcrafting .woodcraft-surface .woodcarving-focus { margin: 0; }
 
@@ -127,24 +127,24 @@ html .profession-woodcrafting .woodcraft-surface .woodcarving-focus { margin: 0;
 
 .woodcarving .woodcarving-playable { touch-action: none; cursor: crosshair; }
 .woodcarving-playable:focus-visible { outline: 2px solid #edb96f; outline-offset: 2px; }
-.woodcarving-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin: 9px 0; font-size: 12px; color: #e6c7a4; }
-.woodcarving-status b { color: #f3c67f; }
-.woodcarving-keys { display: none; color: #c8af96; font-size: 11px; margin-bottom: 8px; }
+.woodcarving-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin: 9px 0; font-size: 12px; color: var(--accent-2); }
+.woodcarving-status b { color: var(--accent-2); }
+.woodcarving-keys { display: none; color: var(--muted); font-size: 11px; margin-bottom: 8px; }
 .woodcarving-playable:focus-visible ~ .woodcarving-keys { display: block; }
 
 .profession-woodcrafting .profession-station .action-card .action-section,
-.profession-woodcrafting .profession-station .action-card .skilling-mastery { border-color: #68472f; }
+.profession-woodcrafting .profession-station .action-card .skilling-mastery { border-color: var(--line-2); }
 .profession-woodcrafting .profession-station .action-card .action-head { order: 0; margin-top: 0; }
 .profession-woodcrafting .profession-station .action-card .action-progress { order: 1; }
 .profession-woodcrafting .profession-station .action-card .woodcraft-surface { order: 2; }
 .profession-woodcrafting .profession-station .action-card .action-body { order: 3; }
 .profession-woodcrafting .profession-station .action-card .action-head > .btn {
   background: linear-gradient(#684427, #4c301d);
-  border-color: #aa7947;
-  color: #ffe1b6;
+  border-color: var(--line-2);
+  color: var(--text);
 }
 .profession-woodcrafting .profession-station .action-card .action-head > .btn:not(:disabled):hover { background: #77502f; }
-.profession-woodcrafting .woodcraft-settings { border-color: var(--bench-edge); background: #281b14; }
+.profession-woodcrafting .woodcraft-settings { border-color: var(--bench-edge); background: var(--panel); }
 .woodcraft-settings > div { display: grid; gap: 12px; }
 .woodcraft-settings .equipment-purpose { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .woodcraft-settings .equipment-purpose select { max-width: 100%; min-width: 0; }

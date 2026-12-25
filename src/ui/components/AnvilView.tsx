@@ -7,7 +7,7 @@ import { MASTER_ALLOYS, masterAlloyFor, recipeStock, resolveBarCost } from '../.
 import { WEAPON_SIGNATURE_MASTERY, weaponMasteryId } from '../../data/skillingMastery';
 import {
   chooseForgeSong, deleteForgePattern, dismissForgeRack, FORGE_SONGS, forgeAction, forgeActionForPlan, forgeChaptersCompleted, forgePatternSlots,
-  forgePlanBlocker, forgePreset, forgePresetsFor, forgePurpose, forgeRackItems, forgeRecipes, forgeSingingChance, forgeStartBlocker, forgingSpeed,
+  forgePlanBlocker, forgePreset, forgePresetsFor, forgePurpose, forgeRackItems, forgeRecipes, defaultForgePlan, forgeSingingChance, forgeStartBlocker, forgingSpeed,
   saveForgePattern, startStagedForge, forgeChoiceBlocker, forgeRarityOdds, forgeUnlockProgress, forgeUnlockText,
   type ForgePlan, type ForgeRarityOdds, type ForgeSong,
 } from '../../engine/forging';
@@ -16,6 +16,7 @@ import { stationLockReason } from '../../engine/hideout';
 import { EquipmentBasePreview } from './ItemView';
 import { focusMult, focusOf, maxFocusSpeed, minigameSwing, overflowOf, strikeResult, type SwingResult } from '../../engine/minigame';
 import { actionIntervalMs, skillLevel, stopAction } from '../../engine/skills';
+import { quickStart } from '../../engine/quickStart';
 import { masteryLevel } from '../../engine/skillingMastery';
 import { deriveStats } from '../../engine/stats';
 import type { GameState } from '../../engine/types';
@@ -291,16 +292,6 @@ const forgeItemGroups: Record<string, string> = {
   offhand: 'Shields', amulet: 'Amulets', belt: 'Belts', ring: 'Rings',
 };
 
-function firstPlan(baseId: string, s: GameState, alloy?: string): ForgePlan {
-  const choices: ForgePlan['choices'] = {};
-  const base = baseDef(baseId);
-  for (const stage of forgeStages(base, !!alloy)) {
-    const pick = stage.choices.find((option) => !forgeChoiceBlocker(s, stage.id, option));
-    if (pick) choices[stage.id] = pick.id;
-  }
-  return { baseId, choices, alloy };
-}
-
 function PatternBook({ s }: { s: GameState }) {
   return (
     <section className="anvil-book">
@@ -382,7 +373,7 @@ function ForgePlanPanel({ s, plan, setPlan, master, start, notice, setNotice, ca
   const shownRecipes = (showLocked ? categoryRecipes : availableRecipes).filter((recipe) => !group || groupOf(recipe) === group);
 
   const chooseBase = (id: string) => {
-    setPlan(firstPlan(id, s, plan.alloy));
+    setPlan(defaultForgePlan(s, id, plan.alloy));
     setStage('shape');
     setNotice('');
   };
@@ -402,7 +393,7 @@ function ForgePlanPanel({ s, plan, setPlan, master, start, notice, setNotice, ca
     if (!hadAlloy) setStage('signature');
   };
   const selectChoice = (id: ForgeStageId, value: string) => {
-    const original = plan.legacyPurpose ? firstPlan(plan.baseId, s, plan.alloy) : plan;
+    const original = plan.legacyPurpose ? defaultForgePlan(s, plan.baseId, plan.alloy) : plan;
     const choices = { ...original.choices, [id]: value };
     const element = choices.temper === 'oil' && base.slot !== 'weapon' ? original.element ?? 'fire' : undefined;
     setPlan({ ...original, choices, element });
@@ -587,7 +578,7 @@ function ForgePlanPanel({ s, plan, setPlan, master, start, notice, setNotice, ca
               <label className="anvil-select">How to roll bonuses
                 <select value={plan.legacyPurpose ?? ''} onChange={(event) => {
                   const preset = presetChoices.find(({ id }) => id === event.target.value);
-                  setPlan(preset ? forgePreset(preset) : firstPlan(plan.baseId, s));
+                  setPlan(preset ? forgePreset(preset) : defaultForgePlan(s, plan.baseId));
                   setStage('shape');
                 }}>
                   <option value="">Roll bonuses using forging stages</option>
@@ -699,8 +690,8 @@ export function AnvilView({ bossKeys, catalysts }: { bossKeys: ReactNode; cataly
     s.forging.running?.alloy && s.action?.kind === 'skill' && forgeAction(s, s.action.actionId) ? 'master' : 'anvil');
   const [extrasOpen, setExtrasOpen] = useState(tab === 'master');
   const [notice, setNotice] = useState('');
-  const [plan, setPlan] = useState(() => s.forging.running && !s.forging.running.alloy ? s.forging.running : firstPlan(forgeRecipes()[0].baseId!, s));
-  const [masterPlan, setMasterPlan] = useState(() => s.forging.running?.alloy ? s.forging.running : firstPlan(forgeRecipes()[0].baseId!, s));
+  const [plan, setPlan] = useState(() => s.forging.running && !s.forging.running.alloy ? s.forging.running : quickStart(s, 'smithing')!.forge!.plan);
+  const [masterPlan, setMasterPlan] = useState(() => s.forging.running?.alloy ? s.forging.running : defaultForgePlan(s, forgeRecipes()[0].baseId!));
   const changeTab = (next: ForgeTab) => { setNotice(''); setTab(next); };
   const start = (chosen: ForgePlan, id?: string) => {
     const error = game.act((st, ctx) => startStagedForge(st, ctx, chosen, id));

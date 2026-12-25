@@ -97,7 +97,7 @@
 .warfront .field-scene .bf-token.monster-rarity-rare .creature {filter:drop-shadow(0 0 6px #ffcc53)}
 .field-scene .bf-unit:has(.boss) .bf-token-head {bottom:88%}
 .field-scene .bf-unit .bf-token .bf-token-name {max-width:16ch;text-overflow:ellipsis;overflow:hidden}
-.field-scene .bf-arrival-timer {font: bold 12px Georgia;color:#ffebbc;background:#17141cb3;border:1px solid #ba935b;padding:4px 7px;border-radius:14px}
+.field-scene .bf-arrival-timer {font: bold 12px var(--font);color:#ffebbc;background:#17141cb3;border:1px solid #ba935b;padding:4px 7px;border-radius:14px}
 .sunbeams,.surf-light {position:absolute;inset:0;pointer-events:none}
 .sunbeams {background:linear-gradient(122deg,transparent 16%,#ffe4a312 23%,transparent 23.5%,#ffe4a317 27%, transparent 39%, #ffe4a314 43%,transparent 44%);mix-blend-mode:screen}
 .surf-light {animation:tide 4.6s ease-in-out infinite alternate}
@@ -106,7 +106,7 @@
 @keyframes tide {to{transform:translate(4px,3px);opacity:.05}}
 .battle-heading,.battle-heading nav,.battle-options,.vital-rail,.battle-keys,.cast-keys,.potion-keys,.cast-meter>div:first-child {display:flex;gap:8px;align-items:center;justify-content:center}
 .battle-heading {justify-content:space-between;color:#bcae96;font-size:13px;flex-wrap:wrap}
-.battle-heading h1 {font:small-caps bold 26px Georgia;color:#ffe3ac;margin:0 0 4px}
+.battle-heading h1 {font:700 24px var(--font-display);color:#ffe3ac;margin:0 0 4px}
 .warfront .bf-wrap {gap:0}
 .warfront .stage-frame {border-radius:6px 6px 0 0}
 .battle-console {position:relative;background:linear-gradient(#252325,#101117 56%,#18191e);border:1px solid #72583a;border-top:0;box-shadow:0 8px 22px #0005,inset 0 2px #ffdea332;border-radius:0 0 6px 6px}
@@ -168,7 +168,7 @@
 .orb-reading {
   flex:1;min-width:0;text-align:center;
   margin-top:clamp(7px,calc(5cqw - 30px),28px);
-  color:var(--plate-ink);font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  color:var(--plate-ink);font-family:var(--font);font-variant-numeric:tabular-nums;
 }
 .orb-plate {
   position:relative;display:grid;align-content:center;gap:2px;
@@ -219,21 +219,21 @@
     .battle-console .cast-meter {align-self:start}
   }
 }
-.battle-keys h3 {font:600 11px Georgia;letter-spacing:1.6px;text-transform:uppercase}
+.battle-keys h3 {font:600 11px var(--font);letter-spacing:1.6px;text-transform:uppercase}
 .cast-meter {width:min(44%,300px);background:linear-gradient(#17151a,#211d1a);border:1px solid #aa8752;box-shadow:0 5px 14px #0008;padding:7px 18px;border-radius:4px;display:grid;gap:5px;text-align:center;pointer-events:auto}
 .cast-meter>div:first-child {min-height:26px}
-.cast-meter strong {font:600 16px Georgia;color:#ffe6b9}
+.cast-meter strong {font:600 16px var(--font);color:#ffe6b9}
 .battle-keys {gap:clamp(12px,2vw,42px);margin:15px 10px 16px;flex-wrap:wrap}
 .battle-keys h3 {text-align:center;color:#d8ba88;margin:0 0 9px;display:flex;align-items:center;gap:8px}
 .battle-keys h3:before,.battle-keys h3:after {content:"";height:1px;background:#806044;flex:1}
 .cast-keys,.potion-keys {gap:6px}
 .app .cast-key,.app .potion-key {position:relative;display:grid;place-items:center;background:radial-gradient(ellipse at top,#383438,#111218 75%);border:1px solid #98794d;box-shadow:inset 0 0 0 2px #0e0c0a,0 3px 5px #060608;border-radius:6px;width:clamp(42px,4.7vw,62px);height:58px;padding:0;color:#f0d6a2}
 .app .potion-key {width:clamp(38px,4vw,54px);padding:3px 0 9px}
-.battle-keys kbd {position:absolute;top:-5px;left:-3px;background:#191719;border:1px solid #735a39;border-radius:3px;min-width:15px;font:bold 11px Georgia;z-index:2}
-.app .battle-keys .unused {border-color:#48403a;color:#827766;background:#100f13;font:20px Georgia}
+.battle-keys kbd {position:absolute;top:-5px;left:-3px;background:#191719;border:1px solid #735a39;border-radius:3px;min-width:15px;font:bold 11px var(--font);z-index:2}
+.app .battle-keys .unused {border-color:#48403a;color:#827766;background:#100f13;font:20px var(--font)}
 .app .cast-key.casting-now,.app .battle-keys button:hover {border-color:#f1c886;box-shadow:inset 0 0 16px #eaab5170,0 0 8px #eaab5144;cursor:pointer}
 .app .cast-key.queued {outline:2px solid #76dcc8}
-.bottle-count {position:absolute;bottom:2px;font:bold 10px system-ui}
+.bottle-count {position:absolute;bottom:2px;font:bold 10px var(--font)}
 .battle-options {padding:8px 12px;border-top:1px solid #4e4133;flex-wrap:wrap}
 .battle-options .combat-automation {margin:0;width:auto}
 .app .battle-heading .btn,.app .battle-options .btn,.app .battle-options .bf-target-toggle {background:linear-gradient(#38332f,#1c191b);border:1px solid #886841;border-radius:4px;color:#ecd3a6;min-height:32px;padding:6px 12px}
@@ -278,7 +278,7 @@
 .battle-console .battle-keys {margin:8px 1.5% 10px;gap:1.45cqw;display:grid;grid-template-columns:1fr auto auto auto 1fr}
 .battle-console .zone-nav {display:grid;gap:5px;max-width:202px;width:100%;justify-self:start}
 .battle-console .progression {justify-self:end}
-.app .zone-nav .btn {font:600 13px system-ui;border-radius:5px;color:#e1d6c4;background:linear-gradient(#302c2b,#1c1a1c);border:1px solid #69543e;padding:6px 5px;min-height:30px;white-space:normal;line-height:1.2;justify-content:center}
+.app .zone-nav .btn {font:600 13px var(--font);border-radius:5px;color:#e1d6c4;background:linear-gradient(#302c2b,#1c1a1c);border:1px solid #69543e;padding:6px 5px;min-height:30px;white-space:normal;line-height:1.2;justify-content:center}
 .app .zone-nav .danger {color:#deb5a7}
 .app .zone-nav .boss-duel {color:#ffdfb2;border-color:#be7045;background:linear-gradient(#663823,#391e1b)}
 .app .zone-nav .next-zone {color:#ffdf99;border-color:#ba8b48;background:linear-gradient(#51402a,#29201a)}
@@ -315,7 +315,7 @@
 /* Both live on <body>; a tooltip opened from the tray is added after it and must sit above it. */
 .field-loot-screen ~ .tooltip-layer {z-index:360}
 .field-haul {background:#13151a;border:1px solid #997446;border-radius:8px;width:min(1200px,94vw);height:88dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 16px 64px #000b}
-.field-haul>header {position:sticky;top:0;background:#201d1c;z-index:4;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;color:#f6d7a1;font:20px Georgia}
+.field-haul>header {position:sticky;top:0;background:#201d1c;z-index:4;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;color:#f6d7a1;font:20px var(--font)}
 .field-haul .item-tiles {max-height:none;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(133px,1fr))}
 .field-haul .card {margin:12px}
 @media(max-width:760px){
@@ -459,7 +459,7 @@
  width:max-content;max-width:none;justify-content:center;padding:0;background:none;box-shadow:none;transition:none;line-height:18px;
 }
 .app .field-scene .bf-unit .bf-token .bf-token-head .bf-token-name {
- font:600 clamp(13px,1vw,16px)/1.25 Georgia,serif;letter-spacing:.015em;text-align:center;max-width:none;color:#fff4dc;white-space:nowrap;text-shadow:-1px 0 1px #18110c,1px 0 1px #18110c,0 -1px 1px #18110c,0 1px 1px #18110c,0 2px 4px #000;
+ font:600 clamp(13px,1vw,16px)/1.25 var(--font-display);letter-spacing:.015em;text-align:center;max-width:none;color:#fff4dc;white-space:nowrap;text-shadow:-1px 0 1px #18110c,1px 0 1px #18110c,0 -1px 1px #18110c,0 1px 1px #18110c,0 2px 4px #000;
 }
 .app .field-scene .bf-unit .boss .bf-token-head .bf-token-name {color:#ffda87}
 .app .field-scene .bf-unit .bf-token:not(.minion)>.bar:not(.thin) {

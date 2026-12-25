@@ -44,7 +44,7 @@ export function SettingsPage() {
   const unread = game.sandbox ? 0 : game.adminMail.filter((m) => !m.read_at).length;
   return (
     <div className="page r2-settings">
-      <PageHeader title="Settings" />
+      <PageHeader title="Settings" art="forest" />
       <div className="r2-settings-tabs">
         <Tabs
           value={tab}

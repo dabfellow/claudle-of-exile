@@ -16,6 +16,9 @@ import { FINAL_ACT } from '../engine/hideout';
 import { addDoomedMaps, addUniqueMaps, grantBossKeys, grantMaps } from '../engine/maps';
 import { ACTIVE_GEMS, SUPPORT_GEMS } from '../data/gems';
 import { CURRENCIES, MATERIALS } from '../data/materials';
+import { SCRIPTS } from '../data/deciphering';
+import { makeInscription } from '../engine/deciphering';
+import { SKILL_IDS } from '../engine/types';
 import { grantSeed, makeStrainKey, plantPlot } from '../engine/foraging';
 import { createSkillGem, createSupportGem } from '../engine/gems';
 import { enableFishingPlaytest } from '../engine/fishing';
@@ -266,6 +269,30 @@ const PRESETS: Record<string, Setup> = {
       for (const c of CURRENCIES) s.storage.bank[c.id] = 3 + Math.floor(rng.next() * 40);
       for (const m of MATERIALS.slice(0, 30)) s.storage.bank[m.id] = Math.floor(rng.next() * 200);
       s.storage.bank.gold = 25_000;
+    },
+  },
+  /** halfway through everything: maps just open, every skill under way, stocked but not rich. For looking at whole pages (scripts/screens.mjs) */
+  midGame: {
+    classId: 'ranger',
+    level: 70,
+    zone: ZONES.find((z) => z.act === 5 && z.actBoss)!.id,
+    prepare: (s) => {
+      PRESETS.wellStocked.prepare!(s);
+      Object.assign(s.storage.bank, { gold: 84_000, arcane_dust: 640, stardust: 420, giant_tally: 90, survey_brass: 60, rime_idol: 25, life_seed: 5 });
+      const rng = seeded(11);
+      for (const m of MATERIALS) if (s.storage.bank[m.id] === undefined && rng.next() < 0.6) s.storage.bank[m.id] = 1 + Math.floor(rng.next() * 60);
+      for (const id of SKILL_IDS) if (id !== 'combat' && id !== 'fishing') s.skills[id] = xpForLevel(48 + Math.floor(rng.next() * 14));
+      s.unlockedZones = ZONES.filter((z) => z.act <= FINAL_ACT).map((z) => z.id);
+      s.bossesDefeated = [...s.unlockedZones];
+      Object.assign(s.account.hideout, { map_device: 2, bench: 5, forge: 3, smelter: 3, alchemy_table: 3, war_table: 3, vendor: 3, woodcrafting_bench: 3 });
+      grantMaps(s, 2);
+      for (const sex of SEXTANTS.slice(0, 2)) addBank(s, sex.id, 3);
+      grantBossKeys(s, 1);
+      const now = Date.now();
+      for (const seed of ['sunpetal', 'frostleaf', 'emberroot']) grantSeed(s, seed, 4, now, false);
+      plantPlot(s, 0, ['sunpetal'], now - 3_600_000);
+      plantPlot(s, 1, ['frostleaf'], now);
+      for (let i = 0; i < 4; i++) makeInscription(s.archaeology, rng, SCRIPTS[0].id);
     },
   },
   /** signed in as far as the Player Market can tell, against a pretend server */

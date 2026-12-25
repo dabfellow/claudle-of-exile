@@ -69,12 +69,12 @@
 .profession-sawmilling .station-hero .xp .bar-fill { background: linear-gradient(90deg, #7d5630, #e2b16a) !important; }
 .profession-sawmilling .station-hero .xp-meta { color: #dcc4a0; }
 .profession-sawmilling .station-dock li {
-  border-color: #c99a5e;
-  background: var(--saw-grain), linear-gradient(#4a2e18e6, #26170cee);
+  border-color: var(--accent-line);
+  background: var(--panel-2);
   box-shadow: inset 0 0 0 2px #2a180b, inset 0 1px 0 2px #ffd59330, 0 0 14px #ffb2552a, 0 3px 8px #0b0806a0;
-  color: #f0dcb9;
+  color: var(--text);
 }
-.profession-sawmilling .station-dock li:hover { border-color: #f0c584; }
+.profession-sawmilling .station-dock li:hover { border-color: var(--accent-line); }
 .profession-sawmilling .station-dock .station-socket {
   border-radius: 6px;
   border-color: #e2b272;
@@ -91,13 +91,13 @@
   padding: clamp(13px, 2cqi, 20px);
   border: 1px solid var(--saw-line);
   border-radius: 4px;
-  background: var(--saw-grain), linear-gradient(145deg, #2c1d12, #18110c 70%);
+  background: var(--panel);
   box-shadow: inset 0 0 0 3px #120c088f, inset 0 0 0 4px #d6a76524, 0 4px 13px #08060470;
   color: var(--saw-text);
 }
 .sawmill-panel h2,
-.sawmill-carriage-head h3 { margin: 0; font-family: var(--font-display, Georgia, serif); font-weight: 600; color: #f2d7a6; }
-.sawmill-panel h2 { margin-bottom: 11px; padding-bottom: 8px; border-bottom: 1px solid #b0875666; font-size: 19px; }
+.sawmill-carriage-head h3 { margin: 0; font-family: var(--font); font-weight: 600; color: var(--accent-2); }
+.sawmill-panel h2 { margin-bottom: 11px; padding-bottom: 8px; border-bottom: 1px solid var(--line-2); font-size: 19px; }
 
 /* Timber & Cut Index */
 .sawmill-index { display: grid; gap: 9px; }
@@ -105,16 +105,16 @@
 .sawmill-filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .sawmill-pill {
   padding: 4px 11px;
-  border: 1px solid #6e4f33;
+  border: 1px solid var(--line-2);
   border-radius: 999px;
-  background: #22170f;
-  color: #cdb08a;
-  font: 12px var(--font-display, Georgia, serif);
+  background: var(--panel-2);
+  color: var(--muted);
+  font: 12px var(--font);
   cursor: pointer;
 }
-.sawmill-pill:hover { border-color: #b98a53; color: #f0d6ab; }
-.sawmill-pill[aria-pressed='true'] { border-color: var(--saw-gold); background: linear-gradient(#6d4826, #45291499); color: #ffe7bd; box-shadow: inset 0 1px #ffd99a40; }
-.sawmill-show-locked { display: flex; gap: 6px; align-items: center; font-size: 12px; color: #d8c2a0; }
+.sawmill-pill:hover { border-color: var(--accent-line); color: var(--accent-2); }
+.sawmill-pill[aria-pressed='true'] { border-color: var(--saw-gold); background: linear-gradient(#6d4826, #45291499); color: var(--text); box-shadow: inset 0 1px #ffd99a40; }
+.sawmill-show-locked { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
 .sawmill-rows { display: grid; gap: 6px; max-height: 640px; overflow-y: auto; padding-right: 2px; }
 .sawmill-row {
   position: relative;
@@ -125,20 +125,20 @@
   min-width: 0;
   min-height: 50px;
   padding: 5px 10px 5px 12px;
-  border: 1px solid #5f442c;
-  border-left: 4px solid var(--saw-species, var(--saw-tier, #b89a72));
+  border: 1px solid var(--line-2);
+  border-left: 4px solid var(--saw-species, var(--saw-tier, var(--accent-line)));
   border-radius: 2px 5px 5px 2px;
   background:
     linear-gradient(90deg, color-mix(in srgb, var(--saw-tier, #b89a72) 14%, #2b1d13e6), #1f160fe8),
     var(--sawmill-planks, none) center / 320px auto,
     #1f160f;
   box-shadow: 0 2px 2px #09060377;
-  color: #f1e0c3;
+  color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.sawmill-row:hover { border-color: #a37647; border-left-color: var(--saw-species, var(--saw-tier)); }
+.sawmill-row:hover { border-color: var(--line-2); border-left-color: var(--saw-species, var(--saw-tier)); }
 .sawmill-row[aria-pressed='true'] {
   border-color: var(--saw-gold);
   border-left-color: var(--saw-species, var(--saw-tier));
@@ -154,22 +154,22 @@
   background: linear-gradient(90deg, color-mix(in srgb, var(--saw-species, transparent) 22%, transparent), transparent);
   pointer-events: none;
 }
-.sawmill-row.locked { color: #b6a28c; border-left-color: color-mix(in srgb, var(--saw-species, #b89a72) 55%, #2a1d13); }
+.sawmill-row.locked { color: var(--muted); border-left-color: color-mix(in srgb, var(--saw-species, var(--accent-line)) 55%, var(--line)); }
 .sawmill-row.locked .sawmill-row-icon img { filter: grayscale(.7) brightness(.75); }
 .sawmill-row-icon {
   display: grid;
   place-items: center;
   flex: 0 0 36px;
   height: 36px;
-  border: 1px solid #8a6540;
+  border: 1px solid var(--line-2);
   border-radius: 4px;
   background: radial-gradient(circle at 50% 35%, #3f2816, #120b06 80%);
 }
 .sawmill-row-icon img { image-rendering: pixelated; }
 .sawmill-row-text { min-width: 0; }
 .sawmill-row-text strong, .sawmill-row-text small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sawmill-row-text strong { font: 600 14px var(--font-display, Georgia, serif); }
-.sawmill-row-text small { margin-top: 2px; font-size: 11px; color: #c9b291; }
+.sawmill-row-text strong { font: 600 14px var(--font); }
+.sawmill-row-text small { margin-top: 2px; font-size: 11px; color: var(--muted); }
 .sawmill-running { margin-left: auto; flex: 0 0 auto; font-size: 10px; color: var(--saw-gold-hi); text-transform: uppercase; letter-spacing: .08em; }
 
 /* The Sawbench Carriage */
@@ -179,7 +179,7 @@
   background: var(--saw-grain),
     radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--saw-tier, #b89a72) 16%, transparent), transparent 62%),
     linear-gradient(125deg, #2d1d11, #1a120c 55%, #22170e);
-  border-color: #8f673d;
+  border-color: var(--line-2);
 }
 .sawmill-carriage h2 { margin-bottom: 2px; }
 .sawmill-carriage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; }
@@ -191,7 +191,7 @@
   color: color-mix(in srgb, var(--saw-tier) 70%, #fff);
   font-size: 11px;
 }
-.sawmill-description { margin: 0; font-size: 12px; line-height: 1.5; color: #dcc6a6; }
+.sawmill-description { margin: 0; font-size: 12px; line-height: 1.5; color: var(--accent-2); }
 
 .sawmill-process {
   display: grid;
@@ -200,9 +200,9 @@
   gap: 10px;
   min-height: 170px;
   padding: 12px;
-  border: 1px solid #6b4b2e;
+  border: 1px solid var(--line-2);
   border-radius: 4px;
-  background: linear-gradient(#00000038, #00000059), var(--saw-grain), linear-gradient(#4a2f1a, #2b1b0f);
+  background: var(--bg-2);
   box-shadow: inset 0 2px 10px #000a, inset 0 0 0 1px #e3b26d22;
 }
 .sawmill-inputs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -234,8 +234,8 @@
 .sawmill-socket-name { color: #ecd8b8; }
 .sawmill-quantity { color: #c8d7a8; white-space: nowrap; }
 .sawmill-inputs .short .sawmill-socket { border-color: #a66955; }
-.sawmill-inputs .short .sawmill-quantity { color: #f5a38c; }
-.sawmill-arrow { color: #e5ba7b; font-size: 22px; text-shadow: 0 0 10px #f8c0725e; }
+.sawmill-inputs .short .sawmill-quantity { color: var(--accent-2); }
+.sawmill-arrow { color: var(--accent-2); font-size: 22px; text-shadow: 0 0 10px #f8c0725e; }
 
 /*
  * Buzzsaw & timber carriage: a brushed-steel blade (game-icons.net Circular Sawblade, Lorc, CC BY 3.0,
@@ -381,9 +381,9 @@
   .sawmill-carriage.running .sawmill-log::after { animation: none; }
 }
 
-.sawmill-mastery { padding: 6px 10px; border: 1px solid #5d432b; border-radius: 4px; background: #150e09b0; }
-.sawmill-readout { display: flex; flex-wrap: wrap; gap: 4px 9px; font-size: 12px; color: #c8ae8a; }
-.sawmill-readout b { color: #f4dcb2; font-weight: 600; }
+.sawmill-mastery { padding: 6px 10px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--bg-2); }
+.sawmill-readout { display: flex; flex-wrap: wrap; gap: 4px 9px; font-size: 12px; color: var(--muted); }
+.sawmill-readout b { color: var(--text); font-weight: 600; }
 
 .sawmill-saw-control { position: relative; isolation: isolate; }
 .sawmill-station .btn.sawmill-saw-button {
@@ -391,17 +391,17 @@
   overflow: hidden;
   width: 100%;
   min-height: 42px;
-  border: 1px solid #e0b46f;
+  border: 1px solid var(--accent-line);
   border-radius: 4px;
   background: var(--saw-grain), linear-gradient(180deg, #9b6a3a, #5d3c21 52%, #7c522d);
   box-shadow: inset 0 0 0 2px #2a170850, inset 0 1px #ffe0a855, 0 2px 6px #0009;
-  color: #fff1d5;
-  font: 600 16px var(--font-display, Georgia, serif);
+  color: var(--text);
+  font: 600 16px var(--font);
   letter-spacing: .03em;
   text-shadow: 0 1px 3px #2d1706;
 }
 .sawmill-station .btn.sawmill-saw-button:hover:not(:disabled) { background: var(--saw-grain), linear-gradient(180deg, #b8844d, #74502e 52%, #946336); }
-.sawmill-station .btn.sawmill-saw-button.active { background: var(--saw-grain), linear-gradient(180deg, #5f4128, #3a2616 52%, #4c321d); }
+.sawmill-station .btn.sawmill-saw-button.active { background: var(--accent-soft); }
 .sawmill-station .btn.sawmill-saw-button:disabled { opacity: .65; cursor: not-allowed; }
 .sawmill-saw-button > span { position: relative; z-index: 2; }
 .sawmill-saw-control .sawmill-saw-progress { position: absolute; inset: 2px; height: auto; z-index: 1; border: 0; border-radius: 3px; background: transparent; opacity: .7; pointer-events: none; }

@@ -274,23 +274,23 @@ html .profession-woodcrafting .station-hero .profession-header-icon {
   display: grid;
   gap: 7px;
   padding: 10px 12px 9px;
-  border: 1px solid #6d4a2c;
+  border: 1px solid var(--line-2);
   border-radius: 6px;
-  background: var(--woodcraft-grain), linear-gradient(#2c1d12, #1d140d);
-  box-shadow: inset 0 1px #ffd59a14, 0 2px 0 #120b06;
+  background: var(--bg-2);
+  box-shadow: none;
 }
 .profession-woodcrafting .woodcraft-dial-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.profession-woodcrafting .woodcraft-dial-head > b { color: #f1d0a2; font-family: var(--font-display); letter-spacing: .02em; }
+.profession-woodcrafting .woodcraft-dial-head > b { color: var(--accent-2); font-family: var(--font); }
 .profession-woodcrafting .woodcraft-dial-value {
   padding: 1px 9px;
-  border: 1px solid #5a3d22;
+  border: 1px solid var(--line-2);
   border-radius: 3px;
-  background: #3a2716;
-  color: #cdb28d;
+  background: var(--panel-2);
+  color: var(--muted);
   font-weight: 700;
 }
 .profession-woodcrafting .woodcraft-dial-value.set {
-  border-color: #f1cf8f;
+  border-color: var(--accent-line);
   background: linear-gradient(#ecc884, #b98a45);
   color: #2a1709;
   box-shadow: 0 0 8px #e3b36b44;
@@ -309,7 +309,7 @@ html .profession-woodcrafting .station-hero .profession-header-icon {
 }
 .profession-woodcrafting .woodcraft-dial input[type='range']::-webkit-slider-runnable-track {
   height: 10px;
-  border: 1px solid #4b321e;
+  border: 1px solid var(--line-2);
   border-radius: 5px;
   background:
     linear-gradient(90deg, transparent var(--dial-lo, 50%), #e0a95acc var(--dial-lo, 50%) var(--dial-hi, 50%), transparent var(--dial-hi, 50%)),
@@ -318,7 +318,7 @@ html .profession-woodcrafting .station-hero .profession-header-icon {
 }
 .profession-woodcrafting .woodcraft-dial input[type='range']::-moz-range-track {
   height: 8px;
-  border: 1px solid #4b321e;
+  border: 1px solid var(--line-2);
   border-radius: 5px;
   background:
     linear-gradient(90deg, transparent var(--dial-lo, 50%), #e0a95acc var(--dial-lo, 50%) var(--dial-hi, 50%), transparent var(--dial-hi, 50%)),
@@ -370,10 +370,10 @@ html .profession-woodcrafting .station-hero .profession-header-icon {
 .profession-woodcrafting .woodcraft-dial-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .profession-woodcrafting .woodcraft-dial-side { display: grid; justify-items: start; gap: 1px; min-width: 0; }
 .profession-woodcrafting .woodcraft-dial-side.right { justify-items: end; text-align: right; }
-.profession-woodcrafting .woodcraft-dial-side b { color: #8d7a66; font-size: 1.05rem; font-weight: 800; line-height: 1.1; }
-.profession-woodcrafting .woodcraft-dial-side span { color: #c8af96; font-size: .78rem; }
+.profession-woodcrafting .woodcraft-dial-side b { color: var(--muted); font-size: 1.05rem; font-weight: 800; line-height: 1.1; }
+.profession-woodcrafting .woodcraft-dial-side span { color: var(--muted); font-size: .78rem; }
 .profession-woodcrafting .woodcraft-dial-side.up b { color: #a9e0a0; text-shadow: 0 0 8px #7fd07a40; }
-.profession-woodcrafting .woodcraft-dial-side.down b { color: #f19a86; }
+.profession-woodcrafting .woodcraft-dial-side.down b { color: var(--accent-2); }
 .profession-woodcrafting .woodcraft-dial-side.up span,
 .profession-woodcrafting .woodcraft-dial-side.down span { color: var(--woodcraft-ink); }
 

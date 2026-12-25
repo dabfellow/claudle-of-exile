@@ -8,7 +8,7 @@ import { cancelProject, isRetiredRun, MASTERY_SKILLS, masterySkillsReady, master
 import { skillLevel } from '../../engine/skills';
 import type { GameState, SkillId } from '../../engine/types';
 import { game, useGame } from '../../game';
-import { Badge, fmt, fmtTime, GameIcon, MatIcon, ProgressBar } from '../components/common';
+import { Badge, fmt, fmtTime, GameIcon, MatIcon, PageHeader, ProgressBar } from '../components/common';
 import { UseBarGrade } from '../components/FurnaceView';
 import { resolveMaterialSource } from '../components/projectHelpers';
 import { ITEM_ART } from '../itemArt';
@@ -293,22 +293,10 @@ export function MasteryPage({ go }: { go: (page: Page) => void }) {
 
   return (
     <div className="page profession-page mastery-page" style={{ ['--profession' as string]: 'var(--accent)' }}>
-      <div className="card profession-header mw-header" style={{ ['--skill' as string]: 'var(--accent)' }}>
-        <div className="profession-header-icon">
-          <GameIcon name="forge" size={32} color="var(--accent)" />
-        </div>
-        <div className="profession-header-text" style={{ minWidth: 0 }}>
-          <h1>Masterworks</h1>
-          <p>Gear that only knows Tier 1</p>
-        </div>
-        <div className="xp">
-          <div className="row">
-            <span className="spacer" />
-            {unlocked ? <Badge tone="gold">{made}/{MASTERWORKS.length} mastered</Badge> : <Badge tone="locked">Sealed</Badge>}
-          </div>
-          <div className="dim small">Each one draws on three or more gathering skills at level 60+, a production craft and a rare drop.</div>
-        </div>
-      </div>
+      <PageHeader title="Masterworks" art="forge"
+        actions={unlocked ? <Badge tone="gold">{made}/{MASTERWORKS.length} mastered</Badge> : <Badge tone="locked">Sealed</Badge>}>
+        Gear that only knows Tier 1. Each one draws on three or more gathering skills at level 60+, a production craft and a rare drop.
+      </PageHeader>
 
       <ActiveWork s={s} />
 

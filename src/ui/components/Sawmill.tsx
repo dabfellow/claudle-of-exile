@@ -5,6 +5,7 @@ import { woodDef } from '../../data/woodcutting';
 import { recipeMaterialCount } from '../../engine/bank';
 import { masteryLevel } from '../../engine/skillingMastery';
 import { actionBlocker, actionIntervalMs, skillLevel, startSkillAction, stopAction } from '../../engine/skills';
+import { quickStart } from '../../engine/quickStart';
 import { deriveStats } from '../../engine/stats';
 import { game, useGame } from '../../game';
 import { fmt, MatIcon, ProgressBar } from './common';
@@ -147,7 +148,8 @@ export function Sawmill() {
     const locked = list.filter((a) => a.level > level);
     return [...open, ...(showLocked ? locked : locked.slice(0, 1))];
   });
-  const selected = visible.find((a) => a.id === selection) ?? visible.find((a) => a.id === runningId) ?? visible.find((a) => a.level <= level) ?? visible[0];
+  const offered = quickStart(s, 'sawmilling')?.action.id;
+  const selected = visible.find((a) => a.id === selection) ?? visible.find((a) => a.id === runningId) ?? visible.find((a) => a.id === offered) ?? visible.find((a) => a.level <= level) ?? visible[0];
   const showRunning = runningId && selected?.id !== runningId ? () => { setFilter('all'); select(runningId); } : undefined;
 
   return (

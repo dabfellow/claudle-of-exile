@@ -43,13 +43,13 @@
   15% { opacity: 0.95; }
   100% { transform: translateY(-110px) scale(1.4); opacity: 0; }
 }
-.alch-status { position: relative; z-index: 2; display: grid; gap: 6px; align-self: center; padding: 12px 14px; border: 1px solid #ffffff14; border-radius: 6px; background: #120e0bd9; }
+.alch-status { position: relative; z-index: 2; display: grid; gap: 6px; align-self: center; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg-2); }
 .alch-status h3 { margin: 0; }
 .alch-status p { margin: 0; }
-.alch-rack { display: grid; gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px solid #ffffff12; }
+.alch-rack { display: grid; gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line-2); }
 .alch-rack .row { gap: 8px; }
 .alch-rack-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.alch-tube { position: relative; display: grid; justify-items: center; gap: 2px; width: 66px; padding: 4px 2px 3px; border: 1px solid #ffffff14; border-radius: 5px; background: #ffffff08; }
+.alch-tube { position: relative; display: grid; justify-items: center; gap: 2px; width: 66px; padding: 4px 2px 3px; border: 1px solid var(--line-2); border-radius: 5px; background: #ffffff08; }
 .alch-tube.short { opacity: 0.55; }
 .alch-tube-sprite { width: 32px; height: 32px; background-size: 768px 32px; image-rendering: pixelated; animation: alch-tube 2.4s steps(24) infinite; }
 @keyframes alch-tube { to { background-position: -768px 0; } }
@@ -58,10 +58,10 @@
 .alch-x:hover { color: var(--bad); }
 
 /* ---- flask belt ---- */
-.alch-shelf { display: grid; gap: 8px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--line-2); border-radius: 6px; background: linear-gradient(180deg, #1d1813, #15120f); }
+.alch-shelf { display: grid; gap: 8px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel); }
 .alch-shelf .row { gap: 8px; }
 .alch-shelf p { margin: 0; }
-.alch-vials { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; border-bottom: 3px solid #4a3523; box-shadow: 0 3px 0 #2a1d12; }
+.alch-vials { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; border-bottom: 3px solid var(--line-2); box-shadow: 0 3px 0 #2a1d12; }
 .alch-vial { display: grid; justify-items: center; gap: 1px; width: 76px; padding: 5px 3px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--text); cursor: pointer; transition: transform 0.12s, background 0.12s; }
 .alch-vial:hover { background: #ffffff0a; transform: translateY(-2px); }
 .alch-vial.held { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-6px); }
@@ -71,7 +71,7 @@
 .alch-flasks { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
 .alch-flask { display: grid; align-content: start; gap: 8px; padding: 10px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel-2); transition: border-color 0.15s, opacity 0.15s; }
 .alch-flask.unequipped { justify-items: start; border-style: dashed; background: none; }
-.alch-flask.grand { border-color: #8a7146; }
+.alch-flask.grand { border-color: var(--line-2); }
 .alch-flask.can-pour { border-color: var(--accent-line); box-shadow: 0 0 0 1px var(--accent-soft); }
 .alch-flask.wont-fit { opacity: 0.5; }
 .alch-flask-head { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: var(--text); text-align: left; }
@@ -93,8 +93,8 @@
 .alch-chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-2); }
 .alch-chip.short .num { color: var(--bad); }
 .alch-chip .num { color: var(--muted); font-variant-numeric: tabular-nums; }
-.alch-book-spread { display: grid; grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.4fr); border: 1px solid #5a4630aa; border-radius: 6px; background: linear-gradient(90deg, #1c1712, #19150f 49.6%, #120e0b 50%, #1b1611); overflow: hidden; }
-.alch-index { margin: 0; padding: 6px; list-style: none; border-right: 1px solid #5a463066; max-height: 520px; overflow-y: auto; }
+.alch-book-spread { display: grid; grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.4fr); border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel); overflow: hidden; }
+.alch-index { margin: 0; padding: 6px; list-style: none; border-right: 1px solid var(--line-2); max-height: 520px; overflow-y: auto; }
 .alch-index-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; border: 0; border-radius: 4px; background: none; color: var(--text); text-align: left; cursor: pointer; }
 .alch-index-row:hover { background: #ffffff0a; }
 .alch-index-row.on { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
@@ -110,15 +110,15 @@
 .alch-page-title h3 { margin: 2px 0 4px; font-size: 20px; }
 .alch-page-title > div { display: grid; gap: 3px; }
 .alch-effect { font-size: 15px; color: var(--text); }
-.alch-rank, .alch-herbs { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid #ffffff10; border-radius: 6px; background: #00000026; }
+.alch-rank, .alch-herbs { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg-2); }
 .alch-rank .row { gap: 6px; }
 
 @media (max-width: 720px) {
   .alch-scene { grid-template-columns: 1fr; min-height: 0; }
   .alch-pot { width: 140px; }
   .alch-pot-img { width: 120px; height: 120px; }
-  .alch-book-spread { grid-template-columns: 1fr; background: #1a1611; }
-  .alch-index { max-height: 240px; border-right: 0; border-bottom: 1px solid #5a463066; }
+  .alch-book-spread { grid-template-columns: 1fr; background: var(--bg-2); }
+  .alch-index { max-height: 240px; border-right: 0; border-bottom: 1px solid var(--line-2); }
 }
 @media (prefers-reduced-motion: reduce) {
   .alch-steam span, .alch-tube-sprite { animation: none; }

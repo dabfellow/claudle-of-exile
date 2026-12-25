@@ -100,7 +100,7 @@ export function GuildStashPage({ go, initialCategory }: { go: (page: Page) => vo
 
   return (
     <div className="page guild-stash-page guild-vault">
-      <PageHeader title="Guild Stash" actions={<button className="btn sm" onClick={() => go('equipment')}>Inventory</button>}>
+      <PageHeader title="Guild Stash" art="tavern" actions={<button className="btn sm" onClick={() => go('equipment')}>Inventory</button>}>
         Shared by your characters in this realm. Send items here from your inventory and withdraw them on another character.
       </PageHeader>
       <div className="gv-layout">
@@ -150,8 +150,6 @@ export function GuildStashPage({ go, initialCategory }: { go: (page: Page) => vo
           ) : <EmptyState small>{query ? 'No items match your search.' : 'Nothing in this tab.'}</EmptyState>}
         </section>
         <aside className={`card gv-inspector${picked ? ' picked' : ''}`} aria-label="Item details">
-          <span className="gv-rivet tl" aria-hidden="true" /><span className="gv-rivet tr" aria-hidden="true" />
-          <span className="gv-rivet bl" aria-hidden="true" /><span className="gv-rivet br" aria-hidden="true" />
           {picked ? (
             <>
               <header className="gv-inspector-head">

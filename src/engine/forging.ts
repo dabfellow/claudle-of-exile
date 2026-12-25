@@ -234,6 +234,16 @@ function stageBlocker(s: GameState, plan: ForgePlan): string | null {
   return null;
 }
 
+/** The plainest way to forge a base: the first open choice at every stage. */
+export function defaultForgePlan(s: GameState, baseId: string, alloy?: string): ForgePlan {
+  const choices: ForgePlan['choices'] = {};
+  for (const stage of forgeStages(baseDef(baseId), !!alloy)) {
+    const pick = stage.choices.find((option) => !forgeChoiceBlocker(s, stage.id, option));
+    if (pick) choices[stage.id] = pick.id;
+  }
+  return { baseId, choices, alloy };
+}
+
 export function forgeActionForPlan(plan: ForgePlan): SkillAction | undefined {
   const template = forgeTemplate(plan.baseId);
   if (!template) return undefined;

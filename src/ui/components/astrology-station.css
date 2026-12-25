@@ -56,7 +56,7 @@ html .profession-page.profession-astrology .profession-header.station-hero {
 
 /* Celestial brass sockets: indigo wells, a faint orbit ring inside the brass. */
 .profession-astrology .station-dock li {
-  border-color: #9e7d45;
+  border-color: var(--line-2);
   background:
     radial-gradient(ellipse at 50% 0%, #6f7cff1f, transparent 70%),
     linear-gradient(#171a3af2, #0b0c20f4);
@@ -190,7 +190,7 @@ html .profession-page.profession-astrology .profession-header.station-hero {
 .astro-research-progress { display: grid; gap: 6px; font-size: .85em; }
 .astro-research-next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
 .astro-research-next b { color: color-mix(in srgb, var(--cst) 45%, #f3ecdc); font-weight: 600; }
-.astro-found-line { color: #e9dcb8; font-size: .92em; }
+.astro-found-line { color: var(--accent-2); font-size: .92em; }
 .astro-found-line > span { color: var(--cst); }
 
 /* Compact research track: rail with one node per star threshold */

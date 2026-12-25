@@ -691,8 +691,8 @@ export function ExpeditionBoard({ view = 'desk' }: { view?: 'desk' | 'codex' | '
   if (view === 'desk') {
     return (
       <>
-        <DeskView />
         <TrailView s={s} />
+        <DeskView />
       </>
     );
   }

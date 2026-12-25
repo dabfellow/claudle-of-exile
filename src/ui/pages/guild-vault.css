@@ -51,14 +51,14 @@
 }
 
 .gv-browser-title { flex: 1; min-width: 0; }
-.gv-browser-title h2 { margin: 2px 0 0; font: 600 18px/1.2 var(--font-display, Georgia, serif); color: #e6dcc8; }
+.gv-browser-title h2 { margin: 2px 0 0; font: 600 18px/1.2 var(--font); color: var(--text); }
 
 .gv-kicker {
   display: block;
-  font: 600 10px/1.2 var(--font-display, Georgia, serif);
+  font: 600 10px/1.2 var(--font);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #a39883;
+  color: var(--muted);
 }
 
 .gv-capacity {
@@ -123,7 +123,7 @@
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
-  color: #f1e3c0;
+  color: var(--text);
   text-shadow: 0 0 3px #000, 0 0 4px #000;
   pointer-events: none;
 }
@@ -151,20 +151,7 @@
     0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-.gv-rivet {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #b8bec8, #5d636d 55%, #2a2e34);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
-  pointer-events: none;
-}
 
-.gv-rivet.tl { top: 8px; left: 8px; }
-.gv-rivet.tr { top: 8px; right: 8px; }
-.gv-rivet.bl { bottom: 8px; left: 8px; }
-.gv-rivet.br { bottom: 8px; right: 8px; }
 
 .gv-inspector-head {
   display: grid;
@@ -190,7 +177,7 @@
 .gv-inspector-socket.idle { color: #5f6570; border-color: #3a3f47; }
 
 .gv-inspector-title { min-width: 0; }
-.gv-inspector-title h3 { margin: 3px 0 0; font: 600 16px/1.25 var(--font-display, Georgia, serif); color: #ece2cd; overflow-wrap: anywhere; }
+.gv-inspector-title h3 { margin: 3px 0 0; font: 600 16px/1.25 var(--font); color: var(--text); overflow-wrap: anywhere; }
 .gv-held { display: block; margin-top: 3px; font-size: 11px; color: var(--gv-brass); }
 .gv-close { align-self: start; }
 

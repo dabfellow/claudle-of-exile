@@ -6,6 +6,7 @@ import { recipeMaterialCount } from '../../engine/bank';
 import { cartographyPreview, upgradeCost } from '../../engine/cartography';
 import { mapsHeld, startSpecialMap } from '../../engine/maps';
 import { actionBlocker, actionIntervalMs, skillLevel, startSkillAction, stopAction } from '../../engine/skills';
+import { quickStart } from '../../engine/quickStart';
 import { deriveStats } from '../../engine/stats';
 import type { GameState } from '../../engine/types';
 import { game, useGame } from '../../game';
@@ -329,7 +330,11 @@ function AtlasTab({ s }: { s: GameState }) {
 
 export function CartographyBoard() {
   const s = useGame();
-  const [tab, setTab] = useState<CartoTab>('board');
+  const [tab, setTab] = useState<CartoTab>(() => {
+    const going = s.action?.kind === 'skill' ? actionDef(s.action.actionId) : undefined;
+    const first = going?.skill === 'cartography' ? going : quickStart(s, 'cartography')?.action;
+    return !first || first.specialMap ? 'board' : first.chart?.upgrade ? 'upgrades' : 'sextants';
+  });
   const [notice, setNotice] = useState('');
   const all = actionsFor('cartography').filter((a) => !a.batchMastery && !a.id.startsWith('late_'));
   const upgrades = all.filter((a) => a.chart?.upgrade);

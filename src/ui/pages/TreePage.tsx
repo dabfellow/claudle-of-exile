@@ -2285,7 +2285,7 @@ export function TreePage() {
   const ascBadge = !s.ascendancy.id ? 1 : ascendancyPointsLeft(s);
   return (
     <div className="page wide">
-      <PageHeader title="Passive Trees">{TREE_HEADERS[tab]}</PageHeader>
+      <PageHeader title="Passive Trees" art="tree">{TREE_HEADERS[tab]}</PageHeader>
       <Tabs
         value={tab}
         onChange={setTab}

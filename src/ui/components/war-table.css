@@ -94,7 +94,7 @@
 .wt-hero-text p {
   max-width: 46ch;
   margin: 8px 0 0;
-  color: #e7d6b8;
+  color: var(--accent-2);
   font-size: var(--fs-sm);
   text-shadow: 0 1px 4px #000;
 }
@@ -125,7 +125,7 @@
 }
 .wt-tray-manage {
   padding: 1px 8px;
-  border: 1px solid #ffffff1f;
+  border: 1px solid var(--line-2);
   border-radius: 99px;
   background: transparent;
   color: var(--muted);
@@ -141,7 +141,7 @@
   max-width: 140px;
   overflow: hidden;
   padding: 3px 10px;
-  border: 1px solid #ffffff1c;
+  border: 1px solid var(--line-2);
   border-radius: 99px;
   background: #23262d;
   color: var(--text);
@@ -153,7 +153,7 @@
 .wt-tray-pill:hover { border-color: var(--wt-brass); }
 .wt-tray-pill.active {
   border-color: var(--wt-brass);
-  background: linear-gradient(180deg, #4a3a22, #2b2214);
+  background: var(--accent-soft);
   color: var(--wt-brass-hi);
   cursor: default;
   box-shadow: 0 0 8px #c9a06340;
@@ -245,7 +245,7 @@
   place-items: center;
   width: 58px;
   height: 58px;
-  border: 2px solid color-mix(in srgb, var(--wt-attr) 70%, #000);
+  border: 2px solid color-mix(in srgb, var(--wt-attr) 70%, var(--line));
   border-radius: 50%;
   background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--wt-attr) 22%, #15171b), #08090b 78%);
   box-shadow: 0 0 12px color-mix(in srgb, var(--wt-attr) 40%, transparent), inset 0 2px 8px #000c;
@@ -351,7 +351,7 @@
   margin-right: 3px;
   border-radius: 50%;
   background: var(--wt-attr);
-  color: #fff;
+  color: var(--text);
   font-size: var(--fs-2xs);
 }
 
@@ -478,31 +478,31 @@
   .war-table-page .wt-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .skill-heading,.order-wrap,.order-button {display:flex;align-items:center;gap:12px}
-.skill-heading {justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #624b32;padding-bottom:14px}
-.skill-heading h1 {font:small-caps 700 30px Georgia;color:#f6d39a;margin:0}
+.skill-heading {justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line-2);padding-bottom:14px}
+.skill-heading h1 {font:700 var(--fs-xl) var(--font-display);color:var(--accent-2);margin:0}
 .skill-heading p {margin:4px 0 0;color:#b1b6bf;font-size:14px}
 .skill-workspace {display:grid;grid-template-columns:minmax(295px,37%) minmax(0,1fr);gap:24px;align-items:start}
 .order-list,.order-rows {display:grid;gap:7px;min-width:0}
 .order-list section+section {margin-top:14px}
-.order-list h3 {font:small-caps 700 21px Georgia;color:#f5d39a;margin:0}
+.order-list h3 {font:700 var(--fs-lg) var(--font-display);color:var(--accent-2);margin:0}
 .order-list section+section h3 {color:#94dbce}
 .order-list p {margin:4px 0 12px;color:#9facbb}
 .order-line,.order-list section {min-width:0}
 .order-wrap {position:relative}
-.app .order-button {width:100%;text-align:left;padding:10px 14px;border:1px solid #464344;border-radius:6px;background:linear-gradient(105deg,#2c2e38,#191c24);color:#f6efe3;cursor:pointer;min-height:62px}
-.order-button kbd {font:600 12px Georgia;border:1px solid #575562;padding:4px 6px;border-radius:4px;background:#101218;color:#d5caba}
+.app .order-button {width:100%;text-align:left;padding:10px 14px;border:1px solid var(--line-2);border-radius:6px;background:linear-gradient(105deg,#2c2e38,#191c24);color:var(--text);cursor:pointer;min-height:62px}
+.order-button kbd {font:600 12px var(--font);border:1px solid #575562;padding:4px 6px;border-radius:4px;background:#101218;color:var(--muted)}
 .order-button .order-copy {display:grid;gap:3px;flex:1}
-.order-button em {font-style:normal;color:#e7bb7b}
+.order-button em {font-style:normal;color:var(--accent-2)}
 .order-button small {font-size:12px;color:#b1becd}
 .order-button .wt-links {max-width:72px;flex-wrap:wrap}
 .order-button .wt-links.none {display:none}
 .app .order-button.vacant {min-height:46px;background:#13161d;color:#a3afbf;border-style:dashed;font-size:13px}
 .add-gem {font-size:20px;width:38px;text-align:center}
-.app .selected .order-button,.app .order-button:hover {border-color:#c59b5c;background:linear-gradient(105deg,#433324,#222028);box-shadow:inset 3px 0 #dbb376}
+.app .selected .order-button,.app .order-button:hover {border-color:var(--accent-line);background:var(--panel-3);box-shadow:inset 3px 0 #dbb376}
 .app .skill-workspace .wt-inspector {border:none;min-width:0}
-.app .skill-workspace .skill-detail,.choose-skill {background:linear-gradient(145deg,#242834,#17191e 62%);border:1px solid #68553c;padding:22px;border-radius:8px;min-width:0}
-.skill-workspace .skill-detail>.card-title {font:600 22px Georgia;color:#ffe2b0;flex-wrap:wrap}
+.app .skill-workspace .skill-detail,.choose-skill {background:linear-gradient(145deg,#242834,#17191e 62%);border:1px solid var(--line-2);padding:22px;border-radius:8px;min-width:0}
+.skill-workspace .skill-detail>.card-title {font:700 var(--fs-lg) var(--font-display);color:var(--text);flex-wrap:wrap}
 .skill-workspace .skill-detail p {line-height:1.55}
-.skill-workspace .skill-detail .section-label {color:#dab980;letter-spacing:1px;margin:18px 0 8px}
+.skill-workspace .skill-detail .section-label {color:var(--accent-2);letter-spacing:1px;margin:18px 0 8px}
 .skill-workspace .skill-advanced summary {padding:14px 0}
 @media(max-width:950px){.skill-workspace {grid-template-columns:minmax(0,1fr);gap:16px}.app .skill-workspace .skill-detail{padding:14px}}

@@ -12,7 +12,7 @@
   position: relative;
   margin: 0;
   padding: 14px 18px;
-  border: 1px solid #5d4d31;
+  border: 1px solid var(--line-2);
   border-radius: 6px;
   background:
     radial-gradient(ellipse at 0% 50%, rgba(212, 163, 71, 0.12), transparent 55%),
@@ -26,7 +26,7 @@
   gap: 7px;
   margin: 0;
   color: var(--deed-gold);
-  font-family: var(--font-display, Georgia, serif);
+  font-family: var(--font);
   letter-spacing: 0.16em;
 }
 
@@ -44,10 +44,10 @@
 
 .hall-of-deeds .ach-section .section-head h3 {
   margin: 0;
-  font: 600 15px/1.2 var(--font-display, Georgia, serif);
+  font: 600 15px/1.2 var(--font);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #ddd1b8;
+  color: var(--muted);
 }
 
 .hall-of-deeds .ach-grid {
@@ -91,8 +91,8 @@
 }
 
 .hall-of-deeds .deed .achievement-name {
-  font: 600 14px/1.3 var(--font-display, Georgia, serif);
-  color: #e6ddcb;
+  font: 600 14px/1.3 var(--font);
+  color: var(--text);
 }
 
 .hall-of-deeds .deed .achievement-desc { line-height: 1.45; }
@@ -129,7 +129,7 @@
 
 /* complete: warm gold rim and a gold trophy emblem */
 .hall-of-deeds .achievement.deed.done {
-  border: 1px solid #d4a347;
+  border: 1px solid var(--accent-line);
   background:
     radial-gradient(ellipse at 0% 0%, rgba(212, 163, 71, 0.16), transparent 55%),
     linear-gradient(165deg, #25221c, #1a1a1b 55%, #161719);

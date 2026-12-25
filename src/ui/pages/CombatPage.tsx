@@ -999,7 +999,7 @@ export function CombatPage({ go }: { go: (p: Page) => void }) {
   if (!c) {
     return (
       <div className="page">
-        <PageHeader title="Combat">You're not fighting right now.</PageHeader>
+        <PageHeader title="Combat" art="ruins">You're not fighting right now.</PageHeader>
         <div className="card">
           <EmptyState
             icon={<GameIcon name="map" size={36} color="var(--accent)" />}

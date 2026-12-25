@@ -7,6 +7,7 @@ import { JIGS, JIG_TIERS, WOOD_FAMILIES, woodFamily, type Jig, type WoodFamily }
 import { recipeMaterialCount } from '../../engine/bank';
 import { itemName } from '../../engine/items';
 import { actionBlocker, actionIntervalMs, resinBonus, skillLevel, smithIlvl, stopAction } from '../../engine/skills';
+import { quickStart } from '../../engine/quickStart';
 import { deriveStats } from '../../engine/stats';
 import type { GameState, Item } from '../../engine/types';
 import {
@@ -276,7 +277,11 @@ export function WoodBench({ skill, catalysts }: { skill: TunedSkill; catalysts: 
   const tuningSelectId = useId();
   const livingSelectId = useId();
   const [tab, setTab] = useState<WoodTab>('bench');
-  const [id, setId] = useState(() => all.find((a) => !!a.baseId)!.id);
+  const [id, setId] = useState(() => {
+    const going = s.action?.kind === 'skill' ? s.action.actionId : undefined;
+    const first = all.find((a) => a.id === going) ?? quickStart(s, skill)?.action;
+    return first?.baseId ? first.id : all.find((a) => !!a.baseId)!.id;
+  });
   const [family, setFamily] = useState<WoodFamily>(() => woodFamily(actionDef(id).baseId!));
   const [benchShowLocked, setBenchShowLocked] = useState(false);
   const [manual, setManual] = useState<number[] | null>(null);
@@ -345,7 +350,7 @@ export function WoodBench({ skill, catalysts }: { skill: TunedSkill; catalysts: 
 
       {tab === 'bench' && (
         <div className="wood-tab-stack">
-          <SkillIntro step="Start here: Pick a recipe & slide the dials">
+          <SkillIntro step="How the bench works">
             Pick an item family, click a recipe below to load it on the bench, slide the Dials to trade one stat for another, and start to {text.verb}.{skill === 'woodcrafting' && <> Bows, wands and staves each need a part from the <b>Sawmill</b>.</>}
           </SkillIntro>
           <div className="wood-bench-layout">

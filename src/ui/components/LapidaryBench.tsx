@@ -10,6 +10,7 @@ import {
 import { getUnequippedGems, selectGemForRecycle } from '../../engine/gemcutting';
 import { ROUGH_TYPES, STAR_ROUGH, roughType, type RoughGem } from '../../engine/roughGems';
 import { actionBlocker, actionIntervalMs, skillLevel, startSkillAction, stopAction } from '../../engine/skills';
+import { quickStart } from '../../engine/quickStart';
 import { masteryLevel } from '../../engine/skillingMastery';
 import { deriveStats } from '../../engine/stats';
 import type { GameState } from '../../engine/types';
@@ -339,7 +340,11 @@ export function LapidaryBench() {
   const [tab, setTab] = useState<LapidaryTab>('loupe');
   const [category, setCategory] = useState<GemcuttingCategory>(game.requestedCut ? 'exact_support' : 'general');
   const [showLocked, setShowLocked] = useState(!!game.requestedCut);
-  const [id, setId] = useState(game.requestedCut ?? 'cut_skill');
+  const [id, setId] = useState(() => {
+    const going = s.action?.kind === 'skill' ? actionDef(s.action.actionId) : undefined;
+    const first = going?.skill === 'gemcutting' && going.id !== 'recycle_gem' ? going : quickStart(s, 'gemcutting')?.action;
+    return game.requestedCut ?? first?.id ?? 'cut_skill';
+  });
   useEffect(() => { game.requestedCut = undefined; }, []);
   const [previewId, setPreviewId] = useState<string>();
   const facetingTray = useRef<HTMLElement>(null);

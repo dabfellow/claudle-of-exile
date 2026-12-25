@@ -46,7 +46,7 @@ import {
 import { deriveStats } from '../../engine/stats';
 import type { GameState, SkillGemInstance } from '../../engine/types';
 import { game, useGame } from '../../game';
-import { EmptyState, ProgressBar, Tabs, Tooltip } from '../components/common';
+import { EmptyState, PageHeader, ProgressBar, Tabs, Tooltip } from '../components/common';
 import { GEM_KINDS, GemFilters, kindMatches, type GemKind } from '../components/GemFilters';
 import '../round2-session3.css';
 import { GemIcon, GemTip, rulesLabel, ruleText, SupportTip } from '../components/GemView';
@@ -827,12 +827,12 @@ export function SkillGemsPage({ go }: { go: (p: Page) => void }) {
 
   return (
     <div className="page war-table-page">
-      <header className="skill-heading">
-        <div><h1>Skills</h1><p>Drag skills to change their order. Press a skill’s key in combat to cast it yourself.</p></div>
-        {managing || s.loadouts.skills.length > 0 ?
+      <PageHeader title="Skills" art="skills"
+        actions={managing || s.loadouts.skills.length > 0 ?
           <SkillLoadoutTray s={s} managing={managing} onManage={() => setManaging(!managing)} /> :
-          <button className="btn sm" onClick={() => setManaging(true)}>Loadouts</button>}
-      </header>
+          <button className="btn sm" onClick={() => setManaging(true)}>Loadouts</button>}>
+        Drag skills to change their order. Press a skill’s key in combat to cast it yourself.
+      </PageHeader>
       {managing && <SkillSets s={s} />}
 
       {(pickedGem!==null || pickedSupport!==null) && <div className="row">

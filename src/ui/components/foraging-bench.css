@@ -39,7 +39,7 @@
   place-items: center;
   flex: 0 0 auto;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--sp-color, #9fd48c) 70%, #ffffff30);
+  border: 1px solid color-mix(in srgb, var(--sp-color, #9fd48c) 70%, var(--line-2));
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--sp-color, #9fd48c) 32%, #1d261d), #121713);
 }
 .foraging-swatch { width: 22px; height: 22px; border-radius: 50%; flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.25); }
@@ -56,7 +56,7 @@
 }
 .foraging-mut-tag.magic { border-color: color-mix(in srgb, var(--magic) 60%, var(--border)); color: var(--magic); background: rgba(66, 76, 148, 0.22); }
 .foraging-mut-tag.rare { border-color: color-mix(in srgb, var(--rare) 70%, var(--border)); color: var(--rare); background: rgba(120, 96, 32, 0.24); }
-.foraging-mut-tag.unique { border-color: color-mix(in srgb, var(--unique) 75%, var(--border)); color: #ebb07e; background: rgba(128, 66, 28, 0.28); }
+.foraging-mut-tag.unique { border-color: color-mix(in srgb, var(--unique) 75%, var(--border)); color: var(--accent-2); background: rgba(128, 66, 28, 0.28); }
 .foraging-mut-tag.legendary { border-color: color-mix(in srgb, var(--legendary, #d896ff) 80%, var(--border)); color: #ebd1ff; background: rgba(145, 76, 220, 0.26); }
 .foraging-mut-tier {
   font-size: 9px;
@@ -80,7 +80,7 @@
 .foraging-rarity-pill.normal { border-color: rgba(201, 197, 189, 0.35); color: var(--normal); }
 .foraging-rarity-pill.magic { border-color: color-mix(in srgb, var(--magic) 55%, transparent); color: var(--magic); background: rgba(66, 76, 148, 0.24); }
 .foraging-rarity-pill.rare { border-color: color-mix(in srgb, var(--rare) 60%, transparent); color: var(--rare); background: rgba(120, 96, 32, 0.24); }
-.foraging-rarity-pill.unique { border-color: color-mix(in srgb, var(--unique) 70%, transparent); color: #f0b282; background: rgba(128, 66, 28, 0.28); }
+.foraging-rarity-pill.unique { border-color: color-mix(in srgb, var(--unique) 70%, transparent); color: var(--accent-2); background: rgba(128, 66, 28, 0.28); }
 .foraging-rarity-pill.legendary { border-color: color-mix(in srgb, var(--legendary, #d896ff) 75%, transparent); color: #ecd1ff; background: rgba(145, 76, 220, 0.28); }
 
 /* ---- Wild tab: all 9 patches strip + farm backdrop stage ---- */
@@ -197,9 +197,9 @@ html .card.foraging-field-stage {
 .foraging-field-title h2 {
   margin: 0;
   font-size: 20px;
-  color: #f4ebd8;
+  color: var(--text);
 }
-.foraging-found-note { color: #f2d28a; }
+.foraging-found-note { color: var(--accent-2); }
 .foraging-cycle-bar { min-width: 0; }
 .foraging-cycle-bar.idle { opacity: 0.78; }
 
@@ -388,7 +388,7 @@ html .card.foraging-conservatory > * {
 .gh-header h2 {
   margin: 2px 0 0;
   font-size: 21px;
-  color: #f3efdf;
+  color: var(--text);
 }
 .gh-header-controls {
   display: flex;
@@ -421,7 +421,7 @@ html .card.foraging-conservatory > * {
   min-width: 0;
   border-radius: 10px;
   overflow: hidden;
-  border: 2px solid #594433;
+  border: 2px solid var(--line-2);
   background:
     linear-gradient(180deg, rgba(16, 28, 20, 0.68) 0%, rgba(19, 27, 20, 0.84) 68%, rgba(28, 21, 16, 0.96) 100%);
   box-shadow:
@@ -431,7 +431,7 @@ html .card.foraging-conservatory > * {
 }
 .gh-bed.is-empty {
   cursor: pointer;
-  border-color: #654e39;
+  border-color: var(--line-2);
 }
 .gh-bed.is-empty:hover {
   transform: translateY(-2px);
@@ -441,13 +441,13 @@ html .card.foraging-conservatory > * {
     0 10px 24px rgba(0, 0, 0, 0.42);
 }
 .gh-bed.is-empty.selected {
-  border-color: #e6c675;
+  border-color: var(--accent-line);
   box-shadow:
     0 0 0 1px rgba(230, 198, 117, 0.45),
     0 10px 26px rgba(0, 0, 0, 0.46);
 }
 .gh-bed.cross {
-  border-color: #6f5b3a;
+  border-color: var(--line-2);
 }
 .gh-bed.ready {
   border-color: #79d888;
@@ -473,12 +473,12 @@ html .card.foraging-conservatory > * {
   border-radius: 4px;
   border: 1px solid rgba(212, 184, 128, 0.35);
   background: rgba(48, 36, 24, 0.72);
-  color: #e5d2a4;
+  color: var(--accent-2);
 }
 .gh-bed-name {
   min-width: 0;
   font-size: 14px;
-  color: #f3efe2;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -673,7 +673,7 @@ html .card.foraging-conservatory > * {
 .gh-bench-title {
   font-weight: 700;
   font-size: 15px;
-  color: #f2e8cf;
+  color: var(--text);
 }
 .gh-mode-switch {
   display: inline-flex;
@@ -697,7 +697,7 @@ html .card.foraging-conservatory > * {
 }
 .gh-mode-btn:hover { color: #eef3ea; }
 .gh-mode-btn.active {
-  color: #f8f3e3;
+  color: var(--text);
   background: rgba(82, 114, 68, 0.62);
   box-shadow: inset 0 1px 0 rgba(212, 240, 194, 0.2);
 }
@@ -774,7 +774,7 @@ html .card.foraging-conservatory > * {
   align-self: center;
   font-size: 18px;
   font-weight: 700;
-  color: #e7c676;
+  color: var(--accent-2);
   padding-inline: 2px;
 }
 
@@ -799,7 +799,7 @@ html .card.foraging-conservatory > * {
   min-width: 0;
 }
 .gh-warn-note {
-  color: #f0b86e;
+  color: var(--accent-2);
 }
 
 /* ---- Visual Seed Satchel ---- */
@@ -831,7 +831,7 @@ html .card.foraging-conservatory > * {
 }
 .gh-filter-pill:hover { color: #eef3ea; border-color: rgba(182, 208, 170, 0.45); }
 .gh-filter-pill.active {
-  color: #f5f2e4;
+  color: var(--text);
   border-color: #93c47d;
   background: rgba(66, 98, 56, 0.55);
 }
@@ -877,7 +877,7 @@ html .card.foraging-conservatory > * {
 .gh-seed-tile.legendary { border-color: color-mix(in srgb, var(--legendary, #d896ff) 72%, transparent); }
 .gh-seed-tile.triple { box-shadow: inset 0 0 0 1px rgba(242, 210, 138, 0.45); }
 .gh-seed-tile.chosen {
-  border-color: #f0ce78;
+  border-color: var(--accent-line);
   background: rgba(68, 72, 38, 0.42);
   box-shadow: 0 0 0 1px rgba(240, 206, 120, 0.4);
 }
@@ -940,7 +940,7 @@ html .card.foraging-conservatory > * {
   gap: 4px;
   padding: 4px;
   border-radius: 8px;
-  border: 1px solid var(--line, #353f37);
+  border: 1px solid var(--line, var(--line-2));
   background: rgba(14, 18, 14, 0.72);
   justify-self: start;
 }
@@ -957,7 +957,7 @@ html .card.foraging-conservatory > * {
 }
 .seeds-view-btn:hover { color: var(--text); }
 .seeds-view-btn.active {
-  color: #f4f1df;
+  color: var(--text);
   background: rgba(74, 104, 62, 0.6);
   box-shadow: inset 0 1px 0 rgba(212, 240, 194, 0.2);
 }
@@ -973,7 +973,7 @@ html .card.foraging-conservatory > * {
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid var(--line, #38423a);
+  border: 1px solid var(--line, var(--line-2));
   background: rgba(18, 22, 18, 0.72);
   color: var(--pill-c, var(--muted));
   font-size: 11px;
@@ -1065,7 +1065,7 @@ html .card.foraging-conservatory > * {
 .rar-text-normal { color: var(--normal); }
 .rar-text-magic { color: var(--magic); }
 .rar-text-rare { color: var(--rare); }
-.rar-text-unique { color: #f0b282; }
+.rar-text-unique { color: var(--accent-2); }
 .rar-text-legendary { color: #ebd1ff; }
 .seed-card-badges {
   display: flex;
@@ -1088,9 +1088,9 @@ html .card.foraging-conservatory > * {
   color: var(--muted);
 }
 .seed-stock-chip.ready { border-color: rgba(124, 214, 134, 0.4); color: #9de8a6; }
-.seed-stock-chip.stable { border-color: rgba(242, 210, 138, 0.5); color: #f2d28a; }
+.seed-stock-chip.stable { border-color: rgba(242, 210, 138, 0.5); color: var(--accent-2); }
 .seed-stock-chip.herbs { border-color: rgba(143, 198, 242, 0.35); color: #b9deff; }
-.seed-stock-chip.gen { border-color: rgba(215, 181, 109, 0.35); color: #e6d19a; }
+.seed-stock-chip.gen { border-color: rgba(215, 181, 109, 0.35); color: var(--accent-2); }
 .seed-stock-chip.out { opacity: 0.7; }
 
 .seed-card-foot {
@@ -1115,7 +1115,7 @@ html .card.foraging-conservatory > * {
 .foraging-card.locked { opacity: 0.68; border-style: dashed; }
 .foraging-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
 .foraging-card-head b { min-width: 0; overflow-wrap: anywhere; }
-.foraging-card.triple { border-color: #d7b56d; }
+.foraging-card.triple { border-color: var(--accent-line); }
 .foraging-card.legendary { border-color: var(--legendary, #d896ff); box-shadow: 0 0 0 1px rgba(216, 150, 255, 0.25); }
 .foraging-strain-stats {
   display: flex;
@@ -1160,7 +1160,7 @@ html .card.foraging-conservatory > * {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1px solid #7aa16c;
+  border: 1px solid var(--accent-line);
   color: #cbe8bc;
   font-size: 11px;
   font-weight: 700;

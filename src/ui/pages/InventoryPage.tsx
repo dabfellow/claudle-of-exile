@@ -368,7 +368,7 @@ export function InventoryPage({ go, openGuildStash, focusStash = false }: { go: 
     : <CraftPanel s={s} uid={null} flaskUid={null} onClear={clear} />;
   return (
     <div className="page inv-page" ref={pageRef}>
-      <PageHeader title="Inventory" actions={<CurrencyAmount id="gold" amount={s.storage.bank.gold ?? 0} label="gold" />}>
+      <PageHeader title="Inventory" art="workshop" actions={<CurrencyAmount id="gold" amount={s.storage.bank.gold ?? 0} label="gold" />}>
         Click an item to see its actions, including sending spare items to the Guild Stash.
       </PageHeader>
       <details className="card">

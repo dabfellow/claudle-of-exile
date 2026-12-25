@@ -233,7 +233,7 @@ function DigStatusPanel({ s }: { s: GameState }) {
             </button>
           ) : null}
           <p className="small dim">
-            Or pick another site on the trail below. While you dig, its progress and the brushing minigame show here.
+            Or pick another site on the trail above. While you dig, its progress and the brushing minigame show here.
           </p>
         </div>
       )}
@@ -261,8 +261,8 @@ export function DeskView() {
   const met = SCRIPTS.filter((x) => scriptMet(s, x.id));
   return (
     <section className="expedition desk">
-      <SkillIntro step="Start here">
-        Dig at a site on the trail below. About one dig in {Math.round(1 / INSCRIPTION_CHANCE)} brings up an inscription. Read it here: tap each glyph, pencil in the picture you think it means, then press Read.
+      <SkillIntro step="Reading inscriptions">
+        Dig at a site on the trail above. About one dig in {Math.round(1 / INSCRIPTION_CHANCE)} brings up an inscription. Read it here: tap each glyph, pencil in the picture you think it means, then press Read.
       </SkillIntro>
       <div className="expedition-banner desk-banner" style={{ ['--desk-art' as string]: `url("${DESK_ART}")` }}>
         <div>

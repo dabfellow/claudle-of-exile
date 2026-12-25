@@ -6,6 +6,7 @@ import { TAILOR_TIERS } from '../../data/tailoring';
 import { WOOD_FAMILIES, woodFamily, type WoodFamily } from '../../data/woodcrafting';
 import { recipeMaterialCount } from '../../engine/bank';
 import { actionBlocker, actionIntervalMs, resinBonus, skillLevel, smithIlvl, startSkillAction, stopAction } from '../../engine/skills';
+import { quickStart } from '../../engine/quickStart';
 import { deriveStats } from '../../engine/stats';
 import { buyHides, hideBlocker } from '../../engine/tailoring';
 import type { GameState } from '../../engine/types';
@@ -133,8 +134,11 @@ export function TailorBench({ catalysts }: { catalysts: ReactNode }) {
   const level = skillLevel(s, 'tailoring');
   const d = deriveStats(s);
   const tuningSelectId = useId();
-  const [tab, setTab] = useState<TailorTab>('sew');
-  const [id, setId] = useState(() => garments[0].id);
+  const going = s.action?.kind === 'skill' ? actionDef(s.action.actionId) : undefined;
+  /** what the bench opens on: the piece being made, or the best one you can make */
+  const opening = going?.skill === 'tailoring' ? going : quickStart(s, 'tailoring')?.action;
+  const [tab, setTab] = useState<TailorTab>(() => (opening && !opening.baseId ? 'prep' : 'sew'));
+  const [id, setId] = useState(() => (opening?.baseId ? opening.id : garments[0].id));
   const [family, setFamily] = useState<WoodFamily>(() => woodFamily(actionDef(id).baseId!));
   const [showLocked, setShowLocked] = useState(false);
   const [manual, setManual] = useState<number[] | null>(null);

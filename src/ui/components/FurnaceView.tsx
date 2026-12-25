@@ -328,7 +328,7 @@ function FurnaceStation({ s, d, recipe, level, go }: { s: GameState; d: Derived;
 
   return (
     <div className="furnace-view-stack">
-      <SkillIntro step="Start here: Pick an ore below to smelt bars">
+      <SkillIntro step="Smelting">
         Smelt ores into bars for Forging &amp; Mining picks; later add Fuel &amp; Flux to roll purer bars.
       </SkillIntro>
       <OreSelectorStrip s={s} d={d} level={level} go={go} running={recipe} />

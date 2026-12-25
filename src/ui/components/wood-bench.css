@@ -4,7 +4,7 @@
 .wood-bench-side { display: grid; align-content: start; gap: 10px; min-width: 0; }
 .wood-bench .wood-card { display: grid; align-content: start; gap: 10px; padding: 14px; margin: 0; }
 .wood-card h2, .wood-card h3, .wood-card p, .wood-return p { margin: 0; }
-.wood-piece-art { display: grid; justify-items: center; gap: 8px; padding: 14px; background: #3b2a1d66; border-radius: 6px; }
+.wood-piece-art { display: grid; justify-items: center; gap: 8px; padding: 14px; background: var(--panel); border-radius: 6px; }
 .wood-card label, .wood-save, .wood-tuning-select, .wood-living-field { display: grid; gap: 5px; }
 .wood-card select, .wood-card input { min-width: 0; max-width: 100%; }
 
@@ -103,14 +103,14 @@
 
 .wood-tuning { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .wood-recipe { text-align: left; white-space: normal; }
-.wood-curve svg { display: block; background: linear-gradient(135deg, #35271e, #231a16); border: 1px solid #6d5039; border-radius: 6px; cursor: crosshair; }
+.wood-curve svg { display: block; background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; cursor: crosshair; }
 .wood-return { display: grid; gap: 8px; }
 .wood-notice { margin: 0; color: var(--accent-2); font-size: var(--fs-xs); }
 @media (max-width: 720px) { .wood-bench-layout { grid-template-columns: minmax(0, 1fr); } }
 .wood-pattern-rack { display: grid; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
 .wood-pattern-rack h3 { margin: 0; }
 .wood-pattern-group { display: grid; gap: 4px; }
-.wood-pattern-type { color: #e3c39b; font-weight: 600; }
+.wood-pattern-type { color: var(--accent-2); font-weight: 600; }
 .wood-pattern-rack .wood-bench-picker { max-height: none; overflow: visible; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); }
 .wood-bench-item.short .wood-bench-item-meta .num { color: var(--bad); }
 .wood-pattern-tier { grid-column: 1 / -1; padding-block: 5px; color: var(--muted); font-size: 12px; }

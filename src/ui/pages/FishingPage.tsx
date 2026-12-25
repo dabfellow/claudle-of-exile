@@ -161,7 +161,7 @@ function FishingPortView() {
         }
       }}
     >
-      <PageHeader title={water ? water.name : 'Saltmere'} />
+      <PageHeader title={water ? water.name : 'Saltmere'} art="sea" />
       <p className="saltmere-report" role="status">{port.message}</p>
       {voyage && water ? (
         <section className="saltmere-card saltmere-at-sea">
