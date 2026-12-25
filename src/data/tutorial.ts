@@ -78,15 +78,15 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   equipment: {
     title: 'Inventory',
     steps: [
-      { text: 'What you wear. Click a slot to change it.', at: ['.doll-card'] },
-      { text: 'Click an item in your bag to equip, craft or salvage it.', at: ['.page [role="tablist"]'] },
-      { text: 'Orbs are under Currency. Use them to improve gear.', at: [tab(3)] },
+      { text: 'What you wear. Click a slot to change it.', at: ['.hall'] },
+      { text: 'Click an item to equip, craft or salvage it. A green arrow means better.', at: ['.bag'] },
+      { text: 'Orbs, gems and spare gear are in your Stash.', at: ['.room-tabs [role="tab"]:nth-child(2)'], click: true, press: true },
     ],
   },
   'guild-stash': {
     title: 'Guild Stash',
     steps: [
-      { text: 'Shared by all your characters.', at: ['.page [role="tablist"]'] },
+      { text: 'Shared by all your characters.', at: ['.vault-drawers'] },
       { text: 'Send items from Inventory. Click one here to withdraw it.', at: ['.gv-search'] },
     ],
   },

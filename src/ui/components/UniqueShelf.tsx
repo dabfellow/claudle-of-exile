@@ -22,9 +22,10 @@ export function UniqueShelf({ s, onPick }: { s: GameState; onPick?: (item: Item)
   const seen = new Set(s.account.uniquesSeen);
   const found = UNIQUES.filter((u) => seen.has(u.id) || shelved.has(u.id) || carried.has(u.id)).length;
   return (
-    <div className="card stash-panel">
-      <div className="dim small" style={{ marginBottom: 10 }}>
-        Found <b className="num">{found}</b> of {UNIQUES.length} uniques. Every unique you stash lands in its own spot here, with no limit on room. Click one to move, salvage or craft it.
+    <div>
+      <div className="vault-found" title="Every unique you stash lands in its own spot here, with no limit on room.">
+        <i style={{ width: `${(found / UNIQUES.length) * 100}%` }} />
+        <b>{found} of {UNIQUES.length} found</b>
       </div>
       {uniqueSections().map(([title, uniques]) => {
         if (!uniques.length) return null;
@@ -82,7 +83,7 @@ function UniqueSpot({ s, u, items, status, onPick }: { s: GameState; u: UniqueDe
           <ItemIcon item={{ baseId: u.baseId, uniqueId: u.id } as Item} size={34} />
         </span>
         <span className="item-tile-name rarity-unique">{u.name}</span>
-        <span className="item-tile-meta">{status}</span>
+        {status !== 'Not found yet' && <span className="item-tile-meta">{status}</span>}
       </div>
     </Tooltip>
   );

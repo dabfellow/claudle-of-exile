@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { baseDef } from '../../data/bases';
 import { activeGemDef, supportGemDef } from '../../data/gems';
 import { mapStockName } from '../../data/maps';
@@ -11,10 +11,12 @@ import { clearableGems, clearLevelOneGems } from '../../engine/gems';
 import { sortFigure, sortItems, type SortKey } from '../../engine/itemSort';
 import { buyStashPage, setStashAffinity, settleOverflow, stashedItems, stashPagePrice, stashPageRoom, takeFromStash } from '../../engine/storage';
 import { game } from '../../game';
-import type { FlaskInstance, GameState, Item, Rarity, StashAffinity } from '../../engine/types';
+import type { FlaskInstance, GameState, Item, Rarity, SkillGemInstance, StashAffinity } from '../../engine/types';
 import '../round2-session3.css';
-import { EmptyState, fmt, GameIcon, MatIcon, Tabs, Tooltip, type TabDef } from './common';
+import { EmptyState, fmt, MatIcon, Tooltip } from './common';
 import { FlaskShelf } from './FlaskView';
+import { Icon } from './Icon';
+import { MapArt, VaultScene } from '../places/Vault';
 import { GemIcon, GemTip, SupportTip } from './GemView';
 import { ItemTiles, SalvageByRarity, StashSort } from './Inventory';
 import { UniqueShelf } from './UniqueShelf';
@@ -104,11 +106,9 @@ export function StashPanel({
   onPickMap: (id: string) => void;
   onPickGem: (kind: 'gems' | 'supportGems', uid: number) => void;
 }) {
-  const [gemSearch, setGemSearch] = useState('');
-  const gemHit = (name: string) => name.toLowerCase().includes(gemSearch.trim().toLowerCase());
   const here = Math.min(page, s.storage.stash.length - 1);
   const maps = Object.entries(s.maps.stock).filter(([, count]) => count > 0);
-  const tabs: TabDef<Tab>[] = [
+  const drawers: { id: Tab; label: string; count?: number }[] = [
     { id: 'gear', label: 'Gear', count: stashedItems(s).length - s.storage.uniqueStash.length },
     { id: 'uniques', label: 'Uniques', count: s.storage.uniqueStash.length },
     { id: 'currency', label: 'Currency' },
@@ -117,29 +117,21 @@ export function StashPanel({
     { id: 'flasks', label: 'Flasks', count: s.storage.flaskStash.length },
     { id: 'maps', label: 'Maps', count: maps.reduce((total, [, count]) => total + count, 0) },
   ];
-  const clearable = clearableGems(s).length;
   return (
-    <div className="card stash-card">
-      <div className="card-title">
-        Stash
-        <span className="card-hint">This character only</span>
-      </div>
-      <Tabs tabs={tabs} value={tab} onChange={setTab} />
-
-      {/* every tab sits in the same cell, so the panel is always as tall as the tallest and switching never jumps */}
-      <div className="stash-views">
-        <StashTab on={tab === 'gear'}>
-          <Overflow s={s} onPick={onPick} />
-          <GearPages s={s} page={here} setPage={setPage} selected={selected} onPick={onPick} />
-        </StashTab>
-
-        <StashTab on={tab === 'uniques'}>
-          <UniqueShelf s={s} onPick={onPick} />
-        </StashTab>
-
-        <StashTab on={tab === 'currency'}>
-          <div className="card stash-panel">
+    <section className="vault" aria-label="Stash">
+      <VaultScene place="vault" title={`${s.character.name}'s vault`} drawers={drawers.map((x) => ({ ...x, art: x.id }))} value={tab} onChange={setTab} />
+      <div className="vault-shelf">
+        {tab === 'gear' && (
+          <>
+            <Overflow s={s} onPick={onPick} />
+            <GearPages s={s} page={here} setPage={setPage} selected={selected} onPick={onPick} />
+          </>
+        )}
+        {tab === 'uniques' && <UniqueShelf s={s} onPick={onPick} />}
+        {tab === 'currency' && (
+          <>
             <CurrencyPinHint s={s} />
+            <div className="currency-board">
             {CURRENCY_LAYOUT.map((g) => (
               <div key={g.label} className="currency-group">
                 <div className="section-label">{g.label}</div>
@@ -150,113 +142,108 @@ export function StashPanel({
                 </div>
               </div>
             ))}
-          </div>
-        </StashTab>
-
-        <StashTab on={tab === 'materials'}>
-          <MaterialsPanel s={s} onPick={onPickStack} />
-        </StashTab>
-
-        <StashTab on={tab === 'gems'}>
-          <div className="card stash-panel">
-            <div className="row wrap">
-              <div className="section-label" style={{ margin: 0 }}>
-                On your skill bar
-              </div>
-              <span className="spacer" />
-              <input className="input sm r2-stash-gem-search" type="search" placeholder="Search gems" aria-label="Search gems" value={gemSearch} onChange={(e) => setGemSearch(e.target.value)} />
-              <button className="btn sm" onClick={() => go('skills')}>
-                Manage skills
-              </button>
             </div>
-            <div className="gem-bag">
-              {s.skillBar.filter(Boolean).map((g) => (
-                <Tooltip key={g!.uid} content={<GemTip gem={g} state={s} />}>
-                  <div className="gem-card">
-                    <GemIcon def={activeGemDef(g!.gemId)} size={30} />
-                    <span>
-                      <b>{activeGemDef(g!.gemId).name}</b> <span className="dim">Lv {g!.level}</span>
-                    </span>
-                  </div>
-                </Tooltip>
-              ))}
-            </div>
-            <div className="row">
-              <div className="section-label" style={{ margin: 0 }}>
-                Spare skill gems ({s.storage.gems.length})
-              </div>
-              <span className="spacer" />
-              <button
-                className="btn sm"
-                disabled={!clearable}
-                title="Throws away spare level 1 skill gems. Supports in them go back to your loose supports. Gems with Expansion sockets or in a saved skill set stay."
-                onClick={() => {
-                  if (confirm(`Throw away ${clearable} spare level 1 skill gem${clearable === 1 ? '' : 's'}? The Gem shop sells them all again.`)) game.act((st) => void clearLevelOneGems(st));
-                }}
-              >
-                Clear all Lv 1 ({clearable})
-              </button>
-            </div>
-            {s.storage.gems.length === 0 && <EmptyState small>No spare skill gems. Buy them at the Gem shop.</EmptyState>}
-            <div className="gem-bag">
-              {s.storage.gems.filter((g) => gemHit(activeGemDef(g.gemId).name)).map((g) => (
-                <Tooltip key={g.uid} content={<GemTip gem={g} state={s} />}>
-                  <button type="button" className="gem-card" onClick={() => onPickGem('gems', g.uid)}>
-                    <GemIcon def={activeGemDef(g.gemId)} size={30} />
-                    <span>
-                      <b>{activeGemDef(g.gemId).name}</b> <span className="dim">Lv {g.level}</span>
-                    </span>
-                  </button>
-                </Tooltip>
-              ))}
-            </div>
-            <div className="section-label">Support gems ({s.storage.supportGems.length})</div>
-            {s.storage.supportGems.length === 0 && <EmptyState small>No loose support gems. Buy them at the Gem shop or cut them with Gemcutting.</EmptyState>}
-            <div className="gem-bag">
-              {s.storage.supportGems.filter((g) => gemHit(supportGemDef(g.supportId).name)).map((g) => (
-                <Tooltip key={g.uid} content={<SupportTip supportId={g.supportId} />}>
-                  <button type="button" className="gem-card" onClick={() => onPickGem('supportGems', g.uid)}>
-                    <GemIcon def={supportGemDef(g.supportId)} size={26} support />
-                    <b>{supportGemDef(g.supportId).name}</b>
-                  </button>
-                </Tooltip>
-              ))}
-            </div>
-          </div>
-        </StashTab>
-
-        <StashTab on={tab === 'flasks'}>
-          <div className="card stash-panel">
-            <div className="row">
-              <span className="dim small">Spare flasks. Click one to craft, enchant or put it on your belt.</span>
-            </div>
+          </>
+        )}
+        {tab === 'materials' && <MaterialsPanel s={s} onPick={onPickStack} />}
+        {tab === 'gems' && <GemDrawer s={s} go={go} onPick={onPickGem} />}
+        {tab === 'flasks' && (
+          <>
             {s.storage.flaskStash.length === 0 && <EmptyState small>No spare flasks. Brew them with Alchemy or loot them.</EmptyState>}
             <FlaskShelf flasks={s.storage.flaskStash} selected={selected} onPick={onPickFlask} />
+          </>
+        )}
+        {tab === 'maps' && (maps.length ? (
+          <div className="material-grid">
+            {maps.map(([id, count]) => (
+              <button type="button" key={id} className="material-tile" onClick={() => onPickMap(id)}>
+                <MapArt />
+                <span className="material-name">{mapStockName(id)}</span>
+                <b className="num">{fmt(count)}</b>
+              </button>
+            ))}
           </div>
-        </StashTab>
-
-        <StashTab on={tab === 'maps'}>
-          {maps.length ? (
-            <div className="material-grid">
-              {maps.map(([id, count]) => (
-                <button type="button" key={id} className="material-tile" onClick={() => onPickMap(id)}>
-                  <GameIcon name="map" size={28} />
-                  <span className="material-name">{mapStockName(id)}</span>
-                  <b className="num">{fmt(count)}</b>
-                </button>
-              ))}
-            </div>
-          ) : <EmptyState small>No maps in your stash.</EmptyState>}
-        </StashTab>
+        ) : <EmptyState small>No maps in your stash.</EmptyState>)}
       </div>
-    </div>
+    </section>
+  );
+}
+
+const ATTRS = [['str', 'Strength'], ['dex', 'Dexterity'], ['int', 'Intelligence']] as const;
+
+/** Spare gems by colour, each with its picture, level and what kind of skill it is. */
+function GemDrawer({ s, go, onPick }: { s: GameState; go: (p: Page) => void; onPick: (kind: 'gems' | 'supportGems', uid: number) => void }) {
+  const [search, setSearch] = useState('');
+  const [attr, setAttr] = useState<'str' | 'dex' | 'int' | null>(null);
+  const hit = (def: { name: string; attr: string }) => def.name.toLowerCase().includes(search.trim().toLowerCase()) && (!attr || def.attr === attr);
+  const clearable = clearableGems(s).length;
+  const worn = s.skillBar.flatMap((g) => (g ? [g] : []));
+  const skills = s.storage.gems.filter((g) => hit(activeGemDef(g.gemId))).sort((a, b) => activeGemDef(a.gemId).name.localeCompare(activeGemDef(b.gemId).name) || b.level - a.level);
+  const supports = s.storage.supportGems.filter((g) => hit(supportGemDef(g.supportId))).sort((a, b) => supportGemDef(a.supportId).name.localeCompare(supportGemDef(b.supportId).name));
+  const face = (g: SkillGemInstance) => {
+    const def = activeGemDef(g.gemId);
+    return (
+      <>
+        <GemIcon def={def} size={46} />
+        <b>{def.name}</b>
+        <small>{def.tags.slice(0, 2).join(' · ')}</small>
+        <i className="num">{g.level}</i>
+      </>
+    );
+  };
+  return (
+    <>
+      <div className="vault-tools">
+        <input className="input" type="search" placeholder="Search gems" aria-label="Search gems" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="gem-dots" role="group" aria-label="Colour">
+          {ATTRS.map(([id, label]) => <button key={id} type="button" className={id} aria-pressed={attr === id} title={label} aria-label={label} onClick={() => setAttr(attr === id ? null : id)} />)}
+        </div>
+        <span className="grow" />
+        <button
+          className="btn sm"
+          disabled={!clearable}
+          title="Throws away spare level 1 skill gems. Supports in them go back to your loose supports. Gems with Expansion sockets or in a saved skill set stay."
+          onClick={() => {
+            if (confirm(`Throw away ${clearable} spare level 1 skill gem${clearable === 1 ? '' : 's'}? The Gem shop sells them all again.`)) game.act((st) => void clearLevelOneGems(st));
+          }}
+        >
+          Clear all Lv 1 ({clearable})
+        </button>
+        <button className="btn sm" onClick={() => go('skills')}>Manage skills</button>
+      </div>
+      {worn.length > 0 && (
+        <>
+          <div className="section-label">On your skill bar</div>
+          <div className="gem-tray worn">
+            {worn.map((g) => <Tooltip key={g.uid} content={<GemTip gem={g} state={s} />}><button type="button" className={`gem-tile ${activeGemDef(g.gemId).attr}`} onClick={() => go('skills')}>{face(g)}</button></Tooltip>)}
+          </div>
+        </>
+      )}
+      <div className="section-label">Spare skills ({s.storage.gems.length})</div>
+      {s.storage.gems.length === 0 && <EmptyState small>No spare skill gems. Buy them at the Gem shop.</EmptyState>}
+      <div className="gem-tray">
+        {skills.map((g) => <Tooltip key={g.uid} content={<GemTip gem={g} state={s} />}><button type="button" className={`gem-tile ${activeGemDef(g.gemId).attr}`} onClick={() => onPick('gems', g.uid)}>{face(g)}</button></Tooltip>)}
+      </div>
+      <div className="section-label">Supports ({s.storage.supportGems.length})</div>
+      {s.storage.supportGems.length === 0 && <EmptyState small>No loose support gems. Buy them at the Gem shop or cut them with Gemcutting.</EmptyState>}
+      <div className="gem-tray">
+        {supports.map((g) => (
+          <Tooltip key={g.uid} content={<SupportTip supportId={g.supportId} />}>
+            <button type="button" className={`gem-tile support ${supportGemDef(g.supportId).attr}`} onClick={() => onPick('supportGems', g.uid)}>
+              <GemIcon def={supportGemDef(g.supportId)} size={40} support />
+              <b>{supportGemDef(g.supportId).name}</b>
+            </button>
+          </Tooltip>
+        ))}
+      </div>
+    </>
   );
 }
 
 /** Every material by family, with a search and a switch to hide the ones you have none of. */
 function MaterialsPanel({ s, onPick }: { s: GameState; onPick: (id: string) => void }) {
   const [search, setSearch] = useState('');
-  const [ownedOnly, setOwnedOnly] = useState(false);
+  const [ownedOnly, setOwnedOnly] = useState(() => MATERIALS.some((m) => (s.storage.bank[m.id] ?? 0) > 0));
   const [group, setGroup] = useState('');
   const q = search.trim().toLowerCase();
   const groups = MATERIAL_GROUPS.filter((g) => !group || g.label === group)
@@ -266,9 +253,8 @@ function MaterialsPanel({ s, onPick }: { s: GameState; onPick: (id: string) => v
     }))
     .filter((g) => g.list.length);
   return (
-    <div className="card stash-panel">
-      <div className="muted small">Up to {fmt(MATERIAL_CAP)} of each material. Gathering continues when a stack is full.</div>
-      <div className="r2-stash-filters">
+    <>
+      <div className="vault-tools" title={`Up to ${fmt(MATERIAL_CAP)} of each. Gathering continues when a stack is full.`}>
         <input className="input" type="search" placeholder="Search materials" aria-label="Search materials" value={search} onChange={(e) => setSearch(e.target.value)} />
         <select className="input sm" aria-label="Kind" value={group} onChange={(e) => setGroup(e.target.value)}>
           <option value="">Every kind</option>
@@ -293,16 +279,7 @@ function MaterialsPanel({ s, onPick }: { s: GameState; onPick: (id: string) => v
           </div>
         </div>
       ))}
-    </div>
-  );
-}
-
-/** One Stash tab. Hidden tabs keep their space (see .stash-views) but can't be seen, hovered or tabbed to. */
-function StashTab({ on, children }: { on: boolean; children: ReactNode }) {
-  return (
-    <div className={`stash-view ${on ? '' : 'off'}`} aria-hidden={!on}>
-      {children}
-    </div>
+    </>
   );
 }
 
@@ -314,7 +291,7 @@ function Overflow({ s, onPick }: { s: GameState; onPick: (item: Item) => void })
   if (!items.length) return null;
   const room = s.storage.stash.some((_, i) => stashPageRoom(s, i) > 0);
   return (
-    <div className="card stash-panel" style={{ marginBottom: 12 }}>
+    <div className="vault-overflow">
       <div className="row wrap" style={{ marginBottom: 10 }}>
         <div>
           <b className="warn">Stash overflow · {items.length}</b>
@@ -342,7 +319,6 @@ const AFFINITIES: { id: StashAffinity | ''; label: string }[] = [
 ];
 
 const SLOT_FILTERS: { id: string; label: string }[] = [
-  { id: '', label: 'Any slot' },
   { id: 'weapon', label: 'Weapons' },
   { id: 'offhand', label: 'Off hands' },
   { id: 'helmet', label: 'Helmets' },
@@ -396,29 +372,71 @@ function GearPages({ s, page, setPage, selected, onPick }: { s: GameState; page:
   pages.forEach((p, n) => p.forEach((i) => pageOf.set(i.uid, n)));
   const shown = !filtering ? items : (everyPage ? pages.flat() : items).filter(matches);
   const perPage = filtering ? pages.map((p) => p.filter(matches).length) : [];
+  const clear = () => {
+    setSearch('');
+    setSlot('');
+    setRarity(null);
+  };
   return (
-    <div className="card stash-panel">
-      <div className="card-title">
-        <div className="stash-pages">
-          {pages.map((p, i) => {
-            const aff = s.storage.stashAffinities?.[i];
-            return (
-              <button key={i} className={`stash-page-tab ${i === page ? 'active' : ''}`} onClick={() => setPage(i)} title={`${p.length}/${STASH_PAGE_SIZE}${aff ? ` · Affinity: ${aff}` : ''}`}>
-                {i + 1}
-                {aff && <span className="aff-dot" title={`Affinity: ${aff}`}>★</span>}
-                {p.length >= STASH_PAGE_SIZE && <span className="bad"> ●</span>}
-              </button>
-            );
-          })}
-          <button className="stash-page-tab buy" disabled={(s.storage.bank.gold ?? 0) < price} title={`Buy stash page ${pages.length + 1}`} onClick={() => game.act((st, ctx) => buyStashPage(st, ctx))}>
-            + <MatIcon id="gold" size={12} /> {fmt(price)}
-          </button>
+    <>
+      <div className="vault-tools">
+        <input className="input" type="search" placeholder="Search names and modifiers" aria-label="Search names and modifiers" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="slot-dots" role="group" aria-label="Slot">
+          {SLOT_FILTERS.map((x) => (
+            <button key={x.id} type="button" aria-pressed={slot === x.id} title={x.label} aria-label={x.label} onClick={() => setSlot(slot === x.id ? '' : x.id)}>
+              <Icon name={x.id} size={18} />
+            </button>
+          ))}
         </div>
-        <span className="grow" />
-        <label className="dim small row" style={{ gap: 6, alignItems: 'center' }}>
-          <span>Affinity</span>
+        <div className="rarity-dots" role="group" aria-label="Rarity">
+          {GEAR_RARITIES.map((r) => (
+            <button key={r} type="button" className={`rar-${r}`} aria-pressed={rarity === r} title={r[0].toUpperCase() + r.slice(1)} aria-label={r[0].toUpperCase() + r.slice(1)} onClick={() => setRarity(rarity === r ? null : r)} />
+          ))}
+        </div>
+        <StashSort value={sort} onChange={setSort} />
+      </div>
+      {filtering && (
+        <div className="vault-hits">
+          <b>{shown.length} {shown.length === 1 ? 'match' : 'matches'}</b>
+          <button className={`gem-chip ${everyPage ? 'active' : ''}`} onClick={() => setEveryPage(true)}>Every page</button>
+          <button className={`gem-chip ${everyPage ? '' : 'active'}`} onClick={() => setEveryPage(false)}>This page</button>
+          <button className="btn sm ghost" onClick={clear}>Clear</button>
+        </div>
+      )}
+      <div className="vault-pages">
+        {pages.map((p, i) => {
+          const aff = s.storage.stashAffinities?.[i];
+          return (
+            <button key={i} type="button" className={`${i === page ? 'on' : ''} ${p.length >= STASH_PAGE_SIZE ? 'full' : ''}`} aria-pressed={i === page} onClick={() => setPage(i)} title={`Page ${i + 1}: ${p.length}/${STASH_PAGE_SIZE}${aff ? ` · Affinity: ${aff}` : ''}`}>
+              <b>{i + 1}{aff && '★'}</b>
+              <i style={{ width: `${(p.length / STASH_PAGE_SIZE) * 100}%` }} />
+              {perPage[i] > 0 && <small>{perPage[i]}</small>}
+            </button>
+          );
+        })}
+        <button type="button" className="buy" disabled={(s.storage.bank.gold ?? 0) < price} title={`Buy stash page ${pages.length + 1}`} onClick={() => game.act((st, ctx) => buyStashPage(st, ctx))}>
+          + <MatIcon id="gold" size={12} /> {fmt(price)}
+        </button>
+      </div>
+      {filtering ? (
+        <ItemTiles
+          s={s}
+          items={sortItems(shown, sort, s)}
+          empty="Nothing in your stash matches."
+          // across pages, each tile says which page it sits on
+          figure={(i) => (everyPage ? `p${(pageOf.get(i.uid) ?? 0) + 1}` : sortFigure(i, sort))}
+          compact verdicts selected={(i) => i.uid === selected} onClick={onPick}
+        />
+      ) : (
+        <ItemTiles s={s} items={sortItems(items, sort, s)} slots={STASH_PAGE_SIZE} figure={(i) => sortFigure(i, sort)} compact verdicts selected={(i) => i.uid === selected} onClick={onPick} />
+      )}
+      <div className="vault-foot">
+        <span className="num">{items.length}/{STASH_PAGE_SIZE}</span>
+        <label title="Loot of this kind goes to this page first">
+          Keep here
           <select
             className="input sm"
+            aria-label="Affinity"
             value={currentAffinity}
             onChange={(e) => {
               const val = e.target.value as StashAffinity | '';
@@ -432,101 +450,12 @@ function GearPages({ s, page, setPage, selected, onPick }: { s: GameState; page:
             ))}
           </select>
         </label>
-        <StashSort value={sort} onChange={setSort} />
-      </div>
-      <div className="r2-stash-filters">
-        <input className="input" type="search" placeholder="Search names and modifiers" aria-label="Search names and modifiers" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select className="input sm" aria-label="Slot" value={slot} onChange={(e) => setSlot(e.target.value)}>
-          {SLOT_FILTERS.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.label}
-            </option>
-          ))}
-        </select>
-        <div className="gem-chips" role="group" aria-label="Rarity">
-          {GEAR_RARITIES.map((r) => (
-            <button key={r} className={`gem-chip ${rarity === r ? 'active' : ''}`} aria-pressed={rarity === r} onClick={() => setRarity(rarity === r ? null : r)}>
-              <span style={{ color: `var(--${r})` }}>{r[0].toUpperCase() + r.slice(1)}</span>
-            </button>
-          ))}
-        </div>
-        {filtering && (
-          <>
-            <div className="gem-chips" role="group" aria-label="Where to look">
-              <button className={`gem-chip ${everyPage ? 'active' : ''}`} onClick={() => setEveryPage(true)}>
-                Every page
-              </button>
-              <button className={`gem-chip ${everyPage ? '' : 'active'}`} onClick={() => setEveryPage(false)}>
-                This page
-              </button>
-            </div>
-            <button
-              className="btn sm ghost"
-              onClick={() => {
-                setSearch('');
-                setSlot('');
-                setRarity(null);
-              }}
-            >
-              Clear
-            </button>
-          </>
-        )}
-      </div>
-      {filtering && (
-        <div className="r2-stash-hits dim small">
-          {shown.length} {shown.length === 1 ? 'match' : 'matches'}
-          {everyPage ? ' across your stash' : ` on page ${page + 1}`}
-          {everyPage &&
-            perPage.some((n) => n > 0) &&
-            perPage.map((n, i) =>
-              n ? (
-                <button key={i} className={`stash-page-tab ${i === page ? 'active' : ''}`} title={`Go to page ${i + 1}`} onClick={() => setPage(i)}>
-                  Page {i + 1} · {n}
-                </button>
-              ) : null,
-            )}
-        </div>
-      )}
-      <div className="row wrap" style={{ marginBottom: 10 }}>
-        <span className="dim small">
-          Page {page + 1} ·{' '}
-          <span className="num">
-            {items.length}/{STASH_PAGE_SIZE}
-          </span>{' '}
-          · click an item to pick it
-        </span>
-        <span className="spacer" />
+        <span className="grow" />
         <SalvageByRarity s={s} items={items} onSalvage={salvageGear} />
-        <button
-          className="btn sm"
-          disabled={!items.length}
-          onClick={() =>
-            game.act(
-              (st, ctx) =>
-                void takeFromStash(
-                  st,
-                  ctx,
-                  (st.storage.stash[page] ?? []).map((i) => i.uid),
-                ),
-            )
-          }
-        >
+        <button className="btn sm" disabled={!items.length} onClick={() => game.act((st, ctx) => void takeFromStash(st, ctx, (st.storage.stash[page] ?? []).map((i) => i.uid)))}>
           Take all
         </button>
       </div>
-      {filtering ? (
-        <ItemTiles
-          s={s}
-          items={sortItems(shown, sort, s)}
-          empty="Nothing in your stash matches."
-          // across pages, each tile says which page it sits on
-          figure={(i) => (everyPage ? `p${(pageOf.get(i.uid) ?? 0) + 1}` : sortFigure(i, sort))}
-          compact selected={(i) => i.uid === selected} onClick={onPick}
-        />
-      ) : (
-        <ItemTiles s={s} items={sortItems(items, sort, s)} slots={STASH_PAGE_SIZE} figure={(i) => sortFigure(i, sort)} compact selected={(i) => i.uid === selected} onClick={onPick} />
-      )}
-    </div>
+    </>
   );
 }

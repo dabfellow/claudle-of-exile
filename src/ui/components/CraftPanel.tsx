@@ -24,6 +24,7 @@ import { CraftButton, CraftTile, CraftTools, ItemSlots, modIdsOf, ownedText, poo
 import { CraftUntilCard } from './CraftUntilCard';
 import { FlaskTip } from './FlaskView';
 import { GuildItemTransfer } from './GuildTransferActions';
+import { VerdictStrip } from './GearVerdict';
 import { Icon } from './Icon';
 import { ItemTip } from './ItemView';
 import { SkillingCraftTab } from './SkillingCraftTab';
@@ -121,7 +122,7 @@ function MoveActions({ s, item, onGone }: { s: GameState; item: Item; onGone: ()
         <button
           key={a.label}
           data-tut={a.tut}
-          className={`btn sm ${a.danger ? 'danger' : ''}`}
+          className={`btn sm ${a.danger ? 'danger' : a.label === 'Equip' ? 'primary' : ''}`}
           disabled={!!a.reason}
           title={a.reason ?? undefined}
           onClick={() => {
@@ -263,6 +264,7 @@ function GearCraft({ s, item, onClear }: { s: GameState; item: Item; onClear: ()
           <Icon name="close" size={12} />
         </button>
       </div>
+      <VerdictStrip s={s} item={item} />
       <ItemSlots s={s} item={item} preview={bench.preview} settled={bench.settled} />
 
       {item.corrupted ? <p className="bad small">{CORRUPTED_ITEM}.</p> : <>
