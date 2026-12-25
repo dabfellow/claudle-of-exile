@@ -1,9 +1,8 @@
 import { AFFIXES, affixDef, type AffixDef } from '../data/affixes';
 import { baseDef, uniqueDef } from '../data/bases';
 import { VALOR_ORB } from '../data/corruption';
-import { essenceDef, fossilDef, modBias, SEAL, WAX } from '../data/craftMats';
-import { WHETSTONE } from '../data/expedition';
-import { flaskAffixDef, INSTILL_CONDITIONS } from '../data/flasks';
+import { essenceDef, fossilDef, modBias } from '../data/craftMats';
+import { INSTILL_CONDITIONS } from '../data/flasks';
 import { BENCH_CRAFTS } from '../data/hideout';
 import { runeDef } from '../data/runes';
 import {
@@ -84,6 +83,7 @@ import {
   recombineItems,
   unveilKrotenCipher,
 } from './skillingCraft';
+import { accessoryMod } from './stats';
 import type { FlaskInstance, GameState, InstillCondition, Item, Rarity, RolledMod, SkillGemInstance, SupportGemInstance } from './types';
 
 /**
@@ -243,6 +243,9 @@ function reasonIn(s: GameState, uid: number, op: CraftOp, rich: boolean): string
   }
 }
 
+/** Whether the item could take this craft, whatever the player owns or has unlocked. */
+export const craftFits = (s: GameState, uid: number, op: CraftOp): boolean => !reasonIn(s, uid, op, true);
+
 /** Why this craft can't be used now, the item's own objection first. */
 export function craftReason(s: GameState, uid: number, op: CraftOp): string | null {
   return reasonIn(s, uid, op, true) ?? reasonIn(s, uid, op, false);
@@ -339,7 +342,10 @@ export function addsText(adds: [number, number][]): string {
 }
 
 /** A modifier's text with ranges where its numbers will roll. */
-function rangesText(mod: RolledMod, ranges: [number, number][]): string {
+function rangesText(item: Item, mod: RolledMod, rolls: [number, number][]): string {
+  // quality on jewellery raises what the item shows, so it raises the range too
+  const ends = [0, 1].map((end) => accessoryMod(item, { ...mod, values: rolls.map((r) => r[end]) }).values);
+  const ranges = rolls.map((_, i): [number, number] => [ends[0][i], ends[1][i]]);
   // stand-in numbers go through describeMod, so a negative range is worded the way the item words it
   const text = describeMod({ ...mod, values: ranges.map(([, hi], n) => (hi < 0 ? -1 : 1) * (900001 + n)) });
   return text.replace(/90000(\d)/g, (_, n) => {
@@ -370,8 +376,10 @@ type Effect = Partial<Omit<CraftPreview, 'reason' | 'fits' | 'mods'>> & {
 
 function effectOf(s: GameState, item: Item, op: CraftOp): Effect {
   const mods = allMods(item);
+  /** a modifier as the item shows it */
+  const shown = (m: RolledMod) => describeMod(accessoryMod(item, m));
   const gone = (targets: RolledMod[]) => (m: RolledMod): ModFate => (targets.includes(m) ? (targets.length > 1 ? 'risk' : 'remove') : 'keep');
-  const oneOf = (targets: RolledMod[]) => (targets.length > 1 ? `one of the ${targets.length} highlighted modifiers, at random` : describeMod(targets[0]));
+  const oneOf = (targets: RolledMod[]) => (targets.length > 1 ? `one of the ${targets.length} highlighted modifiers, at random` : shown(targets[0]));
   const find = (affixId: string) => mods.find((m) => m.affixId === affixId)!;
   const reroll = (rarity: Rarity, bias?: ModBias, keep?: RolledMod): Effect => {
     const r = rerolled(item, rarity, bias, keep);
@@ -416,7 +424,7 @@ function effectOf(s: GameState, item: Item, op: CraftOp): Effect {
           if (m === keep || (kind === 'prefix' ? locks.prefixLock : locks.suffixLock)) return 'keep' as const;
           if (m.affixId === 'u_unwritten_notable') return { fate: 'values' as const, text: 'Allocates a random Ascendancy Notable from outside your class' };
           const ranges = divineRanges(item, m);
-          return ranges ? { fate: 'values' as const, text: rangesText(m, ranges) } : ('keep' as const);
+          return ranges ? { fate: 'values' as const, text: rangesText(item, m, ranges) } : ('keep' as const);
         };
         return { headline: mods.some((m) => fate(m) !== 'keep') ? 'Rerolls the numbers on the highlighted modifiers' : 'Every number is already fixed', notes: ['Modifiers and their tiers stay the same.'], fate };
       }
@@ -428,7 +436,7 @@ function effectOf(s: GameState, item: Item, op: CraftOp): Effect {
         const targets = elevateTargets(item);
         return {
           headline: `Raises ${oneOf(targets)} to Doom Tier`,
-          fate: (m) => (targets.includes(m) ? { fate: targets.length > 1 ? 'mark' : 'change', text: describeMod({ ...m, values: m.values.map(elevateValue) }) } : 'keep'),
+          fate: (m) => (targets.includes(m) ? { fate: targets.length > 1 ? 'mark' : 'change', text: shown({ ...m, values: m.values.map(elevateValue) }) } : 'keep'),
         };
       }
       case 'architect_doom_sigil': return { headline: 'Adds one Doom Implicit at random', notes: Object.values(DOOM_IMPLICITS) };
@@ -455,7 +463,7 @@ function effectOf(s: GameState, item: Item, op: CraftOp): Effect {
     case 'orb': {
       const fx = orb(op.id, op.fossil ? modBias(op.fossil) : undefined, op.seal);
       const f = op.fossil && fossilDef(op.fossil);
-      return { ...fx, notes: [...(fx.notes ?? []), ...(f ? [`${f.name}: ${f.desc}`] : []), ...(op.seal ? [`Forger's Seal keeps ${describeMod(find(op.seal))}`] : [])] };
+      return { ...fx, notes: [...(fx.notes ?? []), ...(f ? [`${f.name}: ${f.desc}`] : []), ...(op.seal ? [`Forger's Seal keeps ${shown(find(op.seal))}`] : [])] };
     }
     case 'resonant': {
       const bias = op.fossils.length ? combinedFossilBias(op.fossils) : undefined;
@@ -511,8 +519,8 @@ function effectOf(s: GameState, item: Item, op: CraftOp): Effect {
     case 'removeCrafted': return { headline: 'Removes the crafted modifiers and nothing else', fate: (m) => (m.crafted ? 'remove' : 'keep') };
     case 'whetstone': {
       const m = find(op.affix);
-      const text = affixRangeText(m.affixId, m.tier + 1);
-      return { headline: `Raises ${describeMod(m)} to ${text}`, notes: ['An item can only have one honed modifier.'], fate: (x) => (x === m ? { fate: 'change', text } : 'keep') };
+      const text = rangesText(item, { ...m, tier: m.tier + 1 }, affixDef(m.affixId).tiers[m.tier + 1].ranges);
+      return { headline: `Raises ${shown(m)} to ${text}`, notes: ['An item can only have one honed modifier.'], fate: (x) => (x === m ? { fate: 'change', text } : 'keep') };
     }
     case 'wax': return { headline: 'Saves the item as it is now, to restore later', notes: item.impression ? ['Replaces the impression already taken.'] : [] };
     case 'restore': {
@@ -570,8 +578,8 @@ function effectOf(s: GameState, item: Item, op: CraftOp): Effect {
     }
     case 'swapRes': {
       const m = item.suffixes.find((x) => x.affixId === op.from)!;
-      const text = describeMod({ ...m, affixId: op.to });
-      return { headline: `Turns ${describeMod(m)} into ${text}`, fate: (x) => (x === m ? { fate: 'change', text } : 'keep') };
+      const text = shown({ ...m, affixId: op.to });
+      return { headline: `Turns ${shown(m)} into ${text}`, fate: (x) => (x === m ? { fate: 'change', text } : 'keep') };
     }
     case 'prune':
     case 'sacred': {
@@ -644,7 +652,7 @@ function effectOf(s: GameState, item: Item, op: CraftOp): Effect {
     case 'temper': return { headline: METALLURGICAL_TEMPERS[op.id].text, notes: inPlaceOf(item.metallurgicalTemper?.id !== op.id && item.metallurgicalTemper?.text) };
     case 'masterHone': {
       const m = find(item.honed!);
-      const text = describeMod({ ...m, values: m.values.map((v) => Math.max(1, Math.round(v * 1.1))) });
+      const text = shown({ ...m, values: m.values.map((v) => Math.max(1, Math.round(v * 1.1))) });
       return { headline: `Raises the honed modifier to ${text}`, fate: (x) => (x === m ? { fate: 'change', text } : 'keep') };
     }
     case 'recombine': {
@@ -679,9 +687,9 @@ function effectOf(s: GameState, item: Item, op: CraftOp): Effect {
     case 'salt': return { headline: 'Salt-Cures it: +20% to all Elemental Resistances, 10% more Life and Damage', notes: ['Unaffected by Chilled ground.'] };
     case 'scaleOil': {
       const m = find(op.affix);
-      if (op.orb === 'annul') return { headline: `Removes ${describeMod(m)} and nothing else`, fate: gone([m]) };
-      if (op.orb === 'fractured') return { headline: `Locks ${describeMod(m)}, for good`, fate: (x) => (x === m ? 'mark' : 'keep') };
-      const text = rangesText(m, affixDef(m.affixId).tiers[m.tier].ranges);
+      if (op.orb === 'annul') return { headline: `Removes ${shown(m)} and nothing else`, fate: gone([m]) };
+      if (op.orb === 'fractured') return { headline: `Locks ${shown(m)}, for good`, fate: (x) => (x === m ? 'mark' : 'keep') };
+      const text = rangesText(item, m, affixDef(m.affixId).tiers[m.tier].ranges);
       return { headline: `Rerolls the numbers on one modifier: ${text}`, fate: (x) => (x === m ? { fate: 'values', text } : 'keep') };
     }
   }
@@ -708,9 +716,6 @@ export function previewCraft(s: GameState, uid: number, op: CraftOp): CraftPrevi
     danger: fx.danger,
   };
 }
-
-/** The materials a craft spends, for showing how many the player owns. */
-export const CRAFT_MATERIAL = { seal: SEAL, wax: WAX, whetstone: WHETSTONE };
 
 // ---------- flasks ----------
 
@@ -758,9 +763,6 @@ export function previewFlaskCraft(s: GameState, uid: number, op: FlaskOp): Flask
   const adds = flaskAdds({ ...f, prefixes: [], suffixes: [] }, 2);
   return { ...still, headline: `${op.id === 'transmute' ? 'Upgrades to Magic with' : 'Replaces every modifier with'} ${addsText(adds)}`, fate: 'reroll', adds };
 }
-
-/** The flask affixes named in a preview, for tests and tooltips. */
-export const flaskAffixKind = (affixId: string) => flaskAffixDef(affixId).kind;
 
 // ---------- gems ----------
 

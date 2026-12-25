@@ -32,6 +32,7 @@ import {
   SEXTANT_BASE_CHARGES,
   SEXTANT_MODS,
   SEXTANTS,
+  sextantDef,
   sextantMod,
   TIER_MOD_RULES,
   UBER_BOSSES,
@@ -405,13 +406,20 @@ const MIST_REWARDS: Record<string, Record<string, number>> = {
 };
 
 /** Apply a Sextant from the bank to a Map Device slot, rolling a modifier for 6+ map runs. */
+/** Every modifier a Sextant can roll onto a slot, one at random, and how many maps it lasts. */
+export function sextantRolls(s: GameState, sextantId: string): { mods: SextantMod[]; charges: number } {
+  const awakened = sextantId === 'awakened_sextant';
+  const tier = awakened ? 'master' : sextantDef(sextantId).tier;
+  return { mods: SEXTANT_MODS.filter((m) => m.tier === tier), charges: sextantCharges(s) + (awakened ? 3 : 0) };
+}
+
 export function applySextant(s: GameState, ctx: Ctx, slotIndex: number, sextantId: string): string | null {
   const slots = sextantSlots(s);
   if (slotIndex < 0 || slotIndex >= slots) return 'Sextant slot is locked';
   if (sextantId === 'awakened_sextant') {
     if ((s.storage.bank.awakened_sextant ?? 0) <= 0) return 'No Awakened Sextant in stash';
-    const mod = pick(ctx.rng, SEXTANT_MODS.filter((m) => m.tier === 'master'));
-    const charges = sextantCharges(s) + 3;
+    const { mods, charges } = sextantRolls(s, sextantId);
+    const mod = pick(ctx.rng, mods);
     addBank(s, 'awakened_sextant', -1);
     ensureSextants(s)[slotIndex] = { modId: mod.id, tier: 'master', charges };
     ctx.emit({ t: 'info', text: `Awakened Sextant: rolled ${mod.name} (${charges} runs)`, tone: 'good' });
@@ -420,9 +428,8 @@ export function applySextant(s: GameState, ctx: Ctx, slotIndex: number, sextantI
   const def = SEXTANTS.find((x) => x.id === sextantId || x.tier === sextantId);
   if (!def) return 'Unknown Sextant';
   if ((s.storage.bank[def.id] ?? 0) <= 0) return `No ${def.name} in stash`;
-  const pool = SEXTANT_MODS.filter((m) => m.tier === def.tier);
-  const mod = pick(ctx.rng, pool);
-  const charges = sextantCharges(s);
+  const { mods, charges } = sextantRolls(s, def.id);
+  const mod = pick(ctx.rng, mods);
   addBank(s, def.id, -1);
   const arr = ensureSextants(s);
   arr[slotIndex] = { modId: mod.id, tier: def.tier, charges };

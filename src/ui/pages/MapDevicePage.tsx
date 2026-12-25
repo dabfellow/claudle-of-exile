@@ -29,7 +29,9 @@ import {
   type UniqueMapDef,
 } from '../../data/maps';
 import { MIST_ORBS, type MistOrbId } from '../../data/skillingCraft';
+import { skillLevel } from '../../engine/skills';
 import { applyMistOrb } from '../../engine/skillingCraft';
+import { CraftButton, CraftTools, PreviewBox, useBench, type Look } from '../components/CraftBench';
 import { actOpen, zoneDef } from '../../data/zones';
 import { bossesOffline } from '../../engine/automation';
 import { addBank } from '../../engine/bank';
@@ -40,6 +42,7 @@ import {
   addUniqueMaps,
   allocateAtlasNode,
   applySextant,
+  sextantRolls,
   atlasBonuses,
   atlasPointsEarned,
   atlasPointsLeft,
@@ -526,6 +529,17 @@ function SextantSlotPanel({ idx, onClose }: { idx: number; onClose: () => void }
   const mod = slot ? sextantMod(slot.modId) : null;
   const sDef = slot ? sextantDef(slot.tier) : null;
   const open = idx < slots;
+  const reason = (id: string) => ((s.storage.bank[id] ?? 0) > 0 ? null : 'You have none');
+  const bench = useBench<string, Look>({
+    stamp: JSON.stringify([slot, s.storage.bank]),
+    reason,
+    look: (id) => {
+      const { mods, charges } = sextantRolls(s, id);
+      return { reason: reason(id), headline: `${mod ? `Replaces ${mod.name} with` : 'Adds'} one of these at random, for ${charges} maps`, notes: mods.map((m) => `${m.name}: ${m.desc}`) };
+    },
+    run: (id) => !game.act((st, ctx) => applySextant(st, ctx, idx, id)),
+    modIds: () => [],
+  });
   return (
     <div className="md-slot-panel">
       <div className="row" style={{ alignItems: 'center', gap: 8 }}>
@@ -554,21 +568,17 @@ function SextantSlotPanel({ idx, onClose }: { idx: number; onClose: () => void }
               No Sextant modifier active in this slot.
             </p>
           )}
-          <div className="row wrap" style={{ gap: 6 }}>
-            {SEXTANTS.map((sex) => {
-              const have = s.storage.bank[sex.id] ?? 0;
-              return (
-                <button key={sex.id} className="btn sm" disabled={have <= 0} title={sex.desc} onClick={() => game.act((st, ctx) => applySextant(st, ctx, idx, sex.id))}>
-                  <MatIcon id={sex.id} size={13} /> Roll {sex.tier[0].toUpperCase() + sex.tier.slice(1)} ({have})
-                </button>
-              );
-            })}
-            {(s.storage.bank.awakened_sextant ?? 0) > 0 && (
-              <button className="btn sm" title="Rolls a Master modifier with 3 extra runs" onClick={() => game.act((st, ctx) => applySextant(st, ctx, idx, 'awakened_sextant'))}>
-                <MatIcon id="awakened_sextant" size={13} /> Roll Awakened ({s.storage.bank.awakened_sextant})
-              </button>
-            )}
-          </div>
+          <PreviewBox bench={bench} />
+          <CraftTools bench={bench}>
+            <div className="row wrap" style={{ gap: 6 }}>
+              {SEXTANTS.map((sex) => (
+                <CraftButton key={sex.id} bench={bench} op={sex.id} name={sex.name} mat={sex.id}>Roll {sex.tier[0].toUpperCase() + sex.tier.slice(1)} ×{s.storage.bank[sex.id] ?? 0}</CraftButton>
+              ))}
+              {(s.storage.bank.awakened_sextant ?? 0) > 0 && (
+                <CraftButton bench={bench} op="awakened_sextant" name="Awakened Sextant" mat="awakened_sextant">Roll Awakened ×{s.storage.bank.awakened_sextant}</CraftButton>
+              )}
+            </div>
+          </CraftTools>
         </>
       )}
     </div>
@@ -578,8 +588,15 @@ function SextantSlotPanel({ idx, onClose }: { idx: number; onClose: () => void }
 /** Creep-Mist Orbs queued for the next map, and the ones you can still add. */
 function MistLayers() {
   const s = useGame();
-  const [err, setErr] = useState<string | null | undefined>(null);
   const layers = s.maps.mistLayers ?? [];
+  const reason = (id: MistOrbId) => (layers.length >= 3 ? 'The next map already has three layers' : skillLevel(s, 'cartography') < 70 ? 'Requires Cartography 70' : (s.storage.bank[id] ?? 0) < 1 ? 'You have none' : null);
+  const bench = useBench<MistOrbId, Look>({
+    stamp: JSON.stringify([layers, s.storage.bank, s.skills.cartography]),
+    reason,
+    look: (id) => ({ reason: reason(id), headline: `Layer ${Math.min(3, layers.length + 1)} of 3 on the next map: ${MIST_ORBS[id].desc.replace(/^A/, 'a')}`, notes: [] }),
+    run: (id) => !game.act((st, ctx) => applyMistOrb(st, ctx, id)),
+    modIds: () => [],
+  });
   const owned = Object.values(MIST_ORBS).filter((m) => (s.storage.bank[m.id] ?? 0) > 0);
   if (!layers.length && !owned.length) return null;
   return (
@@ -589,11 +606,9 @@ function MistLayers() {
       </span>
       {layers.map((id, i) => <Badge key={`${id}${i}`} tone="success">{MIST_ORBS[id as MistOrbId]?.rewardLabel}</Badge>)}
       {owned.map((m) => (
-        <button key={m.id} className="btn sm" title={m.desc} disabled={layers.length >= 3} onClick={() => setErr(game.act((st, ctx) => applyMistOrb(st, ctx, m.id)))}>
-          <MatIcon id={m.id} size={13} /> {m.name} ({s.storage.bank[m.id]})
-        </button>
+        <CraftButton key={m.id} bench={bench} op={m.id} name={m.name} mat={m.id}>{m.name} ×{s.storage.bank[m.id]}</CraftButton>
       ))}
-      {err && <span className="bad small">{err}</span>}
+      {owned.length > 0 && <PreviewBox bench={bench} />}
     </div>
   );
 }

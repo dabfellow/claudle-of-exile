@@ -13,8 +13,10 @@ import { addsText, applyCraft, applyFlaskCraft, facetPreview, previewCraft, prev
 import { applyWhetstone, DOOM_IMPLICITS, FOSSIL_ORBS, ORBS, SEAL_ORBS } from '../src/engine/crafting';
 import { FLASK_ORBS, newFlask } from '../src/engine/flasks';
 import { allMods, createItem, createUnique, describeMod, droppableBases, settleItemMarks } from '../src/engine/items';
+import { applySextant, ensureSextants, sextantRolls } from '../src/engine/maps';
 import { seeded } from '../src/engine/rng';
 import { newGame } from '../src/engine/state';
+import { accessoryMod } from '../src/engine/stats';
 import type { GameState, Item, RolledMod } from '../src/engine/types';
 import { applyContainmentPrism, applyFacetDust } from '../src/engine/skillingCraft';
 import { xpForLevel } from '../src/engine/xp';
@@ -66,6 +68,7 @@ function specimens(s: GameState): Item[] {
   make(84, 'rare', (i) => { const m = allMods(i)[0]; m.tier = affixDef(m.affixId).tiers.length - 1; }, 'bow');
   make(84, 'rare', (i) => { const m = allMods(i)[0]; m.tier = affixDef(m.affixId).tiers.length - 1; ORBS.exile_doom_sigil.apply(i, rng); i.doomImplicit = 'doom_crit'; }, 'sword');
   make(84, 'rare', (i) => { i.influences = ['giant']; }, 'ring');
+  make(84, 'rare', (i) => { i.quality = 20; }, 'ring');
   make(84, 'rare', (i) => { i.influences = ['surveyor', 'giant']; i.veiledChoices = ['veil']; }, 'ring');
   make(84, 'rare', (i) => { i.heartwoodImplicit = { stat: 'life', value: 5, text: 'old heartwood' }; i.catalyst = { kind: 'vitality', quality: 10 }; i.baseQuality = 10; }, 'gloves');
   // an impression, then everything about the item changes
@@ -139,6 +142,7 @@ function check(op: CraftOp, original: Item, p: ReturnType<typeof previewCraft>, 
   const now = allMods(after);
   const gone = new Set<number>();
   let marked = -1;
+  const line = (m: RolledMod) => describeMod(accessoryMod(after, m));
   const accounted = new Set<RolledMod>();
   p.mods.forEach(({ fate, text }, i) => {
     const was = allMods(original)[i];
@@ -155,13 +159,13 @@ function check(op: CraftOp, original: Item, p: ReturnType<typeof previewCraft>, 
     }
     if (fate === 'values') {
       expect([still?.affixId, still?.tier], where).toEqual([was.affixId, was.tier]);
-      if (was.affixId !== 'u_unwritten_notable') expect(fitsText(describeMod(still!), text!), `${where}: ${describeMod(still!)} vs ${text}`).toBe(true);
+      if (was.affixId !== 'u_unwritten_notable') expect(fitsText(line(still!), text!), `${where}: ${line(still!)} vs ${text}`).toBe(true);
     }
-    if (fate === 'change') expect(fitsText(describeMod(still!), text!), `${where}: ${describeMod(still!)} vs ${text}`).toBe(true);
+    if (fate === 'change') expect(fitsText(line(still!), text!), `${where}: ${line(still!)} vs ${text}`).toBe(true);
     if (fate === 'mark' && !same) {
       expect(marked, where).toBe(-1);
       marked = i;
-      if (text) expect(describeMod(still!), where).toBe(text);
+      if (text) expect(line(still!), where).toBe(text);
     }
   });
   const fresh = now.filter((m) => !accounted.has(m));
@@ -429,6 +433,21 @@ describe('crafting previews', () => {
         if (now.quality !== quality) expect(prism).toContain(`quality ${quality}% to ${now.quality}%`);
         if (now.level !== was) expect(prism).toContain(`level ${was} to ${now.level}`);
       }
+    }
+  });
+
+  it('a Sextant only rolls what its preview lists', () => {
+    for (const id of ['sextant_apprentice', 'sextant_journeyman', 'sextant_master', 'awakened_sextant']) {
+      s.storage.bank[id] = 1e6;
+      const { mods, charges } = sextantRolls(s, id);
+      const seen = new Set<string>();
+      for (let seed = 1; seed < 300; seed++) {
+        expect(applySextant(s, makeCtx(seeded(seed)), 0, id)).toBeNull();
+        const slot = ensureSextants(s)[0]!;
+        expect(slot.charges).toBe(charges);
+        seen.add(slot.modId);
+      }
+      expect([...seen].sort()).toEqual(mods.map((m) => m.id).sort());
     }
   });
 

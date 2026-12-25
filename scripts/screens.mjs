@@ -138,8 +138,10 @@ for (const [size, [width, height]] of Object.entries(sizes)) {
       failures.push(`${size} popup ${name}: ${String(e).slice(0, 200)}`);
     }
   };
-  const cell = `document.querySelector('.inv-page .inv-main .cell.rar-rare') ?? document.querySelector('.cell.rar-rare')`;
-  await popup('item-panel', 'equipment', `(${cell}).click()`);
+  // the crafting panel on a magic item, with a Regal Orb pointed at
+  const cell = `document.querySelector('.inv-page .inv-main .rar-magic') ?? document.querySelector('.cell.rar-rare')`;
+  const regal = `document.querySelector('[data-tut="orb-regal"]')`;
+  await popup('item-panel', 'equipment', `(${cell}).click(); new Promise((r) => setTimeout(r, 300)).then(() => { const b = ${regal}; b?.scrollIntoView({ block: 'nearest' }); b?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); })`);
   await popup('journal', 'hideout', `[...document.querySelectorAll('.nav-item')].find((b) => b.textContent.trim() === 'Journal').click()`, `document.querySelector('.journal-dialog .btn').click()`);
   await popup('away', 'hideout', `game.simulateAway(28800000)`, `game.dismissOffline()`);
   await popup('report', 'hideout', `[...document.querySelectorAll('.sidebar button')].find((b) => /report|feedback/i.test(b.textContent)).click()`, `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);

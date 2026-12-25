@@ -434,8 +434,10 @@ export function InventoryPage({ go, openGuildStash, focusStash = false }: { go: 
         </div>
         {!narrow && (
           <aside className="inv-side">
+            {/* the picked item comes first, so clicking one always puts its tools in view */}
+            {live && <div className="inv-panel-dock">{panel}</div>}
             {doll}
-            <div className="inv-panel-dock">{panel}</div>
+            {!live && <div className="inv-panel-dock">{panel}</div>}
           </aside>
         )}
       </div>

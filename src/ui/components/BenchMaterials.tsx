@@ -64,7 +64,7 @@ export function MaterialChoices({ s, ids, source, render }: { s: GameState; ids:
   return (
     <>
       {have.length > 0 ? (
-        <div className="fossil-chips" style={{ marginTop: 4 }}>
+        <div className="craft-orbs wide" style={{ marginTop: 4 }}>
           {have.map((id) => render(id, owned(s, id)))}
         </div>
       ) : (

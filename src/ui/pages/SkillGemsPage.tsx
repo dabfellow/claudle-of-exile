@@ -15,7 +15,10 @@ import {
   type TacticRule,
 } from '../../data/gems';
 import { actOpen } from '../../data/zones';
-import { GEM_ALT_QUALITY_BONUSES } from '../../data/skillingCraft';
+import { GEM_ALT_QUALITY_BONUSES, type GemAltQuality } from '../../data/skillingCraft';
+import { facetPreview, prismPreview } from '../../engine/craftPreview';
+import { CraftButton, CraftTools, PreviewBox, useBench, type Look } from '../components/CraftBench';
+import { skillLevel } from '../../engine/skills';
 import { applyContainmentPrism, applyFacetDust } from '../../engine/skillingCraft';
 import { gemArrived } from '../../engine/progress';
 import { aimLockReason, GROUND_IN_PLAY, ruleLockReason, ruleSlots, suggestedRule } from '../../engine/automation';
@@ -479,36 +482,54 @@ function UpgradeButton({ s, gem }: { s: GameState; gem: SkillGemInstance }) {
   );
 }
 
+type GemOp = { uid: number; support: boolean } & ({ k: 'facet'; alt: GemAltQuality } | { k: 'prism' });
+
 /** Facet Dust and Containment Prisms, for a skill gem and the supports in it. Shown once you own either. */
 function GemFacetCraft({ s, gem }: { s: GameState; gem: SkillGemInstance }) {
-  const [note, setNote] = useState<string | null>(null);
   const dust = s.storage.bank.facet_dust ?? 0;
   const prisms = s.storage.bank.containment_prism ?? 0;
-  if (!dust && !prisms) return null;
   const rows = [
     { uid: gem.uid, support: false, name: activeGemDef(gem.gemId).name, g: gem },
     ...gem.supports.flatMap((x) => (x ? [{ uid: x.uid, support: true, name: supportGemDef(x.supportId).name, g: x }] : [])),
   ];
+  const reason = (op: GemOp) =>
+    rows.find((r) => r.uid === op.uid)?.g.corrupted ? 'This gem is Corrupted' : op.k === 'facet'
+      ? skillLevel(s, 'gemcutting') < 70 ? 'Requires Gemcutting 70' : dust < 2 ? 'Needs 2 Facet Dust' : null
+      : skillLevel(s, 'gemcutting') < 90 ? 'Requires Gemcutting 90' : prisms < 1 ? 'Needs 1 Containment Prism' : null;
+  const bench = useBench<GemOp, Look>({
+    stamp: JSON.stringify([gem, dust, prisms, s.skills.gemcutting]),
+    reason,
+    look: (op) => {
+      const g = rows.find((r) => r.uid === op.uid)?.g ?? gem;
+      return { reason: reason(op), headline: op.k === 'facet' ? facetPreview(g, op.alt) : prismPreview(g), notes: [], danger: op.k === 'prism' };
+    },
+    run: (op) => {
+      if (op.k === 'facet') return !game.act((st, ctx) => applyFacetDust(st, ctx, op.uid, op.support, op.alt));
+      const res = game.act((st, ctx) => applyContainmentPrism(st, ctx, op.uid, op.support));
+      setNote(res.outcome ?? null);
+      return !res.error;
+    },
+    modIds: () => [],
+  });
+  const [note, setNote] = useState<string | null>(null);
+  if (!dust && !prisms) return null;
   return (
     <details>
       <summary className="small">Facet Dust ×{dust} · Containment Prism ×{prisms}</summary>
+      <PreviewBox bench={bench} />
+      <CraftTools bench={bench}>
       {rows.map((r) => (
         <div key={r.uid} className="row wrap" style={{ gap: 6, marginTop: 4 }}>
           <span className="small">
             {r.name}{r.g.quality ? <span className="dim"> +{r.g.quality}% {r.g.altQuality ?? ''}</span> : null}{r.g.corrupted && <span className="bad"> Corrupted</span>}
           </span>
           {(['divergent', 'phantasmal'] as const).map((q) => (
-            <button key={q} className="btn sm" disabled={dust < 2 || !!r.g.corrupted} title={GEM_ALT_QUALITY_BONUSES[q].desc}
-              onClick={() => setNote(game.act((st, ctx) => applyFacetDust(st, ctx, r.uid, r.support, q)) ?? `${r.name}: ${GEM_ALT_QUALITY_BONUSES[q].label}`)}>
-              {GEM_ALT_QUALITY_BONUSES[q].label} (2)
-            </button>
+            <CraftButton key={q} bench={bench} op={{ k: 'facet', uid: r.uid, support: r.support, alt: q }} name="Facet Dust">{GEM_ALT_QUALITY_BONUSES[q].label} (2)</CraftButton>
           ))}
-          <button className="btn sm danger" disabled={prisms < 1 || !!r.g.corrupted} title="Corrupts the gem for good: better, unchanged, or a level lower"
-            onClick={() => { const res = game.act((st, ctx) => applyContainmentPrism(st, ctx, r.uid, r.support)); setNote(res.error ?? res.outcome ?? null); }}>
-            Prism (1)
-          </button>
+          <CraftButton bench={bench} op={{ k: 'prism', uid: r.uid, support: r.support }} name="Containment Prism">Prism (1)</CraftButton>
         </div>
       ))}
+      </CraftTools>
       {note && <div className="small">{note}</div>}
     </details>
   );

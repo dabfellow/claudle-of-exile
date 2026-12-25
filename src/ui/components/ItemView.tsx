@@ -53,7 +53,7 @@ export function EquipmentBasePreview({ base }: { base: BaseDef }) {
   </section>;
 }
 
-function ModLine({ mod, detail, state, uniqueItem }: { mod: RolledMod; detail: boolean; state?: GameState; uniqueItem?: UniqueDef | null }) {
+export function ModLine({ mod, detail, state, uniqueItem }: { mod: RolledMod; detail: boolean; state?: GameState; uniqueItem?: UniqueDef | null }) {
   // class-mechanic knobs do nothing on other classes
   const mech = affixDef(mod.affixId).stats.map((k) => STAT_MECHANIC[k]).find(Boolean);
   const inactive = !!mech && !!state && mechanicOf(state) !== mech;

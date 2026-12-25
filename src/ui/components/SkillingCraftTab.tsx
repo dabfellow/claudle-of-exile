@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { affixDef } from '../../data/affixes';
 import { FOSSILS } from '../../data/craftMats';
 import {
@@ -17,323 +17,201 @@ import {
   type LifeforceAspect,
   type MetallurgicalTemperId,
 } from '../../data/skillingCraft';
-import { allMods, itemName } from '../../engine/items';
-import {
-  applyAbyssalScaleOil,
-  applyAmuletAnoint,
-  applyBoundarySalt,
-  applyCelestialBlessing,
-  applyContrabandBlueprint,
-  applyCulturalSeal,
-  applyExperimentedFrame,
-  applyHeartwoodGraft,
-  applyHeartwoodSynthesis,
-  applyJewelleryCatalyst,
-  applyKrotenCipher,
-  applyMasterworkHoning,
-  applyMetallurgicalTemper,
-  applyPurifiedFlux,
-  applyResonantOrb,
-  applyTriSealAwakener,
-  hortiAugmentTag,
-  hortiKeepSide,
-  hortiPruneGraft,
-  hortiReforgeAspect,
-  hortiSwapRes,
-  ownedCraftableItems,
-  recombineItems,
-  unveilKrotenCipher,
-} from '../../engine/skillingCraft';
+import { craftFits, type CraftOp, type CraftPreview } from '../../engine/craftPreview';
+import { allMods, describeMod, itemName } from '../../engine/items';
+import { ownedCraftableItems } from '../../engine/skillingCraft';
 import type { GameState, Item } from '../../engine/types';
-import { game } from '../../game';
+import { fmt, MatIcon } from './common';
+import { CraftButton, type Bench } from './CraftBench';
 
-export function SkillingCraftTab({ s, item, onCraft }: { s: GameState; item: Item; onCraft: () => void }) {
-  const [err, setErr] = useState<string | null>(null);
-  const [selectedFossils, setSelectedFossils] = useState<string[]>([]);
-  const [useCoreShard, setUseCoreShard] = useState(false);
-  const [hortiTag, setHortiTag] = useState<HortiTag>('life');
+interface Tool {
+  op: CraftOp;
+  name: string;
+  label: ReactNode;
+  mat: string;
+}
+interface Section {
+  title: string;
+  /** a choice the tools below it depend on */
+  pick?: ReactNode;
+  tools: Tool[];
+}
+
+const RES = [['fire_res', 'Fire'], ['cold_res', 'Cold'], ['light_res', 'Lightning']] as const;
+
+/** Crafts from the late-game skills. The ones this item can take come first; the rest wait behind a fold. */
+export function SkillingCraftTab({ s, item, bench, stamp }: { s: GameState; item: Item; bench: Bench<CraftOp, CraftPreview>; stamp: string }) {
+  const [fossils, setFossils] = useState<string[]>([]);
+  const [core, setCore] = useState(false);
+  const [tag, setTag] = useState<HortiTag>('life');
   const [donorUid, setDonorUid] = useState<number | ''>('');
-  const [anointId, setAnointId] = useState<string>(ANOINT_NOTABLES[0].id);
-  const [oilAffixId, setOilAffixId] = useState<string>('');
-
-  const run = (res: string | null) => {
-    setErr(res);
-    if (!res) onCraft();
+  const [anoint, setAnoint] = useState<string>(ANOINT_NOTABLES[0].id);
+  const [oiled, setOiled] = useState('');
+  const fits = useRef<{ stamp: string; ops: Map<string, boolean> }>({ stamp: '', ops: new Map() });
+  if (fits.current.stamp !== stamp) fits.current = { stamp, ops: new Map() };
+  const fitting = (op: CraftOp) => {
+    const key = JSON.stringify(op);
+    if (!fits.current.ops.has(key)) fits.current.ops.set(key, craftFits(s, item.uid, op));
+    return fits.current.ops.get(key)!;
   };
 
   const bank = s.storage.bank;
-  const allFossils = [...FOSSILS, ...DEEP_SEAM_FOSSILS];
+  const n = (id: string) => <span className="dim">×{fmt(bank[id] ?? 0)}</span>;
   const mods = allMods(item);
   const donors = ownedCraftableItems(s).filter((x) => x.uid !== item.uid && x.rarity === 'rare' && !x.relic);
+  const donor = donors.find((d) => d.uid === donorUid);
+  const cultural = (i: Item | undefined) => (i ? allMods(i).find((m) => affixDef(m.affixId).influence)?.affixId ?? '' : '');
+  const target = mods.some((m) => m.affixId === oiled) ? oiled : mods[0]?.affixId;
+  const ownedFossils = [...FOSSILS, ...DEEP_SEAM_FOSSILS].filter((f) => (bank[f.id] ?? 0) > 0);
+  const socketed = fossils.filter((id) => (bank[id] ?? 0) > 0);
 
-  const toggleFossil = (id: string) => {
-    setSelectedFossils((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 4 ? [...prev, id] : prev,
-    );
-  };
-
-  return (
-    <div className="craft-section" style={{ gap: 10 }}>
-      {err && <div className="small" style={{ color: '#e85a4f' }}>{err}</div>}
-
-      {/* Mining: Resonant Fossils */}
-      <div>
-        <div className="section-label">Mining · Resonant Fossils & Deep-Seam</div>
-        <div className="row wrap" style={{ gap: 4 }}>
-          {allFossils.map((f) => {
-            const count = bank[f.id] ?? 0;
-            const active = selectedFossils.includes(f.id);
-            return (
-              <button
-                key={f.id}
-                className={`btn sm ${active ? 'active' : ''}`}
-                disabled={count < 1 && !active}
-                title={f.desc}
-                onClick={() => toggleFossil(f.id)}
-              >
-                {f.name} <span className="dim">×{count}</span>
+  const sections: Section[] = [
+    {
+      title: 'Mining · Resonant Fossils',
+      pick: ownedFossils.length === 0 ? <div className="dim small">You have no Fossils to socket.</div> : (
+        <>
+          <div className="muted small">Choose up to four Fossils, then an orb to roll them with.</div>
+          <div className="craft-mod-picks">
+            {ownedFossils.map((f) => (
+              <button key={f.id} className={`btn sm ${socketed.includes(f.id) ? 'active' : ''}`} aria-pressed={socketed.includes(f.id)} title={f.desc}
+                onClick={() => setFossils(socketed.includes(f.id) ? socketed.filter((x) => x !== f.id) : socketed.length < 4 ? [...socketed, f.id] : socketed)}>
+                <MatIcon id={f.id} size={12} /> {f.name.replace(' Fossil', '')} {n(f.id)}
               </button>
-            );
-          })}
-        </div>
-        <div className="row wrap" style={{ gap: 6, marginTop: 6 }}>
-          <label className="small" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <input type="checkbox" checked={useCoreShard} onChange={(e) => setUseCoreShard(e.target.checked)} />
-            Primal Core Shard (×{bank.primal_core_shard ?? 0})
-          </label>
-          {(['chaos', 'alchemy', 'regal'] as const).map((orb) => (
-            <button
-              key={orb}
-              className="btn sm"
-              disabled={!selectedFossils.length}
-              onClick={() => run(game.act((st, ctx) => applyResonantOrb(st, ctx, orb, item.uid, selectedFossils, useCoreShard)))}
-            >
-              Roll ({orb})
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Woodcutting: Heartwood */}
-      <div>
-        <div className="section-label">Woodcutting · Living Heartwood (×{bank.living_heartwood ?? 0})</div>
-        <div className="row wrap" style={{ gap: 6 }}>
-          <button className="btn sm" onClick={() => run(game.act((st, ctx) => applyHeartwoodGraft(st, ctx, item.uid)))}>
-            Graft Implicit (1)
-          </button>
-          <button className="btn sm" onClick={() => run(game.act((st, ctx) => applyHeartwoodSynthesis(st, ctx, item.uid)))}>
-            Synthesise Explicit (3)
-          </button>
-        </div>
-      </div>
-
-      {/* Foraging: Horti-Crafting */}
-      <div>
-        <div className="section-label">Foraging · Creep-Tended Grove</div>
-        <div className="row wrap" style={{ gap: 4 }}>
-          {(Object.keys(LIFEFORCE_ASPECTS) as LifeforceAspect[]).map((asp) => (
-            <button
-              key={asp}
-              className="btn sm"
-              onClick={() => run(game.act((st, ctx) => hortiReforgeAspect(st, ctx, item.uid, asp)))}
-            >
-              Reforge {LIFEFORCE_ASPECTS[asp].name.split(' ')[0]} (×{bank[LIFEFORCE_ASPECTS[asp].id] ?? 0})
-            </button>
-          ))}
-        </div>
-        <div className="row wrap" style={{ gap: 4, marginTop: 4 }}>
-          <button className="btn sm" onClick={() => run(game.act((st, ctx) => hortiKeepSide(st, ctx, item.uid, 'prefixes')))}>
-            Keep Prefixes
-          </button>
-          <button className="btn sm" onClick={() => run(game.act((st, ctx) => hortiKeepSide(st, ctx, item.uid, 'suffixes')))}>
-            Keep Suffixes
-          </button>
-          <select className="input sm" value={hortiTag} onChange={(e) => setHortiTag(e.target.value as HortiTag)}>
-            {(Object.keys(HORTI_TAG_GROUPS) as HortiTag[]).map((t) => (
-              <option key={t} value={t}>{HORTI_TAG_GROUPS[t].label}</option>
             ))}
-          </select>
-          <button className="btn sm" onClick={() => run(game.act((st, ctx) => hortiPruneGraft(st, ctx, item.uid, hortiTag)))}>
-            Remove non-{HORTI_TAG_GROUPS[hortiTag].label}, Add {HORTI_TAG_GROUPS[hortiTag].label}
-          </button>
-          <button className="btn sm" onClick={() => run(game.act((st, ctx) => hortiAugmentTag(st, ctx, item.uid, hortiTag)))}>
-            Sacred Augment {HORTI_TAG_GROUPS[hortiTag].label} (×{bank.sacred_blossom ?? 0})
-          </button>
-        </div>
-        {(['fire_res', 'cold_res', 'light_res'] as const).some((r) => mods.some((m) => m.affixId === r)) && (
-          <div className="row wrap" style={{ gap: 4, marginTop: 4 }}>
-            {(['fire_res', 'cold_res', 'light_res'] as const).map((from) =>
-              mods.some((m) => m.affixId === from)
-                ? (['fire_res', 'cold_res', 'light_res'] as const)
-                    .filter((to) => to !== from)
-                    .map((to) => (
-                      <button key={`${from}_${to}`} className="btn sm" onClick={() => run(game.act((st) => hortiSwapRes(st, item.uid, from, to)))}>
-                        Swap {from.replace('_res', '')} → {to.replace('_res', '')}
-                      </button>
-                    ))
-                : null,
+            {(bank.primal_core_shard ?? 0) > 0 && (
+              <button className={`btn sm ${core ? 'active' : ''}`} aria-pressed={core} title="Guarantees a Deep-Seam modifier" onClick={() => setCore(!core)}>
+                <MatIcon id="primal_core_shard" size={12} /> Primal Core Shard {n('primal_core_shard')}
+              </button>
             )}
           </div>
-        )}
-      </div>
-
-      {/* Thieving: Kroten Cipher & Contraband Blueprint */}
-      <div>
-        <div className="section-label">Thieving · Kroten Ciphers & Blueprints</div>
-        <div className="row wrap" style={{ gap: 6 }}>
-          <button className="btn sm" onClick={() => run(game.act((st, ctx) => applyKrotenCipher(st, ctx, item.uid)))}>
-            Kroten Cipher (×{bank.kroten_cipher ?? 0})
-          </button>
-          <button className="btn sm" onClick={() => run(game.act((st, ctx) => applyContrabandBlueprint(st, ctx, item.uid)))}>
-            Contraband Blueprint (×{bank.contraband_blueprint ?? 0})
-          </button>
-        </div>
-        {item.veiledChoices && item.veiledChoices.length > 0 && (
-          <div className="row wrap" style={{ gap: 4, marginTop: 4 }}>
-            {item.veiledChoices.map((cid) => (
-              <button key={cid} className="btn sm active" onClick={() => run(game.act((st, ctx) => unveilKrotenCipher(st, ctx, item.uid, cid)))}>
-                Unveil: {affixDef(cid).text}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Archaeology: Cultural Seals & Tri-Seal Awakening */}
-      <div>
-        <div className="section-label">Archaeology · Cultural Seals & Tri-Seal Awakening</div>
-        <div className="row wrap" style={{ gap: 4 }}>
-          {(Object.keys(CULTURAL_INFLUENCES) as InfluenceId[]).map((inf) => (
-            <button key={inf} className="btn sm" onClick={() => run(game.act((st, ctx) => applyCulturalSeal(st, ctx, item.uid, inf)))}>
-              Stamp {CULTURAL_INFLUENCES[inf].name} (×{bank[CULTURAL_INFLUENCES[inf].sealId] ?? 0})
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Smelting & Smithing */}
-      <div>
-        <div className="section-label">Smelting & Smithing · Metallurgy, Honing & Recombination</div>
-        <div className="row wrap" style={{ gap: 4 }}>
-          <button className="btn sm" onClick={() => run(game.act((st, ctx) => applyPurifiedFlux(st, ctx, item.uid)))}>
-            Purified Flux +5% Base (×{bank.purified_flux ?? 0})
-          </button>
-          {(Object.keys(METALLURGICAL_TEMPERS) as MetallurgicalTemperId[]).map((tid) => (
-            <button key={tid} className="btn sm" onClick={() => run(game.act((st, ctx) => applyMetallurgicalTemper(st, ctx, item.uid, tid)))}>
-              {METALLURGICAL_TEMPERS[tid].label} (×{bank.seal_steel_ingot ?? 0})
-            </button>
-          ))}
-          <button className="btn sm" onClick={() => run(game.act((st, ctx) => applyMasterworkHoning(st, ctx, item.uid)))}>
-            Masterwork Honing (×{bank.forge_spark ?? 0})
-          </button>
-        </div>
-        {donors.length > 0 && (
-          <div className="row wrap" style={{ gap: 4, marginTop: 4 }}>
-            <select className="input sm" value={donorUid} onChange={(e) => setDonorUid(e.target.value ? Number(e.target.value) : '')}>
-              <option value="">Select donor item...</option>
-              {donors.map((d) => (
-                <option key={d.uid} value={d.uid}>{itemName(d)} (ilvl {d.ilvl})</option>
-              ))}
-            </select>
-            <button
-              className="btn sm"
-              disabled={!donorUid}
-              onClick={() => donorUid && run(game.act((st, ctx) => recombineItems(st, ctx, item.uid, Number(donorUid))))}
-            >
-              Recombine
-            </button>
-            <button
-              className="btn sm"
-              disabled={!donorUid}
-              onClick={() => {
-                if (!donorUid) return;
-                const d = donors.find((x) => x.uid === Number(donorUid));
-                const mA = mods.find((m) => affixDef(m.affixId).influence);
-                const mB = d ? allMods(d).find((m) => affixDef(m.affixId).influence) : undefined;
-                run(game.act((st, ctx) => applyTriSealAwakener(st, ctx, item.uid, Number(donorUid), mA?.affixId ?? '', mB?.affixId ?? '')));
-              }}
-            >
-              Tri-Seal Awaken (×{bank.tri_seal_awakener ?? 0})
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Woodcrafting: Experimented Frames */}
-      <div>
-        <div className="section-label">Woodcrafting · Experimented Frames (×{bank.resonant_shaving ?? 0} Shavings)</div>
-        <div className="row wrap" style={{ gap: 4 }}>
-          {EXPERIMENTED_FRAMES.map((f) => (
-            <button key={f.id} className="btn sm" title={f.text} onClick={() => run(game.act((st, ctx) => applyExperimentedFrame(st, ctx, item.uid, f.id)))}>
-              {f.name}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Alchemy: Jewellery Catalysts */}
-      <div>
-        <div className="section-label">Alchemy · Jewellery Catalysts</div>
-        <div className="row wrap" style={{ gap: 4 }}>
-          {(Object.keys(CATALYST_DEFS) as CatalystKind[]).map((ck) => (
-            <button key={ck} className="btn sm" title={CATALYST_DEFS[ck].desc} onClick={() => run(game.act((st, ctx) => applyJewelleryCatalyst(st, ctx, item.uid, ck)))}>
-              {CATALYST_DEFS[ck].name} (×{bank[CATALYST_DEFS[ck].id] ?? 0})
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Astrology: Amulet Anointing & Ring Blessing */}
-      <div>
-        <div className="section-label">Astrology · Anointing & Celestial Blessing</div>
-        <div className="row wrap" style={{ gap: 4 }}>
-          <select className="input sm" value={anointId} onChange={(e) => setAnointId(e.target.value)}>
-            {ANOINT_NOTABLES.map((n) => (
-              <option key={n.id} value={n.id}>
-                {n.name} ({n.oils.map((o) => o.replace('oil_', '')).join('+')})
-              </option>
-            ))}
+        </>
+      ),
+      tools: socketed.length ? ([['chaos', 'Chaos Orb'], ['alchemy', 'Orb of Alchemy'], ['regal', 'Regal Orb']] as const).map(([orb, name]) => ({ op: { k: 'resonant', orb, fossils: socketed, ...(core ? { core } : {}) }, name: `Resonant ${name}`, label: <>Roll with {name} {n(orb)}</>, mat: orb })) : [],
+    },
+    {
+      title: 'Woodcutting · Living Heartwood',
+      tools: [
+        { op: { k: 'graft' }, name: 'Heartwood graft', label: <>Graft an implicit (1) {n('living_heartwood')}</>, mat: 'living_heartwood' },
+        { op: { k: 'synthesis' }, name: 'Heartwood synthesis', label: <>Turn a modifier into an implicit (3) {n('living_heartwood')}</>, mat: 'living_heartwood' },
+      ],
+    },
+    {
+      title: 'Foraging · Creep-Tended Grove',
+      pick: (
+        <label className="small muted">
+          Modifier type to add{' '}
+          <select className="input sm" value={tag} onChange={(e) => setTag(e.target.value as HortiTag)}>
+            {(Object.keys(HORTI_TAG_GROUPS) as HortiTag[]).map((t) => <option key={t} value={t}>{HORTI_TAG_GROUPS[t].label}</option>)}
           </select>
-          <button className="btn sm" onClick={() => run(game.act((st, ctx) => applyAmuletAnoint(st, ctx, item.uid, anointId)))}>
-            Anoint Amulet
-          </button>
-          {(Object.keys(CELESTIAL_BLESSINGS) as (keyof typeof CELESTIAL_BLESSINGS)[]).map((bid) => (
-            <button key={bid} className="btn sm" onClick={() => run(game.act((st, ctx) => applyCelestialBlessing(st, ctx, item.uid, bid)))}>
-              Ring: {bid === 'celestial_ailment' ? 'Ailment Dur' : 'Mana Regen'} (×{bank.gilded_stardust ?? 0})
-            </button>
-          ))}
-        </div>
-      </div>
+        </label>
+      ),
+      tools: [
+        { op: { k: 'sacred', tag }, name: 'Sacred Blossom', label: <>Add a {HORTI_TAG_GROUPS[tag].label} modifier {n('sacred_blossom')}</>, mat: 'sacred_blossom' },
+        { op: { k: 'prune', tag }, name: 'Blight Lifeforce', label: <>Swap one for a {HORTI_TAG_GROUPS[tag].label} modifier (10) {n('lifeforce_blight')}</>, mat: 'lifeforce_blight' },
+        ...(Object.keys(LIFEFORCE_ASPECTS) as LifeforceAspect[]).map((aspect): Tool => {
+          const def = LIFEFORCE_ASPECTS[aspect];
+          return { op: { k: 'reforge', aspect }, name: `${def.name} reforge`, label: <>Reforge, {def.name.split(' ')[0]} (5) {n(def.id)}</>, mat: def.id };
+        }),
+        { op: { k: 'keepSide', side: 'prefixes' }, name: 'Keep prefixes', label: 'Keep prefixes, reroll suffixes', mat: 'lifeforce_vital' },
+        { op: { k: 'keepSide', side: 'suffixes' }, name: 'Keep suffixes', label: 'Keep suffixes, reroll prefixes', mat: 'lifeforce_rime' },
+        ...RES.filter(([from]) => mods.some((m) => m.affixId === from)).flatMap(([from, a]) => RES.filter(([to]) => to !== from).map(([to, b]): Tool => ({
+          op: { k: 'swapRes', from, to }, name: 'Cinder Lifeforce', label: `${a} to ${b} Resistance (4)`, mat: 'lifeforce_cinder',
+        }))),
+      ],
+    },
+    {
+      title: 'Thieving · Ciphers and Blueprints',
+      tools: [
+        ...(item.veiledChoices ?? []).map((affix): Tool => ({ op: { k: 'unveil', affix }, name: 'Unveil', label: <>Unveil: {affixDef(affix).text.replace(/\{\d\}/g, '#')}</>, mat: 'kroten_cipher' })),
+        { op: { k: 'cipher' }, name: 'Kroten Cipher', label: <>Kroten Cipher {n('kroten_cipher')}</>, mat: 'kroten_cipher' },
+        { op: { k: 'blueprint' }, name: 'Contraband Blueprint', label: <>Contraband Blueprint {n('contraband_blueprint')}</>, mat: 'contraband_blueprint' },
+      ],
+    },
+    {
+      title: 'Archaeology · Seal-Stones',
+      tools: (Object.keys(CULTURAL_INFLUENCES) as InfluenceId[]).map((id) => {
+        const def = CULTURAL_INFLUENCES[id];
+        return { op: { k: 'influence', id }, name: def.sealName, label: <>{def.sealName} {n(def.sealId)}</>, mat: def.sealId };
+      }),
+    },
+    {
+      title: 'Smelting and Smithing · Metallurgy',
+      tools: [
+        { op: { k: 'flux' }, name: 'Purified Flux', label: <>Purified Flux {n('purified_flux')}</>, mat: 'purified_flux' },
+        { op: { k: 'masterHone' }, name: 'Masterwork Honing', label: <>Masterwork Honing {n('forge_spark')}</>, mat: 'forge_spark' },
+        ...(Object.keys(METALLURGICAL_TEMPERS) as MetallurgicalTemperId[]).map((id): Tool => ({ op: { k: 'temper', id }, name: 'Seal-Steel Ingot', label: <>{METALLURGICAL_TEMPERS[id].label} {n('seal_steel_ingot')}</>, mat: 'seal_steel_ingot' })),
+      ],
+    },
+    ...(donors.length && item.rarity === 'rare' ? [{
+      title: 'Combine with another item',
+      pick: (
+        <select className="input sm" aria-label="Item to use up" value={donor?.uid ?? ''} onChange={(e) => setDonorUid(e.target.value ? Number(e.target.value) : '')}>
+          <option value="">Choose the item to use up…</option>
+          {donors.map((d) => <option key={d.uid} value={d.uid}>{itemName(d)} (item level {d.ilvl})</option>)}
+        </select>
+      ),
+      tools: donor ? [
+        { op: { k: 'recombine' as const, donor: donor.uid }, name: 'Recombine', label: 'Recombine the two', mat: 'worldheart_slag' },
+        { op: { k: 'triSeal' as const, donor: donor.uid, mod: cultural(item), donorMod: cultural(donor) }, name: 'Tri-Seal Awakener', label: <>Tri-Seal Awakener {n('tri_seal_awakener')}</>, mat: 'tri_seal_awakener' },
+      ] : [],
+    }] : []),
+    {
+      title: 'Woodcrafting · Experimented Frames',
+      tools: EXPERIMENTED_FRAMES.map((f) => ({ op: { k: 'frame', id: f.id }, name: f.name, label: <>{f.name} (2) {n('resonant_shaving')}</>, mat: 'resonant_shaving' })),
+    },
+    {
+      title: 'Alchemy · Jewellery Catalysts',
+      tools: (Object.keys(CATALYST_DEFS) as CatalystKind[]).map((kind) => ({ op: { k: 'catalyst', kind }, name: CATALYST_DEFS[kind].name, label: <>{CATALYST_DEFS[kind].name} {n(CATALYST_DEFS[kind].id)}</>, mat: CATALYST_DEFS[kind].id })),
+    },
+    {
+      title: 'Astrology · Amulet anointing',
+      pick: (
+        <select className="input sm" aria-label="Notable to anoint" value={anoint} onChange={(e) => setAnoint(e.target.value)}>
+          {ANOINT_NOTABLES.map((x) => <option key={x.id} value={x.id}>{x.name} ({x.oils.map((o) => o.replace('oil_', '')).join(', ')})</option>)}
+        </select>
+      ),
+      tools: [{ op: { k: 'anoint', id: anoint }, name: 'Astral Oils', label: 'Anoint', mat: ANOINT_NOTABLES.find((x) => x.id === anoint)!.oils[2] }],
+    },
+    {
+      title: 'Astrology · Celestial Blessings',
+      tools: (Object.keys(CELESTIAL_BLESSINGS) as (keyof typeof CELESTIAL_BLESSINGS)[]).map((id) => ({ op: { k: 'blessing', id }, name: 'Gilded Stardust', label: <>{id === 'celestial_ailment' ? 'Ailment Duration' : 'Mana Regeneration'} {n('gilded_stardust')}</>, mat: 'gilded_stardust' })),
+    },
+    { title: 'Fishing · Boundary-Salt', tools: [{ op: { k: 'salt' }, name: 'Boundary-Salt', label: <>Salt-Cure {n('boundary_salt')}</>, mat: 'boundary_salt' }] },
+    ...(target ? [{
+      title: 'Fishing · Abyssal Scale-Oil',
+      pick: (
+        <label className="small muted">
+          Aim the next orb at{' '}
+          <select className="input sm" value={target} onChange={(e) => setOiled(e.target.value)}>
+            {mods.map((m) => <option key={m.affixId} value={m.affixId}>{describeMod(m)}</option>)}
+          </select>
+        </label>
+      ),
+      tools: ([['divine', 'Divine Orb'], ['annul', 'Orb of Annulment'], ['fractured', 'Fractured Orb']] as const).map(([orb, name]): Tool => ({ op: { k: 'scaleOil', orb, affix: target }, name: `Scale-Oil and ${name}`, label: <>With {name} {n('abyssal_scale_oil')}</>, mat: orb })),
+    }] : []),
+  ];
 
-      {/* Fishing (Saltmere): Boundary-Salt & Abyssal Scale-Oil */}
-      <div>
-        <div className="section-label">Saltmere · Boundary-Salt & Abyssal Scale-Oil</div>
-        <div className="row wrap" style={{ gap: 4 }}>
-          <button className="btn sm" onClick={() => run(game.act((st, ctx) => applyBoundarySalt(st, ctx, item.uid)))}>
-            Boundary-Salt (×{bank.boundary_salt ?? 0})
-          </button>
-          {mods.length > 0 && (
-            <>
-              <select className="input sm" value={oilAffixId} onChange={(e) => setOilAffixId(e.target.value)}>
-                <option value="">Target mod for Scale-Oil...</option>
-                {mods.map((m) => (
-                  <option key={m.affixId} value={m.affixId}>{affixDef(m.affixId).label || m.affixId}</option>
-                ))}
-              </select>
-              {(['divine', 'annul', 'fractured'] as const).map((orb) => (
-                <button
-                  key={orb}
-                  className="btn sm"
-                  disabled={!oilAffixId}
-                  onClick={() => oilAffixId && run(game.act((st, ctx) => applyAbyssalScaleOil(st, ctx, item.uid, orb, oilAffixId)))}
-                >
-                  Scale-Oil + {orb} (×{bank.abyssal_scale_oil ?? 0})
-                </button>
-              ))}
-            </>
-          )}
-        </div>
+  const usable = (sec: Section) => !sec.tools.length || sec.tools.some((t) => fitting(t.op));
+  const show = (sec: Section, all: boolean) => (
+    <div key={sec.title} className="craft-section">
+      <div className="section-label">{sec.title}</div>
+      {all && sec.pick}
+      <div className="craft-mod-picks">
+        {/* a tool this item can never take is left out where others can be used */}
+        {sec.tools.filter((t) => !all || fitting(t.op)).map((t) => <CraftButton key={JSON.stringify(t.op)} bench={bench} op={t.op} name={t.name} mat={t.mat}>{t.label}</CraftButton>)}
       </div>
     </div>
+  );
+  const rest = sections.filter((x) => !usable(x));
+  return (
+    <>
+      {sections.filter(usable).map((x) => show(x, true))}
+      {rest.length > 0 && (
+        <details className="craft-unfit">
+          <summary className="dim small">Not for this item right now ({rest.length})</summary>
+          {rest.map((x) => show(x, false))}
+        </details>
+      )}
+    </>
   );
 }
