@@ -110,3 +110,7 @@
   .menu-open .sidebar .side-notices { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); padding: 0; margin-bottom: 14px; }
 }
 @media (max-width: 860px) { .phone-bar i.dot { right: 24%; top: 6px; width: 11px; min-width: 0; height: 11px; padding: 0; border: 2px solid #17141c; background: #58d07f; } }
+.journal-dialog { border: 8px solid #4b3120; background: repeating-linear-gradient(transparent 0 31px, rgba(90, 120, 160, 0.16) 31px 32px), #ece0c2; color: #33261a; }
+.journal-dialog .feed-list > * { border-bottom: 1px dashed #b9a67d; border-radius: 0; background: none; } .journal-dialog .tab.active, .journal-dialog button { color: #33261a; background: none; }
+.journal-dialog :is(h2, h3, b, p, span, li, time, div) { color: #33261a; } .journal-dialog .feed, .journal-dialog .feed-list { background: none; } .journal-dialog .journal-heading { border-color: #97805a; }
+html:not(#t) .journal-dialog button { color: #33261a; } html:not(#t) .journal-dialog button:is(.active, .on, [aria-selected='true'], [aria-pressed='true']) { color: #33261a !important; background: rgba(120, 80, 30, 0.2); }

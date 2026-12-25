@@ -83,3 +83,5 @@ html:not(#t) .page .play > header h3 { margin: 0; color: #ffe2ad; font: 700 20px
 .play .woodcarving-status span { display: none; } .play .woodcarving-status { justify-content: center; margin: 7px 0 0; }
 .furnace-bellows > .row:first-child b { color: #ffe2ad; font: 700 20px/1.15 var(--font-display); } .furnace-pump-row .furnace-pump { flex: 1; min-height: 46px; }
 .furnace-fire-pips span { width: 11px; height: 15px; }
+.play .minigame-foot { flex-wrap: wrap; } .play .minigame-foot > .bar, .play .minigame-foot > :nth-child(2) { min-width: 90px; }
+.play .minigame-foot > .minigame-bars { flex: 1 1 110px; min-width: 110px; }

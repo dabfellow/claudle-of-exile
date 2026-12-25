@@ -34,6 +34,7 @@ export const UPCOMING: string[] = [
   'The hands-on mini-games are redrawn: a flask you fill, cloth you stitch, a map you take bearings on. They sit beside your work, not on top of it.',
   'Selling to the pawnbroker is sorted by kind, with a search box.',
   'Tutorials point at the new pages, and the ones for mini-games and the Loot tray point at the right place.',
+  "On phones, tapping outside an item's menu no longer presses the button behind it, such as Salvage all.",
   'On phones, the end of a long page no longer hides behind the XP bar.',
   'Valor Orbs, Recombination and Containment Prisms now ask before risking your item.',
 ];

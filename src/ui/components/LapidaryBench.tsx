@@ -117,8 +117,9 @@ export function Catalogue({ s }: { s: GameState }) {
         </li>
       ))}
     </ol>
-    <h3 className="lapidary-label">Display Case</h3>
-    {count > 0 ? <div className="lapidary-display">{s.gemcutting.catalogue.map((entry) => {
+    <div className="gem-case"><h3>Display case</h3>
+    {count === 0 && <p>Cut a gem with a facet to fill the first cushion.</p>}
+    <div className="lapidary-display">{s.gemcutting.catalogue.map((entry) => {
       const [id, facets] = entry.split('|');
       const def = facetGem(id);
       return <div className="lapidary-entry" key={entry}>
@@ -126,7 +127,7 @@ export function Catalogue({ s }: { s: GameState }) {
         <b>{def?.name ?? id}</b>
         <p className="muted small">{facetNames(facets ? facets.split(',') : [])}</p>
       </div>;
-    })}</div> : <EmptyState small icon={<GameIcon name="gemcutting" size={24} />} title="No catalogue entries yet">New combinations of gems and facets appear here after your first cut.</EmptyState>}
+    })}{Array.from({ length: Math.max(0, 12 - count) }, (_, i) => <span key={i} className="gem-cushion" aria-hidden><GameIcon name="gemcutting" size={34} /></span>)}</div></div>
   </section>;
 }
 

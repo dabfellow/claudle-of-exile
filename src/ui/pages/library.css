@@ -53,3 +53,4 @@ html:not(#t) .museum-shelf .unique-spot-known .item-tile-name { color: #ffb37a; 
 }
 html:not(#t) .museum-shelf .item-tile-icon { display: grid; place-items: center; width: 100%; height: 52px; margin: 0; }
 @media (max-width: 760px) { .library .pic-tabs button { min-width: 0; flex: 1 1 0; padding-inline: 3px; } .library .pic-tabs b { font-size: 11.5px !important; } }
+.museum-shelf .unique-spot-missing .item-tile-icon { filter: brightness(0) invert(0.36) sepia(1) saturate(2.6) hue-rotate(-12deg) drop-shadow(0 4px 3px #000); } .museum-relics li:not(.on) > :first-child { filter: brightness(0) invert(0.3) sepia(1) saturate(1.5) hue-rotate(100deg); }

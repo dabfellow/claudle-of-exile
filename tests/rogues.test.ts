@@ -39,7 +39,7 @@ describe('tactical rogue roster', () => {
     toggleCrew(s, 'shadow');
     expect(s.heist.crew).toEqual(['locksmith', 'lookout', 'shadow']);
     toggleCrew(s, 'shadow');
-    expect(startHeist(s, safe, job.id)).toMatch(/Assign 3 rogues/);
+    expect(startHeist(s, safe, job.id)).toMatch(/Choose 3 rogues/);
   });
   it('locks crew, talents and mentor training while a job is running', () => {
     const s = run();

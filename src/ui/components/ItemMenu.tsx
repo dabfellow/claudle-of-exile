@@ -65,8 +65,8 @@ export function ItemMenuHost() {
   const left = Math.max(8, Math.min(menu.x + 4, window.innerWidth - 220));
   const top = Math.max(8, Math.min(menu.y + 4, window.innerHeight - 44 * shown.length - 50));
   return createPortal(
-    <div className="item-menu-backdrop" onPointerDown={() => setMenu(null)} onContextMenu={(e) => (e.preventDefault(), setMenu(null))}>
-      <div className="item-menu" style={{ left, top }} onPointerDown={(e) => e.stopPropagation()}>
+    <div className="item-menu-backdrop" onClick={() => setMenu(null)} onContextMenu={(e) => (e.preventDefault(), setMenu(null))}>
+      <div className="item-menu" style={{ left, top }} onClick={(e) => e.stopPropagation()}>
         <div className={`item-menu-title rar-${place.item.rarity}`}>{itemName(place.item)}</div>
         {shown.map((a) => (
           <button

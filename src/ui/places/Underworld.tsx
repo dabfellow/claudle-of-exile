@@ -95,6 +95,13 @@ const nextRecruit = (s: GameState) => {
   return { have, lifts: s.professionProgress.counters['thieving.markers'] ?? 0, at: have === 0 ? 3 : have === 1 ? 7 : 12 };
 };
 
+/** How to get someone for an empty seat, on the picture itself where nobody can miss it. */
+function MeetRogue({ s, toMarks }: { s: GameState; toMarks: () => void }) {
+  const next = nextRecruit(s);
+  if (next.have >= 3) return null;
+  return <button type="button" className="meet-rogue" onClick={toMarks}><GameIcon name="thieving" size={26} color="#ffe2a3" /><span><b>Pick pockets</b> to meet a rogue</span><i className="num">{Math.min(next.lifts, next.at)}/{next.at}</i></button>;
+}
+
 // ---------- street marks ----------
 
 function Marks({ s, go, bar, picked, onPick, toHeists }: { s: GameState; go?: (p: Page) => void; bar: ReactNode; picked: string; onPick: (id: string) => void; toHeists: () => void }) {
@@ -119,7 +126,7 @@ function Marks({ s, go, bar, picked, onPick, toHeists }: { s: GameState; go?: (p
           <p className="bench-note">{s.action.kind === 'heist' ? `Your crew is in ${HEIST_JOBS.find((j) => s.action?.kind === 'heist' && j.id === s.action.jobId)?.name}. Picking a pocket calls it off.` : `Finding prep for ${HEIST_JOBS.find((j) => j.id === s.heist.auto)?.name}. The heist starts by itself.`} <button type="button" className="btn sm" onClick={toHeists}>See the heist</button></p>
         )}
         <div className="under-body">
-          <div className="thief-alley-stage"><SkillMinigame skill="thieving" portrait={MARK_FACES[a.id]} targetName={a.name} /></div>
+          <div className="thief-alley-stage"><SkillMinigame skill="thieving" portrait={MARK_FACES[running ?? ''] ?? MARK_FACES[a.id]} targetName={running && MARK_FACES[running] ? actionDef(running).name : a.name} /></div>
           <div className="pin-wall" aria-label="Marks">
             {MARKS.map((m) => {
               const locked = actionBlocker(s, m);
@@ -177,8 +184,9 @@ function Heists({ s, bar, toMarks, toCrew }: { s: GameState; bar: ReactNode; toM
         <p className="tally num">{s.heist.tally.jobs} done<br />{s.heist.tally.alarms} alarms</p>
         <button type="button" className="crew-strip" onClick={toCrew} title="Choose your crew">
           {[0, 1, 2].map((i) => { const r = ROGUES.find((x) => x.id === crew[i]); return <span key={i} className={r ? 'on' : ''}>{r ? <Face src={ROGUE_FACES[r.id]} size={62} /> : <Icon name="plus" size={26} />}<b>{r?.name ?? 'Empty'}</b></span>; })}
-          <em>{crew.length >= 3 ? 'Your crew' : `Needs ${3 - crew.length} more`}</em>
+          <em>{crew.length >= 3 ? 'Your crew' : `Needs ${3 - crew.length} more rogue${crew.length === 2 ? '' : 's'}`}</em>
         </button>
+        <MeetRogue s={s} toMarks={() => toMarks()} />
       </section>
       <div className="bench underworld">
         {bar}
@@ -331,9 +339,10 @@ function Crew({ s, bar, toMarks }: { s: GameState; bar: ReactNode; toMarks: () =
         <div className="seats">
           {Array.from({ length: crewSlots(s) }, (_, i) => {
             const r = ROGUES.find((x) => x.id === s.heist.crew[i]);
-            return <button key={i} type="button" className={r ? 'on' : ''} disabled={!r} onClick={() => { if (r) { setPicked(r.id); showBoard(); } }}><span>{r ? <Face src={ROGUE_FACES[r.id]} size={118} /> : <Icon name="plus" size={40} />}</span><b>{r?.name ?? 'Empty seat'}</b><small>{r ? `${r.class}, level ${s.heist.roster?.[r.id]?.level ?? 1}` : met.length ? 'Pick someone below' : 'Nobody yet'}</small></button>;
+            return <button key={i} type="button" className={r ? 'on' : ''} disabled={!r} onClick={() => { if (r) { setPicked(r.id); showBoard(); } }}><span>{r ? <Face src={ROGUE_FACES[r.id]} size={118} /> : <Icon name="plus" size={40} />}</span><b>{r?.name ?? 'Empty'}</b><small>{r ? `${r.class}, level ${s.heist.roster?.[r.id]?.level ?? 1}` : met.length ? 'Pick someone below' : 'Nobody yet'}</small></button>;
           })}
         </div>
+        <MeetRogue s={s} toMarks={toMarks} />
       </section>
       <div className="bench underworld">
         {bar}

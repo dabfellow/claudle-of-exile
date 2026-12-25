@@ -770,9 +770,9 @@ function ThievingGame({ onSwing }: { onSwing: OnSwing }) {
       setPicked(picked + 1);
       return;
     }
-    // watching takes half the time, so a whole lock is worth two swings
-    onSwing(quick(pickFrom.current, LOCK_PATIENCE_MS) ? 'double' : 'hit');
+    // watching takes half the time, so a whole lock is worth two swings; the better one last, so its word stays up
     onSwing('hit');
+    onSwing(quick(pickFrom.current, LOCK_PATIENCE_MS) ? 'double' : 'hit');
     setLock((l) => ({ id: l.id + 1, order: newOrder() }));
   };
 

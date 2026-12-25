@@ -40,3 +40,4 @@ html:not(#t) .page :is(.cart, .rings) h3 { margin: 0 0 12px; color: #ffe0a5; fon
 .giant-about { padding: 9px 13px; border-radius: 13px; background: rgba(12, 10, 7, 0.78); }
 @media (max-width: 760px) { .giant-tree { height: 270px; } }
 @media (max-width: 760px) { .at-woodcutting { min-height: 720px; } .part-tag:is(.crown, .limbs) { bottom: 266px; } .part-tag:is(.trunk, .heart) { bottom: 186px; } .giant-tree { bottom: 326px; height: 258px; } .big-tree.fallen .giant-tree { height: 200px; } .big-tree .giant-core { bottom: 350px; } }
+@media (max-width: 760px) { .giant-about { padding: 5px 9px; gap: 1px; font-size: 12px; } .giant-about b { font-size: 15px !important; } }

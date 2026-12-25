@@ -738,7 +738,7 @@ function TreeCanvas<N extends CanvasNode>({
             </>
           )}
           {labels?.map((l) => l.icon ? (
-            <foreignObject key={l.text} x={l.x - 62} y={l.y - 62} width={124} height={124} style={{ overflow: 'visible' }}><div className="tree-badge" style={{ color: l.color }} title={l.text}><GameIcon name={l.icon} size={82} /></div></foreignObject>
+            <foreignObject key={l.text} x={l.x - 62} y={l.y - 62} width={124} height={124} style={{ overflow: 'visible' }}><div className={`tree-badge ${l.y < 0 ? 'up' : ''}`} style={{ color: l.color }} title={l.text}><GameIcon name={l.icon} size={72} /><b>{l.text}</b></div></foreignObject>
           ) : (
             <text key={l.text} x={l.x} y={l.y} textAnchor="middle" dominantBaseline="middle" fill={l.color} className="tree-class-name" fontFamily="Cinzel, serif" fontSize={l.size ?? 24} letterSpacing={5}>
               {l.text}
@@ -1980,10 +1980,10 @@ const SKILL_LABELS = Array.from(
     SKILL_TREE_NODES.filter((n) => n.id.endsWith('_t1') && n.branch !== 'core' && n.branch !== 'bridge').map((n) => [
       n.branch,
       {
-        text: SKILLS[n.branch as SkillId].name.toUpperCase(),
-        x: Math.round(n.x * 2.8 + Math.sign(Math.round(n.x)) * (window.innerWidth <= 700 ? 10 : 95)),
+        text: SKILLS[n.branch as SkillId].name,
+        x: Math.round(n.x * 2.8 + Math.sign(Math.round(n.x)) * (window.innerWidth <= 700 ? 10 : 45)),
         y: Math.round(n.y * 2.8),
-        icon: window.innerWidth <= 700 ? n.branch : undefined,
+        icon: n.branch,
         color: BRANCH_COLOR[n.branch] ?? '#d2a659',
         size: 30,
       },
@@ -2002,6 +2002,8 @@ function SkillingTree({ s }: { s: GameState }) {
         <span className="tree-regret" title="Refunding a node costs one"><MatIcon id="regret" size={34} /><span><b className="num">{s.storage.bank.regret ?? 0}</b><small>Orbs of Regret</small></span></span>
         <small className="tree-earn">+1 point for every 10 skill levels</small>
       </div>
+      <div className="skill-tree">
+      {allocated.size === 0 && skillPointsLeft(s) > 0 && <p className="tree-begin">Pick a glowing node</p>}
       <TreeCanvas
         nodes={SKILL_TREE_NODES}
         byId={SKILL_TREE_BY_ID}
@@ -2012,7 +2014,8 @@ function SkillingTree({ s }: { s: GameState }) {
         matches={null}
         labels={SKILL_LABELS}
         backdrop={SKILL_BACKDROP}
-        renderNode={(n, on, can) => <NodeShape kind={n.kind} color={BRANCH_COLOR[n.branch]} on={on} can={can} />}
+        tutId={(id) => (s.skillPassives.length === 0 && canTake(id) ? 'tree-start' : undefined)}
+        renderNode={(n, on, can) => <g className="skill-node" style={{ '--branch': BRANCH_COLOR[n.branch] } as CSSProperties}><NodeShape kind={n.kind} color={BRANCH_COLOR[n.branch]} on={on} can={can} /></g>}
         tip={(n) => <SkillNodeTip s={s} n={n} />}
         onClick={(n) => {
           if (n.id === SKILL_TREE_START) return;
@@ -2020,6 +2023,7 @@ function SkillingTree({ s }: { s: GameState }) {
           else game.act((st, ctx) => allocateSkillNode(st, ctx, n.id));
         }}
       />
+      </div>
     </>
   );
 }

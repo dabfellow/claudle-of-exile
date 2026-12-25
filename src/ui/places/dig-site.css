@@ -78,3 +78,4 @@ html:not(#t) .page .lost-book .glyph-tile { background: #6b6357; color: #fff; }
 .lost-book .codex-perks { margin: 12px 0 0; padding-left: 18px; font-size: 13px; } .lost-book .codex-perks li.on { font-weight: 700; }
 @media (max-width: 760px) { .lost-book .codex-story { grid-template-columns: 1fr; padding: 18px 14px; background: #f0e6cc; } .lost-book .script-tabs { margin: 0 6px 9px; } html:not(#t) .page .lost-book .script-tab { min-width: 0; flex: 1 1 44%; } }
 .dig-row { display: grid; gap: 16px; } @media (min-width: 1081px) { .dig-row:has(> .play) { grid-template-columns: minmax(0, 1fr) 390px; align-items: start; gap: 22px; } .dig-row > .play { grid-column: 2; grid-row: 1; } .dig-row:has(> .play) > .notebook { grid-column: 1; grid-row: 1; } }
+.meaning-icon { filter: grayscale(1) sepia(0.75) brightness(0.85) contrast(1.15); }

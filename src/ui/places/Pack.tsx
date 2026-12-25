@@ -32,7 +32,7 @@ const SHELVES: { id: Shelf; label: string; icon: string }[] = [
 const RARITIES: Rarity[] = ['normal', 'magic', 'rare', 'unique'];
 
 /** What you're carrying: big item pictures first, marked where they beat what you wear, with the tools along the bottom. */
-export function Pack({ s, onPick, selected, actions }: { s: GameState; onPick: (item: Item) => void; selected: number | null; actions?: ReactNode }) {
+export function Pack({ s, onPick, selected, actions, short }: { short?: boolean; s: GameState; onPick: (item: Item) => void; selected: number | null; actions?: ReactNode }) {
   const items = s.inventory;
   const cap = bagCap(s);
   const [sort, setSort] = useState<SortKey>('recent');
@@ -107,7 +107,7 @@ export function Pack({ s, onPick, selected, actions }: { s: GameState; onPick: (
       <ItemTiles
         s={s}
         items={shown}
-        slots={shelf === 'all' ? Math.max(items.length, Math.min(cap, Math.max(window.innerWidth > 1080 ? 100 : 40, Math.ceil((items.length + 10) / 10) * 10))) : undefined}
+        slots={shelf === 'all' ? Math.max(items.length, Math.min(cap, Math.max(window.innerWidth > 1080 && !short ? 100 : 40, Math.ceil((items.length + 10) / 10) * 10))) : undefined}
         empty={shelf === 'better' ? 'Nothing in your bag beats what you wear.' : 'None of these in your bag.'}
         compact
         verdicts

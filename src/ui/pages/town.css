@@ -137,3 +137,5 @@ button.tw-mat[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 
 @media (min-width: 861px) { .tw-goods, .tw-goods.roomy { grid-template-columns: repeat(auto-fit, minmax(150px, 215px)); justify-content: center; } .tw-goods > :first-child::before { left: -3000px; } }
 .tw-find { width: min(100%, 230px); }
 @media (min-width: 1001px) { .tw-mats { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } }
+@media (max-width: 760px) { .tw .shelf-kinds, .town .shelf-kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .tw-sell-head + .shelf-kinds button { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 74px; padding: 8px 3px 5px; font-size: 11px; text-align: center; overflow-wrap: anywhere; hyphens: auto; }
+  .tw-sell-head + .shelf-kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tw-sell-head + .shelf-kinds small { position: absolute; right: 5px; top: 3px; color: #ffe2a3; } }

@@ -9101,5 +9101,11 @@ html:not(#t) .page .atlas-title { margin: 0 0 12px; font: 700 38px/1.1 var(--fon
 .atlas-sky > .atlas-summary { position: absolute; left: 14px; top: 14px; z-index: 3; max-width: 320px; margin: 0; padding: 10px 14px; background: rgba(12, 11, 26, 0.9); border-color: #6b62a6; }
 .atlas-sky .atlas-tree-viewport { min-height: 0; height: max(560px, calc(100dvh - 250px)); max-height: none; }
 @media (max-width: 900px) { .atlas-sky > .atlas-summary { left: 8px; right: 8px; top: 8px; max-width: none; } .atlas-sky .atlas-tree-viewport { height: 62dvh; min-height: 420px; } .atlas-sky .atlas-inspector { grid-row: auto; min-height: 0; } html:not(#t) .page .atlas-title { font-size: 29px; } }
-.atlas-sky .atlas-tree-canvas { zoom: 0.82; }
-@media (max-width: 900px) { .atlas-sky .atlas-tree-canvas { zoom: 0.56; } .atlas-sky > .atlas-summary { position: static; margin-bottom: 10px; } }
+.atlas-sky .atlas-tree-canvas { margin: 0 auto; }
+@media (max-width: 900px) { .atlas-sky > .atlas-summary { position: static; margin-bottom: 10px; } }
+@media (min-width: 901px) { .atlas-sky .atlas-layout { display: block; position: relative; } .atlas-sky .atlas-tree-viewport { overflow: hidden; height: max(600px, calc(100dvh - 215px)); }
+  .atlas-sky .atlas-inspector { position: absolute; right: 14px; top: 14px; width: 260px; background: rgba(12, 11, 26, 0.92); } .atlas-sky .atlas-node { width: 48px; height: 48px; } .atlas-sky .atlas-node.notable { width: 62px; height: 62px; } .atlas-sky .atlas-node .game-icon { scale: 1.35; }
+  .atlas-sky .atlas-wing-label b { font-size: 25px; } .atlas-sky .atlas-wing-label span { display: none; } .atlas-sky .atlas-core span { font-size: 21px; } }
+.atlas-wings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .atlas-wings button { display: grid; justify-items: center; gap: 3px; padding: 8px 2px; border: 1px solid var(--line-2); border-radius: 11px; background: #15132b; color: #d8d3f2; font: 600 12px var(--font); }
+.atlas-wings button[aria-pressed='true'] { border-color: #a59be8; background: #2f2a58; color: #fff; }
+@media (max-width: 900px) { .atlas-sky .atlas-wing-label b { font-size: 27px; } .atlas-sky .atlas-wing-label span { display: none; } }

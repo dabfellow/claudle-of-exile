@@ -11,7 +11,7 @@ import { ROUGH_TYPES, STAR_ROUGH, type RoughGem } from '../../engine/roughGems';
 import { actionBlocker, skillLevel, startSkillAction } from '../../engine/skills';
 import { game, useGame } from '../../game';
 import credits from '../../../public/assets/gemcutting/CREDITS.md?url&no-inline';
-import { fmt, MatIcon } from '../components/common';
+import { fmt, GameIcon, MatIcon } from '../components/common';
 import { Icon } from '../components/Icon';
 import { Catalogue, GemTray, possibleFamilies, RecipeArt, Recycling, StationIcon } from '../components/LapidaryBench';
 import { SkillMinigame } from '../components/SkillMinigame';
@@ -26,6 +26,11 @@ const roomOf = (a: SkillAction): Room => {
   if (!a.gem) return 'crystals';
   const c = gemcuttingCategory(a);
   return c === 'general' || c === 'family' ? 'lucky' : c;
+};
+
+const FACET_ICON: Record<CutFacet, string> = {
+  clarity: 'gemcutting', polish: 'trophy', economy: 'drop', edge: 'combat', swift: 'bolt', pierce: 'target', brilliance: 'spell', conduit: 'support', wide: 'plus', kinship: 'heart', fury: 'skull', pace: 'wind',
+  bulwark: 'offhand', lasting: 'clock', quickcast: 'bolt', keen: 'weapon', steady: 'drop', twin: 'ring',
 };
 
 /** Gemcutting: raw stones on their shelves, facets to grind into them, and the wheel to click. */
@@ -134,7 +139,7 @@ export function GemBench({ go }: { go?: (page: Page) => void }) {
                       const f = CUT_FACETS[key];
                       const n = facets.filter((x) => x === key).length;
                       const full = facets.length >= room4 || n >= f.max || (isWild(key) && wildUsed >= slots.wild);
-                      return <li key={key}><button type="button" aria-pressed={n > 0} disabled={full && !n} title={f.effect} onClick={() => setFacets(full ? facets.filter((x) => x !== key) : [...facets, key])}><b>{f.name}{n > 1 && ` ×${n}`}</b><span>{f.effect.replace('4 percentage points of elemental resistance penetration', '4% resistance penetration').replace('increased effect of damage modifiers on the support', 'stronger support damage')}</span></button></li>;
+                      return <li key={key}><button type="button" aria-pressed={n > 0} disabled={full && !n} title={f.effect} onClick={() => setFacets(full ? facets.filter((x) => x !== key) : [...facets, key])}><GameIcon name={FACET_ICON[key]} size={24} /><b>{f.name}{n > 1 && ` ×${n}`}</b><span>{f.effect.replace('4 percentage points of elemental resistance penetration', '4% resistance penetration').replace('increased effect of damage modifiers on the support', 'stronger support damage')}</span></button></li>;
                     })}
                   </ul>
                 </div>

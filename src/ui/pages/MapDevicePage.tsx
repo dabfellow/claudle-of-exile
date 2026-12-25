@@ -919,6 +919,8 @@ function AtlasPanel() {
   const earned = atlasPointsEarned(s);
   const left = atlasPointsLeft(s);
   const treeViewport = useRef<HTMLDivElement>(null);
+  const phone = window.innerWidth <= 900;
+  const [fit, setFit] = useState(phone ? 0.56 : 0.6);
   const [selectedId, setSelectedId] = useState('sustain_1');
   const selected = ATLAS_NODES.find((node) => node.id === selectedId) ?? ATLAS_NODES[0];
   const selectedAllocated = atlas.nodes.includes(selected.id);
@@ -931,9 +933,22 @@ function AtlasPanel() {
   useEffect(() => {
     const viewport = treeViewport.current;
     if (!viewport) return;
-    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
-    viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2;
-  }, []);
+    if (phone) {
+      viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+      viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2;
+      return;
+    }
+    const measure = () => setFit(Math.max(0.5, Math.min(1, (Math.min(viewport.clientWidth, viewport.clientHeight) - 4) / 1280)));
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [phone]);
+  const lookAt = (wing: AtlasWing) => {
+    const at = { sustain: [300, 640], bounty: [980, 640], surveying: [640, 300], peril: [640, 980] }[wing];
+    const v = treeViewport.current;
+    v?.scrollTo({ left: at[0] * fit - v.clientWidth / 2, top: at[1] * fit - v.clientHeight / 2, behavior: 'smooth' });
+    setSelectedId(ATLAS_NODES.find((n) => n.wing === wing && !n.requires?.length)!.id);
+  };
 
   if (!atlasUnlocked) {
     return (
@@ -967,8 +982,9 @@ function AtlasPanel() {
         </details>
       </div>
       <div className="atlas-layout">
+        {phone && <div className="atlas-wings">{(Object.keys(WING_TITLES) as AtlasWing[]).map((w) => <button key={w} type="button" className={w} aria-pressed={selected.wing === w} onClick={() => lookAt(w)}><GameIcon name={WING_ICON[w]} size={24} />{WING_TITLES[w].title}</button>)}</div>}
         <div ref={treeViewport} className="atlas-tree-viewport" style={{ '--sky': `url(${placeArt('observatory')})` } as CSSProperties} aria-label="Atlas skill tree">
-          <div className="atlas-tree-canvas">
+          <div className="atlas-tree-canvas" style={{ zoom: fit }}>
             <svg className="atlas-connections" viewBox="0 0 1280 1280" aria-hidden="true">
               {ATLAS_NODES.filter((node) => !node.requires?.length).map((node) => (
                 <line key={`root-${node.id}`} x1="640" y1="640" x2={node.x} y2={node.y} className={atlas.nodes.includes(node.id) ? 'allocated' : 'open'} />

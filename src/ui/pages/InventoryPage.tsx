@@ -165,6 +165,7 @@ export function InventoryPage({ go, openGuildStash, focusStash = false }: { go: 
         </div>
         <div className="room-side">
           <Pack
+            short={room === 'stash'}
             s={s}
             selected={selected}
             onPick={(it) => pickItem(it.uid)}
