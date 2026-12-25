@@ -29,6 +29,9 @@ import { AwayMaps } from './components/CartographyBoard';
 import { clearArrivals } from '../engine/deciphering';
 import { ChallengeTag, Crest } from './screens/Screens';
 import { APP_VERSION } from '../platform/errors';
+import { seasonAt, type Season, type TimedEvent } from '../data/events';
+import { fmtUntil, SOON_MS } from './components/EventCalendar';
+import { placeArt, type Place } from './places/art';
 import { TorchMark, useMyTier } from './components/Torchbearers';
 import { isClassic } from '../engine/challenge';
 import { MARKET_OPEN } from '../platform/market';
@@ -144,6 +147,46 @@ function Ring({ value, color }: { value: number; color: string }) {
   );
 }
 
+const SEASON_ART: Record<Season, Place> = { christmas: 'season_christmas', halloween: 'season_halloween', valentines: 'season_valentine' };
+const SEASON_ICON: Record<Season, string> = { christmas: '❄', halloween: '☾', valentines: '♥' };
+
+/** Above the Hideout: a demo's way to keep its character, and the event that is on. */
+function SideNotices({ live, upcoming, now, season }: { live: TimedEvent[]; upcoming: TimedEvent[]; now: number; season: Season | null }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const demo = game.account?.provider === 'demo';
+  const soon = upcoming.find((t) => t.start !== null && t.start - now <= SOON_MS);
+  if (!demo && !live.length && !soon) return null;
+  const event = (t: TimedEvent, coming: boolean) => {
+    const until = coming ? `in ${fmtUntil(t.start! - now)}` : t.end !== null ? `${fmtUntil(t.end - now)} left` : 'on now';
+    return (
+      <button key={t.event.id} className={`side-event ${coming ? 'soon' : ''} ${open === t.event.id ? 'open' : ''}`} aria-expanded={open === t.event.id} onClick={() => setOpen(open === t.event.id ? null : t.event.id)}>
+        <span className="side-mark" aria-hidden>{season && !coming ? SEASON_ICON[season] : '★'}</span>
+        <span className="side-text">
+          <b>{t.event.name}</b>
+          <small>{until}</small>
+        </span>
+        <span className="side-more">{(!coming && t.event.banner) || t.event.blurb}</span>
+      </button>
+    );
+  };
+  return (
+    <div className="side-notices">
+      {demo && (
+        <button className="side-demo" onClick={() => game.setAccountForm(true)}>
+          <span className="side-mark" aria-hidden>!</span>
+          <span className="side-text">
+            <b>Demo</b>
+            <small>Lost when you close this tab</small>
+          </span>
+          <span className="side-save">Create account</span>
+        </button>
+      )}
+      {live.map((t) => event(t, false))}
+      {soon && event(soon, true)}
+    </div>
+  );
+}
+
 export function Sidebar({ page, go, openJournal }: { page: Page; go: (p: Page) => void;openJournal?:()=>void }) {
   const s = useGame();
   const active = activeSkill(s);
@@ -152,13 +195,16 @@ export function Sidebar({ page, go, openJournal }: { page: Page; go: (p: Page) =
   const points = pointsLeft(s) + (choiceWaiting(s) ? 1 : canAscend(s) ? Math.max(0, ascendancyPointsLeft(s)) : 0);
   const masterworkRunning = s.action?.kind === 'project' && s.professionProgress.activeProject?.project.category === 'masterwork';
   const torch = useMyTier();
+  const calendar = game.eventCalendar(now);
+  const season = seasonAt(calendar.live, now);
   return (
-    <nav className="sidebar">
+    <nav className={`sidebar ${season ? `season season-${season}` : ''}`} style={season ? { ['--season' as string]: `url(${placeArt(SEASON_ART[season])})` } : undefined}>
       <div className="brand">
         <span className="brand-title">Path of Idle</span>
         <span className="brand-sub">an idle exile's tale</span>
         <span className="brand-version">v{APP_VERSION}</span>
       </div>
+      <SideNotices live={calendar.live} upcoming={calendar.upcoming} now={now} season={season} />
       {NAV.filter((g) => !isClassic(s) || (g.label !== 'Gathering' && g.label !== 'Production' && g.label !== 'Mastery')).map((g) => (
         <div className={`nav-group ${g.label ? '' : 'unlabelled'}`} key={g.label || 'top'}>
           {g.label && <div className="nav-label">{g.label}</div>}

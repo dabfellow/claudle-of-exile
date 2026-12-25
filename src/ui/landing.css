@@ -1,46 +1,5 @@
-/* ============ landing screens: title, account and character select ============
- * All three share one shell: the ornate panel on the left, the news on the right,
- * both stretched to the same height so nothing jumps between screens. */
-
-.landing-layout {
-  display: grid;
-  grid-template-columns: minmax(420px, 520px) 420px;
-  justify-content: center;
-  align-items: stretch;
-  gap: 20px;
-}
-
-.landing-panel {
-  min-height: min(680px, 74vh);
-}
-
-/* the news column takes the row's height and the panel inside fills it */
-.news-col {
-  position: relative;
-  min-height: min(680px, 74vh);
-}
-
-.news-col > .news-card {
-  position: absolute;
-  inset: 0;
-  max-height: none;
-}
-
-@media (max-width: 1000px) {
-  .landing-layout {
-    grid-template-columns: minmax(0, 520px);
-  }
-
-  .landing-panel,
-  .news-col {
-    min-height: 0;
-  }
-
-  .news-col > .news-card {
-    position: static;
-    max-height: 60vh;
-  }
-}
+/* ============ pieces of the title, account and character screens ============
+ * The screens themselves are laid out in places/title.css. */
 
 /* ---------- news chronicle ---------- */
 .screen .news-card {
@@ -121,28 +80,6 @@
   border-color: var(--line-2);
   color: var(--muted);
   text-shadow: none;
-}
-
-/* the storage and privacy notes, out of the frame and along the bottom of the window */
-.screen.has-footer {
-  padding-bottom: 96px;
-}
-
-.screen-footer {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  z-index: 1;
-  width: min(760px, calc(100% - 32px));
-  transform: translateX(-50%);
-  text-align: center;
-  font-size: var(--fs-xs);
-  color: var(--dim);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-}
-
-.screen-footer p {
-  margin: 2px 0;
 }
 
 /* ---------- account ---------- */

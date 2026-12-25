@@ -21,7 +21,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { MarketPage } from './pages/MarketPage';
 import { TraderPage } from './pages/TraderPage';
 import { TreePage } from './pages/TreePage';
-import { AccountModal, AccountScreen, CharacterCreate, CharacterSelect, DemoBanner, EventBanner, FallenScreen, NewPasswordModal, TitleScreen } from './screens/Screens';
+import { AccountModal, AccountScreen, CharacterCreate, CharacterSelect, FallenScreen, NewPasswordModal, SandboxBanner, TitleScreen } from './screens/Screens';
 import { AdminMailNotice } from './components/AdminInbox';
 import { FellingCards } from './components/FellingCards';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
@@ -118,8 +118,7 @@ function GameScreen() {
       <div className="game-content">
         <PinnedCurrencies s={s} />
         <main className="main" ref={mainRef}>
-          <DemoBanner />
-          <EventBanner />
+          <SandboxBanner />
           {page !== 'settings' && <AdminMailNotice open={() => go('settings')} />}
           <PageErrorBoundary key={page} where={`page:${page}`} onLeave={() => go('hideout')}>
             <Content page={page} go={go} questMapZone={questMapZone} showQuestOnMap={showQuestOnMap} guildCategory={guildCategory} openGuildStash={openGuildStash} focusStash={focusStash} />

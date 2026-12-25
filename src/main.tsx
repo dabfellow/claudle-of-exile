@@ -9,6 +9,8 @@ import './styles.css';
 import './ui/theme-frames.css';
 import './ui/theme.css';
 import './ui/landing.css';
+import './ui/places/title.css';
+import './ui/places/side.css';
 
 const initialSearch = location.search;
 void initErrorReporting();

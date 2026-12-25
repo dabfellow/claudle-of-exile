@@ -210,6 +210,19 @@ export function eventCalendar(rows: EventRow[], now: number): { live: TimedEvent
   return { live, upcoming };
 }
 
+/** The holidays with a sidebar painting of their own. */
+export const SEASONS = ['christmas', 'halloween', 'valentines'] as const;
+export type Season = (typeof SEASONS)[number];
+
+/**
+ * The season showing in the sidebar. It follows the events: on while the holiday's own event runs, or while any other
+ * event runs over that holiday's days (an admin's own Christmas event counts as Christmas). No event, no season.
+ */
+export function seasonAt(live: TimedEvent[], now: number): Season | null {
+  if (!live.length) return null;
+  return SEASONS.find((id) => live.some((t) => t.event.id === id)) ?? SEASONS.find((id) => holidayWindowAt(id, now)) ?? null;
+}
+
 export function activeEvents(rows: EventRow[], now: number): LiveEvent[] {
   return eventCalendar(rows, now).live.map((t) => t.event);
 }

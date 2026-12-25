@@ -1,5 +1,5 @@
-import { Art, sceneStyle } from '../components/common';
-import { useState } from 'react';
+import { Art } from '../components/common';
+import { useEffect, useState } from 'react';
 import { CLASSES, classDef, startClass, type ClassId } from '../../data/classes';
 import { baseDef } from '../../data/bases';
 import { activeGemDef } from '../../data/gems';
@@ -13,7 +13,8 @@ import { isCloudAccount, type AuthProviderId } from '../../platform/accounts';
 import { errorText } from '../../platform/feedback';
 import type { CharacterSummary } from '../../platform/saves';
 import { Icon } from '../components/Icon';
-import { fmtUntil, SOON_MS } from '../components/EventCalendar';
+import { placeArt } from '../places/art';
+import { APP_VERSION } from '../../platform/errors';
 import { Embers } from '../pages/HideoutPage';
 import { preloadHeroMotion } from '../components/HeroPose';
 
@@ -59,22 +60,37 @@ function ChallengeBadges({ challenge }: { challenge?: ChallengeFlags }) {
   );
 }
 
-/** Brand on top, the screen's content below, and an optional caption pinned to the bottom of the window. */
-function ScreenShell({ children, wide, footer }: { children: React.ReactNode; wide?: boolean; footer?: React.ReactNode }) {
+/** The whole window is the view: the moonlit castle, with the name and whatever the screen needs set into the sky beside it. */
+function Vista({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`screen ${footer ? 'has-footer' : ''}`} style={sceneStyle('scenes/title')}>
+    <div className={`screen vista ${className}`}>
+      <div className="vista-art" aria-hidden style={{ backgroundImage: `url(${placeArt('title')})` }} />
+      <div className="vista-mist" aria-hidden />
+      <div className="vista-shade" aria-hidden />
       <Embers />
-      {footer && <footer className="screen-footer">{footer}</footer>}
+      {children}
+    </div>
+  );
+}
+
+function Logo({ small }: { small?: boolean }) {
+  return (
+    <h1 className={`logo ${small ? 'small' : ''}`} aria-label="Path of Idle">
+      <span className="logo-top" aria-hidden><i /><span>Path of</span><i /></span>
+      <span className="logo-main" aria-hidden>Idle</span>
+    </h1>
+  );
+}
+
+/** Brand on top, the screen's content below. */
+function ScreenShell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
+  return (
+    <Vista className="vista-inner">
       <div className={`screen-inner ${wide ? 'wide' : ''}`}>
-        <div className="screen-brand">
-          <span className="brand-title" style={{ fontSize: 40 }}>
-            Path of Idle
-          </span>
-          <span className="brand-sub">an idle exile's tale</span>
-        </div>
+        <Logo small />
         {children}
       </div>
-    </div>
+    </Vista>
   );
 }
 
@@ -180,36 +196,73 @@ function AccountForm({ startOn = 'login' }: { startOn?: 'login' | 'create' }) {
 
 export function TitleScreen() {
   useGame();
+  const [form, setForm] = useState<'login' | 'create' | null>(null);
+  const [news, setNews] = useState(false);
   return (
-    <ScreenShell
-      wide
-      footer={
-        <>
-          <p>
-            {game.hasGuest
-              ? 'Guest progress stays in this browser. Make an account and you can move your guest characters to it.'
-              : "The demo isn't saved: it ends when you close or refresh the tab. Make an account during it to keep your character."}
-          </p>
-          <p>An account stores your email and character saves; Google or Discord also share your name and avatar. No ads, no tracking.</p>
-        </>
-      }
-    >
-      <div className="landing-layout">
-        <div className="card title-card landing-panel">
-          <p className="muted" style={{ margin: 0, textAlign: 'center' }}>
-            Gather, forge and fight your way up from the Mud Flats. Progress continues while you're away.
-          </p>
-          <button className="btn primary lg" onClick={() => game.signIn(game.hasGuest ? 'guest' : 'demo')}>
-            {game.hasGuest ? 'Continue as Guest' : 'Try the demo'}
-          </button>
-          <div className="divider">
-            <span>or use an account to save your progress and play anywhere</span>
-          </div>
-          <AccountForm />
-        </div>
+    <Vista className="vista-title">
+      <main className="vista-main">
+        <Logo />
+        {form ? (
+          <section className="title-form" aria-label={form === 'login' ? 'Log in' : 'Create account'}>
+            <button className="title-form-back" onClick={() => setForm(null)}>
+              ‹ Back
+            </button>
+            <AccountForm key={form} startOn={form} />
+          </section>
+        ) : (
+          <nav className="title-menu" aria-label="Start">
+            <button className="title-play" onClick={() => game.signIn(game.hasGuest ? 'guest' : 'demo')}>
+              <span>{game.hasGuest ? 'Continue' : 'Play'}</span>
+              <small>{game.hasGuest ? 'as guest, saved in this browser' : 'the demo, no account needed'}</small>
+            </button>
+            <button className="title-line" onClick={() => setForm('login')}>Log in</button>
+            <button className="title-line" onClick={() => setForm('create')}>Create account</button>
+          </nav>
+        )}
+      </main>
+      <NewsRibbon open={() => setNews(true)} />
+      <footer className="title-foot">
+        <p>
+          {game.hasGuest
+            ? 'Guest progress stays in this browser. Make an account and you can move your guest characters to it.'
+            : "The demo isn't saved: it ends when you close or refresh the tab. Make an account during it to keep your character."}
+        </p>
+        <p>An account stores your email and character saves; Google or Discord also share your name and avatar. No ads, no tracking.</p>
+        <span className="title-version">v{APP_VERSION}</span>
+      </footer>
+      {news && <NewsDialog close={() => setNews(false)} />}
+    </Vista>
+  );
+}
+
+/** The latest update, hung in the corner; a click opens every update. */
+function NewsRibbon({ open }: { open: () => void }) {
+  const latest = NEWS[0];
+  return (
+    <button className="news-ribbon" onClick={open} aria-haspopup="dialog">
+      <span className="news-ribbon-seal" aria-hidden><Icon name="book" size={20} /></span>
+      <span>
+        <small>What's new · {latest.version}</small>
+        <b>{latest.title}</b>
+      </span>
+      <span aria-hidden>›</span>
+    </button>
+  );
+}
+
+function NewsDialog({ close }: { close: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [close]);
+  return (
+    <div className="modal-backdrop" onClick={close}>
+      <div className="news-dialog" role="dialog" aria-modal="true" aria-label="News" onClick={(e) => e.stopPropagation()}>
+        <button className="btn ghost sm news-close" onClick={close} autoFocus>Close</button>
         <NewsCard />
       </div>
-    </ScreenShell>
+    </div>
   );
 }
 
@@ -261,48 +314,11 @@ function NewsCard() {
   );
 }
 
-/** Reminds a demo player that nothing is kept, and offers the way to keep it. */
-export function DemoBanner() {
+/** Admins testing with a throwaway copy of a character: says so, with the way out. */
+export function SandboxBanner() {
   useGame();
-  if (game.account?.provider !== 'demo') return null;
-  return (
-    <div className="card guest-banner demo-banner">
-      <div>
-        <b>Demo</b>
-        <span className="dim small"> · your progress is lost when you close or refresh this tab.</span>
-        <span className="dim small"> Anonymous onboarding counters help improve the demo; Do Not Track is respected.</span>
-      </div>
-      <button className="btn primary sm" onClick={() => game.setAccountForm(true)}>
-        Create account
-      </button>
-    </div>
-  );
-}
-
-/** Shown while an event is running. */
-export function EventBanner() {
-  useGame();
-  const now = Date.now();
-  const { live, upcoming } = game.eventCalendar(now);
-  const soon = upcoming.find((t) => t.start !== null && t.start - now <= SOON_MS);
-  return (
-    <>
-      {game.sandbox && <div className="card guest-banner"><b>Admin sandbox — temporary progress</b><button className="btn sm" onClick={() => void game.exit()}>Exit sandbox</button></div>}
-      {live.map(({ event, end }) => (
-        <div key={event.id} className="card guest-banner demo-banner">
-          <div>
-            <b>{event.name} event</b>
-            <span className="dim small"> · {event.banner || event.blurb}{end !== null ? ` · ends in ${fmtUntil(end - now)}` : ''}</span>
-          </div>
-        </div>
-      ))}
-      {soon && (
-        <div className="event-soon dim small">
-          Coming up: <b>{soon.event.name}</b> in {fmtUntil(soon.start! - now)} · {soon.event.blurb}
-        </div>
-      )}
-    </>
-  );
+  if (!game.sandbox) return null;
+  return <div className="card guest-banner"><b>Admin sandbox — temporary progress</b><button className="btn sm" onClick={() => void game.exit()}>Exit sandbox</button></div>;
 }
 
 export function AccountModal() {
@@ -313,12 +329,13 @@ export function AccountModal() {
       <div className="card modal title-card" onClick={(e) => e.stopPropagation()}>
         <h2 style={{ fontSize: 20 }}>Keep your character</h2>
         <p className="muted" style={{ margin: 0 }}>
-          Make an account and {game.state.character.name} comes with you.
+          Demo progress is lost when you close or refresh this tab. Make an account and {game.state.character.name} comes with you.
         </p>
         <AccountForm startOn="create" />
         <button className="btn ghost sm" onClick={() => game.setAccountForm(false)}>
           Back to the demo
         </button>
+        <p className="dim small" style={{ margin: 0, textAlign: 'center' }}>Anonymous onboarding counters help improve the demo; Do Not Track is respected.</p>
       </div>
     </div>
   );
@@ -507,44 +524,34 @@ function QuickContinue({ c }: { c: CharacterSummary }) {
   );
 }
 
-/** Signed in: shows who you are, and Play goes on to the characters. */
+/** Signed in: carry on with the exile you played last, or go to the rest. */
 export function AccountScreen() {
   useGame();
+  const [news, setNews] = useState(false);
   const a = game.account;
   if (!a) return null;
   const count = game.characters.length;
   const recent = game.characters.reduce<CharacterSummary | null>((best, c) => (!best || c.lastPlayed > best.lastPlayed ? c : best), null);
   return (
-    <ScreenShell wide>
-      <div className="landing-layout">
-        <div className="card title-card landing-panel account-card">
-          <div className="muted small" style={{ textAlign: 'center' }}>
-            Signed in as
-          </div>
-          <div className="account-name">{a.displayName}</div>
-          <div style={{ textAlign: 'center' }}>
-            <AccountBadge />
-          </div>
-          {a.email && (
-            <div className="dim small" style={{ textAlign: 'center' }}>
-              {a.email}
-            </div>
-          )}
-          <div className="dim small" style={{ textAlign: 'center' }}>
-            {count === 0 ? 'No characters yet' : `${count} character${count === 1 ? '' : 's'}`}
-          </div>
-          <div className="account-spacer" />
+    <Vista className="vista-title">
+      <main className="vista-main">
+        <Logo />
+        <nav className="title-menu" aria-label="Start">
           {recent && <QuickContinue c={recent} />}
-          <button className="btn primary lg" onClick={() => game.play()}>
-            Play
+          <button className={recent ? 'title-line' : 'title-play'} onClick={() => game.play()}>
+            <span>{count === 0 ? 'Play' : 'Characters'}</span>
+            <small>{count === 0 ? 'make your first exile' : `${count} exile${count === 1 ? '' : 's'}`}</small>
           </button>
-          <button className="btn ghost sm" onClick={leaveAccount}>
-            Sign out
-          </button>
+          <button className="title-line" onClick={leaveAccount}>Sign out</button>
+        </nav>
+        <div className="title-account" title={a.email ?? undefined}>
+          Signed in as <AccountBadge />
         </div>
-        <NewsCard />
-      </div>
-    </ScreenShell>
+      </main>
+      <NewsRibbon open={() => setNews(true)} />
+      <span className="title-version loose">v{APP_VERSION}</span>
+      {news && <NewsDialog close={() => setNews(false)} />}
+    </Vista>
   );
 }
 
@@ -558,8 +565,7 @@ export function CharacterSelect() {
   const slice = game.characters.slice(shown * PAGE_SIZE, (shown + 1) * PAGE_SIZE);
   return (
     <ScreenShell wide>
-      <div className="landing-layout">
-        <div className="card title-card landing-panel select-card">
+      <div className="select-stage">
           <div className="select-head">
             <h2>Choose your exile</h2>
             <div className="select-head-account">
@@ -624,8 +630,6 @@ export function CharacterSelect() {
           <button className="btn lg new-char" onClick={() => game.setScreen('create')}>
             <Icon name="plus" size={16} /> New Character
           </button>
-        </div>
-        <NewsCard />
       </div>
     </ScreenShell>
   );
@@ -814,74 +818,53 @@ export function CharacterCreate() {
           </button>
         )}
       </div>
-      <div className="class-grid">
+      <div className="class-faces" role="radiogroup" aria-label="Class">
         {CLASSES.map((c) => {
           const locked = c.challenge && !game.exileUnlocked;
           return (
-          <button
-            key={c.id}
-            className={`card class-card ${classId === c.id ? 'chosen' : ''} ${locked ? 'locked' : ''}`}
-            style={{ ['--class' as string]: c.color }}
-            disabled={locked}
-            onClick={() => { void preloadHeroMotion(c.id); setClassId(c.id); }}
-          >
-            <Art src={`portraits/class_${c.id}`} alt={c.name} className="class-art" fallback={<Crest classId={c.id} size={64} />} />
-            <div className="class-name">{c.name}</div>
-            <div className="class-attr">{c.challenge ? 'Challenge class' : c.attribute}</div>
-            <div className="class-tag">{c.tagline}</div>
-            {locked && (
-              <div className="warn" style={{ fontSize: 'var(--fs-sm)' }}>
-                <Icon name="lock" size={12} /> Finish the campaign with another character to unlock
-              </div>
-            )}
-            <p className="muted" style={{ fontSize: 'var(--fs-sm)', margin: 0 }}>
-              {c.desc}
-            </p>
-            <div className="class-attrs">
-              <span title="Strength">
-                <b style={{ color: 'var(--str)' }}>{c.baseAttributes.str}</b> Str
+            <button
+              key={c.id}
+              role="radio"
+              aria-checked={classId === c.id}
+              className={`class-face ${classId === c.id ? 'chosen' : ''} ${locked ? 'locked' : ''}`}
+              style={{ ['--class' as string]: c.color }}
+              disabled={locked}
+              title={locked ? 'Finish the campaign with another character to unlock' : c.tagline}
+              onClick={() => { void preloadHeroMotion(c.id); setClassId(c.id); }}
+            >
+              <Art src={`portraits/class_${c.id}`} alt="" fallback={<Crest classId={c.id} size={64} />} />
+              {locked && <span className="class-face-lock"><Icon name="lock" size={28} /></span>}
+              <span className="class-face-name">
+                {c.name}
+                <small>{locked ? 'Finish the campaign' : c.challenge ? 'Challenge class' : c.attribute}</small>
               </span>
-              <span title="Dexterity">
-                <b style={{ color: 'var(--dex)' }}>{c.baseAttributes.dex}</b> Dex
-              </span>
-              <span title="Intelligence">
-                <b style={{ color: 'var(--int)' }}>{c.baseAttributes.int}</b> Int
-              </span>
-            </div>
-            <div className="class-section">
-              <div className="section-label">Class mechanic</div>
-              <div className="mod" style={{ fontSize: 'var(--fs-sm)' }}>
-                {c.mechanicText}
-              </div>
-            </div>
-            <div className="class-section">
-              <div className="section-label">Class bonus</div>
-              {c.bonusText.length ? (
-                c.bonusText.map((b) => (
-                  <div key={b} className="mod" style={{ fontSize: 'var(--fs-sm)' }}>
-                    {b}
-                  </div>
-                ))
-              ) : (
-                <div className="dim" style={{ fontSize: 'var(--fs-sm)' }}>
-                  None
-                </div>
-              )}
-            </div>
-            <div className="class-section">
-              <div className="section-label">Starting gear</div>
-              <div className="io" style={{ justifyContent: 'center' }}>
-                {Object.values(c.kit).map((id) => (
-                  <span key={id} className="io-item">
-                    <Icon name={baseDef(id).slot} size={12} /> {baseDef(id).name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </button>
+            </button>
           );
         })}
       </div>
+      {cls ? (
+        <section className="class-open" style={{ ['--class' as string]: cls.color }} aria-live="polite">
+          <div>
+            <h3>{cls.name}</h3>
+            <em>{cls.tagline}</em>
+            <p>{cls.desc}</p>
+            <div className="class-stats">
+              <span><b style={{ color: 'var(--str)' }}>{cls.baseAttributes.str}</b>Strength</span>
+              <span><b style={{ color: 'var(--dex)' }}>{cls.baseAttributes.dex}</b>Dexterity</span>
+              <span><b style={{ color: 'var(--int)' }}>{cls.baseAttributes.int}</b>Intelligence</span>
+            </div>
+          </div>
+          <dl>
+            <dt title="Class mechanic"><Icon name="bolt" size={22} /></dt>
+            <dd>{cls.mechanicText}</dd>
+            {cls.bonusText.length > 0 && <><dt title="Class bonus"><Icon name="plus" size={22} /></dt><dd>{cls.bonusText.map((b) => <div key={b}>{b}</div>)}</dd></>}
+            <dt title="Starting gear"><Icon name="stash" size={22} /></dt>
+            <dd className="class-kit">{Object.values(cls.kit).map((id) => <span key={id}><Icon name={baseDef(id).slot} size={13} /> {baseDef(id).name}</span>)}</dd>
+          </dl>
+        </section>
+      ) : (
+        <div className="class-open empty">Who walks out of the Mud Flats?</div>
+      )}
       {/* held at the bottom of the screen, so Next is always in reach however far down the classes you are */}
       <div className="card create-next" style={cls ? { ['--class' as string]: cls.color } : undefined}>
         {cls ? <Crest classId={cls.id} size={40} /> : null}
