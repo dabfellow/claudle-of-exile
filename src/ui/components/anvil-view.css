@@ -528,3 +528,5 @@
   .forge-scene-panel { border-left: 0; border-top: 1px solid #594331; }
   .forge-main-nav { gap: .25rem; }
 }
+
+.forge-odds { display: block; margin-top: 2px; }

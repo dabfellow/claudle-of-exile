@@ -1,7 +1,7 @@
 /* the page tutorials: a ring around what to press and a small card beside it */
 .coach-ring {
   position: fixed;
-  z-index: 151;
+  z-index: 100000; /* over tooltips, which a tap can leave open */
   pointer-events: none;
   border: 2px solid var(--accent-2);
   border-radius: 8px;
@@ -12,7 +12,7 @@
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 152;
+  z-index: 100001;
   width: min(280px, calc(100vw - 20px));
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
@@ -90,7 +90,7 @@
   margin-bottom: 10px;
 }
 
-.reduced-motion .coach-ring {
+body:has(.app.reduced-motion) .coach-ring {
   animation: none;
 }
 

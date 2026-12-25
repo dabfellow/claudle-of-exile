@@ -273,6 +273,8 @@ html:not(#t) :is(.skill-intro-banner, .upcoming-hero) {
   html:not(#t) :is(.page-head, .profession-header-text, .bz-title, .bz-hero, .upcoming-hero, .skill-heading) h1 { font-size: 24px; }
   html:not(#t) .station-hero:is(.profession-header, .bz-hero) { min-height: 0; }
   .page-head.has-art { min-height: 84px; padding: var(--s-3) var(--s-4); }
+  /* the XP bar lies over the bottom of the screen, so a page scrolls far enough to clear it */
+  html:not(#t) .main > .page { padding-bottom: 48px; }
 }
 
 /* Fishing opens later, but its page already belongs with the rest */

@@ -886,6 +886,7 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Other open items
 
+- [x] Tutorials replayed at desktop and phone size after the start bar: guided tour, page tips and combat hints, with wrong targets fixed (not released) — done 2026-12-25
 - [x] One consistent theme across every page, with before and after screenshots (not released) — done 2026-12-25
 - [x] Every skill opens on a screen where one click starts it (not released) — done 2026-12-25
 - [x] Crafting previews for every currency, material, bench and skilling craft, on gear, flasks, gems, Sextants and Creep-Mist, tested against real results (not released) — done 2026-12-25

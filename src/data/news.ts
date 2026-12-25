@@ -16,6 +16,8 @@ export const UPCOMING: string[] = [
   'Every skill page opens with a start bar: one click and you are mining, brewing or forging. If you are short of something, it says what and where to get it.',
   'Crafting shows you what will happen first. Point at any orb or material to see which modifiers it replaces, removes or rerolls, what it could add, and whether the rarity changes. On a phone, tap once to see and again to use.',
   'Clicking an item shows every orb with how many you own, and dims the ones that will not work on it along with the reason.',
+  'Tutorials now point at the start bar, and the ones for mini-games and the Loot tray point at the right place.',
+  'On phones, the end of a long page no longer hides behind the XP bar.',
   'Valor Orbs, Recombination and Containment Prisms now ask before risking your item.',
 ];
 

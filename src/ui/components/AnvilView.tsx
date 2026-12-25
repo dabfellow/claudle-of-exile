@@ -476,7 +476,7 @@ function ForgePlanPanel({ s, plan, setPlan, master, start, notice, setNotice, ca
           {!keysView && <div className="forge-selection">
             <h2>{base.name}</h2>
             <span className="dim small">Requires Forging Lv {action ? gateOf(action) : 1}</span>
-            {action && <span className="dim small">Comes out {forgeOddsText(forgeRarityOdds(s, plan))}</span>}
+            {action && <span className="dim small forge-odds">Comes out {forgeOddsText(forgeRarityOdds(s, plan))}</span>}
           </div>}
           <details className="forge-picker" open={keysView || undefined}>
             <summary>Choose a different item</summary>

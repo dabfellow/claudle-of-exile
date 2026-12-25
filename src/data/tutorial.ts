@@ -29,6 +29,9 @@ export interface PageTutorial {
   waiting?: TutorialStep;
 }
 
+/** The start bar on a skill's page: its button, or the bar itself while the skill is running. */
+const start = (skill: string) => [`[data-tut="start-${skill}"]`, '.start-strip'];
+
 const tab = (n: number) => `.page [role="tablist"] > [role="tab"]:nth-child(${n})`;
 
 /** Every page with a lot going on. Settings, Achievements and Coming soon explain themselves. */
@@ -106,7 +109,7 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   mining: {
     title: 'Mining',
     steps: [
-      { text: 'Click to mine. You get ore and Rubble.', at: ['.delve-work-button'], click: true },
+      { text: 'Click to mine. You get ore and Rubble.', at: [...start('mining'), '.delve-work-button'], click: true },
       { text: 'Spend Rubble to dig deeper for better ore.', at: ['.delve-push-button'], click: true },
       { text: 'Press the fix that matches each warning to mine faster.', at: ['.delve-brace'] },
       { text: 'Upgrade your pick and shaft here.', at: ['.delve-view [role="tab"]:nth-child(2)'] },
@@ -115,7 +118,7 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   woodcutting: {
     title: 'Woodcutting',
     steps: [
-      { text: 'Click to start chopping.', at: ['.forest-scene .btn.primary'], click: true },
+      { text: 'Click to start chopping.', at: [...start('woodcutting'), '.forest-scene .btn.primary'], click: true },
       { text: 'Pick a part to cut. Cut through the Trunk and the tree falls.', at: ['.giant-pin.trunk'], click: true },
       { text: 'Split logs evenly to chop faster.', at: ['.forest-side > :first-child'] },
       { text: 'Spend wood on upgrades here.', at: ['[data-tut="skill-tab-lodge"]'] },
@@ -124,7 +127,7 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   harvesting: {
     title: 'Foraging',
     steps: [
-      { text: 'Click to forage. Herbs go to Alchemy, flax to Tailoring.', at: ['.foraging-field-stage .btn.primary', '.foraging-field-stage'], click: true },
+      { text: 'Click to forage. Herbs go to Alchemy, flax to Tailoring.', at: [...start('harvesting'), '.foraging-field-stage .btn.primary'], click: true },
       { text: 'Tap lit sprouts to forage faster.', at: ['.foraging-focus-stage'] },
       { text: 'Plant the seeds you find in the Greenhouse from level 5.', at: ['[data-tut="nav-greenhouse"]'] },
     ],
@@ -132,8 +135,8 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   thieving: {
     title: 'Thieving',
     steps: [
-      { text: 'Pick a mark.', at: ['.thief-target.selected', '.thief-target'], click: true },
-      { text: 'Pickpocket for gold and Heist prep.', at: ['.thief-pickpocket'], click: true },
+      { text: 'Click to pickpocket for gold and Heist prep.', at: [...start('thieving'), '.thief-pickpocket'], click: true },
+      { text: 'Pick a different mark here.', at: ['.thief-target.selected', '.thief-target'], click: true },
       { text: 'Tap while their back is turned to go faster.', at: ['.thief-alley-stage'] },
       { text: 'Spend prep on Heists. Recruits join your crew.', at: ['[data-tut="skill-tab-heists"]'] },
     ],
@@ -141,7 +144,7 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   archaeology: {
     title: 'Archaeology',
     steps: [
-      { text: 'Click to dig for Artifacts and inscriptions.', at: ['.page .btn.primary'], click: true },
+      { text: 'Click to dig for Artifacts and inscriptions.', at: start('archaeology'), click: true },
       { text: 'Inscriptions land on the Desk. Match glyphs to pictures, then Read.', at: ['[data-tut="skill-tab-desk"]'] },
       { text: 'Restore relics here, and trade Artifacts at Merchants.', at: ['[data-tut="skill-tab-relics"]'] },
     ],
@@ -149,7 +152,7 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   astrology: {
     title: 'Astrology',
     steps: [
-      { text: 'Research earns Stardust and finds stars.', at: ['.star-region .btn', '[data-tut="skill-tab-research"]'], click: true },
+      { text: 'Click to research. It earns Stardust and finds stars.', at: [...start('astrology'), '.star-region .btn'], click: true },
       { text: 'Watch stars to rank them up.', at: ['[data-tut="skill-tab-watch"]'] },
       { text: 'Place them on your Chart for bonuses.', at: ['[data-tut="skill-tab-chart"]'] },
     ],
@@ -166,63 +169,66 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   smelting: {
     title: 'Smelting',
     steps: [
-      { text: 'Pick an ore and smelt it into bars.', at: ['.smelt-ore-select'] },
-      { text: 'Pump to keep the heat in the band and smelt faster.', at: ['.smelt-crucible'] },
+      { text: 'Click to smelt bars for Forging. Ore comes from Mining.', at: start('smelting'), click: true },
+      { text: 'Pick a different ore here.', at: ['.smelt-ore-select'] },
+      { text: 'Pump to keep the heat in the band and smelt faster.', at: ['.furnace-bellows-card', '.smelt-crucible'] },
       { text: 'Fuel and Flux make purer bars.', at: [tab(3)] },
-      { text: 'Bars go to Forging.', at: ['[data-tut="nav-smithing"]'] },
     ],
   },
   smithing: {
     title: 'Forging',
     steps: [
-      { text: 'Pick what to make.', at: ['.forge-picker summary'], click: true },
-      { text: 'Bars come from Smelting, planks from Sawmilling.', at: ['.forge-materials'] },
-      { text: 'Forge it. Hit the mark on the beat to go faster.', at: ['.forge-start', '.forge-scene-status'], click: true },
+      { text: 'Click to forge. Bars come from Smelting, planks from Sawmilling.', at: [...start('smithing'), '.forge-start'], click: true },
+      { text: 'Hit the mark on the beat to go faster.', at: ['.anvil-hammer', '.forge-scene-art'] },
+      { text: 'Pick something else to make here.', at: ['.forge-picker summary'], click: true },
     ],
   },
   sawmilling: {
     title: 'Sawmilling',
     steps: [
-      { text: 'Pick a cut. Logs come from Woodcutting.', at: ['.sawmill-row'], click: true },
-      { text: 'Saw it. Trace the cut to go faster.', at: ['.sawmill-saw-button'], click: true },
+      { text: 'Click to saw. Logs come from Woodcutting.', at: [...start('sawmilling'), '.sawmill-saw-button'], click: true },
+      { text: 'Trace the cut to go faster.', at: ['.page .minigame', '.sawmill-process'] },
+      { text: 'Pick a different cut here.', at: ['.sawmill-row'], click: true },
       { text: 'Planks and parts go to Woodcrafting and Forging.', at: ['[data-tut="nav-woodcrafting"]'] },
     ],
   },
   woodcrafting: {
     title: 'Woodcrafting',
     steps: [
-      { text: 'Pick a recipe.', at: ['.wood-bench-item'], click: true },
-      { text: 'Slide the dials to trade one stat for another.', at: ['.woodcraft-order'] },
-      { text: 'Carve it. Planks and parts come from Sawmilling.', at: ['.wood-bench .btn.primary'], click: true },
+      { text: 'Click to craft. Planks and parts come from Sawmilling.', at: [...start('woodcrafting'), '.wood-bench .btn.primary'], click: true },
+      { text: 'Pick a different recipe here.', at: ['.wood-bench-item'], click: true },
+      { text: 'Slide the dials to trade one stat for another.', at: ['.wood-dials'] },
     ],
   },
   tailoring: {
     title: 'Tailoring',
     steps: [
-      { text: 'Make cloth and leather here first.', at: [tab(2)], click: true, press: true },
-      { text: 'Come back to Sew and pick a pattern.', at: [tab(1)], click: true, press: true },
-      { text: 'Set the dials, then sew it.', at: ['.tailor-fit'] },
+      { text: 'Click to start. Flax comes from Foraging.', at: start('tailoring'), click: true },
+      { text: 'Make cloth and leather here.', at: [tab(2)], click: true, press: true },
+      { text: 'Then pick a pattern under Sew.', at: [tab(1)], click: true, press: true },
+      { text: 'Set the dials to trade one stat for another.', at: ['.wood-dials'] },
     ],
   },
   alchemy: {
     title: 'Alchemy',
     steps: [
-      { text: 'Pick a recipe and brew it. Herbs come from Foraging.', at: ['.alch-book'] },
-      { text: 'Your brew shows here.', at: ['.alch-scene'] },
-      { text: 'Pour infusions into your flasks for permanent upgrades.', at: ['.alch-belt'] },
+      { text: 'Click to brew. Herbs come from Foraging.', at: start('alchemy'), click: true },
+      { text: 'Pick a different recipe here.', at: ['.alch-chips'] },
+      { text: 'Pour infusions into your flasks for permanent upgrades.', at: ['.alch-shelf'] },
     ],
   },
   gemcutting: {
     title: 'Gemcutting',
     steps: [
-      { text: 'Pick a gem and a Rough Gem. Mining drops them.', at: ['.lapidary-wheel'] },
-      { text: 'Add facets to change what it does.', at: ['.lapidary-modifiers'] },
-      { text: 'Cut it. New gems go to your Skills page.', at: ['.lapidary-operation .btn.primary', '.lapidary .btn.primary'], click: true },
+      { text: 'Click to cut a gem for your Skills page. Mining drops Rough Gems.', at: [...start('gemcutting'), '.lapidary-operation .btn.primary'], click: true },
+      { text: 'Pick a different gem here.', at: ['.lapidary-panel-head .btn'] },
+      { text: 'Add facets to change what it does.', at: ['.lapidary-choice'] },
     ],
   },
   cartography: {
     title: 'Cartography',
     steps: [
+      { text: 'Click to draft inks, folios and Sextants.', at: start('cartography'), click: true },
       { text: 'Turn spare maps into higher tiers here.', at: [tab(2)], click: true, press: true },
       { text: 'Draw special maps here from scraps.', at: [tab(1)], click: true, press: true },
       { text: 'Run them at the Map Device.', at: ['[data-tut="nav-maps"]'] },
@@ -237,6 +243,13 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
     ],
   },
 };
+
+/** One-off cards on the Combat page, shown the first time each thing comes up. */
+export const COMBAT_HINTS = {
+  'first-boss-ready': { text: 'Challenge the boss to open the next zone, or keep farming here.', at: ['[data-tut="challenge-boss"]'], click: true },
+  'first-drop': { text: 'Open the Loot tray to compare, equip or collect your drops.', at: ['.tray-toggle'], click: true },
+  'first-support': { text: 'Open Skills and select a skill’s empty socket to link a compatible support.', at: ['[data-tut="nav-skills"]'], click: true },
+} satisfies Record<string, TutorialStep>;
 
 /** The guided tour, in order. Every other page explains itself when it's first opened. */
 export const GUIDED_TOUR: string[] = ['hideout', 'campaign', 'combat', 'equipment', 'skills', 'tree', 'mining', 'smelting', 'woodcutting', 'sawmilling', 'smithing'];

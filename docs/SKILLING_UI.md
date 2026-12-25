@@ -22,6 +22,8 @@ Approved and implemented 2026-11-17. The owner wants minimalist, readable, game-
 
 `StartStrip` sits under the header of every skill page and starts one action with one click. `src/engine/quickStart.ts` picks it: the running action, else the best one the character can afford, else the easiest one with its missing materials and the skills that make them. `tests/quickStart.test.ts` checks that every skill offers a start.
 
+Each skill's tutorial in `src/data/tutorial.ts` begins at the bar's button, `[data-tut="start-<skill>"]`. `tests/onboarding.test.ts` fails if a tutorial step names a class or `data-tut` the interface no longer has.
+
 ## Connected controls
 
 Browsing activities does not start them. The selected action uses the existing action card, engine start/stop functions, live intervals, output/drop rows, input coverage, access requirements, mastery tooltip and batch recipes. Unlocked-only filtering follows skill/access requirements rather than hiding recipes simply because their ingredients are missing. Focus is the existing playable minigame. A label identifies an active activity from another category.

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CLASSES } from '../src/data/classes';
-import { FIRST_BOSS_REWARDS, GUIDED_TOUR, PAGE_TUTORIALS } from '../src/data/tutorial';
+import { COMBAT_HINTS, FIRST_BOSS_REWARDS, GUIDED_TOUR, PAGE_TUTORIALS, type TutorialStep } from '../src/data/tutorial';
+import { SKILLS } from '../src/data/skills';
+import { quickStart } from '../src/engine/quickStart';
 import { makeCtx } from '../src/engine/context';
 import { allocate, allocateReason } from '../src/engine/passives';
 import { seeded } from '../src/engine/rng';
@@ -8,7 +10,7 @@ import { deserialize, SAVE_KEY, serialize } from '../src/engine/save';
 import { newGame } from '../src/engine/state';
 import { deriveStats } from '../src/engine/stats';
 import { nextOnTour, replayTutorials, setTutorialMode, tutorialPending, tutorialSeen, withTutorial } from '../src/engine/tutorial';
-import type { GameEvent, GameState } from '../src/engine/types';
+import type { GameEvent, GameState, SkillId } from '../src/engine/types';
 import { LocalAccounts } from '../src/platform/accounts';
 import { LocalSaveStore } from '../src/platform/saves';
 
@@ -98,14 +100,30 @@ describe('tutorial', () => {
   it('points only at things the interface has', () => {
     const files = import.meta.glob<string>('../src/ui/**/*.{ts,tsx}', { eager: true, query: '?raw', import: 'default' });
     const source = Object.entries(files).filter(([path]) => !path.includes('TutorialCoach')).map(([, text]) => text).join(' ');
+    // every data-tut (or tut prop) the pages set, with ${…} standing for anything
+    const tutNames = [...source.matchAll(/\btut=(?:"([^"]+)"|\{`([^`]+)`\}|\{[^}]*?'([^']+)')/g)]
+      .map(([, a, b, c]) => new RegExp(`^${(a ?? b ?? c).split(/\$\{[^}]*\}/).join('.+')}$`));
     const tabs = new Set(Object.keys(PAGE_TUTORIALS).map((p) => `nav-${p}`));
-    for (const [page, tut] of Object.entries(PAGE_TUTORIALS)) {
-      for (const selector of [...tut.steps, ...(tut.waiting ? [tut.waiting] : [])].flatMap((x) => x.at)) {
+    const steps: [string, TutorialStep[]][] = Object.entries(PAGE_TUTORIALS).map(([page, tut]) => [page, [...tut.steps, ...(tut.waiting ? [tut.waiting] : [])]]);
+    for (const [page, list] of [...steps, ['combat hints', Object.values(COMBAT_HINTS)] as [string, TutorialStep[]]]) {
+      for (const selector of list.flatMap((x) => x.at)) {
         for (const [, cls] of selector.matchAll(/\.([a-z][\w-]*)/g)) expect(source, `${page}: .${cls}`).toMatch(new RegExp(`\\b${cls}\\b`));
         for (const [, id] of selector.matchAll(/data-tut="([^"]+)"/g)) {
           if (id.startsWith('nav-')) expect(tabs.has(id), id).toBe(true);
+          else expect(tutNames.some((re) => re.test(id)) || source.includes(`'${id}'`), `${page}: ${id}`).toBe(true);
         }
+        for (const [, prefix] of selector.matchAll(/data-tut\^="([^"]+)"/g)) expect(source, `${page}: ${prefix}`).toContain(prefix);
       }
+    }
+  });
+
+  it('a skill page starts its tutorial at the start bar whenever it has one', () => {
+    const s = newGame(1);
+    for (const [page, tut] of Object.entries(PAGE_TUTORIALS)) {
+      if (!(page in SKILLS) || page === 'combat' || SKILLS[page as SkillId].soon) continue;
+      expect(quickStart(s, page as SkillId), page).not.toBeNull();
+      expect(tut.steps[0].at[0], page).toBe(`[data-tut="start-${page}"]`);
+      expect(tut.steps[0].click, page).toBe(true);
     }
   });
 

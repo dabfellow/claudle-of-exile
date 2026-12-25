@@ -1,6 +1,7 @@
 import { bossCalled, bossIsNext } from '../../engine/combat';
 import { useEffect, useRef, useState } from 'react';
-import { PAGE_TUTORIALS, TUTORIAL_MODES, type TutorialStep } from '../../data/tutorial';
+import { createPortal } from 'react-dom';
+import { COMBAT_HINTS, PAGE_TUTORIALS, TUTORIAL_MODES, type TutorialStep } from '../../data/tutorial';
 import { nextOnTour, setTutorialMode, tutorialPending, tutorialSeen } from '../../engine/tutorial';
 import { game, useGame } from '../../game';
 import type { Page } from '../Layout';
@@ -36,7 +37,8 @@ function visibleRect(el: Element): DOMRect | null {
   left = Math.max(left, 0);
   top = Math.max(top, 0);
   right = Math.min(right, window.innerWidth);
-  bottom = Math.min(bottom, window.innerHeight);
+  // on a phone the XP bar lies over the end of the page
+  bottom = Math.min(bottom, document.querySelector('.xpbar')?.getBoundingClientRect().top ?? window.innerHeight, window.innerHeight);
   return right - left > 1 && bottom - top > 1 ? new DOMRect(left, top, right - left, bottom - top) : null;
 }
 
@@ -128,7 +130,8 @@ function Coach({ id, title, step, count, next, skip }: CoachProps) {
     window.addEventListener('click', onClick, true);
     return () => window.removeEventListener('click', onClick, true);
   }, [id]);
-  return (
+  // on the body, not in the page, so a tooltip a tap left open can't cover it
+  return createPortal(
     <>
       <div className="coach-ring" ref={ring} style={{ display: 'none' }} aria-hidden />
       <div className="coach" ref={card} role="dialog" aria-label={`${title} tutorial`} style={{ visibility: 'hidden' }}>
@@ -159,7 +162,8 @@ function Coach({ id, title, step, count, next, skip }: CoachProps) {
           )}
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }
 
@@ -191,12 +195,12 @@ export function TutorialCoach({ page, go }: { page: Page; go: (p: Page) => void 
   if (page === 'combat' && s.combat && (s.tutorial.mode === 'guided' || s.tutorial.mode === 'popups')) {
     const c = s.combat;
     const hints = [
-      { id: 'first-boss-ready', show: !s.maps.run && !c.bossFarm && bossIsNext(s,c.zoneId) && !bossCalled(s,c.zoneId) && !c.monsters.some(m => m.isBoss), text: 'Challenge the boss to open the next zone, or keep farming here.', at: '[data-tut="challenge-boss"]' },
-      { id: 'first-drop', show: s.ground.length > 0, text: 'Select a drop to compare, equip or collect it. Salvage unlocks at the Bench.', at: '.loot-tray' },
-      { id: 'first-support', show: s.storage.supportGems.length > 0, text: 'Open Skills and select a skill’s empty socket to link a compatible support.', at: '[data-tut="nav-skills"]' },
+      { id: 'first-boss-ready' as const, show: !s.maps.run && !c.bossFarm && bossIsNext(s,c.zoneId) && !bossCalled(s,c.zoneId) && !c.monsters.some(m => m.isBoss) },
+      { id: 'first-drop' as const, show: s.ground.length > 0 },
+      { id: 'first-support' as const, show: s.storage.supportGems.length > 0 },
     ];
     const hint = hints.find(h => h.show && !s.tutorial.seen.includes(h.id));
-    if (hint) return <Coach id={hint.id} title="Combat" step={{text:hint.text, at:[hint.at]}}
+    if (hint) return <Coach id={hint.id} title="Combat" step={COMBAT_HINTS[hint.id]}
       next={{label:'Got it', run:() => game.act(st => tutorialSeen(st,hint.id))}} />;
   }
   if (s.tutorial.mode !== 'guided') return null;
