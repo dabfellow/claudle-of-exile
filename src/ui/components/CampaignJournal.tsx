@@ -6,6 +6,7 @@ import { zoneDef } from '../../data/zones';
 import { game, useGame } from '../../game';
 import { actRevealed } from '../campaignExploration';
 import { Badge, GameIcon, MatIcon, ProgressBar } from './common';
+import { zoneArt } from './mapLook';
 import './campaign-journal.css';
 
 /** Main story lives beside the map; it never replaces the onboarding tutorial. */
@@ -56,83 +57,39 @@ export function CampaignJournal({ chapter, onSelectZone, showRewards = false }: 
   );
   if (!showRewards) return journal;
 
-  const status = view.complete ? 'completed' : view.locked ? 'sealed' : 'active';
+  const picture = zoneArt((zone ?? zoneDef(view.steps[view.steps.length - 1].step.zoneId)).id);
   return (
-    <div className="page quests-page chronicle-page">
-      <section className="campaign-journal chronicle" aria-label="Campaign journal">
-        <header className="chronicle-banner">
-          <span className="chronicle-banner-emblem" aria-hidden="true"><GameIcon name="campaign" size={26} /></span>
-          <div className="chronicle-banner-text">
-            <span className="chronicle-kicker">Main story · Act {view.chapter.act}</span>
-            <h2>{view.chapter.title}</h2>
-            <div className="chronicle-banner-progress">
-              <ProgressBar value={completed.length / view.steps.length} />
-              <span className="num">{completed.length}/{view.steps.length} steps</span>
+    <section className="story-book" aria-label="Campaign journal">
+      <article className="story-page">
+        {picture && <span className="story-plate" style={{ backgroundImage: `url(${picture})` }} aria-hidden="true" />}
+        <WaxSeal status={view.complete ? 'completed' : view.locked ? 'sealed' : 'active'} />
+        <h2>{current && zone && !view.locked ? current.step.title : view.chapter.title}</h2>
+        {view.complete ? <p className="story-words">{view.chapter.conclusion}</p> : view.locked ? <p className="story-words">These pages stay shut until the earlier chapters are done.</p> : current && zone && (
+          <>
+            <p className="story-words">{current.step.speaker && <strong>{current.step.speaker}: </strong>}{current.step.text}</p>
+            <div className="story-task"><GameIcon name={current.step.kind === 'interaction' ? 'campaign' : 'combat'} size={26} /><b>{current.step.objective}</b></div>
+            <StoryRewards step={current.step} />
+            <div className="story-actions">
+              {current.step.kind === 'interaction' && <button className="btn primary" disabled={!current.available} title={current.available ? undefined : `Reach ${zone.name} first`} onClick={() => game.act((st) => campaignQuestAction(st, current.step.id))}>{current.available ? current.step.action : `Reach ${zone.name} first`}</button>}
+              <button className="btn" disabled={!actRevealed(s, zone.act)} onClick={() => onSelectZone(zone.id)}><GameIcon name="map" size={16} /> {zone.name}</button>
             </div>
-          </div>
-          <WaxSeal status={status} />
-        </header>
-        <div className="chronicle-board">
-          <article className="chronicle-plaque">
-            {view.complete ? (
-              <>
-                <span className="chronicle-plaque-kicker">Chapter concluded</span>
-                <h3>{view.chapter.title}</h3>
-                <p className="chronicle-dialogue">{view.chapter.conclusion}</p>
-              </>
-            ) : view.locked ? (
-              <>
-                <span className="chronicle-plaque-kicker">Sealed chapter</span>
-                <p className="chronicle-dialogue">Continue the earlier chapters to uncover this part of the story.</p>
-              </>
-            ) : current && zone ? (
-              <div className="chronicle-current" key={current.step.id}>
-                <span className="chronicle-plaque-kicker">Active bounty · {zone.name}</span>
-                <h3>{current.step.title}</h3>
-                <p className="chronicle-dialogue">{current.step.speaker && <strong>{current.step.speaker}: </strong>}{current.step.text}</p>
-                <div className="chronicle-objective">
-                  <span className="chronicle-section-title">Objective</span>
-                  <p>{current.step.objective}</p>
-                </div>
-                <QuestRewardSockets step={current.step} />
-                <div className="chronicle-actions">
-                  {current.step.kind === 'interaction' ? (
-                    <button className="btn primary chronicle-act" disabled={!current.available} title={current.available ? undefined : 'Reach this zone before continuing.'} onClick={() => game.act((st) => campaignQuestAction(st, current.step.id))}>
-                      {current.step.action}
-                    </button>
-                  ) : <span className="chronicle-hint">Clear {zone.name} to continue.</span>}
-                  <button className="btn sm chronicle-map" disabled={!actRevealed(s, zone.act)} onClick={() => onSelectZone(zone.id)}>
-                    <GameIcon name="map" size={14} /> Show {zone.name}
-                  </button>
-                </div>
-                {!current.available && <p className="chronicle-hint">Reach {zone.name} first.</p>}
-              </div>
-            ) : null}
-          </article>
-          <aside className="chronicle-slate" aria-label="Chapter steps">
-            <span className="chronicle-section-title">Bounty board</span>
-            <ol className="chronicle-steps">
-              {view.steps.map(({ step, complete, current: isCurrent }) => (
-                <li key={step.id} className={complete ? 'complete' : isCurrent ? 'current' : 'upcoming'}>
-                  <span className="chronicle-step-mark" aria-hidden="true">{complete ? '✓' : isCurrent ? '!' : ''}</span>
-                  <span className="chronicle-step-text">
-                    {complete || isCurrent ? <b>{step.title}</b> : <b className="dim">Unrevealed</b>}
-                    {(complete || isCurrent) && <small>{step.objective}</small>}
-                  </span>
-                  <span className="sr-only">{complete ? 'Completed' : isCurrent ? 'Active' : 'Not yet revealed'}</span>
-                </li>
-              ))}
-            </ol>
-            {completed.length > 0 && (
-              <details className="campaign-journal-record chronicle-record">
-                <summary>Story so far · {completed.length} completed</summary>
-                <ol>{completed.map(({ step }) => <li key={step.id}><strong>{step.title}</strong><p>{step.text}</p></li>)}</ol>
-              </details>
-            )}
-          </aside>
-        </div>
-      </section>
-    </div>
+          </>
+        )}
+      </article>
+      <article className="story-page">
+        <h2>Act {view.chapter.act}: {view.chapter.title}</h2>
+        <ol className="story-steps">
+          {view.steps.map(({ step, complete, current: isCurrent }) => (
+            <li key={step.id} className={complete ? 'complete' : isCurrent ? 'current' : ''}>
+              {complete ? (
+                <details><summary><b>{step.title}</b></summary><p>{step.text}</p></details>
+              ) : isCurrent ? <b>{step.title}</b> : <b>Not yet written</b>}
+              <span className="sr-only">{complete ? 'Completed' : isCurrent ? 'Active' : 'Not yet revealed'}</span>
+            </li>
+          ))}
+        </ol>
+      </article>
+    </section>
   );
 }
 
@@ -148,27 +105,12 @@ function WaxSeal({ status }: { status: keyof typeof SEAL_LABEL }) {
   );
 }
 
-/** The Quests page's reward line, as socketed icons: the boss trophy and guaranteed boss drops, or story progression. */
-function QuestRewardSockets({ step }: { step: CampaignQuestStep }) {
-  const drops = step.kind === 'clear' ? bossTable(zoneDef(step.zoneId).tier).guaranteed : null;
+/** What this step pays, as pictures: the boss's certain drops. Story steps pay nothing but the story. */
+function StoryRewards({ step }: { step: CampaignQuestStep }) {
+  if (step.kind !== 'clear') return null;
   return (
-    <div className="chronicle-rewards">
-      <span className="chronicle-section-title">Reward</span>
-      <div className="chronicle-sockets">
-        {drops ? (
-          [{ id: 'boss_trophy', qty: 1 }, ...drops].map(({ id, qty }) => (
-            <span className="chronicle-socket" key={id} title={materialDef(id).name}>
-              <span className="chronicle-socket-gem"><MatIcon id={id} size={26} /><b className="num">{qty}</b></span>
-              <span className="chronicle-socket-name">{materialDef(id).name}</span>
-            </span>
-          ))
-        ) : (
-          <span className="chronicle-socket story">
-            <span className="chronicle-socket-gem"><GameIcon name="campaign" size={22} /></span>
-            <span className="chronicle-socket-name">Story progression</span>
-          </span>
-        )}
-      </div>
-    </div>
+    <ul className="story-rewards" aria-label="Reward">
+      {[{ id: 'boss_trophy', qty: 1 }, ...bossTable(zoneDef(step.zoneId).tier).guaranteed].map(({ id, qty }) => <li key={id} title={materialDef(id).name}><MatIcon id={id} size={34} /><b className="num">{qty}</b></li>)}
+    </ul>
   );
 }

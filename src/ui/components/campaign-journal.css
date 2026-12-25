@@ -16,48 +16,6 @@
 .campaign-journal-record li p { color: var(--muted); line-height: 1.5; margin: 4px 0; max-width: 80ch; }
 @media (max-width: 520px) { .campaign-journal-actions { align-items: stretch; flex-direction: column; } }
 
-/* ---------- Quests page: "Hideout Chronicle & Bounty Board" (scoped to .chronicle-page, so the World Map journal is unchanged) ---------- */
-.page.chronicle-page { width: 100%; max-width: 1280px; gap: 16px; }
-.chronicle-page .chronicle { display: grid; gap: 16px; margin: 0; }
-.chronicle .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-.chronicle-banner {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  min-height: 132px;
-  padding: 20px 24px;
-  border: 1px solid var(--line-2);
-  border-radius: 6px;
-  background:
-    linear-gradient(100deg, rgba(14, 15, 17, 0.94) 10%, rgba(18, 18, 20, 0.72) 55%, rgba(14, 15, 17, 0.9)),
-    url('../../assets/scenes/gegx-tavern-night.webp') center 40% / cover,
-    #15171a;
-  box-shadow: inset 0 0 0 3px #0f1012, inset 0 0 0 4px rgba(180, 148, 92, 0.2), 0 6px 20px rgba(0, 0, 0, 0.35);
-}
-.chronicle-banner-emblem {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 6px;
-  color: #d8b46c;
-  border: 1px solid #62553b;
-  background: rgba(18, 20, 20, 0.75);
-}
-.chronicle-banner-text { flex: 1; min-width: 0; }
-.chronicle-banner-text h2 { margin: 4px 0 10px; font: 700 var(--fs-lg)/1.2 var(--font-display); color: var(--text); text-shadow: 0 2px 6px #000; }
-.chronicle-kicker, .chronicle-plaque-kicker, .chronicle-section-title {
-  display: block;
-  font: 600 10px/1.3 var(--font);
-  letter-spacing: .16em;
-  text-transform: uppercase;
-}
-.chronicle-kicker { color: var(--muted); }
-.chronicle-banner-progress { display: flex; align-items: center; gap: 10px; max-width: 360px; font-size: 11px; color: #cfc3a8; }
-.chronicle-banner-progress .bar { flex: 1; }
-
 /* coloured wax seals: red while active, green when done, grey while sealed */
 .chronicle-seal { position: relative; display: grid; place-items: center; flex: none; width: 84px; height: 84px; transform: rotate(-6deg); }
 .chronicle-seal-wax {
@@ -73,93 +31,37 @@
 .chronicle-seal.completed { --seal: #3f6b45; --seal-hi: #6f9e6c; --seal-lo: #22402a; }
 .chronicle-seal.sealed { --seal: #4f5157; --seal-hi: #7b7e85; --seal-lo: #2c2e33; }
 
-.chronicle-board { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
-
-/* the active quest: a parchment plaque */
-.chronicle-plaque {
-  position: relative;
-  min-width: 0;
-  padding: 26px 26px 22px;
-  border: 1px solid var(--accent-line);
-  border-radius: 5px;
-  color: var(--text);
-  background:
-    var(--panel);
- 
-}
-.chronicle-plaque h3 { margin: 6px 0 12px; color: var(--text); font: 700 var(--fs-lg)/1.2 var(--font-display); }
-.chronicle-plaque-kicker { color: var(--muted); }
-.chronicle-dialogue { margin: 0; color: var(--muted); font-style: italic; line-height: 1.65; max-width: 72ch; }
-.chronicle-dialogue strong { font-style: normal; color: var(--text); }
-.chronicle-objective { margin-top: 16px; padding: 12px 0; border-block: 1px solid var(--line-2); }
-.chronicle-objective p { margin: 6px 0 0; font-weight: 600; color: var(--text); }
-.chronicle-plaque .chronicle-section-title { color: var(--muted); }
-
-.chronicle-rewards { padding: 12px 0 14px; border-bottom: 1px solid var(--line-2); }
-.chronicle-sockets { display: flex; flex-wrap: wrap; gap: 12px 16px; margin-top: 10px; }
-.chronicle-socket { display: grid; justify-items: center; gap: 5px; width: 76px; text-align: center; }
-.chronicle-socket-gem {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  color: #d8b46c;
-  border: 1px solid #6e552f;
-  background: radial-gradient(circle at 50% 40%, #2a2620, #0f0e0c 72%);
-  box-shadow: inset 0 0 0 3px #1a1612, inset 0 0 10px #000, 0 0 0 2px #b59a68, 0 2px 4px rgba(53, 47, 38, .5);
-}
-.chronicle-socket-gem b { position: absolute; right: -4px; bottom: -3px; min-width: 18px; padding: 1px 4px; border-radius: 999px; background: #3b2e1b; border: 1px solid #c9a56a; color: #f2dfb3; font-size: 10px; line-height: 1.3; }
-.chronicle-socket-name { font-size: 10px; line-height: 1.25; color: var(--muted); overflow-wrap: anywhere; }
-
-.chronicle-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-.chronicle-actions .btn { white-space: normal; }
-.chronicle-hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
-.chronicle-actions .chronicle-hint { margin: 0; }
-
-/* the chapter checklist: a dark slate bounty board */
-.chronicle-slate {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-  padding: 18px;
-  border: 1px solid var(--line-2);
-  border-radius: 5px;
-  background: linear-gradient(140deg, #1c2021, #15191b);
-  box-shadow: inset 0 0 0 3px #111416, 0 4px 14px rgba(0, 0, 0, .3);
-}
-.chronicle-slate > .chronicle-section-title { padding-bottom: 10px; border-bottom: 1px solid var(--line-2); color: var(--muted); }
-.chronicle-steps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.chronicle-steps li { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: start; gap: 10px; padding: 9px 10px; border: 1px solid var(--line-2); border-radius: 5px; background: #1c2124; color: var(--muted); }
-.chronicle-steps li.current { border-color: var(--accent-line); background: var(--accent-soft); box-shadow: inset 3px 0 #bc9b57; }
-.chronicle-steps li.upcoming { border-style: dashed; background: transparent; color: var(--muted); }
-.chronicle-step-mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-2); background: #121517; font: 700 12px/1 var(--font); }
-.chronicle-steps li.complete .chronicle-step-mark { color: #cce6c5; border-color: var(--line-2); background: var(--success-soft); }
-.chronicle-steps li.current .chronicle-step-mark { color: #2a1c06; border-color: var(--accent-line); background: #d4a347; }
-.chronicle-step-text { display: grid; gap: 2px; min-width: 0; font-size: 13px; }
-.chronicle-step-text b { font: 600 13px/1.3 var(--font); }
-.chronicle-steps li.complete .chronicle-step-text b { color: #b9c6b3; }
-.chronicle-step-text small { font-size: 11px; color: var(--muted); line-height: 1.4; }
-
-.chronicle-page .chronicle-record { margin-top: 0; padding-top: 12px; border-top-color: var(--line-2); }
-.chronicle-page .chronicle-record summary { color: var(--muted); font-family: var(--font); }
-.chronicle-page .chronicle-record ol { max-height: 280px; overflow-y: auto; margin: 8px 0 0; padding-right: 6px; }
-.chronicle-page .chronicle-record li p { color: var(--muted); }
-
-@container (max-width: 860px) {
-  .chronicle-board { grid-template-columns: minmax(0, 1fr); }
-}
+/* the Codex's story: an open book, a page for what's happening now and a page for the chapter */
+.story-book { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; padding: 14px 16px 18px; border-radius: 14px; background: linear-gradient(#5d3520, #3c2113); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), inset 0 0 0 2px #8a5a35; color: #3a2a1a; }
+.story-page { position: relative; min-width: 0; padding: 22px 30px 26px; background: radial-gradient(circle at 30% 20%, #f8edd3, #ecd9b3 75%, #dcc396); }
+.story-page:first-child { border-radius: 7px 0 0 7px; box-shadow: inset -34px 0 34px -26px rgba(70, 40, 15, 0.65); }
+.story-page:last-child { border-radius: 0 7px 7px 0; box-shadow: inset 34px 0 34px -26px rgba(70, 40, 15, 0.65); }
+html:not(#t) .page .story-book .story-page h2 { margin: 0 0 10px; color: #4a2413; font: 700 27px/1.15 var(--font-display); }
+.story-plate { display: block; height: 210px; margin-bottom: 18px; border: 6px solid #fffaf0; outline: 1px solid #a98a5c; background: center / cover; box-shadow: 0 4px 10px rgba(70, 40, 15, 0.4); filter: sepia(0.35); }
+.story-page .chronicle-seal { position: absolute; right: 34px; top: 184px; }
+.story-words { margin: 0; font: 400 16.5px/1.6 Georgia, serif; }
+.story-words::first-letter { float: left; padding: 5px 8px 0 0; color: #8e2f28; font: 700 48px/0.8 var(--font-display); }
+.story-task { display: flex; align-items: center; gap: 11px; margin: 18px 0 0; padding: 11px 14px; border: 2px dashed #a5723f; border-radius: 9px; background: rgba(255, 250, 235, 0.6); font-size: 16px; }
+.story-task svg, .story-task .game-icon { flex: none; color: #8e2f28; }
+.story-rewards { display: flex; gap: 9px; margin: 14px 0 0; padding: 0; list-style: none; }
+.story-rewards li { position: relative; display: grid; place-items: center; width: 58px; height: 58px; border: 2px solid #8a6a3e; border-radius: 10px; background: #2a1e14; }
+.story-rewards b { position: absolute; right: 4px; bottom: 1px; color: #fff; font-size: 13px; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+.story-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+.story-steps { display: grid; gap: 3px; margin: 14px 0 0; padding: 0; list-style: none; }
+.story-steps li { position: relative; padding: 9px 6px 9px 42px; border-bottom: 1px solid rgba(120, 80, 40, 0.28); font: 400 16px/1.4 Georgia, serif; color: #8d7759; }
+.story-steps li::before { content: ''; position: absolute; left: 6px; top: 9px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid #a98a5c; border-radius: 5px; font: 700 21px/1 var(--font); }
+.story-steps li.complete { color: #3a2a1a; }
+.story-steps li.complete::before { content: '✓'; border-color: #3f6b45; color: #2f7a3c; }
+.story-steps li.current { color: #7b231c; }
+.story-steps li.current::before { content: '➤'; border-color: #8e2f28; color: #8e2f28; font-size: 15px; }
+.story-steps summary { cursor: pointer; }
+.story-steps p { margin: 7px 0 2px; color: #5b452d; font-size: 15px; }
+.story-book .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 860px) {
-  .chronicle-board { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 560px) {
-  .chronicle-banner { flex-wrap: wrap; padding: 16px; gap: 12px; }
-  .chronicle-banner-emblem { width: 44px; height: 44px; }
-  .chronicle-banner-text { flex-basis: calc(100% - 140px); }
-  .chronicle-banner-text h2 { font-size: 21px; }
-  .chronicle-seal { width: 64px; height: 64px; }
-  .chronicle-plaque { padding: 22px 16px 18px; }
-  .chronicle-plaque h3 { font-size: 21px; }
-  .chronicle-actions { align-items: stretch; flex-direction: column; }
+  .story-book { grid-template-columns: minmax(0, 1fr); padding: 9px; }
+  .story-page { padding: 16px 17px 20px; }
+  .story-page:first-child { border-radius: 7px 7px 0 0; box-shadow: none; }
+  .story-page:last-child { border-radius: 0 0 7px 7px; box-shadow: inset 0 26px 24px -22px rgba(70, 40, 15, 0.6); }
+  .story-plate { height: 150px; }
+  .story-page .chronicle-seal { right: 20px; top: 116px; width: 68px; height: 68px; }
 }

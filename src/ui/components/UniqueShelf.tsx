@@ -7,7 +7,7 @@ import { openItemMenu } from './ItemMenu';
 import { ItemIcon } from './ItemView';
 
 /** The generator's section names, as players see them. */
-const SECTION_LABEL: Record<string, string> = { 'Maps only': 'Maps', 'Achievement rewards': 'Achievements', 'No drop source yet': 'Other' };
+export const SECTION_LABEL: Record<string, string> = { 'Maps only': 'Maps', 'Achievement rewards': 'Achievements', 'No drop source yet': 'Other' };
 
 /**
  * The Uniques tab: a fixed spot for every unique in the game, by the act that first drops it. A stashed unique sits in
@@ -47,7 +47,8 @@ export function UniqueShelf({ s, onPick }: { s: GameState; onPick?: (item: Item)
   );
 }
 
-function UniqueSpot({ s, u, items, status, onPick }: { s: GameState; u: UniqueDef; items: Item[]; status: string; onPick?: (item: Item) => void }) {
+/** `known` lights the picture up without the item being here (the Codex remembers what you've found). */
+export function UniqueSpot({ s, u, items = [], status, known, onPick }: { s: GameState; u: UniqueDef; items?: Item[]; status: string; known?: boolean; onPick?: (item: Item) => void }) {
   if (items.length) {
     return (
       <div className="unique-spot">
@@ -78,7 +79,7 @@ function UniqueSpot({ s, u, items, status, onPick }: { s: GameState; u: UniqueDe
         </div>
       }
     >
-      <div className="item-tile rar-unique unique-spot-missing">
+      <div className={`item-tile rar-unique ${known ? 'unique-spot-known' : 'unique-spot-missing'}`}>
         <span className="item-tile-icon">
           <ItemIcon item={{ baseId: u.baseId, uniqueId: u.id } as Item} size={34} />
         </span>

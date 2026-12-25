@@ -1,172 +1,99 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { UNIQUES } from '../../data/bases';
-import {
-  BESTIARY_FAMILIES,
-  BESTIARY_TIERS,
-  COLLECTION_TIERS,
-  MAX_PINNED_BESTIARY,
-  REALM_BESTIARY_BONUS,
-  REALM_BESTIARY_MILESTONE,
-} from '../../data/codex';
-import { MONSTER_PROFILES } from '../../data/monsterProfiles';
+import { BESTIARY_FAMILIES, BESTIARY_TIERS, COLLECTION_TIERS, MAX_PINNED_BESTIARY, REALM_BESTIARY_BONUS, REALM_BESTIARY_MILESTONE } from '../../data/codex';
+import { MONSTER_PROFILES, type MonsterArchetype } from '../../data/monsterProfiles';
 import { RELIC_FORMS } from '../../data/relics';
+import { uniqueSections } from '../../data/uniqueList';
 import { bestiaryBonusFor, collectionProgress, togglePinnedBestiary } from '../../engine/codex';
+import type { GameState, Item } from '../../engine/types';
 import { game, useGame } from '../../game';
 import { CampaignJournal } from '../components/CampaignJournal';
-import { fmt, PageHeader, ProgressBar, Tabs } from '../components/common';
+import { fmt } from '../components/common';
+import { EnemyIcon } from '../components/EnemyIcon';
+import { Icon } from '../components/Icon';
+import { ItemIcon } from '../components/ItemView';
+import { SECTION_LABEL, UniqueSpot } from '../components/UniqueShelf';
+import { placeArt } from '../places/art';
+import { PictureTabs } from '../places/Bench';
 import { AchievementsPage } from './AchievementsPage';
+import '../places/stage.css';
+import './library.css';
 
 type CodexTab = 'quests' | 'achievements' | 'bestiary' | 'collection';
 
-/** Your story so far, your deeds, and what you've met and found. */
+/** Your story so far, your deeds, and what you've met and found: a library with an open book in it. */
 export function CodexPage({ onSelectZone }: { onSelectZone: (zoneId: string) => void }) {
   const s = useGame();
   const [tab, setTab] = useState<CodexTab>('quests');
-  const pinned = s.pinnedBestiary ?? [];
   const col = collectionProgress(s);
-  const seenUniques = new Set(s.account.uniquesSeen ?? []);
-  const seenRelics = new Set(s.account.relicsSeen ?? []);
-
   return (
-    <div className="page">
-      <PageHeader title="Codex" art="codex">Your quests and achievements, the monsters you've met, and the Uniques and relics you've found.</PageHeader>
-
-      <Tabs<CodexTab>
-        tabs={[
-          { id: 'quests', label: 'Quests' },
-          { id: 'achievements', label: 'Achievements', count: s.achievements.length },
-          { id: 'bestiary', label: 'Bestiary' },
-          { id: 'collection', label: `Collection (${col.found}/${col.total})` },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-
+    <div className="page library">
+      <section className="stage library-hall" style={{ '--skill': '#e0b365', backgroundImage: `url(${placeArt('codex')})` } as CSSProperties}><div className="stage-title"><h1>Codex</h1></div></section>
+      <PictureTabs<CodexTab> label="Codex" value={tab} onChange={setTab} tabs={[
+        { id: 'quests', label: 'Story', art: <Icon name="book" size={30} /> },
+        { id: 'achievements', label: 'Achievements', art: <Icon name="trophy" size={30} />, note: `${s.achievements.length} earned` },
+        { id: 'bestiary', label: 'Bestiary', art: <EnemyIcon id={TROPHY.beast} />, note: 'Your hunts' },
+        { id: 'collection', label: 'Collection', art: <ItemIcon item={{ baseId: UNIQUES[0].baseId, uniqueId: UNIQUES[0].id } as Item} size={36} />, note: `${col.found} of ${col.total}` },
+      ]} />
       {tab === 'quests' && <CampaignJournal showRewards onSelectZone={onSelectZone} />}
       {tab === 'achievements' && <AchievementsPage />}
+      {tab === 'bestiary' && <Trophies s={s} />}
+      {tab === 'collection' && <Museum s={s} />}
+    </div>
+  );
+}
 
-      {tab === 'bestiary' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '12px' }}>
-          {BESTIARY_FAMILIES.map((family) => {
-            const prof = MONSTER_PROFILES[family];
-            const b = bestiaryBonusFor(s, family);
-            const nextTier = BESTIARY_TIERS.find((t) => b.charKills < t.kills);
-            const isPinned = pinned.includes(family);
-            const realmPct = Math.min(100, (b.realmKills / REALM_BESTIARY_MILESTONE) * 100);
+/** A face for each kind of monster. */
+const TROPHY: Record<MonsterArchetype, string> = { brute: 'hillgiant', armoured: 'gildedknight', duelist: 'dervish', swarm: 'rat', venom: 'gardenwasp', beast: 'direwolf', caster: 'hexmerchant', spectral: 'frostwraith', ice_golem: 'screegolem' };
 
-            return (
-              <div key={family} className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <b>{prof.name}</b>
-                    <div className="muted" style={{ fontSize: '0.76rem' }}>
-                      Character: {fmt(b.charKills)} kills · Realm: {fmt(b.realmKills)}
-                    </div>
-                  </div>
-                  <button
-                    className={`btn sm ${isPinned ? '' : 'ghost'}`}
-                    disabled={!isPinned && pinned.length >= MAX_PINNED_BESTIARY}
-                    onClick={() => game.act((st) => togglePinnedBestiary(st, family))}
-                    title={isPinned ? 'Unpin from info bar' : `Pin to info bar (max ${MAX_PINNED_BESTIARY})`}
-                  >
-                    {isPinned ? 'Pinned' : 'Pin'}
-                  </button>
-                </div>
+/** Monster heads on the wall. Hunt a kind and you hit it harder and it drops better loot. */
+function Trophies({ s }: { s: GameState }) {
+  const pinned = s.pinnedBestiary ?? [];
+  return (
+    <ul className="trophy-wall">
+      {BESTIARY_FAMILIES.map((family) => {
+        const b = bestiaryBonusFor(s, family);
+        const rank = BESTIARY_TIERS.filter((t) => b.charKills >= t.kills).length;
+        const next = BESTIARY_TIERS[rank];
+        const isPinned = pinned.includes(family);
+        const earns = next && [next.dmgPct > 0 && `+${next.dmgPct}% damage`, next.rarityPct > 0 && `+${next.rarityPct}% rarity`, next.ailmentReductionPct > 0 && `ailments ${next.ailmentReductionPct}% shorter`].filter(Boolean).join(', ');
+        return (
+          <li key={family} className={`trophy ${rank ? 'hung' : ''}`}>
+            <span className="trophy-head"><EnemyIcon id={TROPHY[family]} /></span>
+            <button type="button" className="trophy-pin" aria-pressed={isPinned} disabled={!isPinned && pinned.length >= MAX_PINNED_BESTIARY} title={isPinned ? 'Stop showing this in the sidebar' : `Show this count in the sidebar (up to ${MAX_PINNED_BESTIARY})`} onClick={() => game.act((st) => togglePinnedBestiary(st, family))}><Icon name="target" size={16} /> {isPinned ? 'Tracked' : 'Track'}</button>
+            <h2>{MONSTER_PROFILES[family].name}</h2>
+            <span className="trophy-stars" aria-label={`Rank ${rank} of ${BESTIARY_TIERS.length}`}>{BESTIARY_TIERS.map((_, i) => <i key={i} className={i < rank ? 'on' : ''}>★</i>)}</span>
+            <div className="trophy-bar" title={next ? `At ${fmt(next.kills)} kills: ${earns}` : 'Every rank earned'}><u style={{ width: `${next ? Math.min(1, b.charKills / next.kills) * 100 : 100}%` }} /><b className="num">{next ? `${fmt(b.charKills)} / ${fmt(next.kills)}` : `${fmt(b.charKills)} killed`}</b></div>
+            {rank > 0 && <p><b>+{b.dmgPct}%</b> damage <b>+{b.rarityPct}%</b> rarity{b.ailmentReductionPct > 0 && <> <b>-{b.ailmentReductionPct}%</b> ailments</>}</p>}
+            {next && <small>Next: {earns}</small>}
+            <small title={`At ${fmt(REALM_BESTIARY_MILESTONE)} kills by all your characters: +${REALM_BESTIARY_BONUS.dmgPct}% damage, +${REALM_BESTIARY_BONUS.rarityPct}% rarity`}>{b.realmUnlocked ? 'Million-kill bonus earned' : `All your characters: ${fmt(b.realmKills)}`}</small>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
-                {nextTier ? (
-                  <div>
-                    <div className="row" style={{ justifyContent: 'space-between', fontSize: '0.76rem' }}>
-                      <span className="muted">Next tier ({fmt(nextTier.kills)})</span>
-                      <span>{fmt(b.charKills)} / {fmt(nextTier.kills)}</span>
-                    </div>
-                    <ProgressBar value={b.charKills / nextTier.kills} />
-                  </div>
-                ) : (
-                  <div className="pill good" style={{ fontSize: '0.74rem', alignSelf: 'flex-start' }}>
-                    Max character tier reached
-                  </div>
-                )}
-
-                <div className="row" style={{ flexWrap: 'wrap', gap: '6px', fontSize: '0.76rem' }}>
-                  <span className="pill">+{b.dmgPct}% Damage</span>
-                  <span className="pill">+{b.rarityPct}% Rarity</span>
-                  {b.ailmentReductionPct > 0 && <span className="pill">-{b.ailmentReductionPct}% Ailment Dur.</span>}
-                </div>
-
-                <div style={{ borderTop: '1px solid var(--border)', paddingTop: '6px', fontSize: '0.75rem' }}>
-                  <div className="row" style={{ justifyContent: 'space-between' }}>
-                    <span className="muted">Realm 1M Milestone</span>
-                    <span className={b.realmUnlocked ? 'good' : 'muted'}>
-                      {b.realmUnlocked
-                        ? `Unlocked (+${REALM_BESTIARY_BONUS.dmgPct}% Dmg, +${REALM_BESTIARY_BONUS.rarityPct}% Rarity)`
-                        : `${realmPct.toFixed(1)}%`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {tab === 'collection' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-              <b>Realm Catalog Progress</b>
-              <span>{col.found} / {col.total} ({col.pct}%)</span>
-            </div>
-            <ProgressBar value={col.found / col.total} />
-            <div className="muted" style={{ fontSize: '0.78rem' }}>
-              Uniques: {col.uniquesFound}/{col.uniquesTotal} · Restored Relics: {col.relicsFound}/{col.relicsTotal} (Account-wide, non-stacking)
-            </div>
-            <div className="row" style={{ flexWrap: 'wrap', gap: '6px', marginTop: '4px' }}>
-              {COLLECTION_TIERS.map((tier) => {
-                const active = col.pct >= tier.pct;
-                const desc = [
-                  tier.stats.itemRarity ? `+${tier.stats.itemRarity}% Rarity` : null,
-                  tier.stats.goldFind ? `+${tier.stats.goldFind}% Gold` : null,
-                ].filter(Boolean).join(', ');
-                return (
-                  <span key={tier.pct} className={`pill ${active ? 'good' : ''}`} style={{ fontSize: '0.75rem' }}>
-                    {tier.label}: {desc}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="card">
-            <b style={{ display: 'block', marginBottom: '8px' }}>Restored Relics ({col.relicsFound}/{col.relicsTotal})</b>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '6px' }}>
-              {RELIC_FORMS.map((r) => {
-                const ok = seenRelics.has(r.id);
-                return (
-                  <div key={r.id} className="row" style={{ justifyContent: 'space-between', fontSize: '0.8rem', opacity: ok ? 1 : 0.45 }}>
-                    <span>{r.name}</span>
-                    <span className={ok ? 'good' : 'muted'}>{ok ? 'Logged' : 'Locked'}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="card">
-            <b style={{ display: 'block', marginBottom: '8px' }}>Unique Items ({col.uniquesFound}/{col.uniquesTotal})</b>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '6px' }}>
-              {UNIQUES.map((u) => {
-                const ok = seenUniques.has(u.id);
-                return (
-                  <div key={u.id} className="row" style={{ justifyContent: 'space-between', fontSize: '0.8rem', opacity: ok ? 1 : 0.45 }}>
-                    <span style={{ color: ok ? 'var(--unique)' : undefined }}>{u.name}</span>
-                    <span className={ok ? 'good' : 'muted'}>{ok ? 'Found' : '???'}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+/** Every unique and relic in the game, each in its spot: dark until you find it. */
+function Museum({ s }: { s: GameState }) {
+  const col = collectionProgress(s);
+  const seen = new Set(s.account.uniquesSeen ?? []);
+  const relics = new Set(s.account.relicsSeen ?? []);
+  const sections = uniqueSections().filter(([, list]) => list.length);
+  return (
+    <div className="museum">
+      <div className="museum-road" role="progressbar" aria-label="Collection" aria-valuenow={col.pct}>
+        <u style={{ width: `${(col.found / col.total) * 100}%` }} />
+        {COLLECTION_TIERS.map((t) => <span key={t.pct} className={col.pct >= t.pct ? 'on' : ''} style={{ left: `${t.pct}%` }}><i>{col.pct >= t.pct ? '✓' : `${t.pct}%`}</i><b>{t.stats.itemRarity ? `+${t.stats.itemRarity}% rarity` : ''}</b><b>{t.stats.goldFind ? `+${t.stats.goldFind}% gold` : ''}</b></span>)}
+      </div>
+      <h2>Restored relics <small className="num">{col.relicsFound} of {col.relicsTotal}</small></h2>
+      <ul className="museum-relics">{RELIC_FORMS.map((r) => <li key={r.id} className={relics.has(r.id) ? 'on' : ''} title={relics.has(r.id) ? r.lore : 'Restore this in Archaeology'}><ItemIcon item={{ baseId: r.baseId } as Item} size={62} /><b>{r.name}</b></li>)}</ul>
+      {sections.map(([title, list]) => (
+        <section key={title}>
+          <h2>{SECTION_LABEL[title] ?? title} <small className="num">{list.filter((u) => seen.has(u.id)).length} of {list.length}</small></h2>
+          <div className="museum-shelf">{list.map((u) => <UniqueSpot key={u.id} s={s} u={u} known={seen.has(u.id)} status={seen.has(u.id) ? 'Found' : 'Not found yet'} />)}</div>
+        </section>
+      ))}
     </div>
   );
 }
