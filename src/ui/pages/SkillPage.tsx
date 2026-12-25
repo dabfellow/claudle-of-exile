@@ -1,4 +1,4 @@
-﻿import { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { Page } from '../Layout';
 import { baseDef } from '../../data/bases';
 import { FOSSILS, fossilDef, RESINS } from '../../data/craftMats';
@@ -25,26 +25,17 @@ import type { GameEvent, SkillId } from '../../engine/types';
 import { weaponComponentPreview } from '../../engine/weaponProjects';
 import { hasAccomplishment } from '../../engine/professions';
 import type { GameState } from '../../engine/types';
-import { maxLevelOf, progressOf, xpToReach } from '../../engine/xp';
 import { game, useGame, useGameEvent } from '../../game';
 import { Art, Badge, fmt, GameIcon, MatIcon, ProgressBar } from '../components/common';
 import { ExpeditionBoard } from '../components/ExpeditionBoard';
-import { MiningHeroDock } from '../components/MiningHero';
-import { SawmillHeroDock } from '../components/SawmillHero';
-import { ForagingHeroDock } from '../components/ForagingHero';
-import { WoodcraftingHeroDock } from '../components/WoodcraftingHero';
-import { SmeltingHeroDock } from '../components/SmeltingHero';
-import { AstrologyHeroDock } from '../components/AstrologyHero';
-import { AlchemyHeroDock, ArchaeologyHeroDock, ForgingHeroDock, TailoringHeroDock, WoodcuttingHeroDock } from '../components/SkillStationHeroes';
-import '../components/station-hero.css';
 import { HeistBoard } from '../components/HeistBoard';
 import { MapCaseBoard } from '../components/MapCaseBoard';
 import { Observatory } from '../components/StarChart';
 import { PantryBoard } from '../components/PantryBoard';
 import { RuneBoard } from '../components/RuneBoard';
 import { SkillMinigame } from '../components/SkillMinigame';
-import { ThievingHeader, ThievingLedger } from '../components/ThievingLedger';
-import { StartStrip } from '../components/StartStrip';
+import { ThievingLedger } from '../components/ThievingLedger';
+import { Stage } from '../places/Stage';
 import { FurnaceView } from '../components/FurnaceView';
 import { DelveView } from '../components/DelveView';
 import { AnvilView } from '../components/AnvilView';
@@ -52,11 +43,11 @@ import { WoodBench } from '../components/WoodBench';
 import { SawmillPage } from '../components/Sawmill';
 import { TailorBench } from '../components/TailorBench';
 import { CraftOutputSettings } from '../components/CraftOutputSettings';
-import { LapidaryBench, LapidaryMaterials } from '../components/LapidaryBench';
+import { LapidaryBench } from '../components/LapidaryBench';
 import { ForagingBench } from '../components/ForagingBench';
 import { AlchemyBench } from '../components/AlchemyBench';
-import { CartographyBoard, CartographyStocks } from '../components/CartographyBoard';
-import { ProfessionWorkbench, PROFESSION_THEMES } from '../components/ProfessionWorkbench';
+import { CartographyBoard } from '../components/CartographyBoard';
+import { ProfessionWorkbench } from '../components/ProfessionWorkbench';
 import { Icon, Orb, Swatch } from '../components/Icon';
 import { MasteryProgress } from '../components/MasteryProgress';
 import { GlobalBuffLadder } from '../components/GlobalBuffLadder';
@@ -444,62 +435,6 @@ function MapInput({ s, a }: { s: GameState; a: SkillAction }) {
   );
 }
 
-/** The XP header every skilling page shares. */
-/** Skills whose header uses the shared illustrated station banner (station-hero.css). */
-const STATION_HERO_SKILLS = new Set<SkillId>(['mining', 'sawmilling', 'harvesting', 'woodcrafting', 'smelting', 'astrology', 'woodcutting', 'smithing', 'tailoring', 'alchemy', 'archaeology']);
-
-function SkillHeader({ skill }: { skill: SkillId }) {
-  const s = useGame();
-  const def = SKILLS[skill];
-  const level = skillLevel(s, skill);
-  const xp = s.skills[skill];
-  const next = xpToReach(skill, level + 1);
-  const maxed = level >= maxLevelOf(skill);
-  const rate = game.xpPerHour(skill);
-  return (
-    <div className={`card profession-header ${skill === 'gemcutting' ? 'lapidary-hero' : ''} ${STATION_HERO_SKILLS.has(skill) ? 'station-hero' : ''}`} style={{ ['--skill' as string]: def.color }}>
-      <div className="profession-header-icon">
-        <GameIcon name={skill} size={32} color={def.color} />
-      </div>
-      <div className="profession-header-text" style={{ minWidth: 0 }}>
-        <h1>
-          {def.name} {def.soon && <Badge tone="locked">Coming soon</Badge>}
-        </h1>
-        <p>{PROFESSION_THEMES[skill]?.title ?? def.desc}</p>
-      </div>
-      <div className="xp">
-        <div className="row">
-          <span className="level-num">
-            <small>Level</small>
-            {level}
-          </span>
-          <span className="spacer" />
-          {rate > 0 && <Badge tone="success">{fmt(rate)} XP/h</Badge>}
-        </div>
-        <ProgressBar value={maxed ? 1 : progressOf(skill, xp)} color={def.color} size="md" smooth />
-        <div className="xp-meta num">
-          <span>{fmt(xp)} XP total</span>
-          <span className="spacer" />
-          <span>{maxed ? 'Max level' : `${fmt(next - xp)} XP to level ${level + 1}`}</span>
-        </div>
-      </div>
-      {skill === 'cartography' && <CartographyStocks s={s} />}
-      {skill === 'gemcutting' && <LapidaryMaterials s={s} />}
-      {skill === 'mining' && <MiningHeroDock s={s} />}
-      {skill === 'sawmilling' && <SawmillHeroDock s={s} />}
-      {skill === 'harvesting' && <ForagingHeroDock s={s} />}
-      {skill === 'woodcrafting' && <WoodcraftingHeroDock s={s} />}
-      {skill === 'smelting' && <SmeltingHeroDock s={s} />}
-      {skill === 'astrology' && <AstrologyHeroDock s={s} />}
-      {skill === 'woodcutting' && <WoodcuttingHeroDock s={s} />}
-      {skill === 'smithing' && <ForgingHeroDock s={s} />}
-      {skill === 'tailoring' && <TailoringHeroDock s={s} />}
-      {skill === 'alchemy' && <AlchemyHeroDock s={s} />}
-      {skill === 'archaeology' && <ArchaeologyHeroDock s={s} />}
-    </div>
-  );
-}
-
 interface Tier {
   key: string;
   label: string;
@@ -780,11 +715,13 @@ function ForgePrepRecipes() {
   </details>;
 }
 
+/** Benches that lay a recipe out themselves, so the scene above them shows that one. */
+const OWN_STAGE = new Set<SkillId>([]);
+
 function WorkshopPage({ skill, go }: { skill: 'mining' | 'smelting' | 'smithing' | 'woodcrafting' | 'tailoring' | 'sawmilling' | 'gemcutting' | 'harvesting' | 'alchemy' | 'cartography'; go?: (page: Page) => void }) {
   const catalysts = <details className="profession-supplies"><summary>Catalysts & crafting output</summary><CatalystPanel /><CraftOutputSettings /></details>;
   return <div className={`page profession-page profession-${skill}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
-    <SkillHeader skill={skill} />
-    <StartStrip skill={skill} go={go} />
+    {!OWN_STAGE.has(skill) && <Stage skill={skill} go={go} />}
     {skill === 'mining' && <DelveView />}
     {skill === 'smelting' && <FurnaceView />}
     {skill === 'smithing' && <AnvilView bossKeys={<BossKeyRecipes />} catalysts={catalysts} />}
@@ -849,8 +786,7 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
 
   return (
     <div className={`page ${skill === 'thieving' ? 'thieving-page' : `profession-page profession-${skill}`}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
-      {skill === 'thieving' ? <ThievingHeader /> : <SkillHeader skill={skill} />}
-      <StartStrip skill={skill} go={go} />
+      {skill !== 'astrology' && <Stage skill={skill} go={go} />}
       {skill !== 'thieving' && skill !== 'archaeology' && skill !== 'woodcutting' && !showActivities && <SkillMinigame skill={skill} />}
 
       {tabs && (
