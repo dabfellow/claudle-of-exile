@@ -15,7 +15,9 @@ import { BOSS_RESPAWN_MS, bossIsNext, canBossFarm, startCombat, toggleBossFarm }
 import type { GameState } from '../../engine/types';
 import { game, useGame } from '../../game';
 import { ActTerrain, WorldTerrain } from '../components/CampaignTerrain';
-import { Badge, EmptyState, GameIcon, MatIcon, PageHeader, ProgressBar, zoneBackdrop } from '../components/common';
+import { Badge, EmptyState, GameIcon, MatIcon, ProgressBar, zoneBackdrop } from '../components/common';
+import { EnemyIcon } from '../components/EnemyIcon';
+import '../places/act-table.css';
 import { hazardText } from '../hazardText';
 import type { Page } from '../Layout';
 import '../round2-session2.css';
@@ -32,32 +34,41 @@ function danger(s: GameState, z: ZoneDef): { label: string; cls: string } {
   return { label: 'Deadly', cls: 'bad' };
 }
 
-/** The rarest orbs an area can drop, its uniques, and what its boss always gives. */
-function DropPreview({ z }: { z: ZoneDef }) {
+/** What an area gives, as pictures: its rarest orbs, its uniques, and what its boss always pays. */
+function DropPreview({ z, beaten }: { z: ZoneDef; beaten: boolean }) {
   const boss = bossTable(z.tier);
   const orbs = Object.entries(areaCurrency(z))
     .sort((a, b) => a[1] - b[1])
     .slice(0, 4)
     .map(([id]) => id);
+  const repeat = Math.round(boss.repeatChance * 100);
   return (
-    <div className="area-drops">
-      <span className="dim">Notable drops</span>
-      <div className="row wrap" style={{ gap: 6 }}>
-        {orbs.map((id) => (
-          <span key={id} className="io-item" title={materialDef(id).name}>
-            <MatIcon id={id} /> {materialDef(id).name}
-          </span>
-        ))}
+    <div className="zone-spoils">
+      <div>
+        <h4>{beaten ? `Boss spoils, ${repeat}% a kill` : 'First boss kill'}</h4>
+        <ul>
+          {boss.guaranteed.map((g) => (
+            <li key={g.id} className="sure" title={`${g.qty}× ${materialDef(g.id).name}: certain on the first kill, then ${repeat}% per kill`}>
+              <MatIcon id={g.id} size={34} />
+              <b className="num">{g.qty}</b>
+            </li>
+          ))}
+          {bossGatherMats(z.boss.level).map((id) => (
+            <li key={id} title={`${materialDef(id).name}: the boss can also drop this`}><MatIcon id={id} size={34} /></li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h4>Rare finds here</h4>
+        <ul>
+          {orbs.map((id) => (
+            <li key={id} title={materialDef(id).name}><MatIcon id={id} size={34} /></li>
+          ))}
+        </ul>
         {z.uniques.map((id) => (
-          <span key={id} className="io-item unique-name" title="Unique item">
-            {uniqueDef(id).name}
-          </span>
+          <span key={id} className="unique-name" title="Unique item">{uniqueDef(id).name}</span>
         ))}
       </div>
-      <span className="dim">
-        First boss kill: {boss.guaranteed.map((g) => `${g.qty}× ${materialDef(g.id).name}`).join(', ')} (then {Math.round(boss.repeatChance * 100)}% per kill)
-      </span>
-      <span className="dim">Boss kills can also drop {bossGatherMats(z.boss.level).map((id) => materialDef(id).name).join(', ')}</span>
     </div>
   );
 }
@@ -89,95 +100,75 @@ function AreaCard({ s, z, go }: { s: GameState; z: ZoneDef; go: (p: Page) => voi
   const trial = trialAt(s, z.id);
   const pack = CAMPAIGN_GEAR_CHECKS[z.id];
   return (
-    <div className={`card area ${here ? 'current' : ''} ${unlocked ? '' : 'locked'} ${z.actBoss ? 'act-boss' : ''}`} style={{ ['--zone' as string]: z.color }}>
-      <div className={`area-banner${backdrop ? ' has-art' : ''}`} style={backdrop ? { ['--scene-art' as string]: `url(${backdrop})` } : undefined}>
-        <span className="area-tier">{z.actBoss ? 'Act boss' : isSideArea(z) ? 'Side zone' : `Zone ${n}`}</span>
-        {here && (
-          <Badge tone="success" live>
-            You are here
-          </Badge>
-        )}
-        {beaten && !here && <Badge tone="gold">Cleared</Badge>}
-        {!unlocked && (
-          <Badge tone="locked">
-            <GameIcon name="lock" size={11} /> Locked
-          </Badge>
-        )}
+    <section className={`zone-sheet ${here ? 'current' : ''} ${unlocked ? '' : 'locked'} ${z.actBoss ? 'act-boss' : ''}`} style={{ ['--zone' as string]: z.color }} aria-label={z.name}>
+      <div className="zone-view" style={{ backgroundImage: backdrop ? `url(${backdrop})` : undefined }}>
+        <span className="zone-level num">Lv {z.levelRange[0]}–{z.levelRange[1]}</span>
+        {here ? <Badge tone="success" live>You are here</Badge> : beaten ? <Badge tone="gold">Cleared</Badge> : null}
+        {unlocked && <span className="zone-boss-art" title={`${z.actBoss ? 'Act boss' : 'Boss'}: ${z.boss.name} (Lv ${z.boss.level})`}><EnemyIcon id={z.boss.id} /></span>}
+        <div>
+          <small>{z.actBoss ? 'Act boss' : isSideArea(z) ? 'Side zone' : `Zone ${n}`}</small>
+          <h3>{z.name}</h3>
+        </div>
       </div>
-      <div className="row">
-        <h3>{z.name}</h3>
-        <span className="spacer" />
-        <span className="nav-badge">
-          Lv {z.levelRange[0]}–{z.levelRange[1]}
-        </span>
-      </div>
-      <p className="muted small" style={{ margin: 0 }}>
-        {unlocked ? z.desc : zoneLockText(s, z)}
-      </p>
-      {unlocked && z.debuff && <p className="small" style={{ margin: 0 }}>{hazardText(z.debuff)}</p>}
-      {unlocked && (
-        <>
-          <div className="area-facts">
-            <span>
-              <GameIcon name="skull" size={12} /> Packs of {z.packSize[0]}–{z.packSize[1]}
-            </span>
-            <span>
-              <GameIcon name="target" size={12} /> {z.actBoss ? 'Act boss' : 'Boss'}: {z.boss.name} (Lv {z.boss.level})
-            </span>
-            <span className={risk.cls}>
-              <GameIcon name="bolt" size={12} /> {risk.label} for your level
-            </span>
-            {areaXp && <span>{areaXp} at your level</span>}
-          </div>
-          {pack && (
-            <div className="small">
-              <b className={pack.major ? 'bad' : undefined}>{pack.major ? 'Gear check' : 'Dangerous pack'} · {pack.name}</b>
-              <div className="muted">{pack.warning}</div>
-              <ul className="muted" style={{ margin: 0, paddingInlineStart: '1em' }}>
-                {pack.counters.map((counter) => <li key={counter.tip}>{counter.tip}</li>)}
-              </ul>
-            </div>
-          )}
-          <BossMechanics z={z} />
-          {trial && (
-            <div className="small">
-              <b>Ascendancy trial {trial.n}:</b>{' '}
-              {s.ascendancy.trials >= trial.n ? 'passed.' : `your first win over ${z.boss.name} gives ${trial.points} ascendancy points. ${trial.result}`}
-            </div>
-          )}
-          <DropPreview z={z} />
-          <ProgressBar value={Math.min(1, kills / z.bossEvery)} color={bossIsNext(s, z.id) ? 'var(--life-2)' : z.color} />
-          <div className="dim small">
-            {bossIsNext(s, z.id) ? `${z.boss.name} awaits` : `${kills}/${z.bossEvery} kills until the boss`}
-          </div>
-          <button
-            className={`btn ${here ? '' : 'primary'}`}
-            data-tut={`zone-${z.id}`}
-            onClick={() => {
-              if (!here) game.act((st, ctx) => startCombat(st, ctx, z.id));
-              go('combat');
-            }}
-          >
-            {here ? 'Return to fight' : 'Travel here'}
-          </button>
-          {canBossFarm(s, z.id) && (
+      {unlocked ? (
+        <div className="zone-body">
+          <div className="zone-go">
             <button
-              className="btn"
-              title={`Fight only ${z.boss.name}, who comes back ${BOSS_RESPAWN_MS / 1000} seconds after each kill`}
+              className={`btn ${here ? '' : 'primary'}`}
+              data-tut={`zone-${z.id}`}
               onClick={() => {
-                game.act((st, ctx) => {
-                  if (!here && startCombat(st, ctx, z.id)) return;
-                  toggleBossFarm(st);
-                });
-                if (!farming) go('combat');
+                if (!here) game.act((st, ctx) => startCombat(st, ctx, z.id));
+                go('combat');
               }}
             >
-              {farming ? 'Stop boss farm' : 'Boss farm'}
+              {here ? 'Return to fight' : 'Travel here'}
             </button>
+            {canBossFarm(s, z.id) && (
+              <button
+                className="btn"
+                title={`Fight only ${z.boss.name}, who comes back ${BOSS_RESPAWN_MS / 1000} seconds after each kill`}
+                onClick={() => {
+                  game.act((st, ctx) => {
+                    if (!here && startCombat(st, ctx, z.id)) return;
+                    toggleBossFarm(st);
+                  });
+                  if (!farming) go('combat');
+                }}
+              >
+                {farming ? 'Stop boss farm' : 'Boss farm'}
+              </button>
+            )}
+          </div>
+          <div className="zone-hunt">
+            <span><GameIcon name="skull" size={15} /> {bossIsNext(s, z.id) ? <b>{z.boss.name} awaits</b> : <><b>{z.boss.name}</b> in {z.bossEvery - kills} kills</>}</span>
+            <ProgressBar value={Math.min(1, kills / z.bossEvery)} color={bossIsNext(s, z.id) ? 'var(--life-2)' : z.color} />
+          </div>
+          <div className="zone-facts">
+            <span className={risk.cls} title="Against your level"><GameIcon name="bolt" size={14} /> {risk.label}</span>
+            <span><GameIcon name="skull" size={14} /> Packs of {z.packSize[0]}–{z.packSize[1]}</span>
+            {areaXp && <span>{areaXp}</span>}
+          </div>
+          <BossMechanics z={z} />
+          {z.debuff && <p className="zone-warn">{hazardText(z.debuff)}</p>}
+          {pack && (
+            <details className={`zone-warn ${pack.major ? 'major' : ''}`} open={pack.major || undefined}>
+              <summary>{pack.major ? 'Gear check' : 'Dangerous pack'}: {pack.name}</summary>
+              <p>{pack.warning}</p>
+              <ul>{pack.counters.map((counter) => <li key={counter.tip}>{counter.tip}</li>)}</ul>
+            </details>
           )}
-        </>
+          {trial && (
+            <p className="zone-trial" title={trial.result}>
+              <GameIcon name="trophy" size={16} /> Ascendancy trial {trial.n}: {s.ascendancy.trials >= trial.n ? 'passed' : `beat ${z.boss.name} for ${trial.points} points`}
+            </p>
+          )}
+          <DropPreview z={z} beaten={beaten} />
+          <p className="zone-lore">{z.desc}</p>
+        </div>
+      ) : (
+        <div className="zone-body zone-shut"><GameIcon name="lock" size={26} /><p>{zoneLockText(s, z)}</p></div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -464,15 +455,14 @@ export function CampaignPage({ go, initialQuestZone }: { go: (p: Page) => void; 
   const activeQuestTarget = questTarget && campaignQuestView(s).steps.some(({ current, step }) => current && step.zoneId === questTarget.zoneId)
     ? questTarget : null;
   return (
-    <div className="page">
-      <PageHeader title="World Map" />
+    <div className="page wide act-table">
       <div className="cmap-act-head">
         <button className="btn sm" onClick={() => { setQuestTarget(null); setSelection((previous) => ({ ...previous, act: null })); }}>
-          ← World map
+          <GameIcon name="map" size={15} /> World map
         </button>
-        <h2>
+        <h1>
           <small>Act {current.n}</small> {current.name}
-        </h2>
+        </h1>
         {open && !current.open && <Badge tone="locked">Preview</Badge>}
         <span className="grow" />
         {zones.length > 0 && (
@@ -485,21 +475,15 @@ export function CampaignPage({ go, initialQuestZone }: { go: (p: Page) => void; 
         )}
       </div>
       {done && (
-        <div className="card act-complete">
-          <h3>Act {current.n} complete</h3>
-          <p className="muted" style={{ margin: 0 }}>
-            {current.outro}{' '}
+        <div className="act-won">
+          <GameIcon name="trophy" size={30} />
+          <b>Act {current.n} complete</b>
+          <span title={current.outro}>
             {current.n === FINAL_ACT
-              ? 'The campaign is over: the Map Device is open, and the Exile can be created.'
-              : next && actOpen(next.n)
-                ? `Act ${next.n}, ${next.name}, is open.`
-                : `Act ${current.n + 1} arrives in a future update — until then, farm these zones for better gear, push your skills and fill your stash.`}
-          </p>
-          {next && actOpen(next.n) && (
-            <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={() => openAct(next.n)}>
-              On to Act {next.n}
-            </button>
-          )}
+              ? 'The Map Device is awake, and the Exile can be created.'
+              : next && actOpen(next.n) ? `${next.name} is open.` : `Act ${current.n + 1} arrives in a future update.`}
+          </span>
+          {next && actOpen(next.n) && <button className="btn primary" onClick={() => openAct(next.n)}>On to Act {next.n}</button>}
         </div>
       )}
       {!open || zones.length === 0 ? (

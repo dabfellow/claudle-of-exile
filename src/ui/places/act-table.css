@@ -1,0 +1,58 @@
+/* One act on the map table: the painted map, and the chosen zone as a picture you can walk into. */
+.act-table .cmap-act-head { gap: 14px; margin: 0; }
+html:not(#t) .page.act-table .cmap-act-head h1 { margin: 0; font: 700 30px/1.1 var(--font-display); }
+.act-table .cmap-act-head h1 small { margin-right: 6px; color: var(--accent); font: 600 17px var(--font); }
+.act-table .act-layout { display: grid; grid-template-columns: minmax(0, 1fr) 390px; align-items: start; gap: 18px; }
+.act-table .card.cmap-card { max-width: none; margin: 0; padding: 0; border: 0; background: none; }
+.act-table .cmap-act { overflow: visible; border: 9px solid #4b2e1b; border-radius: 8px; box-shadow: 0 0 0 2px #21130b, inset 0 0 40px #0008, 0 16px 34px #000a; max-width: none; }
+.act-won { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 9px 16px; border-radius: 12px; background: linear-gradient(90deg, rgba(214, 169, 88, 0.26), transparent); color: #ffe2a3; }
+.act-won > :first-child { flex: none; }
+.act-won b { font: 700 20px var(--font-display); } .act-won > span[title] { flex: 1; color: var(--text); }
+
+.zone-sheet { overflow: hidden; border: 2px solid color-mix(in srgb, var(--zone) 60%, #6d5637); border-radius: 15px; background: #15130f; box-shadow: 0 12px 26px #0009; }
+.zone-sheet.act-boss { border-color: #b8493b; }
+.zone-view { position: relative; display: flex; align-items: flex-end; min-height: 218px; padding: 14px 16px; background: center / cover #222; }
+.zone-view::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 35% 45%, #15130f 100%); }
+.zone-sheet.locked .zone-view { filter: grayscale(0.8) brightness(0.6); }
+.zone-view > * { position: relative; }
+.zone-view > div { z-index: 2; max-width: 68%; }
+.zone-view small { color: #ffdc98; font-size: 13px; text-shadow: 0 1px 4px #000; }
+html:not(#t) .page .zone-view h3 { margin: 0; color: #fff; font: 700 25px/1.08 var(--font-display); text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+.zone-view .zone-level { position: absolute; left: 13px; top: 12px; padding: 3px 10px; border-radius: 20px; background: #000b; color: #fff; font-weight: 700; }
+.zone-view > .badge { position: absolute; right: 13px; top: 12px; z-index: 3; }
+.zone-boss-art { position: absolute !important; right: 4px; bottom: 0; width: 150px; filter: drop-shadow(0 6px 9px #000); }
+.zone-body { display: grid; gap: 13px; padding: 14px 16px 18px; }
+.zone-go { display: flex; gap: 8px; } html:not(#t) .zone-go .btn { flex: 1; justify-content: center; } html:not(#t) .zone-go .btn.primary { min-height: 48px; font: 700 19px var(--font-display); }
+.zone-hunt { display: grid; gap: 6px; font-size: 14px; } .zone-hunt span { display: flex; align-items: center; gap: 6px; }
+.zone-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; color: #ddd4c4; font-size: 14px; } .zone-facts span { display: inline-flex; align-items: center; gap: 5px; }
+.zone-facts .good { color: #8fe3a4; } .zone-facts .warn { color: #ffc266; } .zone-facts .bad { color: #ff8576; }
+.zone-spoils { display: grid; grid-template-columns: auto auto; gap: 12px 18px; justify-content: start; }
+html:not(#t) .page .zone-spoils h4 { margin: 0 0 6px; color: #cbbda4; font: 600 13px var(--font); letter-spacing: 0; text-transform: none; }
+.zone-spoils ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.zone-spoils li { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid #4e4231; border-radius: 9px; background: #241d15; } .zone-spoils li.sure { border-color: #d3a550; box-shadow: inset 0 0 12px #d3a55044; }
+.zone-spoils li b { position: absolute; right: 3px; bottom: 0; color: #fff; font-size: 13px; text-shadow: 0 0 4px #000, 0 0 3px #000; }
+.zone-spoils > div { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; } .zone-spoils { grid-template-columns: 1fr; }
+.zone-spoils .unique-name { margin-top: 5px; font-weight: 600; }
+.zone-warn, .zone-trial { margin: 0; padding: 9px 12px; border-left: 3px solid #d59a48; border-radius: 0 8px 8px 0; background: #d59a4818; font-size: 14px; } .zone-warn.major { border-color: #e0604f; background: #e0604f1c; } .zone-warn summary { cursor: pointer; font-weight: 700; } .zone-warn p { margin: 6px 0; } .zone-warn ul { margin: 0; padding-left: 17px; }
+.zone-trial { display: flex; align-items: center; gap: 8px; border-color: #b48ae0; background: #b48ae01c; }
+.zone-lore { margin: 0; color: #a99d89; font: italic 400 14.5px/1.45 Georgia, serif; }
+.zone-shut { justify-items: center; padding: 24px; text-align: center; color: #cbbda4; } .zone-shut p { margin: 0; font-size: 16px; }
+
+.campaign-journal { position: relative; padding: 22px 28px 24px; border-radius: 5px; background: radial-gradient(circle at 25% 20%, #f8edd3, #ead5ac 80%, #d8bd8c); box-shadow: 0 10px 24px #000a, inset 0 0 26px #8b5d2a55; color: #3a2a1a; }
+.campaign-journal-heading { margin-bottom: 8px; } .campaign-journal-heading div > span { color: #8e2f28; font-weight: 600; }
+html:not(#t) .page .campaign-journal :is(h3, h4) { color: #3a2415; font-family: var(--font-display); } html:not(#t) .page .campaign-journal h3 { margin: 0; font-size: 25px; } html:not(#t) .page .campaign-journal h4 { margin: 0 0 4px; font-size: 18px; }
+.campaign-journal p, .campaign-journal .campaign-journal-dialogue { max-width: 78ch; margin: 0 0 12px; color: #4a3724; font: 400 16.5px/1.55 Georgia, serif; }
+.campaign-journal .campaign-journal-objective { color: #7b231c; font: 700 17px var(--font); }
+.campaign-journal .dim, .campaign-journal-record summary { color: #6d5638; } .campaign-journal-current { padding-top: 4px; }
+.campaign-journal-count { display: grid; place-items: center; width: 58px; height: 58px; border: 3px solid #8e2f28; border-radius: 50%; color: #8e2f28; font-size: 18px; transform: rotate(-8deg); }
+.campaign-journal-record { border-color: #a5723f66; }
+
+.combat-camp { position: relative; min-height: 560px; border-radius: 16px; background: center / cover #1b1712; overflow: hidden; }
+.combat-camp::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 6, 4, 0.55), transparent 28%), linear-gradient(90deg, rgba(8, 6, 4, 0.8), transparent 58%), linear-gradient(transparent 66%, var(--bg)); }
+html:not(#t) .page .combat-camp h1 { position: absolute; left: 24px; top: 18px; margin: 0; color: #fff; font: 700 36px/1 var(--font-display); text-shadow: 0 2px 10px #000; }
+.camp-foe { position: absolute; right: 9%; bottom: 40px; width: min(390px, 42%); filter: drop-shadow(0 18px 20px #000); }
+.camp-go { position: absolute; left: 34px; bottom: 74px; display: flex; flex-wrap: wrap; gap: 11px; max-width: 480px; } .camp-go small { flex: 1 1 100%; color: #ffdc98; font-size: 16px; text-shadow: 0 1px 4px #000; } html:not(#t) .page .camp-go h2 { flex: 1 1 100%; margin: -6px 0 6px; color: #fff; font: 700 42px/1.05 var(--font-display); text-shadow: 0 3px 12px #000; }
+html:not(#t) .camp-go .btn { min-height: 52px; padding: 0 22px; } html:not(#t) .camp-go .btn.primary { min-width: 190px; justify-content: center; font: 700 20px var(--font-display); }
+
+@media (max-width: 1080px) { .act-table .act-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .combat-camp { min-height: 520px; } .camp-foe { right: 50%; bottom: 210px; width: 230px; transform: translateX(50%); } .camp-go { left: 18px; right: 18px; bottom: 30px; } html:not(#t) .page .camp-go h2 { font-size: 30px; } html:not(#t) .camp-go .btn { flex: 1 1 100%; justify-content: center; } .campaign-journal { padding: 18px; } .act-table .cmap-act { border-width: 5px; } html:not(#t) .page.act-table .cmap-act-head h1 { font-size: 23px; } }

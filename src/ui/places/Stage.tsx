@@ -48,6 +48,13 @@ const SCENE: Partial<Record<SkillId, { place: Place; verb: string; doing: string
   cartography: { place: 'cartography', verb: 'Draft', doing: 'Drafting' },
 };
 
+/** Skills that left the game keep a scene, so their old rewards still have somewhere to live. */
+const RETIRED: Partial<Record<SkillId, { place: Place }>> = {
+  agility: { place: 'dig_cutting' },
+  runecarving: { place: 'shrine' },
+  cooking: { place: 'hideout' },
+};
+
 export const scenePlace = (skill: SkillId): Place | undefined => SCENE[skill]?.place;
 
 /** Special verbs for the odd recipe that isn't the skill's usual work. */
@@ -223,7 +230,7 @@ export function Stage({ skill, go, work, children, title, place }: { /** another
 
 /** The same scene with nothing to do in it yet: a skill that hasn't opened. */
 export function ShutStage({ skill, children }: { skill: SkillId; children: ReactNode }) {
-  const scene = SCENE[skill];
+  const scene = SCENE[skill] ?? RETIRED[skill];
   return (
     <section className={`stage shut at-${skill}`} style={{ '--skill': SKILLS[skill].color, backgroundImage: scene && `url(${placeArt(scene.place)})` } as CSSProperties} aria-label={SKILLS[skill].name}>
       <div className="stage-title"><h1>{SKILLS[skill].name}</h1></div>

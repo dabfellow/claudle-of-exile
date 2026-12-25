@@ -5,7 +5,7 @@ import { materialDef } from '../../data/materials';
 import { zoneDef } from '../../data/zones';
 import { game, useGame } from '../../game';
 import { actRevealed } from '../campaignExploration';
-import { Badge, GameIcon, MatIcon, ProgressBar } from './common';
+import { GameIcon, MatIcon } from './common';
 import { zoneArt } from './mapLook';
 import './campaign-journal.css';
 
@@ -18,15 +18,14 @@ export function CampaignJournal({ chapter, onSelectZone, showRewards = false }: 
   const zone = current ? zoneDef(current.step.zoneId) : null;
 
   const journal = (
-    <section className="card campaign-journal" aria-label="Campaign journal">
+    <section className="campaign-journal" aria-label="Campaign journal">
       <div className="campaign-journal-heading">
         <div>
-          <span className="dim small">Main story · Act {view.chapter.act}</span>
+          <span>The story of Act {view.chapter.act}</span>
           <h3>{view.chapter.title}</h3>
         </div>
-        <Badge tone={view.complete ? 'success' : 'neutral'}>{view.complete ? 'Complete' : `${completed.length}/${view.steps.length}`}</Badge>
+        {view.complete || view.locked ? <WaxSeal status={view.complete ? 'completed' : 'sealed'} /> : <b className="campaign-journal-count num">{completed.length}/{view.steps.length}</b>}
       </div>
-      <ProgressBar value={completed.length / view.steps.length} />
       {view.complete ? (
         <p className="muted">{view.chapter.conclusion}</p>
       ) : view.locked ? (

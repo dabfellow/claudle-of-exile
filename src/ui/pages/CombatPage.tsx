@@ -12,7 +12,7 @@ import { PREP_SLOTS, prepDef } from '../../data/prep';
 import { activeGemDef, DEFAULT_ATTACK } from '../../data/gems';
 import { monsterMod } from '../../data/monsterMods';
 import { MONSTER_PROFILES } from '../../data/monsterProfiles';
-import { BOSS_FROSTBITE_MAX, BOSS_FROSTBITE_SLOW_PCT, MECHANIC_INFO, nextZones, zoneDef } from '../../data/zones';
+import { actOpen, ZONES, BOSS_FROSTBITE_MAX, BOSS_FROSTBITE_SLOW_PCT, MECHANIC_INFO, nextZones, zoneDef } from '../../data/zones';
 import { CELLS, GROUND, inReach, minionInWay, MOVEMENT, MOVEMENT_ORDER, PLAYER_SPOT } from '../../engine/battlefield';
 import {
   aliveMonsters,
@@ -51,10 +51,11 @@ import { mealTimeLeft } from '../components/PantryBoard';
 import { DOOMED_MODS, doomedTier, mapTier, normalMapModDef, sextantMod } from '../../data/maps';
 import { stopAutoRun } from '../../engine/maps';
 import { deriveStats, zoneDebuffEffect, type Derived } from '../../engine/stats';
+import '../places/act-table.css';
 import { hazardText } from '../hazardText';
 import type { CombatRuntime, DamageType, GameEvent, GameState, GroundKind, Minion, MonsterInstance, TargetOrder, TargetPriority } from '../../engine/types';
 import { game, useGame, useGameEvent } from '../../game';
-import { Art, Badge, EmptyState, fmt, GameIcon, PageHeader, ProgressBar, Tooltip } from '../components/common';
+import { Art, Badge, fmt, GameIcon, ProgressBar, Tooltip, zoneBackdrop } from '../components/common';
 import { FlaskIcon, FlaskTip, pinFlask } from '../components/FlaskView';
 import { GemIcon, GemTip, rulesLabel } from '../components/GemView';
 import { LootPile } from '../components/GroundLoot';
@@ -987,6 +988,28 @@ function LootOverlay({s,close}: {s:GameState;close:()=>void}) {
   </div>,document.body);
 }
 
+/** Not fighting: the road ahead, with the furthest zone you can fight in one click away. */
+function Camp({ s, go }: { s: GameState; go: (p: Page) => void }) {
+  const zone = [...ZONES].reverse().find((z) => s.unlockedZones.includes(z.id) && actOpen(z.act));
+  const picture = zone && zoneBackdrop(zone);
+  return (
+    <section className="combat-camp" style={{ backgroundImage: picture ? `url(${picture})` : undefined }}>
+      <h1>Combat</h1>
+      {zone && <span className="camp-foe" title={zone.boss.name}><EnemyIcon id={zone.boss.id} /></span>}
+      <div className="camp-go">
+        {zone && (
+          <>
+            <small className="num">Act {zone.act}, level {zone.levelRange[0]}–{zone.levelRange[1]}</small>
+            <h2>{zone.name}</h2>
+          </>
+        )}
+        {zone && <button className="btn primary" onClick={() => game.act((st, ctx) => startCombat(st, ctx, zone.id))}><GameIcon name="combat" size={20} /> Fight here</button>}
+        <button className="btn" data-tut="open-campaign" onClick={() => go('campaign')}><GameIcon name="map" size={18} /> World Map</button>
+      </div>
+    </section>
+  );
+}
+
 export function CombatPage({ go }: { go: (p: Page) => void }) {
   const s = useGame();
   const d = deriveStats(s);
@@ -999,20 +1022,7 @@ export function CombatPage({ go }: { go: (p: Page) => void }) {
   if (!c) {
     return (
       <div className="page">
-        <PageHeader title="Combat" art="ruins">You're not fighting right now.</PageHeader>
-        <div className="card">
-          <EmptyState
-            icon={<GameIcon name="map" size={36} color="var(--accent)" />}
-            title="Pick a zone on the World Map"
-            action={
-              <button className="btn primary" data-tut="open-campaign" onClick={() => go('campaign')}>
-                Open World Map
-              </button>
-            }
-          >
-            Max Life {fmt(d.maxLife)}{d.maxEs ? ` + ${fmt(d.maxEs)} ES` : ''} · {fmt(d.armour)} Armour · {fmt(d.evasion)} Evasion
-          </EmptyState>
-        </div>
+        <Camp s={s} go={go} />
         {s.offlineHaul.length > 0 && <LootPile s={s} pile="offlineHaul" />}
         {s.ground.length > 0 && <LootPile s={s} pile="ground" />}
       </div>

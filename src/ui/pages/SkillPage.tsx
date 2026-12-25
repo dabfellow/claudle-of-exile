@@ -678,6 +678,7 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
   const tiers = tiersOf(skill, inTab);
 
   const showActivities =
+    actions.length > 0 &&
     skill !== 'archaeology' &&
     skill !== 'thieving' &&
     skill !== 'fishing' &&
@@ -686,11 +687,11 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
 
   return (
     <div className={`page ${skill === 'thieving' ? 'thieving-page' : `profession-page profession-${skill}`}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
-      {skill !== 'astrology' && skill !== 'thieving' && skill !== 'archaeology' && skill !== 'woodcutting' && skill !== 'fishing' && <Stage skill={skill} go={go} />}
+      {skill !== 'astrology' && skill !== 'thieving' && skill !== 'archaeology' && skill !== 'woodcutting' && skill !== 'fishing' && (actions.length ? <Stage skill={skill} go={go} /> : <ShutStage skill={skill}><b>No longer trained</b><span>You reached level {level}. What it gave you is still here.</span></ShutStage>)}
       {skill === 'fishing' && <ShutStage skill="fishing"><b>Coming soon</b><span>The rod is strung. The fish have not been told.</span></ShutStage>}
       {skill !== 'thieving' && skill !== 'archaeology' && skill !== 'woodcutting' && skill !== 'astrology' && !showActivities && <SkillMinigame skill={skill} />}
 
-      {tabs && (
+      {tabs && actions.length > 0 && (
         <div className="smith-tabs" style={{ marginTop: 8 }}>
           {tabs.map((x) => {
             let countText = '';
@@ -751,8 +752,8 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
         <ProfessionWorkbench key={`${skill}:${tab}`} skill={skill} groups={tiers} isUnlocked={isUnlocked} renderAction={(a) => <ActionCard key={a.id} a={a} level={level} open workbench onToggle={() => {}} />} />
       )}
 
-      {skill === 'runecarving' && <details className="profession-supplies"><summary>Equipped runes & resonance reference</summary><RuneBoard /></details>}
-      {skill === 'cooking' && <details className="profession-supplies"><summary>Pantry & active meal</summary><PantryBoard /></details>}
+      {skill === 'runecarving' && <details className="profession-supplies" open><summary>Equipped runes & resonance reference</summary><RuneBoard /></details>}
+      {skill === 'cooking' && <details className="profession-supplies" open><summary>Pantry & active meal</summary><PantryBoard /></details>}
       {skill === 'cartography' && <details className="profession-supplies"><summary>Map case & Sextant supplies</summary><MapCaseBoard /></details>}
       {skill !== 'archaeology' && <><LateFinds s={s} skill={skill} /><GlobalBuffLadder s={s} skill={skill} /></>}
     </div>
