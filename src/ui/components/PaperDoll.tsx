@@ -1,11 +1,11 @@
 import { flaskRecoveryAmount } from '../../engine/combat';
 import { flaskStats } from '../../engine/flasks';
-import { deriveStats } from '../../engine/stats';
 import type { EquipSlot, FlaskInstance, GameState, Item } from '../../engine/types';
 import { Tooltip } from './common';
 import { FlaskIcon, FlaskTip, pinFlask } from './FlaskView';
 import { Icon } from './Icon';
 import { ItemCell } from './ItemView';
+import { restingStats } from '../restingStats';
 
 const SLOT_LABEL: Record<EquipSlot, string> = {
   weapon: 'Main Hand',
@@ -45,7 +45,7 @@ export function PaperDoll({
   selected?: number | null;
   emptyFlaskTitle?: string;
 }) {
-  const d = deriveStats(s, []);
+  const d = restingStats(s);
   return (
     <>
       <div className="doll">

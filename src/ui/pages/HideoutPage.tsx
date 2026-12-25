@@ -30,6 +30,7 @@ import { skillLock } from '../skillLock';
 import '../places/stage.css';
 import '../places/fireside.css';
 import '../round2-session2.css';
+import { restingStats } from '../restingStats';
 
 /** Each station's picture: the place it opens, or one that suits it. */
 const STATION_ART: Record<StationId, Place> = {
@@ -104,7 +105,7 @@ export function HideoutPage({ go }: { go: (p: Page) => void }) {
 function Fireside({ go }: { go: (p: Page) => void }) {
   const s = useGame();
   const c = classDef(s.character.classId);
-  const d = deriveStats(s, []);
+  const d = restingStats(s);
   const xp = s.skills.combat;
   const level = levelOf('combat', xp);
   const progress = progressOf('combat', xp);

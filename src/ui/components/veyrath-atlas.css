@@ -5,6 +5,7 @@
 .veyrath-atlas-toolbar h2, .veyrath-atlas-toolbar p { margin: 0; }
 .veyrath-atlas-toolbar p { margin-top: 5px; }
 .veyrath-atlas .cmap-world { min-width: 0; }
+@media (min-width: 861px) { .veyrath-atlas .cmap-card { width: min(100%, calc((100dvh - 214px) * 1.5)); margin: 0 auto !important; } }
 .veyrath-atlas .cmap-card { max-width: none; margin: 0; padding: 0; overflow: hidden; }
 .veyrath-frontiers { pointer-events: none; }
 .veyrath-frontiers path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
@@ -18,7 +19,8 @@
 .veyrath-region-highlight path { fill: #f3d68a; fill-opacity: 0; stroke: #5e4729; stroke-opacity: 0; stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: fill-opacity 160ms ease, stroke-opacity 160ms ease; }
 .veyrath-region-highlight path.is-hovered { fill-opacity: .13; stroke-opacity: .85; }
 .veyrath-ribbon { position: absolute; z-index: 2; width: max-content; min-width: 154px; height: 54px; padding: 0 24px 17px; box-sizing: border-box; border: 0; background: none; color: #392913; cursor: pointer; transform: translate(-50%, -50%) rotate(var(--ribbon-turn)); text-align: center; -webkit-tap-highlight-color: transparent; }
-.veyrath-ribbon > small { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); padding: 0; white-space: nowrap; background: none; border: 0; color: #483822; font: 600 12px/15px Georgia, 'Times New Roman', serif; letter-spacing: .05em; }
+.veyrath-ribbon > small { position: absolute; bottom: 0; left: 50%; display: grid; place-items: center; width: 25px; height: 25px; transform: translate(-50%, 4px); border: 2px solid #e9d29b; border-radius: 50%; background: #6b4a22; color: #fff; font: 700 13px/1 var(--font); }
+ .veyrath-ribbon.is-locked > small { background: #4b4a45; border-color: #a9a390; }
 .veyrath-ribbon-paper { position: absolute; inset: 0 0 auto; width: 100%; height: 38px; overflow: visible; filter: none; }
 .veyrath-ribbon-paper path { stroke: #786044; stroke-width: .85; stroke-linecap: round; stroke-linejoin: round; }
 .ribbon-tails { fill: #cdb582; fill-opacity: .95; stroke-opacity: .85; }
@@ -31,8 +33,20 @@
 .veyrath-ribbon.is-locked > small { color: #eadcba; }
 .veyrath-ribbon.is-sea > small { color: #eadcba; }
 .veyrath-ribbon, .veyrath-ribbon > small, .veyrath-ribbon-name { text-shadow: none; filter: none; }
-/* the "Act N" caption sits below the paper, on the painting itself: light ink with a dark edge reads on land, sea and fog alike */
-.veyrath-ribbon > small, .veyrath-ribbon.is-locked > small, .veyrath-ribbon.is-sea > small { color: #f3e6c5; text-shadow: 0 0 2px #1d150b, 0 0 4px rgba(29, 21, 11, .85), 0 1px 2px rgba(0, 0, 0, .7); }
+/* you, on the map */
+.veyrath-here { position: absolute; left: 50%; bottom: calc(100% + 4px); width: 66px; height: 66px; margin-left: -33px; border: 3px solid #ffd977; border-radius: 50% 50% 50% 0; background: #2a1c12; overflow: hidden; transform: rotate(-45deg); box-shadow: 0 0 22px #ffcf5c, 0 5px 12px #0009; animation: here-bob 1.8s ease-in-out infinite; }
+.veyrath-here img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 4%; transform: rotate(45deg) scale(1.35); }
+@keyframes here-bob { 50% { transform: rotate(-45deg) translate(5px, -5px); } }
+
+.world-acts { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 9px; margin: 0; padding: 0; list-style: none; }
+.world-acts button { position: relative; display: grid; align-content: end; width: 100%; height: 118px; padding: 0 10px 14px; border: 2px solid #5b452b; border-radius: 11px; background: #2a2018 center / cover; overflow: hidden; color: #fff; font: inherit; text-align: left; cursor: pointer; isolation: isolate; }
+.world-acts button::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent, rgba(10, 7, 4, .92) 78%); }
+.world-acts button:not(:disabled):hover { border-color: #f0c876; }
+.world-acts b { font: 700 15px/1.12 var(--font-display); text-shadow: 0 1px 4px #000; } .world-acts small { color: #ecdcbc; font-size: 12.5px; text-shadow: 0 1px 3px #000; }
+.world-acts i { position: absolute; left: 8px; top: 8px; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: #6b4a22; font-style: normal; font-weight: 700; } .world-acts .done i { background: #2f7a48; } .world-acts .here:not(.done) i { background: #b3261e; }
+.world-acts u { position: absolute; inset: auto 0 0; height: 5px; background: #0009; } .world-acts s { display: block; height: 100%; background: #ffcf6b; } .world-acts .done s { background: #67c783; }
+.world-acts em { position: absolute; right: 7px; top: 8px; padding: 4px 9px; border-radius: 15px; background: linear-gradient(180deg, #ffe09a, #d29b3d); color: #2a1a06; font-size: 12.5px; font-style: normal; font-weight: 700; }
+.world-acts .here { border-color: #ffd977; box-shadow: 0 0 20px #ffcf5c88; } .world-acts .shut { filter: grayscale(.9) brightness(.62); cursor: not-allowed; }
 .cmap-act .cmap-node:not(.selected):not(:hover):not(:focus-visible) .cmap-node-name { opacity: 0; pointer-events: none; }
 .cmap-act .cmap-node.selected { z-index: 2; }
 .cmap-act .cmap-node.quest-target { z-index: 3; }
@@ -75,10 +89,13 @@
 @media (max-width: 600px) {
   .veyrath-atlas-toolbar { align-items: flex-start; }
   .veyrath-atlas-toolbar p { max-width: 24ch; }
-  .veyrath-atlas .cmap-world { min-width: 800px; }
-  .veyrath-atlas .cmap-world-scroll { overflow-x: auto; }
-  .veyrath-ribbon { min-width: 132px; padding-inline: 18px; }
-  .veyrath-ribbon-name { font-size: 13px; }
+  .veyrath-ribbon { min-width: 0; width: 44px; height: 44px; padding: 0; }
+  .veyrath-ribbon-paper, .veyrath-ribbon-name { display: none; }
+  .veyrath-ribbon > small { top: 50%; bottom: auto; transform: translate(-50%, -50%); width: 27px; height: 27px; }
+  .veyrath-here { bottom: calc(100% - 9px); width: 42px; height: 42px; margin-left: -21px; border-width: 2px; }
+  .world-acts { grid-template-columns: 1fr; } .world-acts button { height: 88px; padding-left: 50px; } .world-acts b { font-size: 18px; } .world-acts i { left: 11px; top: auto; bottom: 23px; }
+  .veyrath-atlas :is(.cmap-card, .cmap-world) { overflow: visible; }
+  .world-acts li:has(.here) { order: -1; } .world-acts li:has(.here) button { height: 122px; } .world-acts li:has(.here) em { padding: 9px 16px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .veyrath-fog path, .veyrath-region-highlight path { transition: none; }

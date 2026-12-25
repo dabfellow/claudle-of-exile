@@ -342,6 +342,19 @@
   }
 }
 
+/* --- one slim row over the tree: what you can spend, your profiles, then the search --- */
+.tree-page .tree-top-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 26px; margin: 0; }
+.tree-page .tree-top-bar .tree-profile-row { grid-area: 1 / 2; justify-content: flex-end; } .tree-page .tree-top-bar .tree-profile-row .spacer { display: none; }
+.tree-page .tree-top-bar .tree-search-block { grid-column: 1 / -1; }
+.tree-chips:not(.is-open) { display: none; }
+.tree-page .tree-wrap { height: max(480px, calc(100dvh - 268px)); }
+.tree-legend { padding: 4px 9px; border-radius: 7px; background: rgba(6, 6, 9, 0.84); color: #c9c6d2; }
+.tree-controls .btn.ghost { background: #1c1f28; }
+.tree-node[data-tut='tree-start'] .body { stroke: #ffe28a; animation: tree-begin 1.2s ease-in-out infinite; }
+@keyframes tree-begin { 50% { fill: #ffd766; stroke-width: 14px; } }
+.tree-begin { position: absolute; left: 50%; top: 58px; z-index: 5; margin: 0; padding: 9px 18px; border: 2px solid #ffe28a; border-radius: 30px; background: #221a0ce8; color: #ffe9b4; font: 700 17px var(--font-display); white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+@media (hover: none) { .tree-legend { display: none; } }
+
 /* --- the page round the tree: which tree, what you can spend, and the trials --- */
 .tree-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; }
 html:not(#t) .page .tree-head h1 { margin: 0; color: #fff; font: 700 36px/1 var(--font-display); }
@@ -374,3 +387,15 @@ button.tree-regret { cursor: pointer; } button.tree-regret:hover { border-color:
 .tree-page.at-skilling .tree-backdrop { opacity: 0.3; }
 @media (max-width: 700px) { .asc-card { padding-top: 158px; } .asc-face { height: 190px; } }
 .tree-page.at-skilling .tree-link:not(.on):not(.can):not(.pending) { stroke: #7f879d; }
+@media (max-width: 860px) {
+  .tree-page { gap: 10px !important; }
+  .tree-page .tree-top-bar { display: contents; }
+  .tree-page .tree-head, .tree-page .tree-purse { gap: 8px 12px; } html:not(#t) .page .tree-head h1 { font-size: 26px; }
+  .tree-page .tree-head .pic-tabs { flex: 1 1 100%; } .tree-page .tree-head .pic-tabs button { grid-template: auto / 30px auto; align-items: center; justify-content: center; } .tree-page .tree-head .pic-tabs small { display: none; }
+  .tree-page .tree-head .pic-tab-art { width: 30px; height: 30px; }
+  .tree-page .tree-purse { flex-wrap: nowrap; justify-content: space-between; } .tree-page .tree-purse small { display: none; } .tree-page .tree-purse > * { font-size: 13px; line-height: 1.2; gap: 7px; }
+  .tree-page .point-orb > b { min-width: 42px; height: 42px; font-size: 15px; } .tree-page .tree-regret { padding: 4px 9px 4px 5px; } .tree-page .tree-regret img { width: 26px; height: 26px; }
+  .tree-page > :is(.tree-wrap) { order: 1; } .tree-page > :is(.tree-profile-row, .tree-key, .tree-sum, .asc-card, .card), .tree-page .tree-top-bar > .tree-profile-row { order: 2; }
+  .tree-page .tree-wrap { height: max(420px, calc(100dvh - 330px)); }
+  .tree-begin { font-size: 13.5px; top: 62px; }
+}

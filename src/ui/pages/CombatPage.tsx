@@ -782,7 +782,7 @@ function FlaskBelt({ s }: { s: GameState }) {
               <kbd>{i + 1}</kbd>
               {f.instill && <span className="flask-auto">AUTO</span>}
               <span className="bottle-count">
-                {Math.floor(f.charges)}/{flaskCapacity(s, f)}
+                {Math.floor(f.charges)}<i>/{flaskCapacity(s, f)}</i>
               </span>
             </button>
           </Tooltip>

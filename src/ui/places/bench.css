@@ -34,7 +34,7 @@ html:not(#t) .page .shelf h3 { display: flex; align-items: center; gap: 8px; mar
 .shelf-cost span { display: inline-flex; align-items: center; gap: 3px; color: #cfc8bb; font-size: 12px; }
 .shelf-cost .bad { color: #ff8d7a; font-weight: 700; }
 .shelf-item.short .shelf-art { opacity: 0.72; }
-.shelf-item.locked .shelf-art { filter: brightness(0) drop-shadow(0 0 1px #8b8478) opacity(0.75); }
+.shelf-item.locked .shelf-art { filter: brightness(0) invert(0.45) sepia(0.35); }
 .shelf-item.locked > b { color: var(--dim); }
 .shelf-state { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.4); color: var(--muted); font-size: 12px; }
 .shelf-state.go { background: #2b7a48; color: #fff; }
@@ -88,7 +88,7 @@ html:not(#t) .bench-card .bench-start { display: none; }
 .stall-good { display: grid; justify-items: center; gap: 6px; padding: 12px; border: 1px solid var(--line-2); border-radius: 13px; background: radial-gradient(ellipse at 50% 24%, rgba(255, 226, 170, 0.16), rgba(0, 0, 0, 0.26) 68%); text-align: center; }
 .stall-good small { color: var(--muted); }
 .stall-good > div { display: flex; gap: 6px; }
-.stall-good.locked > :first-child { filter: brightness(0) opacity(0.6); }
+.stall-good.locked > :first-child { filter: brightness(0) invert(0.45) sepia(0.35); }
 
 .finished { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 11px 15px; border: 1px solid #3f9b61; border-radius: 13px; background: rgba(36, 92, 56, 0.28); }
 .finished > span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); }
@@ -98,6 +98,14 @@ html:not(#t) .bench-card .bench-start { display: none; }
 .shelf-item.later .shelf-art b { color: #ffe0a0; font-size: 18px; }
 .bench-toggle, .bench-shade { display: none; }
 .bench-card > header > div { flex: 1; min-width: 0; }
+
+/* a long row of tabs takes less room each, so they stay on one line */
+@media (min-width: 1081px) {
+  .pic-tabs:has(> :nth-child(7)) { flex-wrap: nowrap; gap: 6px; }
+  .pic-tabs:has(> :nth-child(7)) button { flex: 1 1 auto; grid-template-columns: 34px auto; gap: 0 7px; min-width: 0; padding-inline: 8px 10px; font-size: 13.5px; }
+  .pic-tabs:has(> :nth-child(7)) .pic-tab-art { width: 34px; height: 34px; }
+}
+.bench-card .btn:disabled.bench-start { background: #34323a; opacity: 1; color: #a9a5b0; }
 
 /* narrow: the card is a slim bar over the shelves, and a panel once it's opened */
 @media (max-width: 1080px) {

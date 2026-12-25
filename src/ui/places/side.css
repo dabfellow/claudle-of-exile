@@ -54,7 +54,7 @@
 /* ---------- the paintings: they stay put while the menu scrolls over them ---------- */
 .sidebar.season {
   background:
-    linear-gradient(180deg, rgba(6, 8, 22, 0.32), rgba(6, 8, 22, 0.5) 30%, rgba(6, 8, 22, 0.5) 70%, rgba(6, 8, 22, 0.25)),
+    linear-gradient(180deg, rgba(6, 8, 22, 0.3), rgba(6, 8, 22, 0.66) 26%, rgba(6, 8, 22, 0.66) 80%, rgba(6, 8, 22, 0.3)),
     var(--season) center bottom / cover no-repeat #0a1024;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
@@ -83,11 +83,11 @@
 .phone-bar { display: none; }
 
 @media (max-width: 860px) {
-  .phone-bar { position: fixed; inset: auto 0 0; z-index: 72; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); height: calc(58px + env(safe-area-inset-bottom, 0px)); padding: 0 4px env(safe-area-inset-bottom, 0px); background: linear-gradient(180deg, #23202a, #15141b); }
+  .phone-bar { position: fixed; inset: auto 0 0; z-index: 72; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); height: calc(58px + env(safe-area-inset-bottom, 0px)); padding: 0 2px env(safe-area-inset-bottom, 0px); background: linear-gradient(180deg, #23202a, #15141b); }
   .phone-bar button { position: relative; display: grid; place-content: center; justify-items: center; gap: 3px; min-width: 0; padding: 0; border: 0; background: none; color: #bcb6c6; font: 600 11.5px var(--font); cursor: pointer; }
   .phone-bar button.on { color: #ffdf9b; }
   .phone-bar button.on::before { content: ''; position: absolute; inset: 0 18% auto; height: 3px; border-radius: 0 0 3px 3px; background: #ffdf9b; }
-  .phone-bar i { position: absolute; left: calc(50% + 5px); top: 4px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #c4413a; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 18px; }
+  .phone-bar i { position: absolute; right: 3px; top: 3px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #c4413a; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 18px; }
 
   html .app { grid-template-rows: 1fr; grid-template-areas: 'main'; padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
   html .xpbar { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); z-index: 71; height: 22px; padding: 0 10px; gap: 8px; }

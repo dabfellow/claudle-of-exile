@@ -1833,7 +1833,10 @@ function CharacterTree({ s }: { s: GameState }) {
         areaNames={pocketNames()}
         goTo={goTo}
         linkClass={roadLink}
-        overlay={(fullscreen) => fullscreen && <div className="tree-overlay tree-search-float">{search}</div>}
+        overlay={(fullscreen) => <>
+          {fullscreen && <div className="tree-overlay tree-search-float">{search}</div>}
+          {s.passives.length === 0 && plan.length === 0 && !selected && <p className="tree-begin">Pick a glowing node next to your class</p>}
+        </>}
         isOn={isOn}
         canTake={canTake}
         matches={matches}

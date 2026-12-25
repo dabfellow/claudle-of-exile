@@ -29,6 +29,7 @@ html:not(#t) .page.hideout h2 small { margin-left: 8px; color: var(--muted); fon
 html:not(#t) .home-worn .doll { grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: 380px; }
 html:not(#t) .home-worn .doll-slot { width: 100%; min-width: 0; }
 html:not(#t) .home-worn .doll-slot .cell { width: 100%; }
+.home-worn .ilvl { display: none; }
 
 .event-calendar { margin-bottom: 20px; }
 .event-calendar ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -89,13 +90,14 @@ html:not(#t) .station-next .hx-mat.ok { color: #a5f0b9; }
 .station-ladder li.next { color: #ffe2a3; }
 
 @media (max-width: 1080px) { .station-floor, .home-floor { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .home-worn { display: none; } }
 @media (max-width: 760px) {
-  .fireside { min-height: 640px; background-size: auto 100%; background-position: center; }
+  .fireside { min-height: 580px; background-size: auto 100%; background-position: center; }
   .fireside-now { left: 12px; right: 12px; top: 116px; }
-  .fireside-hero { height: 290px; bottom: 156px; }
+  .fireside-hero { height: 240px; bottom: 156px; }
   .fireside-figures { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 12px; justify-content: space-around; }
   .fireside-figures b { font-size: 15.5px; }
   html:not(#t) .skill-doors .hl-skills, .station-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-  .skill-door { height: 88px; padding: 0 7px 11px; } .skill-door b, .station b { font-size: 13px; }
+  .skill-door { height: 88px; padding: 0 5px 11px; } .skill-door b, .station b { font-size: 12.5px; letter-spacing: -0.02em; }
   .station { height: 96px; padding: 0 7px 10px; }
 }

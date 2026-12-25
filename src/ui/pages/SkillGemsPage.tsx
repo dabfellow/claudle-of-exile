@@ -46,7 +46,6 @@ import {
   syncSockets,
   unsocketSupport,
 } from '../../engine/gems';
-import { deriveStats } from '../../engine/stats';
 import type { GameState, SkillGemInstance } from '../../engine/types';
 import { game, useGame } from '../../game';
 import { EmptyState, ProgressBar, Tabs, Tooltip } from '../components/common';
@@ -60,6 +59,7 @@ import { placeArt } from '../places/art';
 import '../places/stage.css';
 import '../components/war-table.css';
 import '../places/gem-shrine.css';
+import { restingStats } from '../restingStats';
 
 export const SKILL_KEYS = ['Q', 'W', 'E', 'R', 'T', 'Y'];
 
@@ -406,7 +406,7 @@ function SupportsForSkill({ s, gem, socket }: { s: GameState; gem: SkillGemInsta
   const act = activeGemDef(gem.gemId);
   const owned = s.storage.supportGems.filter((g) => !supportReason(gem, g.supportId));
   const goCut = useContext(VisitCut);
-  const d = deriveStats(s, []);
+  const d = restingStats(s);
   const ownedKinds = owned.sort((a,b) => supportGemDef(a.supportId).name.localeCompare(supportGemDef(b.supportId).name));
   const missing = SUPPORT_GEMS.filter((d) => supportFits(d, act) && gemArrived(s, d.id) && !s.storage.supportGems.some((g) => g.supportId === d.id) && !gem.supports.some((x) => x?.supportId === d.id));
   const slots = supportSlots(gem);
@@ -469,7 +469,7 @@ function SupportsForSkill({ s, gem, socket }: { s: GameState; gem: SkillGemInsta
  */
 function UpgradeButton({ s, gem }: { s: GameState; gem: SkillGemInstance }) {
   if (!gemUpgradeReady(gem)) return null;
-  const d = deriveStats(s, []);
+  const d = restingStats(s);
   const block = gemUpgradeBlock(d.combatLevel, d.attributes, gem) ?? gemUpgradeShort(s, gem);
   return (
     <button
@@ -595,7 +595,7 @@ function SlotButton({ s, slot, pickedGem, rank, onOpen, onPlaced }: SlotProps) {
   }
   syncSockets(gem);
   const def = activeGemDef(gem.gemId);
-  const stats = deriveStats(s, []);
+  const stats = restingStats(s);
   const nums = skillNumbers(stats, gem);
   const locked = gemUseReason(stats.combatLevel, stats.attributes, gem);
   return (
@@ -682,7 +682,7 @@ function SkillCard({
   onClose: () => void;
 }) {
   const gem = s.skillBar[slot];
-  const d = deriveStats(s, []);
+  const d = restingStats(s);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (chosen.current && panel.current && panel.current.getBoundingClientRect().top > window.innerHeight * .7) panel.current.scrollIntoView({block:'start'});
@@ -833,7 +833,7 @@ export function SkillGemsPage({ go }: { go: (p: Page) => void }) {
     setPickedGem(null);
     setPickedSupport(null);
   };
-  const d = deriveStats(s, []);
+  const d = restingStats(s);
   const has = (name: string, search: string) => name.toLowerCase().includes(search.trim().toLowerCase());
   const byName = (a: string, b: string) => activeGemDef(a).name.localeCompare(activeGemDef(b).name);
   const gems = s.storage.gems

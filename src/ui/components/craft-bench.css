@@ -65,6 +65,7 @@
   border-radius: var(--r);
   background: var(--panel-2);
 }
+.craft-preview:not(.live) { background: none; border-style: dashed; }
 .craft-preview p { margin: 2px 0 0; }
 .craft-preview-name { display: flex; justify-content: space-between; gap: 8px; }
 .craft-preview-head { font-size: var(--fs-sm); line-height: 1.4; }
@@ -73,7 +74,7 @@
 .craft-preview-go { display: flex; gap: 6px; margin: 6px 0 4px; }
 .craft-preview .on-touch { display: none; }
 @media (hover: none) {
-  .craft-preview { height: auto; min-height: 148px; }
+  .craft-preview { height: auto; min-height: 74px; }
   .craft-preview .on-touch { display: inline; }
   .craft-preview .on-mouse { display: none; }
 }

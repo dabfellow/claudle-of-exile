@@ -7,10 +7,10 @@ import { GROUND, RINGS } from '../../engine/battlefield';
 import { ruleLockReason } from '../../engine/automation';
 import { skillRange } from '../../engine/combat';
 import { GEM_ATTR_NAME, gemAttrReq, gemLevelReq, gemProgress, gemWeaponReason, minionStats, skillSummary, stormStats, supportFits, supportSlots } from '../../engine/gems';
-import { deriveStats } from '../../engine/stats';
 import type { GameState, SkillGemInstance } from '../../engine/types';
 import { fmt, ProgressBar } from './common';
 import { GEM_GLYPHS } from '../assets';
+import { restingStats } from '../restingStats';
 
 const ATTR_COLOR = { str: '#d0574a', dex: '#5fbf6a', int: '#5f8de0' } as const;
 const ROLE_LABEL: Record<string, string> = {
@@ -105,7 +105,7 @@ function GemRequirement({ have, def, level }: { have: number; def: ActiveGemDef;
 
 export function GemTip({ gem, state, def: given }: { gem?: SkillGemInstance | null; state: GameState; def?: ActiveGemDef }) {
   const def = given ?? (gem ? activeGemDef(gem.gemId) : DEFAULT_ATTACK);
-  const d = deriveStats(state, []);
+  const d = restingStats(state);
   // a gem on a shelf isn't owned yet: show it as the level 1 copy you'd be buying
   const sum = skillSummary(d, gem ?? (given ? { uid: 0, gemId: given.id, level: 1, xp: 0, supports: [], extraSlots: 0, rules: [], priority: 'normal' } : null));
   const nums = sum.nums;

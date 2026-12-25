@@ -525,3 +525,13 @@
 .field-scene .creature:has(.enemy-icon)::after {inset:90% 12% -8%;background:radial-gradient(closest-side,#0a0610d0,#0a061070 55%,transparent)}
 .field-scene .bf-token:is(.monster-rarity-magic,.monster-rarity-rare,.monster-rarity-unique) .creature:has(.enemy-icon)::after {
   inset:78% -14% -20%;background:radial-gradient(closest-side,#0a0610c0,color-mix(in srgb,var(--pool) 62%,transparent) 50%,transparent)}
+
+.bottle-count i {font-style:normal}
+/* phones: the way on sits in reach, and nothing you press is smaller than a fingertip */
+@media(max-width:760px){
+ .app .combat-page .warfront .field-scene {height:clamp(270px,calc(100dvh - 494px),520px);min-height:270px;}
+ .bottle-count {font-size:12px} .bottle-count i {display:none}
+ .app .battle-console .zone-nav .btn {min-height:42px;font-size:12.5px}
+ .app .battle-console .battle-options :is(.travel-mode button,.btn,.bf-target-toggle,.combat-auto-toggle) {min-height:40px;font-size:12.5px;padding-inline:9px}
+ .field-scene .bf-unit .bf-token:not(.targeted,.boss,.monster-rarity-rare,.monster-rarity-unique) .bf-token-name {display:none}
+}

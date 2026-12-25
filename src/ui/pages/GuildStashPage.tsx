@@ -6,9 +6,11 @@ import { isMaterial, materialDef } from '../../data/materials';
 import { materialRoom } from '../../engine/bank';
 import { guildGear, type GuildTransfer } from '../../engine/guildStash';
 import { itemName } from '../../engine/items';
-import type { Item } from '../../engine/types';
+import { isCraftLocked } from '../../engine/crafting';
+import { stashedItems } from '../../engine/storage';
+import type { GameState, Item } from '../../engine/types';
 import { useGame } from '../../game';
-import { fmt, GameIcon, MatIcon } from '../components/common';
+import { fmt, MatIcon } from '../components/common';
 import { FlaskIcon, FlaskTip } from '../components/FlaskView';
 import { GemIcon, GemTip, SupportTip } from '../components/GemView';
 import { GuildItemTransfer, GuildStackTransfer } from '../components/GuildTransferActions';
@@ -48,53 +50,86 @@ function entryKey(entry: Entry): string {
   return `${entry.kind}:${'uid' in entry ? entry.uid : entry.id}`;
 }
 
+type Side = 'guild' | 'mine';
+
+/** Everything of one kind, on one side of the counter: in the Guild Stash, or this character's own. */
+function entriesOf(s: GameState, category: GuildStashCategory, side: Side): Entry[] {
+  const from = side === 'guild' ? s.account : s.storage;
+  switch (category) {
+    case 'gear':
+    case 'uniques':
+      return (side === 'guild' ? guildGear(s) : [...s.inventory, ...stashedItems(s)].filter((item) => !isCraftLocked(s, item.uid))).filter((item) => (item.rarity === 'unique') === (category === 'uniques')).map((item) => ({
+        kind: 'gear', uid: item.uid, name: itemName(item), icon: <ItemIcon item={item} size={38} />,
+        detail: <ItemTip item={item} state={s} pinned />, item,
+      }));
+    case 'gems':
+      return [
+        ...from.gems.map((gem): Entry => {
+          const def = activeGemDef(gem.gemId);
+          return { kind: 'gems', uid: gem.uid, name: def.name, level: gem.level, icon: <GemIcon def={def} size={46} />, detail: <GemTip gem={gem} state={s} /> };
+        }),
+        ...from.supportGems.map((gem): Entry => {
+          const def = supportGemDef(gem.supportId);
+          return { kind: 'supportGems', uid: gem.uid, name: def.name, icon: <GemIcon def={def} size={44} support />, detail: <SupportTip supportId={gem.supportId} /> };
+        }),
+      ];
+    case 'flaskStash':
+      return from.flaskStash.map((flask) => ({
+        kind: 'flaskStash', uid: flask.uid, name: flaskDef(flask.flaskId).name, icon: <FlaskIcon f={flask} size={46} />,
+        detail: <FlaskTip f={flask} pinned />,
+      }));
+    case 'bank':
+    case 'maps':
+      return Object.entries(category === 'bank' ? from.bank : (side === 'guild' ? s.account.maps : s.maps.stock) ?? {}).filter(([, count]) => count > 0).map(([id, count]) => ({
+        kind: category, id, count,
+        name: category === 'maps' ? mapStockName(id) : isMaterial(id) ? materialDef(id).name : id,
+        icon: category === 'maps' ? <MapArt /> : isMaterial(id) && <MatIcon id={id} size={48} />,
+        max: category === 'bank' && side === 'guild' ? Math.min(count, materialRoom(s, id)) : count,
+      }));
+  }
+}
+
+/** Empty places a chest always shows, so you can see it's a chest. */
+const SLOTS = { gear: 48, tiles: 12 };
+
+function Chest({ s, entries, category, side, selected, onPick }: { s: GameState; entries: Entry[]; category: GuildStashCategory; side: Side; selected: string | null; onPick: (key: string) => void }) {
+  const gear = category === 'gear' || category === 'uniques';
+  const spare = Math.max(0, (gear ? SLOTS.gear : SLOTS.tiles) - entries.length);
+  return (
+    <div className={gear ? 'item-tiles compact' : 'material-grid'}>
+      {entries.map((entry) => {
+        const key = `${side}:${entryKey(entry)}`;
+        const isPicked = selected === key;
+        return entry.item ? (
+          <ItemTile key={key} item={entry.item} s={s} compact verdict selected={isPicked} onClick={() => onPick(key)} />
+        ) : (
+          <button key={key} type="button" className="material-tile" aria-pressed={isPicked} aria-label={'count' in entry ? `${entry.name}, ${fmt(entry.count)}` : entry.name} onClick={() => onPick(key)}>
+            {entry.icon}
+            <span className="material-name">{entry.name}</span>
+            {'count' in entry ? <b className="num">{fmt(entry.count)}</b> : entry.level !== undefined && <b className="num">Lv {entry.level}</b>}
+          </button>
+        );
+      })}
+      {Array.from({ length: spare }, (_, i) => <span key={`spare-${i}`} className={gear ? 'item-tile empty compact' : 'material-tile spare'} />)}
+    </div>
+  );
+}
+
 export function GuildStashPage({ go, initialCategory }: { go: (page: Page) => void; initialCategory: GuildStashCategory }) {
   const s = useGame();
   const [category, setCategory] = useState(initialCategory);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
-  const { bank, maps, gems, supportGems, flaskStash } = s.account;
-  let entries: Entry[];
-  switch (category) {
-    case 'gear':
-    case 'uniques':
-      entries = guildGear(s).filter((item) => (item.rarity === 'unique') === (category === 'uniques')).map((item) => ({
-        kind: 'gear', uid: item.uid, name: itemName(item), icon: <ItemIcon item={item} size={38} />,
-        detail: <ItemTip item={item} state={s} pinned />, item,
-      }));
-      break;
-    case 'gems':
-      entries = [
-        ...gems.map((gem): Entry => {
-          const def = activeGemDef(gem.gemId);
-          return { kind: 'gems', uid: gem.uid, name: def.name, level: gem.level, icon: <GemIcon def={def} size={46} />, detail: <GemTip gem={gem} state={s} /> };
-        }),
-        ...supportGems.map((gem): Entry => {
-          const def = supportGemDef(gem.supportId);
-          return { kind: 'supportGems', uid: gem.uid, name: def.name, icon: <GemIcon def={def} size={44} support />, detail: <SupportTip supportId={gem.supportId} /> };
-        }),
-      ];
-      break;
-    case 'flaskStash':
-      entries = flaskStash.map((flask) => ({
-        kind: 'flaskStash', uid: flask.uid, name: flaskDef(flask.flaskId).name, icon: <FlaskIcon f={flask} size={46} />,
-        detail: <FlaskTip f={flask} pinned />,
-      }));
-      break;
-    case 'bank':
-    case 'maps':
-      entries = Object.entries(category === 'bank' ? bank : maps ?? {}).filter(([, count]) => count > 0).map(([id, count]) => ({
-        kind: category, id, count,
-        name: category === 'maps' ? mapStockName(id) : isMaterial(id) ? materialDef(id).name : id,
-        icon: category === 'maps' ? <MapArt /> : isMaterial(id) && <MatIcon id={id} size={48} />,
-        max: category === 'bank' ? Math.min(count, materialRoom(s, id)) : count,
-      }));
-      break;
-  }
   const query = search.trim().toLowerCase();
-  const shown = entries.filter((entry) => entry.name.toLowerCase().includes(query)).sort((a, b) => a.name.localeCompare(b.name));
-  const picked = shown.find((entry) => entryKey(entry) === selected);
+  const find = (side: Side) => entriesOf(s, category, side).filter((entry) => entry.name.toLowerCase().includes(query)).sort((a, b) => a.name.localeCompare(b.name));
+  const shown = find('guild');
+  const mine = find('mine');
+  const keyOf = (side: Side, entry: Entry) => `${side}:${entryKey(entry)}`;
+  const theirs = shown.find((entry) => keyOf('guild', entry) === selected);
+  const picked = theirs ?? mine.find((entry) => keyOf('mine', entry) === selected);
   const toggle = (key: string) => setSelected(selected === key ? null : key);
+  const direction = theirs ? 'withdraw' as const : 'deposit' as const;
+  const { gems, supportGems, flaskStash } = s.account;
   const { bank: stacks, maps: atlas } = s.account;
   const gear = guildGear(s);
   const counts: Record<GuildStashCategory, number> = {
@@ -121,37 +156,13 @@ export function GuildStashPage({ go, initialCategory }: { go: (page: Page) => vo
             <div className="vault-tools">
               <input className="input gv-search" type="search" value={search} onChange={(e) => setSearch(e.currentTarget.value)} placeholder="Search Guild Stash" aria-label="Search Guild Stash" />
             </div>
-            {shown.length ? (
-              <div className={category === 'gear' || category === 'uniques' ? 'item-tiles compact' : 'material-grid'}>
-                {shown.map((entry) => {
-                  const key = entryKey(entry);
-                  const isPicked = selected === key;
-                  return entry.item ? (
-                    <ItemTile key={key} item={entry.item} s={s} compact verdict selected={isPicked} onClick={() => toggle(key)} />
-                  ) : (
-                    <button
-                      key={key}
-                      type="button"
-                      className="material-tile"
-                      aria-pressed={isPicked}
-                      aria-label={'count' in entry ? `${entry.name}, ${fmt(entry.count)}` : entry.name}
-                      onClick={() => toggle(key)}
-                    >
-                      {entry.icon}
-                      <span className="material-name">{entry.name}</span>
-                      {'count' in entry ? <b className="num">{fmt(entry.count)}</b> : entry.level !== undefined && <b className="num">Lv {entry.level}</b>}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="vault-bare">
-                <GameIcon name="stash" size={54} />
-                <b>{query ? 'No items match your search.' : 'This chest is empty'}</b>
-                {!query && <><span>Pick an item in your Inventory and press Send to Guild Stash.</span><button className="btn primary" onClick={() => go('equipment')}>Open Inventory</button></>}
-              </div>
-            )}
+            <Chest s={s} entries={shown} category={category} side="guild" selected={selected} onPick={toggle} />
+            {!shown.length && <p className="gv-hint">{query ? 'Nothing in here by that name.' : 'Nothing in here yet. Pick something of yours to put in.'}</p>}
           </div>
+        </section>
+        <section className="gv-mine" aria-label="Yours">
+          <h2>{s.character.name}'s {CATEGORIES.find((c) => c.id === category)!.label.toLowerCase()} <span className="num">{fmt(mine.length)}</span></h2>
+          <div className="gv-mine-goods"><Chest s={s} entries={mine} category={category} side="mine" selected={selected} onPick={toggle} /></div>
         </section>
         {picked && (
           <aside className="card gv-inspector" aria-label="Item details">
@@ -160,16 +171,16 @@ export function GuildStashPage({ go, initialCategory }: { go: (page: Page) => vo
                 <div className="gv-inspector-title">
                   <span className="gv-kicker">{KIND_LABEL[picked.kind]}</span>
                   <h3>{picked.name}</h3>
-                  {'count' in picked && <span className="gv-held num">{fmt(picked.count)} in the vault</span>}
+                  {'count' in picked && <span className="gv-held num">{fmt(picked.count)} {theirs ? 'in the Guild Stash' : 'of yours'}</span>}
                 </div>
                 <button type="button" className="btn sm ghost gv-close" aria-label="Close" onClick={() => setSelected(null)}><Icon name="close" size={12} /></button>
               </header>
               {picked.detail && <div className="gv-inspector-body">{picked.detail}</div>}
               <div className="gv-tray">
                 {'uid' in picked ? (
-                  <GuildItemTransfer key={entryKey(picked)} move={{ direction: 'withdraw', kind: picked.kind, uid: picked.uid }} />
+                  <GuildItemTransfer key={selected} move={{ direction, kind: picked.kind, uid: picked.uid }} />
                 ) : (
-                  <GuildStackTransfer key={entryKey(picked)} direction="withdraw" kind={picked.kind} id={picked.id} max={picked.max} />
+                  <GuildStackTransfer key={selected} direction={direction} kind={picked.kind} id={picked.id} max={picked.max} />
                 )}
               </div>
           </aside>

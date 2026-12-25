@@ -102,9 +102,11 @@ html:not(#t) .page .hall-name h2 { margin: 0; font-size: var(--fs-xl); color: #f
 .hall-figures .mana svg { color: var(--mana-2); }
 .hall-figures .armour svg { color: #b9c3d3; }
 .hall-figures .hall-res { display: flex; align-items: stretch; gap: 5px; padding: 8px 12px; }
-.hall-res span { position: relative; width: 30px; border-radius: 6px; overflow: hidden; background: #0c0d12; border: 1px solid var(--line-2); display: grid; place-items: center; min-height: 44px; }
+.hall-res span { position: relative; width: 50px; border-radius: 6px; overflow: hidden; background: #0c0d12; border: 1px solid var(--line-2); display: grid; place-items: center; min-height: 44px; }
 .hall-res i { position: absolute; inset: auto 0 0; background: var(--res); opacity: 0.75; }
 .hall-res b { position: relative; font-size: 13px; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+html:not(#t) .hall-res small { position: relative; color: #fff; font-size: 10.5px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.hall .doll .ilvl { display: none; }
 .hall-res .fire { --res: var(--fire); }
 .hall-res .cold { --res: var(--cold); }
 .hall-res .light { --res: var(--light); }
@@ -235,11 +237,12 @@ html:not(#t) .page .vault-scene h2 { margin: 0; font-size: var(--fs-xl); color: 
   .room-tabs { width: 100%; }
   .room-tabs button { flex: 1; width: auto; }
   .hall-scene { padding-inline: 10px; }
-  .hall .doll { --u: 58px; gap: 6px 0; }
-  .hall-hero { height: 320px; bottom: 100px; max-width: 62%; }
+  .hall .doll { --u: 47px; gap: 5px 0; }
+  .hall-hero { height: 262px; bottom: 74px; max-width: 62%; }
+  .hall .doll-flasks { margin-top: 8px; } .hall .doll-flasks .cell { height: 62px; }
   .hall-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hall-figures .hall-res { grid-column: 1 / -1; justify-content: center; }
-  .hall-res span { width: 74px; min-height: 24px; }
+  .hall-res span { display: flex; justify-content: center; align-items: center; gap: 6px; width: 96px; min-height: 26px; }
   .hall-res i { height: 100% !important; opacity: 0.35; }
   .hall-drawers button { flex-direction: column; gap: 2px; padding: 6px 2px; font-size: var(--fs-2xs); }
   .inv-page .item-tiles.compact, .inv-page .item-tiles.compact.fixed { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); }

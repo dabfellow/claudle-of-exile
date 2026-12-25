@@ -66,7 +66,7 @@ html:not(#t) .seed .foraging-mut-tag, html:not(#t) .herb-page .foraging-mut-tag 
 .herb-book nav { display: flex; flex-direction: column; gap: 4px; margin-right: -4px; max-height: 520px; overflow-y: auto; scrollbar-width: none; }
 .herb-book nav button { position: relative; flex: none; display: grid; place-items: center; height: 46px; border: 0; border-radius: 9px 0 0 9px; background: #a48a5c; cursor: pointer; }
 .herb-book nav button.none { background: #6e5a39; }
-.herb-book nav button.none > :first-child { filter: brightness(0) opacity(0.55); }
+.herb-book nav button.none > :first-child { filter: brightness(0) invert(0.45) sepia(0.35); }
 .herb-book nav button[aria-pressed='true'] { background: #efe3c4; }
 .herb-book nav b { position: absolute; right: 4px; bottom: 1px; color: #2a1c0b; font-size: 11px; }
 .herb-page { padding: 24px; background: #efe3c4 radial-gradient(circle at 80% 90%, rgba(145, 105, 50, 0.25), transparent 50%); color: #35260f; }
@@ -75,7 +75,7 @@ html:not(#t) .seed .foraging-mut-tag, html:not(#t) .herb-page .foraging-mut-tag 
 html:not(#t) .page .herb-page h1 { margin: 12px 0 0; color: #35260f; font: 700 32px/1.15 var(--font-display); text-shadow: none; }
 .herb-page p { margin: 4px 0; font-style: italic; }
 .pressed-plant { display: grid; place-items: center; width: 220px; height: 220px; border: 1px solid #c8b483; background: #f8f0d9; box-shadow: 0 4px 9px rgba(70, 45, 15, 0.3); transform: rotate(-2deg); }
-.pressed-plant.none > * { filter: brightness(0) opacity(0.28); }
+.pressed-plant.none > * { filter: brightness(0) invert(0.45) sepia(0.35) opacity(0.6); }
 .herb-page ul { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
 .herb-page li { display: grid; grid-template-columns: 1fr auto; gap: 5px; padding: 8px 11px; border-left: 5px solid var(--rar); background: rgba(110, 78, 32, 0.13); }
 .herb-page li > .foraging-mut-row { grid-column: 1 / -1; }

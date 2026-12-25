@@ -244,15 +244,16 @@ export function HeroHall({ s, d, selected, onPick, onPickFlask }: { s: GameState
         </div>
       </div>
       <div className="hall-figures">
-        <span className="dmg" title={`${best.name}, your hardest-hitting skill`}><Icon name="weapon" size={20} /><b>{fmt(Math.round(best.perSecond * 10) / 10)}</b><small>Damage /s</small></span>
+        <span className="dmg" title={`${best.name}, your hardest-hitting skill`}><Icon name="weapon" size={20} /><b>{fmt(best.perSecond < 100 ? Math.round(best.perSecond * 10) / 10 : Math.round(best.perSecond))}</b><small>Damage /s</small></span>
         <span className="life" title={d.maxEs > 0 ? `${fmt(d.maxLife)} Life and ${fmt(d.maxEs)} Energy Shield` : 'Maximum Life'}><Icon name="heart" size={20} /><b>{fmt(d.maxLife)}{d.maxEs > 0 && <i>+{fmt(d.maxEs)}</i>}</b><small>{d.maxEs > 0 ? 'Life + Shield' : 'Life'}</small></span>
         <span className="mana" title="Maximum Mana"><Icon name="drop" size={20} /><b>{fmt(d.maxMana)}</b><small>Mana</small></span>
-        <span className="armour" title={`Armour ${fmt(d.armour)}, Evasion ${fmt(d.evasion)}`}><Icon name="offhand" size={20} /><b>{fmt(d.armour + d.evasion)}</b><small>{d.evasion > d.armour ? 'Evasion' : 'Armour'}</small></span>
+        <span className="armour" title={`Armour ${fmt(d.armour)}, Evasion ${fmt(d.evasion)}`}><Icon name="offhand" size={20} /><b>{fmt(Math.max(d.armour, d.evasion))}</b><small>{d.evasion > d.armour ? 'Evasion' : 'Armour'}</small></span>
         <div className="hall-res" title={`Resistances, up to ${RES_CAP}%`}>
           {(['fire', 'cold', 'light'] as const).map((k) => (
             <span key={k} className={`${k} ${d.res[k] >= RES_CAP ? 'capped' : d.res[k] < 0 ? 'below' : ''}`} title={`${DMG_NAME[k]} Resistance ${d.res[k]}%`}>
               <i style={{ height: `${Math.max(0, Math.min(1, d.res[k] / RES_CAP)) * 100}%` }} />
               <b>{d.res[k]}</b>
+              <small>{{ fire: 'Fire', cold: 'Cold', light: 'Lightning' }[k]}</small>
             </span>
           ))}
         </div>

@@ -18,7 +18,7 @@
 .sky-figure:hover .sky-drawing, .sky-figure [role='button']:focus-visible .sky-drawing { opacity: 0.9; }
 .sky-figure.picked .sky-drawing { opacity: 1; stroke-width: 2.4; fill: color-mix(in srgb, currentColor 17%, transparent); filter: drop-shadow(0 0 9px currentColor); }
 .sky-figure.picked text { fill: #ffe6ae; }
-.sky-figure.locked { opacity: 0.42; }
+.sky-figure.locked { opacity: 0.72; }
 .sky-figure.live .sky-drawing { animation: sky-pulse 2.4s ease-in-out infinite; }
 @keyframes sky-pulse { 50% { opacity: 0.45; } }
 .sky-dormant { fill: #20264d; stroke: #d5dcff; stroke-width: 1.6; }

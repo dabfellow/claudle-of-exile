@@ -4,7 +4,7 @@
 .page.town-page.at-gems { --wood: #24535a; --wood-hi: #4aa0a4; --wall: #0e1e22; }
 .page.town-page.at-sell { --wood: #54492c; --wood-hi: #a08c4c; --wall: #1a180f; }
 
-.tw-scene { position: relative; min-height: 430px; border: 1px solid var(--line-2); border-bottom: 0; border-radius: var(--r-lg) var(--r-lg) 0 0; background: #120e0c center 30% / cover no-repeat; }
+.tw-scene { position: relative; min-height: clamp(430px, calc(100dvh - 450px), 660px); border: 1px solid var(--line-2); border-bottom: 0; border-radius: var(--r-lg) var(--r-lg) 0 0; background: #120e0c center 30% / cover no-repeat; }
 .tw-scene::after { content: ''; position: absolute; inset: 60% 0 0; background: linear-gradient(transparent, var(--wall)); pointer-events: none; }
 .tw-scene > * { position: absolute; z-index: 1; }
 

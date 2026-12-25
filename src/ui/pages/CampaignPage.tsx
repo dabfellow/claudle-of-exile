@@ -17,6 +17,7 @@ import { game, useGame } from '../../game';
 import { ActTerrain, WorldTerrain } from '../components/CampaignTerrain';
 import { Badge, EmptyState, GameIcon, MatIcon, ProgressBar, zoneBackdrop } from '../components/common';
 import { EnemyIcon } from '../components/EnemyIcon';
+import { heroArt } from '../places/heroes';
 import '../places/act-table.css';
 import { hazardText } from '../hazardText';
 import type { Page } from '../Layout';
@@ -269,11 +270,31 @@ export function WorldMap({ s, onOpen }: { s: GameState; onOpen: (act: number) =>
               <path className="ribbon-folds" d="M18 10 L23 18 L20 65 L24 58 M183 11 L177 18 L180 64 L176 58 M27 15 Q100 11 174 16 M29 59 Q100 54 171 59" />
             </svg>
             <span className="veyrath-ribbon-name">{chapter.name}</span>
-            <small>Act {chapter.n}{open ? '' : ' · Unexplored'}</small>
+            <small>{open && actProgress(s, chapter.n).done ? '✓' : open ? chapter.n : <GameIcon name="lock" size={13} />}</small>
+            {chapter.n === cur && <span className="veyrath-here"><img src={heroArt(s.character.classId)} alt="You are here" /></span>}
           </button>;
         })}
       </div>
     </div>
+    <ol className="world-acts" aria-label="Acts">
+      {ACTS.map((chapter) => {
+        const open = actRevealed(s, chapter.n);
+        const { cleared, total, done } = actProgress(s, chapter.n);
+        const here = chapter.n === cur;
+        return (
+          <li key={chapter.n}>
+            <button type="button" className={`${here ? 'here' : ''} ${done ? 'done' : ''} ${open ? '' : 'shut'}`} disabled={!open} title={open ? undefined : `Finish Act ${chapter.n - 1} to get here`} onClick={() => onOpen(chapter.n)}
+              style={{ backgroundImage: `url(${zoneBackdrop(actBossZone(chapter.n) ?? zonesInAct(chapter.n)[0]) ?? ''})` }}>
+              <i className="num">{done ? '✓' : open ? chapter.n : <GameIcon name="lock" size={14} />}</i>
+              <b>{chapter.name}</b>
+              <small className="num">{here && !done ? zoneDef(defaultZone(s, cur)).name : open ? `${cleared}/${total} bosses` : `Act ${chapter.n}`}</small>
+              <u><s style={{ width: `${total ? (cleared / total) * 100 : 0}%` }} /></u>
+              {here && <em>{done ? 'You are here' : 'Go on'} ›</em>}
+            </button>
+          </li>
+        );
+      })}
+    </ol>
     </section>
   );
 }

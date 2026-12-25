@@ -308,7 +308,7 @@ export function Sidebar({ page, go, openJournal }: { page: Page; go: (p: Page) =
           </span>
           <span className="nav-name">Wiki</span>
         </a>
-        <button className={`nav-item ${page === 'settings' ? 'active' : ''}`} onClick={() => go('settings')}>
+        <button data-tut="nav-settings" className={`nav-item ${page === 'settings' ? 'active' : ''}`} onClick={() => go('settings')}>
           <span className="nav-icon">
             <GameIcon name="settings" size={16} />
           </span>

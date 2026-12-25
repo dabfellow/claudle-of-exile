@@ -6,7 +6,6 @@ import { createPortal } from 'react-dom';
 import { findItem } from '../../engine/crafting';
 import { MAX_PINNED_CURRENCIES, pinnedCurrencies, toggleCurrencyPin } from '../../engine/currencyPins';
 import { inventoryFilterAction, runFilterOnInventory } from '../../engine/lootRouting';
-import { deriveStats } from '../../engine/stats';
 import { stashItems } from '../../engine/storage';
 import type { GameState } from '../../engine/types';
 import { game, useGame } from '../../game';
@@ -24,6 +23,7 @@ import { HeroDrawers, HeroHall } from '../places/HeroHall';
 import { Pack } from '../places/Pack';
 import '../places/inventory.css';
 import '../inventory-screen.css';
+import { restingStats } from '../restingStats';
 
 /** below this page width the item panel stops sitting beside the grids and opens as a sheet */
 const NARROW_PX = 1000;
@@ -96,7 +96,7 @@ function StashItemActions({ s, pick, onClear }: { s: GameState; pick: Selection;
  */
 export function InventoryPage({ go, openGuildStash, focusStash = false }: { go: (p: Page) => void; openGuildStash: (category: GuildStashCategory) => void; focusStash?: boolean }) {
   const s = useGame();
-  const d = deriveStats(s, []);
+  const d = restingStats(s);
   const [room, setRoom] = useState<'hero' | 'stash'>(focusStash ? 'stash' : 'hero');
   const [pick, setPick] = useState<Selection | null>(null);
   const [stashTab, setStashTab] = useState<StashTabId>('gear');

@@ -12,10 +12,12 @@ import { LootFilterManager } from '../components/LootFilterManager';
 import { SupportCard, TorchbearersList } from '../components/Torchbearers';
 import { PictureTabs } from '../places/Bench';
 import { useMusicPrefs } from '../music';
+import { placeArt } from '../places/art';
+import './settings.css';
 import { AccountBadge, leaveAccount } from '../screens/Screens';
 import '../round2-session3.css';
 
-type SettingsTab = 'game' | 'loot' | 'display' | 'sound' | 'account' | 'feedback';
+type SettingsTab = 'game' | 'loot' | 'display' | 'account' | 'feedback';
 
 const TAB_KEY = 'poi-settings-tab';
 
@@ -24,7 +26,7 @@ function startTab(): SettingsTab {
   if (!game.sandbox && game.adminMail.some((m) => !m.read_at)) return 'feedback';
   try {
     const saved = localStorage.getItem(TAB_KEY) as SettingsTab | null;
-    if (saved && ['game', 'loot', 'display', 'sound', 'account', 'feedback'].includes(saved)) return saved;
+    if (saved && ['game', 'loot', 'display', 'account', 'feedback'].includes(saved)) return saved;
   } catch {
     // storage blocked: just open on Game
   }
@@ -45,8 +47,7 @@ export function SettingsPage() {
   const unread = game.sandbox ? 0 : game.adminMail.filter((m) => !m.read_at).length;
   return (
     <div className="page r2-settings">
-      <header className="tree-head">
-        <h1>Settings</h1>
+      <header className="settings-scene" style={{ backgroundImage: `url(${placeArt('hideout')})` }}><h1>Settings</h1></header>
         <PictureTabs<SettingsTab>
           label="Settings"
           value={tab}
@@ -54,18 +55,18 @@ export function SettingsPage() {
           tabs={[
             { id: 'game', label: 'Game', art: <GameIcon name="settings" size={28} /> },
             { id: 'loot', label: 'Loot filters', art: <GameIcon name="stash" size={28} /> },
-            { id: 'display', label: 'Display', art: <GameIcon name="astrology" size={28} /> },
-            { id: 'sound', label: 'Sound', art: <GameIcon name="bolt" size={28} /> },
+            { id: 'display', label: 'Sound and motion', art: <Speaker /> },
             { id: 'account', label: 'Account', art: <GameIcon name="lock" size={28} /> },
             ...(cloudConfigured() ? [{ id: 'feedback' as const, label: 'Feedback', art: <GameIcon name="book" size={28} />, note: unread ? `${unread} new` : undefined, alert: unread > 0 }] : []),
           ]}
         />
-      </header>
+      <div className="settings-body">
       {tab === 'game' && <GameTab />}
       {tab === 'loot' && <LootTab />}
+      {tab === 'display' && <SoundTab />}
       {tab === 'display' && (
         <div className="card">
-          <div className="card-title">Display</div>
+          <div className="card-title">Motion</div>
           <label className="chip" style={{ cursor: 'pointer' }}>
             <input type="checkbox" checked={s.settings.reducedMotion} onChange={(e) => game.act((st) => void (st.settings.reducedMotion = e.target.checked))} />
             Reduce motion
@@ -75,12 +76,14 @@ export function SettingsPage() {
           </p>
         </div>
       )}
-      {tab === 'sound' && <SoundTab />}
       {tab === 'account' && <AccountTab />}
       {tab === 'feedback' && <FeedbackCard />}
+      </div>
     </div>
   );
 }
+
+const Speaker = () => <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z" /><path d="M16 9q3 3 0 6M19 6q6 6 0 12" /></svg>;
 
 function GameTab() {
   const s = useGame();
@@ -280,8 +283,7 @@ function AccountTab() {
       <div className="card">
         <div className="card-title">About</div>
         <p className="muted" style={{ marginTop: 0 }}>
-          <b>Path of Idle</b> features six complete acts from the Mud Flats to the cathedral of Oriath, ten themed map tiers, doomed maps, twelve character
-          ascendancies, and the endgame Map Device. Progress continues while you are away.
+          <b>Path of Idle</b> has seven acts across Veyrath, ten map tiers, doomed maps and twelve ascendancies. Progress continues while you are away.
         </p>
         <details className="small">
           <summary>Privacy: what we store</summary>
