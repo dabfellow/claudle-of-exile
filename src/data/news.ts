@@ -31,6 +31,8 @@ export const UPCOMING: string[] = [
   'Trees, maps, planks, relics and many materials have new pictures.',
   'Crafting shows you what will happen first. Point at any orb or material to see which modifiers it replaces, removes or rerolls, what it could add, and whether the rarity changes. On a phone, tap once to see and again to use.',
   'Clicking an item shows every orb with how many you own, and dims the ones that will not work on it along with the reason.',
+  'The hands-on mini-games are redrawn: a flask you fill, cloth you stitch, a map you take bearings on. They sit beside your work, not on top of it.',
+  'Selling to the pawnbroker is sorted by kind, with a search box.',
   'Tutorials point at the new pages, and the ones for mini-games and the Loot tray point at the right place.',
   'On phones, the end of a long page no longer hides behind the XP bar.',
   'Valor Orbs, Recombination and Containment Prisms now ask before risking your item.',

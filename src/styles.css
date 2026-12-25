@@ -322,10 +322,10 @@ h3 {
   font-size: var(--fs-2xs);
 }
 
-.atlas-wing-label.sustain { left: 18px; top: 610px; }
-.atlas-wing-label.bounty { right: 18px; top: 610px; }
-.atlas-wing-label.surveying { left: 545px; top: 18px; }
-.atlas-wing-label.peril { left: 545px; bottom: 18px; }
+.atlas-wing-label.sustain { left: 385px; top: 500px; }
+.atlas-wing-label.bounty { right: 385px; top: 500px; }
+.atlas-wing-label.surveying { left: 670px; top: 430px; }
+.atlas-wing-label.peril { left: 670px; bottom: 420px; }
 
 .atlas-tree-viewport { background: linear-gradient(rgba(9, 8, 24, 0.5), rgba(9, 8, 24, 0.5)), var(--sky) center / cover; }
 .atlas-node { width: 42px; height: 42px; background: radial-gradient(circle at 40% 30%, #37325e, #15132b); color: #b8b3d9; border-color: #5d5790; }
