@@ -10,6 +10,7 @@ import { forgeImplicits, hasKingsbronze } from '../../data/forging';
 import { woodImplicits } from '../../engine/woodcrafting';
 import { characterLevel } from '../../engine/character';
 import { compareItem, type CompareRow, type CompareSkill, type GearComparison } from '../../engine/compare';
+import { DOOM_IMPLICITS } from '../../engine/crafting';
 import { describeMod, itemName, tierLabel, tierRangeText } from '../../engine/items';
 import { mechanicOf, STAT_MECHANIC } from '../../engine/mechanics';
 import { itemRune, runeMult, runesOpen, runeText } from '../../engine/runes';
@@ -175,10 +176,7 @@ export function ItemTip({
         {corruption && <div className="mod bad">{corruption} (Corruption)</div>}
         {item.doomImplicit && (
           <div className="mod mod-doom" style={{ color: '#e85a4f', fontWeight: 'bold' }}>
-            {item.doomImplicit === 'doom_all_res' ? '+16% to all Elemental Resistances (Doom)'
-              : item.doomImplicit === 'doom_damage' ? '20% increased Damage (Doom)'
-              : item.doomImplicit === 'doom_max_life' ? '+10% increased Maximum Life (Doom)'
-              : '+35% to Critical Strike Multiplier (Doom)'}
+            {DOOM_IMPLICITS[item.doomImplicit] ?? DOOM_IMPLICITS.doom_crit} (Doom)
           </div>
         )}
         <SkillingCraftLines item={item} />

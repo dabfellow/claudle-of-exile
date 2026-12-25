@@ -55,7 +55,7 @@ function notUniqueOrRelic(item: Item): string | null {
   return null;
 }
 
-function isProtectedMod(m: RolledMod): boolean {
+export function isProtectedMod(m: RolledMod): boolean {
   return !!m.fractured || !!m.elevated || m.affixId.startsWith('meta_');
 }
 

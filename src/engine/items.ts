@@ -75,15 +75,18 @@ export function eligibleAffixes(item: Item, kind: 'prefix' | 'suffix', bias?: Mo
   );
 }
 
-export function openKinds(item: Item, bias?: ModBias): ('prefix' | 'suffix')[] {
+/** How many modifiers fit on each side of the item, and in all. A Void Slot makes room for a seventh on either side. */
+export function affixRoom(item: Item): { side: number; total: number } {
   const max = maxAffixes(item.rarity);
-  const maxP = item.voidSlot ? 4 : max;
-  const maxS = item.voidSlot ? 4 : max;
-  const maxTotal = item.voidSlot ? 7 : max * 2;
-  if (modCount(item) >= maxTotal) return [];
+  return item.voidSlot ? { side: 4, total: 7 } : { side: max, total: max * 2 };
+}
+
+export function openKinds(item: Item, bias?: ModBias): ('prefix' | 'suffix')[] {
+  const { side, total } = affixRoom(item);
+  if (modCount(item) >= total) return [];
   const kinds: ('prefix' | 'suffix')[] = [];
-  if (item.prefixes.length < maxP && eligibleAffixes(item, 'prefix', bias).length) kinds.push('prefix');
-  if (item.suffixes.length < maxS && eligibleAffixes(item, 'suffix', bias).length) kinds.push('suffix');
+  if (item.prefixes.length < side && eligibleAffixes(item, 'prefix', bias).length) kinds.push('prefix');
+  if (item.suffixes.length < side && eligibleAffixes(item, 'suffix', bias).length) kinds.push('suffix');
   return kinds;
 }
 
@@ -123,7 +126,7 @@ export function addFixedMod(item: Item, affixId: string, tier: number, rng: Rng)
 }
 
 function rareModCount(rng: Rng): number {
-  return pickWeighted(rng, [4, 5, 6], (n) => (n === 4 ? 8 : n === 5 ? 3 : 1))!;
+  return pickWeighted(rng, RARE_MOD_COUNTS, (n) => (n === 4 ? 8 : n === 5 ? 3 : 1))!;
 }
 
 const RARE_A = ['Doom', 'Grim', 'Storm', 'Blood', 'Dusk', 'Rune', 'Wrath', 'Gloom', 'Hate', 'Kraken', 'Morbid', 'Pandemonium', 'Rapture', 'Sol', 'Vengeance', 'Ash', 'Bramble', 'Corpse', 'Dread', 'Empyrean', 'Havoc', 'Mind', 'Oblivion', 'Skull', 'Viper'];
@@ -160,33 +163,31 @@ export function itemName(item: Item): string {
   return base.name;
 }
 
+/** The bench's "prefixes / suffixes cannot be changed" crafts. Each sits on the other side of the item. */
+export function sideLocks(item: Item): { prefixLock: boolean; suffixLock: boolean } {
+  return {
+    prefixLock: item.suffixes.some((m) => m.affixId === 'meta_prefixes_cannot_be_changed'),
+    suffixLock: item.prefixes.some((m) => m.affixId === 'meta_suffixes_cannot_be_changed'),
+  };
+}
+
+/** What a reroll leaves on the item before it rolls anything new: locked sides, the fractured modifier and a sealed one. */
+export function keptOnReroll(item: Item, keep?: RolledMod): Pick<Item, 'prefixes' | 'suffixes'> {
+  const { prefixLock, suffixLock } = sideLocks(item);
+  const frac = allMods(item).find((m) => m.fractured);
+  const stays = (locked: boolean) => (m: RolledMod) => locked || m === frac || m === keep;
+  return { prefixes: item.prefixes.filter(stays(prefixLock)), suffixes: item.suffixes.filter(stays(suffixLock)) };
+}
+
+/** How many modifiers a rare can roll. */
+export const RARE_MOD_COUNTS = [4, 5, 6];
+
 /** Replace all mods on an item for its current rarity. `keep` stays and counts as one of the new rolls (a Forger's Seal). Fractured mods and meta-locks always stay. */
 export function rerollMods(item: Item, rng: Rng, bias?: ModBias, keep?: RolledMod, fresh = false): void {
-  const prefixLock = item.suffixes.some((m) => m.affixId === 'meta_prefixes_cannot_be_changed');
-  const suffixLock = item.prefixes.some((m) => m.affixId === 'meta_suffixes_cannot_be_changed');
-  const frac = allMods(item).find((m) => m.fractured);
-
-  const prevPrefixes = item.prefixes;
-  const prevSuffixes = item.suffixes;
-
-  item.prefixes = [];
-  item.suffixes = [];
-
-  if (prefixLock) {
-    item.prefixes = [...prevPrefixes];
-  } else if (frac && affixDef(frac.affixId).kind === 'prefix') {
-    item.prefixes.push(frac);
-  }
-
-  if (suffixLock) {
-    item.suffixes = [...prevSuffixes];
-  } else if (frac && affixDef(frac.affixId).kind === 'suffix') {
-    item.suffixes.push(frac);
-  }
-
-  if (keep && !allMods(item).includes(keep)) {
-    (affixDef(keep.affixId).kind === 'prefix' ? item.prefixes : item.suffixes).push(keep);
-  }
+  const { prefixLock, suffixLock } = sideLocks(item);
+  const kept = keptOnReroll(item, keep);
+  item.prefixes = kept.prefixes;
+  item.suffixes = kept.suffixes;
 
   const keptCount = item.prefixes.length + item.suffixes.length;
 

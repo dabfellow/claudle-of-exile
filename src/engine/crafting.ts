@@ -7,7 +7,7 @@ import { essenceDef, fossilDef, modBias, SEAL, WAX } from '../data/craftMats';
 import { WHETSTONE } from '../data/expedition';
 import { BENCH_BUILT_LEVEL, BENCH_CRAFTS, type BenchCraft } from '../data/hideout';
 import type { Ctx } from './context';
-import { addFixedMod, addRandomMod, allMods, itemName, maxAffixes, modCount, openKinds, rareName, rerollMods, rollUnwrittenNotableIndex, salvageValue, settleItemMarks, spawnWeight, type ModBias } from './items';
+import { addFixedMod, addRandomMod, allMods, itemName, maxAffixes, modCount, openKinds, rareName, rerollMods, rollUnwrittenNotableIndex, salvageValue, settleItemMarks, sideLocks, spawnWeight, type ModBias } from './items';
 import { skillLevel } from './skills';
 import { pick, rInt, type Rng } from './rng';
 import { canAfford, hasItem, payCraftCost } from './bank';
@@ -22,9 +22,34 @@ export interface OrbDef {
 }
 
 /** Exile's Doom Sigil: a Doom Tier value is 30% above what the top tier rolled. */
-const elevateValue = (v: number) => Math.max(1, Math.round(v * 1.3));
+export const elevateValue = (v: number) => Math.max(1, Math.round(v * 1.3));
 
 const notUnique = (item: Item) => (item.rarity === 'unique' ? 'Cannot modify unique items' : null);
+
+/** What the Architect's Doom Sigil can add, one at random. */
+export const DOOM_IMPLICITS: Record<string, string> = {
+  doom_all_res: '+16% to all Elemental Resistances',
+  doom_damage: '20% increased Damage',
+  doom_max_life: '+10% increased Maximum Life',
+  doom_crit: '+35% to Critical Strike Multiplier',
+};
+
+/** The modifiers an Orb of Annulment picks from. `keep` is under a Forger's Seal. */
+export function annulTargets(item: Item, keep?: RolledMod): RolledMod[] {
+  const { prefixLock, suffixLock } = sideLocks(item);
+  return allMods(item).filter((m) => {
+    if (m === keep || m.fractured) return false;
+    if (prefixLock && affixDef(m.affixId).kind === 'prefix') return false;
+    if (suffixLock && affixDef(m.affixId).kind === 'suffix') return false;
+    return true;
+  });
+}
+
+/** The modifiers a Fractured Orb picks from. */
+export const fractureTargets = (item: Item) => allMods(item).filter((m) => !m.crafted);
+
+/** The modifiers the Exile's Doom Sigil picks from: natural ones already at their top tier. */
+export const elevateTargets = (item: Item) => allMods(item).filter((m) => !m.crafted && m.tier === affixDef(m.affixId).tiers.length - 1);
 
 export const ORBS: Record<string, OrbDef> = {
   transmute: {
@@ -74,27 +99,12 @@ export const ORBS: Record<string, OrbDef> = {
       const u = notUnique(i);
       if (u) return u;
       if (modCount(i) === 0) return 'Item has no modifiers';
-      const prefixLock = i.suffixes.some((m) => m.affixId === 'meta_prefixes_cannot_be_changed');
-      const suffixLock = i.prefixes.some((m) => m.affixId === 'meta_suffixes_cannot_be_changed');
-      const available = allMods(i).filter((m) => {
-        if (m.fractured) return false;
-        if (prefixLock && affixDef(m.affixId).kind === 'prefix') return false;
-        if (suffixLock && affixDef(m.affixId).kind === 'suffix') return false;
-        return true;
-      });
       if (allMods(i).every((m) => m.fractured)) return 'Cannot annul: only fractured modifiers remain';
-      if (!available.length) return 'Cannot annul: all eligible modifiers are protected';
+      if (!annulTargets(i).length) return 'Cannot annul: all eligible modifiers are protected';
       return null;
     },
     apply: (i, rng, _bias, keep) => {
-      const prefixLock = i.suffixes.some((m) => m.affixId === 'meta_prefixes_cannot_be_changed');
-      const suffixLock = i.prefixes.some((m) => m.affixId === 'meta_suffixes_cannot_be_changed');
-      const mods = allMods(i).filter((m) => {
-        if (m === keep || m.fractured) return false;
-        if (prefixLock && affixDef(m.affixId).kind === 'prefix') return false;
-        if (suffixLock && affixDef(m.affixId).kind === 'suffix') return false;
-        return true;
-      });
+      const mods = annulTargets(i, keep);
       if (!mods.length) return;
       const target = mods[rInt(rng, 0, mods.length - 1)];
       i.prefixes = i.prefixes.filter((m) => m !== target);
@@ -200,12 +210,11 @@ export const ORBS: Record<string, OrbDef> = {
       if (u) return u;
       if (i.rarity !== 'rare') return 'Item must be Rare';
       if (i.fractured || allMods(i).some((m) => m.fractured)) return 'Item already has a fractured modifier';
-      const naturalMods = allMods(i).filter((m) => !m.crafted);
-      if (naturalMods.length < 4) return 'Item must have at least 4 natural modifiers';
+      if (fractureTargets(i).length < 4) return 'Item must have at least 4 natural modifiers';
       return null;
     },
     apply: (i, rng) => {
-      const mods = allMods(i).filter((m) => !m.crafted);
+      const mods = fractureTargets(i);
       const target = mods[rInt(rng, 0, mods.length - 1)];
       target.fractured = true;
       i.fractured = target.affixId;
@@ -217,20 +226,11 @@ export const ORBS: Record<string, OrbDef> = {
       if (u) return u;
       if (i.rarity !== 'rare') return 'Item must be Rare';
       if (i.elevated || allMods(i).some((m) => m.elevated)) return 'Item already has an elevated Tier 0 modifier';
-      const t1Mods = allMods(i).filter((m) => {
-        if (m.crafted) return false;
-        const a = affixDef(m.affixId);
-        return m.tier === a.tiers.length - 1;
-      });
-      if (!t1Mods.length) return 'Item has no Tier 1 natural modifiers to elevate';
+      if (!elevateTargets(i).length) return 'Item has no Tier 1 natural modifiers to elevate';
       return null;
     },
     apply: (i, rng) => {
-      const t1Mods = allMods(i).filter((m) => {
-        if (m.crafted) return false;
-        const a = affixDef(m.affixId);
-        return m.tier === a.tiers.length - 1;
-      });
+      const t1Mods = elevateTargets(i);
       const target = t1Mods[rInt(rng, 0, t1Mods.length - 1)];
       target.elevated = true;
       i.elevated = target.affixId;
@@ -246,8 +246,7 @@ export const ORBS: Record<string, OrbDef> = {
       return null;
     },
     apply: (i, rng) => {
-      const DOOM_IMPLICITS = ['doom_all_res', 'doom_damage', 'doom_max_life', 'doom_crit'];
-      i.doomImplicit = pick(rng, DOOM_IMPLICITS);
+      i.doomImplicit = pick(rng, Object.keys(DOOM_IMPLICITS));
     },
   },
   void_sigil: {

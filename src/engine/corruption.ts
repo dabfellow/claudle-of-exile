@@ -24,7 +24,7 @@ function rollRanges(ranges: Range[], rng: Rng): number[] {
   return ranges.map(([low, high]) => rInt(rng, low, high));
 }
 
-function numericMod(mod: RolledMod): boolean {
+export function numericMod(mod: RolledMod): boolean {
   const def = affixDef(mod.affixId);
   // Some unique values encode a passive choice or a binary effect instead of a magnitude.
   return def.stats.length > 0 && /\{\d\}/.test(def.text) && mod.values.some((value) => value > 0);
@@ -49,7 +49,7 @@ function improveMod(mod: RolledMod, rng: Rng): void {
   delete mod.elevated;
 }
 
-function canLower(mod: RolledMod): boolean {
+export function canLower(mod: RolledMod): boolean {
   return mod.elevated === true || mod.tier > 0 || (mod.tier < 0 && numericMod(mod));
 }
 
@@ -96,17 +96,22 @@ function goodCorruption(item: Item, rng: Rng): string {
   return 'Added a corruption implicit';
 }
 
+/** What a bad corruption can do to this item, each as likely as the others. */
+export function badCorruptions(item: Item): ('destroy' | 'lower' | 'remove' | 'transform' | 'strip')[] {
+  const mods = allMods(item);
+  return [
+    'destroy' as const,
+    ...(mods.some(canLower) ? ['lower' as const] : []),
+    ...(mods.length ? ['remove' as const] : []),
+    'transform' as const,
+    ...(baseDef(item.baseId).implicits?.length ? ['strip' as const] : []),
+  ];
+}
+
 function badCorruption(s: GameState, item: Item, rng: Rng): string {
   const mods = allMods(item);
   const lowerable = mods.filter(canLower);
-  const outcomes = [
-    { id: 'destroy', available: true },
-    { id: 'lower', available: lowerable.length > 0 },
-    { id: 'remove', available: mods.length > 0 },
-    { id: 'transform', available: true },
-    { id: 'strip', available: !!baseDef(item.baseId).implicits?.length },
-  ];
-  switch (pick(rng, outcomes.filter(({ available }) => available)).id) {
+  switch (pick(rng, badCorruptions(item))) {
     case 'destroy':
       replaceGear(s, item);
       return 'Destroyed the item';

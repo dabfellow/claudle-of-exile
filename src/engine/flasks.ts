@@ -21,7 +21,7 @@ export function rollUniqueFlask(s: GameState, ilvl: number, rng: Rng, flaskId?: 
   return f;
 }
 
-function eligible(f: FlaskInstance, kind: 'prefix' | 'suffix'): FlaskAffixDef[] {
+export function flaskEligible(f: FlaskInstance, kind: 'prefix' | 'suffix'): FlaskAffixDef[] {
   const def = flaskDef(f.flaskId);
   const taken = new Set([...f.prefixes, ...f.suffixes].map((m) => m.affixId));
   return FLASK_AFFIXES.filter((a) => a.kind === kind && a.for.includes(def.kind) && !taken.has(a.id));
@@ -34,10 +34,10 @@ function rollAffix(a: FlaskAffixDef, ilvl: number, rng: Rng): FlaskMod {
 }
 
 function addMod(f: FlaskInstance, rng: Rng): boolean {
-  const kinds = (['prefix', 'suffix'] as const).filter((k) => (k === 'prefix' ? f.prefixes : f.suffixes).length < 1 && eligible(f, k).length);
+  const kinds = (['prefix', 'suffix'] as const).filter((k) => (k === 'prefix' ? f.prefixes : f.suffixes).length < 1 && flaskEligible(f, k).length);
   if (!kinds.length) return false;
   const kind = pick(rng, kinds);
-  const mod = rollAffix(pick(rng, eligible(f, kind)), f.ilvl, rng);
+  const mod = rollAffix(pick(rng, flaskEligible(f, kind)), f.ilvl, rng);
   (kind === 'prefix' ? f.prefixes : f.suffixes).push(mod);
   return true;
 }
