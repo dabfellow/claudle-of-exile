@@ -170,17 +170,17 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
     title: 'Smelting',
     steps: [
       { text: 'Click to smelt bars for Forging. Ore comes from Mining.', at: start('smelting'), click: true },
-      { text: 'Pick a different ore here.', at: ['.smelt-ore-select'] },
-      { text: 'Pump to keep the heat in the band and smelt faster.', at: ['.furnace-bellows-card', '.smelt-crucible'] },
-      { text: 'Fuel and Flux make purer bars.', at: [tab(3)] },
+      { text: 'Pick a different ore here.', at: ['.shelf-item'] },
+      { text: 'Pump to keep the heat in the band and smelt faster.', at: ['.furnace-bellows-card', '.stage-thing'] },
+      { text: 'Fuel and Flux make purer bars.', at: ['[data-tut="smelt-fuel"]'] },
     ],
   },
   smithing: {
     title: 'Forging',
     steps: [
-      { text: 'Click to forge. Bars come from Smelting, planks from Sawmilling.', at: [...start('smithing'), '.forge-start'], click: true },
-      { text: 'Hit the mark on the beat to go faster.', at: ['.anvil-hammer', '.forge-scene-art'] },
-      { text: 'Pick something else to make here.', at: ['.forge-picker summary'], click: true },
+      { text: 'Click to forge. Bars come from Smelting, planks from Sawmilling.', at: start('smithing'), click: true },
+      { text: 'Hit the mark on the beat to go faster.', at: ['.anvil-hammer', '.stage-thing'] },
+      { text: 'Pick something else to make here.', at: ['.shelf-item'], click: true },
     ],
   },
   sawmilling: {

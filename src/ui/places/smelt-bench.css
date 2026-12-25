@@ -1,0 +1,28 @@
+.smelt { --plank: #5a3427; --plank-hi: #a8583a; }
+.shelf-hint { color: var(--muted); font: 500 12.5px var(--font); }
+.grades > b { display: flex; justify-content: space-between; margin-bottom: 7px; }
+.grades > b span { color: var(--accent-2); font-size: var(--fs-sm); cursor: help; border-bottom: 1px dotted; }
+.grades ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 0; padding: 0; list-style: none; }
+.grades li { display: grid; justify-items: center; padding: 8px 3px; border-radius: 11px; background: rgba(0, 0, 0, 0.32); border-bottom: 3px solid #8f867a; }
+.grades li[data-grade='refined'] { border-color: #dcd5c8; } .grades li[data-grade='pure'] { border-color: #6cb9ff; } .grades li[data-grade='flawless'] { border-color: #ffd05e; }
+.grades li b { font-size: 15px; }
+.grades li span { color: #cfc8bb; font-size: 11.5px; }
+.stokes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stoke > b { display: block; margin-bottom: 5px; }
+.stoke > b small { color: var(--accent-2); font-weight: 500; }
+.stoke > div { display: flex; gap: 5px; }
+.stoke button { position: relative; display: grid; place-items: center; flex: 1; height: 54px; padding: 0; border: 2px solid var(--line-2); border-radius: 11px; background: rgba(0, 0, 0, 0.35); cursor: pointer; }
+.stoke button i { position: absolute; right: 4px; bottom: 1px; color: #fff; font-size: 11px; font-style: normal; text-shadow: 0 1px 2px #000; }
+.stoke button.none > :first-child { filter: grayscale(1); opacity: 0.35; }
+.stoke button:hover { border-color: var(--accent-line); }
+.stoke button[aria-pressed='true'] { border-color: #ff9b45; background: radial-gradient(circle, rgba(255, 130, 40, 0.55), rgba(80, 26, 6, 0.6)); }
+.parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.parts article { display: grid; justify-items: center; align-content: start; gap: 9px; padding: 20px 15px; border: 1px solid #a8583a; border-radius: var(--r-lg); background: radial-gradient(ellipse at 50% 100%, rgba(255, 110, 30, 0.3), transparent 62%), #1a1211; text-align: center; }
+html:not(#t) .page .parts h3 { margin: 0; font: 700 21px var(--font-display); color: #ffd9ad; }
+.parts p { margin: 0; min-height: 38px; color: #d8c8ba; font-size: var(--fs-sm); }
+.parts .btn { width: 100%; }
+.part-pips { display: flex; gap: 6px; }
+.part-pips i { width: 27px; height: 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); }
+.part-pips i.on { background: linear-gradient(180deg, #ffd078, #ff7a29); }
+.smelt .furnace-bellows-card { padding: 16px; border: 1px solid #a8583a; border-radius: var(--r-lg); background: radial-gradient(ellipse at 50% 120%, rgba(255, 110, 30, 0.35), transparent 70%), #1a1211; }
+@media (max-width: 760px) { .parts { grid-template-columns: 1fr 1fr; } .stokes { grid-template-columns: 1fr; } }

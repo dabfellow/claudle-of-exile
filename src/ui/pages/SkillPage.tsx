@@ -32,9 +32,9 @@ import { RuneBoard } from '../components/RuneBoard';
 import { SkillMinigame } from '../components/SkillMinigame';
 import { Underworld } from '../places/Underworld';
 import { Stage } from '../places/Stage';
-import { FurnaceView } from '../components/FurnaceView';
+import { SmeltBench } from '../places/SmeltBench';
 import { DelveView } from '../components/DelveView';
-import { AnvilView } from '../components/AnvilView';
+import { ForgeBench } from '../places/ForgeBench';
 import { GearBench } from '../places/GearBench';
 import { SawBench } from '../places/SawBench';
 import { CraftOutputSettings } from '../components/CraftOutputSettings';
@@ -642,14 +642,6 @@ export function SkillPage({ skill, go, room }: { skill: SkillId; go?: (page: Pag
   return <OpenSkillPage skill={skill} go={go} />;
 }
 
-function BossKeyRecipes() {
-  const s = useGame();
-  const level = skillLevel(s, 'smithing');
-  const recipes = actionsFor('smithing').filter((a) => !a.baseId && a.id.includes('key'));
-  return <ProfessionWorkbench skill="smithing" groups={tiersOf('smithing', recipes)} isUnlocked={(a) => a.level <= level}
-    renderAction={(a) => <ActionCard key={a.id} a={a} level={level} open workbench onToggle={() => {}} />} />;
-}
-
 /** Level 50–99 materials for Inventory's Skilling crafts: where they're found, and the recipes for the rest. */
 function LateCraftRecipes({ skill }: { skill: SkillId }) {
   const s = useGame();
@@ -665,29 +657,19 @@ function LateCraftRecipes({ skill }: { skill: SkillId }) {
   </details>;
 }
 
-/** The anvil lists only its own staged recipes, so Smithing's Combat Prep items sit under it. */
-function ForgePrepRecipes() {
-  const s = useGame();
-  const level = skillLevel(s, 'smithing');
-  const [openId, setOpenId] = useState<string | null>(null);
-  return <details className="profession-supplies" open>
-    <summary>Combat Prep</summary>
-    <p className="dim small">Use these from Combat Prep in the Inventory.</p>
-    {actionsFor('smithing').filter((a) => a.id.startsWith('prep_craft_')).map((a) =>
-      <ActionCard key={a.id} a={a} level={level} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? null : a.id)} />)}
-  </details>;
-}
+/** Benches with a shelf of their own for the Inventory's crafting materials. */
+const LATE_ON_SHELF = new Set<SkillId>(['smelting', 'smithing']);
 
 /** Benches that lay a recipe out themselves, so the scene above them shows that one. */
-const OWN_STAGE = new Set<SkillId>(['woodcrafting', 'tailoring', 'sawmilling', 'harvesting']);
+const OWN_STAGE = new Set<SkillId>(['woodcrafting', 'tailoring', 'sawmilling', 'harvesting', 'smelting', 'smithing']);
 
 function WorkshopPage({ skill, go, room }: { room?: 'greenhouse'; skill: 'mining' | 'smelting' | 'smithing' | 'woodcrafting' | 'tailoring' | 'sawmilling' | 'gemcutting' | 'harvesting' | 'alchemy' | 'cartography'; go?: (page: Page) => void }) {
   const catalysts = <details className="profession-supplies"><summary>Catalysts & crafting output</summary><CatalystPanel /><CraftOutputSettings /></details>;
   return <div className={`page profession-page profession-${skill}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
     {!OWN_STAGE.has(skill) && <Stage skill={skill} go={go} />}
     {skill === 'mining' && <DelveView />}
-    {skill === 'smelting' && <FurnaceView />}
-    {skill === 'smithing' && <AnvilView bossKeys={<BossKeyRecipes />} catalysts={catalysts} />}
+    {skill === 'smelting' && <SmeltBench go={go} />}
+    {skill === 'smithing' && <ForgeBench go={go} catalysts={catalysts} />}
     {skill === 'woodcrafting' && <GearBench skill="woodcrafting" go={go} catalysts={catalysts} />}
     {skill === 'tailoring' && <GearBench skill="tailoring" go={go} catalysts={catalysts} />}
     {skill === 'sawmilling' && <SawBench go={go} />}
@@ -695,8 +677,7 @@ function WorkshopPage({ skill, go, room }: { room?: 'greenhouse'; skill: 'mining
     {skill === 'harvesting' && <Garden go={go} start={room === 'greenhouse' ? 'glass' : 'wild'} />}
     {skill === 'alchemy' && <AlchemyBench />}
     {skill === 'cartography' && <CartographyBoard />}
-    {skill === 'smithing' && <ForgePrepRecipes />}
-    <LateCraftRecipes skill={skill} />
+    {!LATE_ON_SHELF.has(skill) && <LateCraftRecipes skill={skill} />}
   </div>;
 }
 

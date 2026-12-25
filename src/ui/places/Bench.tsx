@@ -1,11 +1,13 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { isLateCraft } from '../../data/lateCrafts';
 import { materialDef } from '../../data/materials';
-import type { SkillAction } from '../../data/skills';
+import { actionsFor, type SkillAction } from '../../data/skills';
 import { recipeMaterialCount } from '../../engine/bank';
-import { missingMaterials } from '../../engine/quickStart';
+import { missingMaterials, quickStart } from '../../engine/quickStart';
+import { masteryLevel } from '../../engine/skillingMastery';
 import { actionIntervalMs, skillLevel } from '../../engine/skills';
 import { deriveStats } from '../../engine/stats';
-import type { GameState } from '../../engine/types';
+import type { GameState, SkillId } from '../../engine/types';
 import { fmt, fmtTime, MatIcon } from '../components/common';
 import { Icon } from '../components/Icon';
 import { MasteryProgress } from '../components/MasteryProgress';
@@ -94,6 +96,23 @@ export function RecipeShelf({ s, label, recipes, picked, onPick, name = (a) => a
       </div>
     </section>
   );
+}
+
+/** Which recipe is laid out: whatever is running here, else the best thing to make now. */
+export function useLaidOut(s: GameState, skill: SkillId, recipes: SkillAction[]): [SkillAction, (a: SkillAction) => void] {
+  const [id, setId] = useState(() => {
+    const going = s.action?.kind === 'skill' ? s.action.actionId : undefined;
+    return (recipes.find((a) => a.id === going) ?? recipes.find((a) => a.id === quickStart(s, skill)?.action.id) ?? recipes[0]).id;
+  });
+  return [recipes.find((a) => a.id === id) ?? recipes[0], (a) => setId(a.id)];
+}
+
+/** A skill's everyday recipes, with bigger batches once you've mastered the single one. */
+export const recipesOf = (s: GameState, skill: SkillId) => actionsFor(skill).filter((a) => !a.batchMastery || (!!a.mastery && masteryLevel(s, a.mastery.id) >= a.batchMastery));
+
+/** Materials for the Inventory's own crafting panel, which each production skill makes from level 50. */
+export function LateShelf({ s, skill, picked, onPick }: { s: GameState; skill: SkillId; picked: string; onPick: (a: SkillAction) => void }) {
+  return <RecipeShelf s={s} counts label={<>For crafting on your gear <small className="shelf-hint">used in the Inventory</small></>} recipes={recipesOf(s, skill).filter(isLateCraft)} picked={picked} onPick={onPick} />;
 }
 
 /** The side of the bench: a closer look at the recipe that's laid out. */

@@ -103,3 +103,8 @@ html:not(#t) .bench-card .bench-start { display: none; }
   .pic-tabs small { font-size: 11px; }
   .shelf-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* the same bar, dull to dazzling */
+.mat-art.crude { filter: saturate(0.45) brightness(0.68); }
+.mat-art.pure { filter: brightness(1.12) drop-shadow(0 0 4px #6cb9ff); }
+.mat-art.flawless { filter: brightness(1.2) saturate(1.15) drop-shadow(0 0 5px #ffd05e); }

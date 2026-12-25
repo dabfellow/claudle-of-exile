@@ -200,6 +200,7 @@ export function Stage({ skill, go, work, children, title }: { skill: SkillId; go
               {running && !swap && <i className="stage-progress" style={{ width: `${progress * 100}%` }} />}
             </span>
           </button>
+          {blocked && !!offer?.missing?.length && /^(Requires|Choose|Select|Opens|.* unlocks)/.test(blocked) && <span className="stage-why">{blocked}</span>}
           {blocked && (offer?.missing?.length ? <Missing list={offer.missing} skill={skill} go={go} make={offer.make} /> : <span className="stage-why">{blocked}</span>)}
           {swap && running && <span className="stage-also">{wordsFor(running).doing} {actionName(s, running)}<i><i style={{ width: `${progress * 100}%` }} /></i><button type="button" onClick={() => game.act(stopAction)}>Stop</button></span>}
           {pops.map((p) => <span key={p.key} className="stage-pop" aria-hidden="true"><MatIcon id={p.id} size={30} /><b className="num">+{fmt(p.n)}</b></span>)}
