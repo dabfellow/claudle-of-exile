@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { uniqueDef } from '../../data/bases';
-import { MAP_DEVICE_ATLAS_LEVEL, stationDef } from '../../data/hideout';
+import { MAP_DEVICE_ATLAS_LEVEL } from '../../data/hideout';
 import {
   ATLAS_NODES,
   ATLAS_DOOMED_CLEAR_POINTS,
@@ -78,10 +78,16 @@ import {
 } from '../../engine/maps';
 import type { GameState } from '../../engine/types';
 import { game, useGame } from '../../game';
-import { Badge, EmptyState, fmt, fmtTime, GameIcon, MatIcon, PageHeader } from '../components/common';
+import { Badge, fmt, fmtTime, GameIcon, MatIcon } from '../components/common';
 import { TIER_ART, tierColor, zoneArt } from '../components/mapLook';
+import { EnemyIcon } from '../components/EnemyIcon';
+import { Icon } from '../components/Icon';
 import type { Page } from '../Layout';
+import { placeArt } from '../places/art';
+import { PictureTabs, type PictureTab } from '../places/Bench';
+import '../places/stage.css';
 import '../round2-session2.css';
+import '../places/portal-hall.css';
 
 const HOUR = 60 * 60 * 1000;
 /** the test kit sits this far above a tier: it has no passives spent, so it needs the margin */
@@ -111,10 +117,14 @@ const sameLoaded = (a: Loaded, b: Loaded) => JSON.stringify(a) === JSON.stringif
 const UNIQUE_ART: Record<UniqueMapDef['id'], string> = { umap_artisans_reliquary: 'reliquary', umap_vaults: 'kingsmint', umap_cowards_trial: 'crypt', umap_olmecs: 'pyretemple', umap_maelstrom: 'maelstrom', umap_grandmasters: 'hallofcrowns' };
 const artFor = zoneArt;
 
+/** Whose head hangs on each boss's card. */
+const HARD_FACE: Record<HardBossDef['id'], string> = { ossuar: 'boss_ossuar', mother_vael: 'boss_mother_vael', undertow: 'boss_undertow', twin_regents: 'boss_twin_regents', crownless: 'boss_crownless' };
+const UBER_FACE: Record<UberBossDef['tier'], string> = { 1: 'boss_first_exile', 2: 'boss_architect_ruin', 3: 'boss_void_sovereign' };
+
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 
 /** The device's face for what's loaded: its art, colour, short mark and name. */
-function face(l: Loaded): { art?: string; color: string; mark: string; name: string; kicker: string } {
+function face(l: Loaded): { art?: string; enemy?: string; color: string; mark: string; name: string; kicker: string } {
   switch (l.kind) {
     case 'tier':
       return { art: artFor(TIER_ART[l.tier - 1]), color: tierColor(l.tier), mark: String(l.tier), name: `Map Tier ${l.tier}`, kicker: mapTier(l.tier).modName };
@@ -128,11 +138,11 @@ function face(l: Loaded): { art?: string; color: string; mark: string; name: str
     }
     case 'hard': {
       const hb = HARD_BOSSES.find((b) => b.id === l.id)!;
-      return { art: undefined, color: '#d0675b', mark: '☠', name: hb.arenaName, kicker: hb.name };
+      return { enemy: HARD_FACE[hb.id], color: '#d0675b', mark: '☠', name: hb.arenaName, kicker: hb.name };
     }
     case 'uber': {
       const ub = UBER_BOSSES.find((b) => b.tier === l.tier)!;
-      return { art: undefined, color: '#b06ad0', mark: ROMAN[l.tier], name: ub.arenaName, kicker: ub.name };
+      return { enemy: UBER_FACE[ub.tier], color: '#b06ad0', mark: ROMAN[l.tier], name: ub.arenaName, kicker: ub.name };
     }
   }
 }
@@ -161,7 +171,7 @@ function DeviceRing({ loaded, state, slot, onSlot }: { loaded: Loaded | null; st
       </svg>
       <div className="md-portal" style={f?.art ? ({ ['--art' as string]: `url(${f.art})` } as CSSProperties) : undefined}>
         <span className="md-portal-swirl" />
-        <span className="md-portal-mark">{state === 'open' ? <GameIcon name="combat" size={30} /> : f ? f.mark : <GameIcon name="map" size={28} />}</span>
+        <span className="md-portal-mark">{state === 'open' ? <GameIcon name="combat" size={30} /> : f?.enemy ? <EnemyIcon id={f.enemy} /> : f ? f.mark : <GameIcon name="map" size={28} />}</span>
       </div>
       <span className="md-flash" />
       {[0, 1, 2, 3].map((i) => {
@@ -200,7 +210,7 @@ function AtlasMarks({ tier }: { tier: number }) {
   const atlas = ensureAtlas(s);
   const marks: [string, boolean][] = [
     ['Cleared', atlas.cleared.includes(tier)],
-    ['Sextant-slotted', atlas.slotted.includes(tier)],
+    ['Sextants full', atlas.slotted.includes(tier)],
     ['Deathless', atlas.deathless.includes(tier)],
   ];
   return (
@@ -232,7 +242,7 @@ function RunInfo({ go }: { go: (p: Page) => void }) {
   const canAuto = !uDef && (run.doomedTier ? !(auto?.tier === run.doomedTier && !!auto?.doomed) : auto?.tier !== run.tier);
   return (
     <div className="md-info">
-      <span className="md-kicker">The portal is open</span>
+      <span className="md-kicker">Portal open</span>
       <h2 className="md-title">{zone.name}</h2>
       <div className="row wrap" style={{ gap: 6 }}>
         <Badge tone={dDef || uDef ? 'warn' : 'neutral'}>{uDef ? `Unique Map · Tier ${uDef.tier}` : dDef ? dDef.name : `Tier ${run.tier} · ${tDef?.modName}`}</Badge>
@@ -286,7 +296,7 @@ function RunInfo({ go }: { go: (p: Page) => void }) {
           </button>
         )}
         <button className="btn danger" onClick={() => game.act((st) => retreat(st))}>
-          Abandon (map lost)
+          Give up this map
         </button>
       </div>
     </div>
@@ -305,7 +315,7 @@ function ArenaInfo({ go }: { go: (p: Page) => void }) {
           Watch the fight
         </button>
         <button className="btn danger" onClick={() => game.act((st) => retreat(st))}>
-          Abandon (key lost)
+          Give up (key is lost)
         </button>
       </div>
     </div>
@@ -337,9 +347,9 @@ function LoadedInfo({ loaded, onOpen }: { loaded: Loaded; onOpen: (open: () => b
     body = (
       <>
         <p className="small md-desc">
-          <Badge tone={tier.mod === 'none' ? 'neutral' : 'warn'}>{tier.modName}</Badge> {tier.modDesc}
+          {tier.mod !== 'none' && <><GameIcon name="skull" size={15} color="#ff9d8b" /> {tier.modDesc}</>}
         </p>
-        <p className="dim small md-desc">Favours {tier.rewardDesc}.</p>
+        <p className="small md-desc"><GameIcon name="coin" size={15} color="#ffd98a" /> More {tier.rewardDesc}</p>
         <AtlasMarks tier={loaded.tier} />
       </>
     );
@@ -461,7 +471,7 @@ function LoadedInfo({ loaded, onOpen }: { loaded: Loaded; onOpen: (open: () => b
           onOpen(() => ok, true);
         }}
       >
-        Open {hb.arenaName}
+        {blocker ?? 'Enter'}
       </button>
     );
   } else {
@@ -506,7 +516,7 @@ function LoadedInfo({ loaded, onOpen }: { loaded: Loaded; onOpen: (open: () => b
           onOpen(() => ok, true);
         }}
       >
-        Open {ub.arenaName}
+        {blocker ?? 'Enter'}
       </button>
     );
   }
@@ -602,11 +612,11 @@ function MistLayers() {
   return (
     <div className="md-astro">
       <span className="md-astro-title">
-        Creep-Mist <span className="dim num">{layers.length}/3 layers on the next map</span>
+        Mist on the next map <span className="dim num">{layers.length} of 3</span>
       </span>
       {layers.map((id, i) => <Badge key={`${id}${i}`} tone="success">{MIST_ORBS[id as MistOrbId]?.rewardLabel}</Badge>)}
       {owned.map((m) => (
-        <CraftButton key={m.id} bench={bench} op={m.id} name={m.name} mat={m.id}>{m.name} ×{s.storage.bank[m.id]}</CraftButton>
+        <CraftButton key={m.id} bench={bench} op={m.id} name={m.name} mat={m.id}><span className="sr-only">{m.name}</span> {s.storage.bank[m.id]}</CraftButton>
       ))}
       {owned.length > 0 && <div className="md-mist-preview"><PreviewBox bench={bench} /></div>}
     </div>
@@ -619,21 +629,17 @@ function AstrolabeSummary() {
   const slots = sextantSlots(s);
   const active = ensureSextants(s).slice(0, slots).filter((x) => !!x).length;
   return (
-    <div className="md-astro">
+    <div className="md-astro" title={`Click a round slot beside the portal to roll a Sextant onto it: an extra for your next ${6 + atlasBonuses(s).sextantCharges} maps.`}>
       <span className="md-astro-title">
-        Sextants <span className="dim num">{active}/{slots} slots active</span>
+        Sextants <span className="dim num">{active} of {slots} in use</span>
       </span>
       {SEXTANTS.map((sex) => (
         <span key={sex.id} className="md-astro-stock" title={`${sex.name}: ${sex.desc}`}>
-          <MatIcon id={sex.id} size={14} />
+          <MatIcon id={sex.id} size={32} />
           <b className="num">{fmt(s.storage.bank[sex.id] ?? 0)}</b>
-          <span className="dim">T{sex.minMapTier}+</span>
+          <span className="dim">Tier {sex.minMapTier}+</span>
         </span>
       ))}
-      <span className="dim small md-astro-help">
-        Tap an orb round the device to roll a Sextant onto it: a modifier for {6 + atlasBonuses(s).sextantCharges} map runs. Map Device Lv {stationLevel(s, 'map_device')}
-        {hasAtlasNode(s, 'survey_notable') ? ' + Fourth Astrolabe' : ''}.
-      </span>
     </div>
   );
 }
@@ -673,33 +679,33 @@ function DeviceStage({ loaded, picked, onOpened, go }: { loaded: Loaded | null; 
   const shown = runLoaded ?? loaded;
   const state = opening ? 'opening' : running ? 'open' : shown ? 'loaded' : 'idle';
   return (
-    <div className="card md-stage" style={{ ['--portal' as string]: shown ? face(shown).color : 'var(--accent)' }}>
+    <section className="stage md-stage portal-hall" style={{ ['--portal' as string]: shown ? face(shown).color : 'var(--accent)', backgroundImage: `url(${placeArt('portal')})` }} aria-label="Map Device">
+      <div className="stage-title"><h1>Map Device</h1></div>
       <div className="md-stage-device">
         <DeviceRing loaded={shown} state={state} slot={slot} onSlot={(i) => setSlot(slot === i ? null : i)} />
         {slot !== null && <SextantSlotPanel idx={slot} onClose={() => setSlot(null)} />}
       </div>
       <div className="md-stage-info">
-        {s.maps.run ? <RunInfo go={go} /> : inArena ? <ArenaInfo go={go} /> : loaded ? <LoadedInfo loaded={loaded} onOpen={onOpen} /> : <EmptyState title="Nothing loaded">Pick a map below to load it into the device.</EmptyState>}
+        {s.maps.run ? <RunInfo go={go} /> : inArena ? <ArenaInfo go={go} /> : loaded ? <LoadedInfo loaded={loaded} onOpen={onOpen} /> : <div className="md-info"><h2 className="md-title">Pick a map below</h2></div>}
         {running && picked && loaded && !(runLoaded && sameLoaded(loaded, runLoaded)) && (
           <div className="md-next">
             <span className="md-next-label">Loaded next</span>
             <LoadedInfo loaded={loaded} onOpen={onOpen} />
           </div>
         )}
-        <AstrolabeSummary />
-        <MistLayers />
       </div>
-    </div>
+      <div className="md-stage-stock"><AstrolabeSummary /><MistLayers /></div>
+    </section>
   );
 }
 
 // ---------- the maps you can load ----------
 
 /** A map as a portal card: its painted face, tier and how many you hold. Click to load it into the device. */
-function PortalCard({ art, color, mark, title, sub, held, badge, selected, running, onClick, extra }: { art?: string; color: string; mark: string; title: ReactNode; sub?: ReactNode; held: number; badge?: ReactNode; selected: boolean; running?: boolean; onClick: () => void; extra?: ReactNode }) {
+function PortalCard({ art, enemy, color, mark, title, sub, held, badge, selected, running, onClick, extra }: { art?: string; enemy?: string; color: string; mark: string; title: ReactNode; sub?: ReactNode; held: number; badge?: ReactNode; selected: boolean; running?: boolean; onClick: () => void; extra?: ReactNode }) {
   return (
     <button className={`md-card ${selected ? 'selected' : ''} ${held > 0 ? '' : 'empty'} ${running ? 'running' : ''}`} style={{ ['--portal' as string]: color, ...(art ? { ['--art' as string]: `url(${art})` } : {}) }} onClick={onClick}>
-      <span className="md-card-art" />
+      <span className="md-card-art">{enemy && <EnemyIcon id={enemy} />}</span>
       <span className="md-card-mark">{mark}</span>
       <span className="md-card-held num" title="Held">
         ×{fmt(held)}
@@ -786,22 +792,18 @@ function MapSafetyPanel({ isDoomed }: { isDoomed: boolean }) {
   return (
     <details className="card md-safety">
       <summary>
-        <b>{isDoomed ? 'Doomed modifier safety & auto-roll' : 'Map modifiers & auto-roll safety'}</b>
+        <b>Dangers to avoid</b>
         <span className="md-safety-sum dim small">
-          {!isDoomed && (cfg.rollNormalMaps ? 'Random affixes on · ' : 'Random affixes off · ')}
-          {avoided} avoided · auto-reroll {cfg.autoRerollChaos ? 'on' : 'off'} · <MatIcon id="chaos" size={12} /> {fmt(chaos)}
+          {avoided} avoided{cfg.autoRerollChaos && <> · rerolls with <MatIcon id="chaos" size={16} /> {fmt(chaos)}</>}
         </span>
       </summary>
-      <p className="dim small" style={{ marginTop: 8 }}>
-        Blacklist deadly modifiers you wish to avoid. When an avoided modifier rolls on entry or during auto-run, the Map Device automatically spends 1 Chaos Orb to reroll the map (up to 5 attempts per run).
-      </p>
 
       {!isDoomed && (
         <div style={{ marginBottom: 10 }}>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
             <input type="checkbox" checked={!!cfg.rollNormalMaps} onChange={() => game.act((st) => toggleRollNormalMaps(st))} />
             <span>
-              <b>Roll Random Affixes on Normal Maps</b> <span className="dim small">(Adds 2–3 dangerous modifiers for extra packs, currency and item rarity)</span>
+              <b>Add random dangers to normal maps</b> <span className="dim small">2 or 3 each, for more monsters, currency and rarity</span>
             </span>
           </label>
         </div>
@@ -811,20 +813,17 @@ function MapSafetyPanel({ isDoomed }: { isDoomed: boolean }) {
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
           <input type="checkbox" checked={cfg.autoRerollChaos} onChange={() => game.act((st) => toggleAutoRerollChaos(st))} />
           <span>
-            <b>Auto-Reroll with Chaos Orbs if an avoided modifier rolls</b> <span className="dim small">(Spends 1 Chaos Orb per reroll attempt)</span>
+            <b>Reroll dangers I avoid</b> <span className="dim small">1 Chaos Orb a try, up to 5 tries a map</span>
           </span>
         </label>
       </div>
 
-      <div className="small dim" style={{ marginBottom: 6 }}>
-        <b>Avoided modifiers (click to toggle blacklist):</b>
-      </div>
       <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
         {mods.map((m) => {
           const blocked = cfg.blockedMods.includes(m.id);
           return (
-            <button key={m.id} className={`gem-chip sm md-avoid ${blocked ? 'active blocked' : ''}`} title={m.desc} onClick={() => game.act((st) => toggleBlockedMod(st, m.id))}>
-              {blocked ? '✕ Avoid: ' : '+ Allow: '} {m.name}
+            <button key={m.id} className={`gem-chip sm md-avoid ${blocked ? 'active blocked' : ''}`} aria-pressed={blocked} title={`${m.desc}. ${blocked ? 'Avoided: click to allow it' : 'Allowed: click to avoid it'}`} onClick={() => game.act((st) => toggleBlockedMod(st, m.id))}>
+              {blocked ? '✕ ' : ''}{m.name}
             </button>
           );
         })}
@@ -838,10 +837,7 @@ function DoomedPanel({ loaded, onLoad }: { loaded: Loaded | null; onLoad: (l: Lo
   const unlocked = hasAtlasNode(s, 'atlas_doomed');
   return (
     <>
-      <div className="callout skill-note">
-        <b>Doomed Maps (I–V)</b> roll 2–4 dangerous realm modifiers at once, scale up to 100 monster packs, drop currency at 3.5× Tier 10 Exalted and Divine rates, can drop <b>Fractured Orbs</b>, and their bosses can drop <b>Uber Boss Keys</b>.{' '}
-        {!unlocked && 'Allocate the Doomed Horizon keystone on the Atlas Tree (20 Atlas points earned) so Tier 8–10 map bosses can drop Doomed Maps.'}
-      </div>
+      <div className="md-section-head"><h2 title="Two to four dangers at once, up to 100 packs, and the best orbs in the game. Their bosses can drop Uber Keys and Fractured Orbs.">Doomed Maps</h2>{!unlocked && <span className="md-locked"><Icon name="lock" size={15} /> Take Doomed Horizon on the Atlas and Tier 8 bosses start dropping these</span>}</div>
       <div className="md-cards">
         {DOOMED_TIERS.map((d) => {
           const l: Loaded = { kind: 'doomed', tier: d.tier };
@@ -870,9 +866,7 @@ function BossesPanel({ loaded, onLoad }: { loaded: Loaded | null; onLoad: (l: Lo
   const s = useGame();
   return (
     <>
-      <div className="callout skill-note">
-        <b>Hard Mode Bosses (Lv 72–86)</b> are opened with keys dropped by Map bosses (boosted by the <b>Boss Key Hunt</b> Sextant) or crafted with life skills. Each kill guarantees its boss trophy material and drops its exclusive unique on first clear (35% on repeat kills). Combine all four keys or trophies at Smithing Lv 85 to challenge <b>The Crownless</b>.
-      </div>
+      <div className="md-section-head"><h2 title="Keys drop from map bosses or are made with life skills. The first kill always drops the boss's own unique, later ones 35% of the time.">Hard bosses</h2></div>
       <div className="md-cards">
         {HARD_BOSSES.map((hb) => {
           const l: Loaded = { kind: 'hard', id: hb.id };
@@ -880,11 +874,12 @@ function BossesPanel({ loaded, onLoad }: { loaded: Loaded | null; onLoad: (l: Lo
             <PortalCard
               key={hb.id}
               color="#d0675b"
-              mark="☠"
+              enemy={HARD_FACE[hb.id]}
+              mark=""
               title={hb.name}
-              sub={`${hb.arenaName} · Lv ${hb.level}`}
+              sub={`Level ${hb.level}`}
               held={s.storage.bank[hb.keyId] ?? 0}
-              badge={s.bossesDefeated.includes(hb.zoneId) ? <span className="md-card-mod good">✓ Defeated</span> : <span className="md-card-mod">Guaranteed unique</span>}
+              badge={s.bossesDefeated.includes(hb.zoneId) ? <span className="md-card-mod good">✓ Defeated</span> : <span className="md-card-mod">Sure unique</span>}
               selected={!!loaded && sameLoaded(loaded, l)}
               running={s.combat?.zoneId === hb.zoneId}
               onClick={() => onLoad(l)}
@@ -892,9 +887,7 @@ function BossesPanel({ loaded, onLoad }: { loaded: Loaded | null; onLoad: (l: Lo
           );
         })}
       </div>
-      <div className="callout skill-note">
-        <b>Uber Bosses (Lv 91–97)</b> are the realm’s pinnacle encounters, opened with Uber Keys dropped by <b>Doomed Map I–V</b> bosses. Each kill guarantees its exclusive <b>Doom Sigil</b> and drops its build-defining unique on first clear (35% on repeat kills).
-      </div>
+      <div className="md-section-head"><h2 title="Keys drop from the bosses of Doomed Maps. Every kill drops a Doom Sigil. The first drops the boss's own unique, later ones 35% of the time.">Uber bosses</h2></div>
       <div className="md-cards">
         {UBER_BOSSES.map((ub) => {
           const l: Loaded = { kind: 'uber', tier: ub.tier };
@@ -902,11 +895,12 @@ function BossesPanel({ loaded, onLoad }: { loaded: Loaded | null; onLoad: (l: Lo
             <PortalCard
               key={ub.zoneId}
               color="#b06ad0"
+              enemy={UBER_FACE[ub.tier]}
               mark={ROMAN[ub.tier]}
               title={ub.name}
-              sub={`${ub.arenaName} · Lv ${ub.level}`}
+              sub={`Level ${ub.level}`}
               held={s.storage.bank[ub.keyId] ?? 0}
-              badge={s.bossesDefeated.includes(ub.zoneId) ? <span className="md-card-mod good">✓ Defeated</span> : <span className="md-card-mod">Guaranteed unique</span>}
+              badge={s.bossesDefeated.includes(ub.zoneId) ? <span className="md-card-mod good">✓ Defeated</span> : <span className="md-card-mod">Sure unique</span>}
               selected={!!loaded && sameLoaded(loaded, l)}
               running={s.combat?.zoneId === ub.zoneId}
               onClick={() => onLoad(l)}
@@ -943,13 +937,7 @@ function AtlasPanel() {
 
   if (!atlasUnlocked) {
     return (
-      <div className="card" style={{ padding: '36px 16px', textAlign: 'center' }}>
-        <h3>Atlas of the Realm</h3>
-        <p className="dim" style={{ maxWidth: 460, margin: '8px auto 16px' }}>
-          The Atlas tree is dormant. Upgrade your Map Device to Level 2 in your Hideout to awaken the Atlas tree and attune your realm's maps.
-        </p>
-        <Badge tone="locked">Requires Map Device Level 2</Badge>
-      </div>
+      <div className="md-none"><Icon name="lock" size={24} /><b>The Atlas is asleep</b><span>Upgrade the Map Device to level 2 in your Hideout.</span></div>
     );
   }
 
@@ -958,22 +946,24 @@ function AtlasPanel() {
       <div className="card atlas-summary">
         <div className="row" style={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <div>
-            <b>Atlas of the Realm</b> · <span className="num">{left}</span> point{left === 1 ? '' : 's'} available (<span className="num">{earned}</span> / {ATLAS_POINT_CAP} earned) · <span className="num">{atlas.nodes.length}</span> / 100 allocated
+            <b className="num md-points">{left}</b> point{left === 1 ? '' : 's'} to spend <span className="dim num">{earned} of {ATLAS_POINT_CAP} earned</span>
           </div>
           {atlas.nodes.length > 0 && (
             <button className="btn sm" onClick={() => game.act((st) => refundAtlas(st))}>
-              Respec Atlas (Free)
+              Take every point back (free)
             </button>
           )}
         </div>
         <details className="md-more">
-          <summary>How Atlas points are earned</summary>
-          <p className="dim small" style={{ marginBottom: 4 }}>
-            Each Map Tier 1–10 awards up to 3 Atlas points across your realm: <b>+1</b> for first clear ({atlas.cleared.length}/10), <b>+1</b> for clearing with all unlocked Sextant slots filled ({atlas.slotted.length}/10), and <b>+1</b> for a deathless clear ({atlas.deathless.length}/10). Choose a connected route from any of the four central starting nodes.
-          </p>
-          <p className="dim small" style={{ margin: '4px 0' }}>
-            Endgame first clears award the other 40 points: <b>+{ATLAS_DOOMED_CLEAR_POINTS}</b> per Doomed tier ({atlas.doomedCleared?.length ?? 0}/5), <b>+{ATLAS_HARD_BOSS_CLEAR_POINTS}</b> per Hard Boss ({atlas.hardBossesCleared?.length ?? 0}/5), and <b>+{ATLAS_UBER_BOSS_CLEAR_POINTS}</b> per Uber Boss ({atlas.uberBossesCleared?.length ?? 0}/3).
-          </p>
+          <summary>How to earn more</summary>
+          <ul className="md-earn">
+            <li><b>+1</b> each map tier cleared <span className="num">{atlas.cleared.length}/10</span></li>
+            <li><b>+1</b> each tier with every Sextant slot full <span className="num">{atlas.slotted.length}/10</span></li>
+            <li><b>+1</b> each tier without dying <span className="num">{atlas.deathless.length}/10</span></li>
+            <li><b>+{ATLAS_DOOMED_CLEAR_POINTS}</b> each Doomed tier <span className="num">{atlas.doomedCleared?.length ?? 0}/5</span></li>
+            <li><b>+{ATLAS_HARD_BOSS_CLEAR_POINTS}</b> each hard boss <span className="num">{atlas.hardBossesCleared?.length ?? 0}/5</span></li>
+            <li><b>+{ATLAS_UBER_BOSS_CLEAR_POINTS}</b> each Uber boss <span className="num">{atlas.uberBossesCleared?.length ?? 0}/3</span></li>
+          </ul>
         </details>
       </div>
       <div className="atlas-layout">
@@ -1088,49 +1078,34 @@ function MapDeviceContent({ go, openGuildMaps }: { go: (p: Page) => void; openGu
     }
   };
   const atlasUnlocked = stationLevel(s, 'map_device') >= MAP_DEVICE_ATLAS_LEVEL;
-  const tabs: { id: DeviceTab; label: string; count: ReactNode }[] = [
-    { id: 'maps', label: 'Maps', count: fmt(totalHeld) },
-    { id: 'doomed', label: 'Doomed', count: fmt(totalDoomed) },
-    { id: 'bosses', label: 'Bosses', count: fmt(totalKeys) },
-    { id: 'atlas', label: 'Atlas', count: atlasUnlocked ? `${earned}/${ATLAS_POINT_CAP}` : <Badge tone="locked">Lv 2</Badge> },
+  const tabs: PictureTab<DeviceTab>[] = [
+    { id: 'maps', label: 'Maps', art: <GameIcon name="map" size={34} color="#cfc9ff" />, note: `${fmt(totalHeld)} held` },
+    { id: 'doomed', label: 'Doomed Maps', art: <GameIcon name="map" size={34} color="#ff7468" />, note: `${fmt(totalDoomed)} held` },
+    { id: 'bosses', label: 'Bosses', art: <EnemyIcon id="boss_crownless" />, note: `${fmt(totalKeys)} key${totalKeys === 1 ? '' : 's'}` },
+    { id: 'atlas', label: 'Atlas', art: <Icon name="astrology" size={32} />, note: atlasUnlocked ? (left > 0 ? `${left} to spend` : `${earned} of ${ATLAS_POINT_CAP}`) : 'Map Device 2', alert: atlasUnlocked && left > 0 },
   ];
-
   return (
     <div className="page md-page">
-      <PageHeader title="Map Device" art="maps" actions={MAPS_PREVIEW.enabled ? <Badge tone="neutral">Dev preview</Badge> : undefined}>
-        Load a map from this character’s supply and open a portal. Each run borrows a campaign zone’s visuals, monsters and boss mechanics and adds its tier’s dangers and rewards.
-      </PageHeader>
+      <DeviceStage loaded={tab === 'atlas' ? loaded ?? defaultLoaded(s, 'maps') : loaded} picked={picked} onOpened={() => setPicked(false)} go={go} />
 
-      {guildMaps > 0 && (
-        <div className="card inventory-guild-stock">
-          <span>You have {fmt(guildMaps)} maps in the Guild Stash. Withdraw them to run them here.</span>
-          <button className="btn sm" onClick={openGuildMaps}>Open Guild Maps</button>
-        </div>
-      )}
-      {tab !== 'atlas' && <DeviceStage loaded={loaded} picked={picked} onOpened={() => setPicked(false)} go={go} />}
-
-      <div className="md-tabs" role="tablist">
-        {tabs.map((t) => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} className={`md-tab ${tab === t.id ? 'active' : ''}`} onClick={() => pickTab(t.id)}>
-            {t.label} <span className="dim num">{t.count}</span>
-            {t.id === 'atlas' && left > 0 && <Badge tone="success">+{left}</Badge>}
-          </button>
-        ))}
+      <div className="md-shelf">
+        <PictureTabs label="Map Device" tabs={tabs} value={tab} onChange={pickTab} />
+        {guildMaps > 0 && <button type="button" className="btn" title="Take maps out of the Guild Stash to run them here" onClick={openGuildMaps}>{fmt(guildMaps)} more in the Guild Stash ›</button>}
       </div>
 
       {tab === 'maps' && (
         <>
           {totalHeld <= 0 && !run && (
-            <div className="card">
-              <EmptyState icon={<GameIcon name="map" size={32} color="var(--dim)" />} title="No tier maps held">
-                Tier 1 maps drop in level {MAP_DROPS.campaignMinLevel}+ campaign zones and can be drawn with Cartography. Your realm’s first campaign clear grants a starter supply to the character who beats it.
-              </EmptyState>
+            <div className="md-none">
+              <b>No maps yet</b>
+              <span>They drop in zones of level {MAP_DROPS.campaignMinLevel} and up.</span>
+              <button type="button" className="btn" onClick={() => go('campaign')}>Go hunting</button>
+              <button type="button" className="btn" onClick={() => go('cartography')}>Draw one</button>
             </div>
           )}
           <TierCards loaded={loaded} onLoad={load} />
           <div className="md-section-head">
-            <h3>Unique Maps</h3>
-            <span className="dim small">Dropped by Tier 5+ Map Bosses</span>
+            <h2 title="Dropped by the bosses of Tier 5 maps and up">Unique Maps</h2>
           </div>
           <UniqueCards loaded={loaded} onLoad={load} />
           <MapSafetyPanel isDoomed={false} />
@@ -1156,14 +1131,14 @@ function MapDeviceContent({ go, openGuildMaps }: { go: (p: Page) => void; openGu
         <span>
           <b className="num">{tally.favoured}</b> special drops
         </span>
-        <span className="dim small md-totals-note">
-          {bossesOffline(s) ? 'Wind-up rules on: map bosses whose mechanics your rules answer are fought offline.' : 'No wind-up rules: offline auto-run stops at the first map boss, which waits for you.'}
+        <span className="md-totals-note" title={bossesOffline(s) ? 'Your skill rules answer wind-ups, so map bosses you have rules for are fought while you’re away.' : 'Set a skill rule that answers wind-ups and your character fights map bosses while you’re away.'}>
+          <GameIcon name={bossesOffline(s) ? 'combat' : 'lock'} size={15} /> {bossesOffline(s) ? 'Fights bosses while you’re away' : 'Waits at bosses while you’re away'}
         </span>
       </div>
 
       {MAPS_PREVIEW.enabled && (
-        <div className="card">
-          <b>Dev tools</b>
+        <details className="card">
+          <summary>Dev tools</summary>
           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
             <button className="btn sm" onClick={() => game.act((st) => grantMaps(st, 5))}>
               Grant 5 of each tier
@@ -1196,7 +1171,7 @@ function MapDeviceContent({ go, openGuildMaps }: { go: (p: Page) => void; openGu
               Simulate 8 h away
             </button>
           </div>
-        </div>
+        </details>
       )}
     </div>
   );
@@ -1206,27 +1181,12 @@ function MapDeviceContent({ go, openGuildMaps }: { go: (p: Page) => void; openGu
 export function MapDevicePage({ go, openGuildMaps }: { go: (p: Page) => void; openGuildMaps: () => void }) {
   const s = useGame();
   if (!stationLockReason(s, 'map_device')) return <MapDeviceContent go={go} openGuildMaps={openGuildMaps} />;
-  const device = stationDef('map_device');
   return (
     <div className="page">
-      <PageHeader title="Map Device" art="maps" actions={<Badge tone="locked">Locked</Badge>}>
-        {device.desc}
-      </PageHeader>
-      <div className="card md-stage sealed">
-        <div className="md-stage-device">
-          <DeviceRing loaded={null} state="idle" slot={null} onSlot={() => undefined} />
-        </div>
-        <div className="md-stage-info">
-          <EmptyState icon={<GameIcon name="lock" size={32} color="var(--dim)" />} title="Maps are sealed">
-            Maps come after the campaign: the Map Device wakes once you beat Act {FINAL_ACT}. {!actOpen(FINAL_ACT) && `Act ${FINAL_ACT} isn't out yet.`}
-          </EmptyState>
-          <div className="row" style={{ justifyContent: 'center' }}>
-            <button className="btn" onClick={() => go('campaign')}>
-              Back to the World Map
-            </button>
-          </div>
-        </div>
-      </div>
+      <section className="stage shut portal-hall" style={{ backgroundImage: `url(${placeArt('portal')})` }} aria-label="Map Device">
+        <div className="stage-title"><h1>Map Device</h1></div>
+        <div className="stage-closed"><Icon name="lock" size={28} /><b>The portal is asleep</b><span>{actOpen(FINAL_ACT) ? `Beat Act ${FINAL_ACT} to wake it.` : `Act ${FINAL_ACT} isn't out yet.`}</span><button className="btn primary" onClick={() => go('campaign')}>Show me the way</button></div>
+      </section>
     </div>
   );
 }

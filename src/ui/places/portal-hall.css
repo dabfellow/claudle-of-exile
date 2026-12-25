@@ -1,0 +1,60 @@
+/* The Map Device: a portal standing in the dark. The map you load shows inside it; Sextants sit round its rim. */
+.portal-hall { z-index: 2; min-height: 560px; border: 0 !important; background-position: center 45%; overflow: visible; }
+.portal-hall::before { background: linear-gradient(180deg, rgba(4, 4, 14, 0.5), transparent 25%), linear-gradient(90deg, rgba(4, 4, 14, 0.7), transparent 34% 62%, rgba(4, 4, 14, 0.55)), linear-gradient(transparent 70%, var(--bg) 99%); }
+.portal-hall .md-stage-device { position: absolute; left: 50%; top: 24px; display: grid; justify-items: center; transform: translateX(-50%); }
+.portal-hall .md-device { width: 390px; }
+.portal-hall .md-runes { opacity: 0.65; }
+.portal-hall .md-portal { inset: 15%; border: 0; box-shadow: 0 0 60px 6px color-mix(in srgb, var(--portal) 65%, transparent), inset 0 0 50px 10px color-mix(in srgb, var(--portal) 55%, #000); animation: none; }
+.portal-hall .md-portal-swirl { opacity: 0.7; }
+.portal-hall .md-portal-mark { font-size: 96px; color: #fff; text-shadow: 0 0 26px var(--portal), 0 0 8px #000, 0 4px 12px #000; }
+.portal-hall .md-orb { width: 62px; height: 62px; border: 3px solid #a78c5b; font-size: 19px; color: #ffe2a3; box-shadow: 0 4px 12px #000; }
+.portal-hall .md-orb.locked { opacity: 1; border-color: #57566a; color: #8d8ca3; }
+.portal-hall .md-orb-empty { font-size: 32px; }
+.portal-hall .md-slot-panel { position: absolute; top: 100%; z-index: 6; width: min(520px, 92vw); margin-top: 6px; padding: 14px; border: 2px solid #a78c5b; border-radius: 14px; background: #14121c; box-shadow: 0 18px 40px #000; }
+.portal-hall .md-stage-info { position: absolute; right: 18px; top: 18px; display: grid; gap: 10px; width: min(330px, 30%); max-height: 520px; overflow-y: auto; }
+.portal-hall .md-info { padding: 16px 18px 18px; border: 1px solid color-mix(in srgb, var(--portal) 55%, #3b3a52); border-radius: 15px; background: rgba(11, 10, 22, 0.88); }
+.portal-hall .md-kicker { color: color-mix(in srgb, var(--portal) 65%, #fff); font: 600 14px var(--font); letter-spacing: 0; text-transform: none; }
+html:not(#t) .page .portal-hall .md-title { margin: 0; color: #fff; font: 700 26px/1.12 var(--font-display); }
+.portal-hall .md-desc { display: flex; align-items: center; gap: 8px; margin: 0; color: #dcd9ec; }
+.portal-hall .md-desc:empty { display: none; }
+.portal-hall .md-actions { display: grid; gap: 7px; }
+html:not(#t) .portal-hall .md-actions .btn { width: 100%; justify-content: center; }
+html:not(#t) .portal-hall .md-open { min-height: 50px; font: 700 19px var(--font-display); }
+.portal-hall .md-stage-stock { position: absolute; left: 18px; bottom: 62px; display: grid; gap: 9px; width: min(290px, 27%); }
+.portal-hall .md-astro { padding: 11px 14px; border: 0; border-radius: 13px; background: rgba(11, 10, 22, 0.82); }
+.portal-hall .md-astro-title { flex: 1 1 100%; color: #fff; } .portal-hall .md-astro-title span { margin-left: 6px; font-weight: 400; }
+.portal-hall .md-astro-stock { display: grid; justify-items: center; font-size: 11.5px; } .portal-hall .md-astro-stock b { font-size: 15px; }
+
+.md-shelf { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.md-shelf .enemy-icon { width: 46px !important; }
+html:not(#t) .page .md-section-head h2 { margin: 0; color: #d9d6ff; font: 700 20px var(--font-display); }
+.md-section-head { align-items: center; }
+.md-locked { display: flex; align-items: center; gap: 7px; color: #ffcf9c; font-size: var(--fs-sm); }
+.md-none { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 16px 18px; border: 2px dashed #57536f; border-radius: 13px; } .md-none b { font: 700 18px var(--font-display); } .md-none span { color: var(--muted); }
+.page.md-page .md-card { min-height: 190px; border-width: 2px; }
+.page.md-page .md-card-art { filter: none; }
+.page.md-page .md-card.empty .md-card-art { filter: grayscale(0.8) brightness(0.6); }
+.page.md-page .md-card-art .enemy-icon { width: 118px !important; margin: 12px auto 0; }
+.page.md-page .md-card-title { font: 700 16.5px/1.15 var(--font-display); color: #fff; }
+.page.md-page .md-card-sub { color: #d7d2e2; font-size: 12px; }
+.page.md-page .md-card-mod { font-size: 11.5px; }
+.page.md-page .md-card-mark { font-size: 44px; }
+.md-points { font-size: 26px; color: #ffe2a3; }
+.md-earn { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 20px; margin: 10px 0 0; padding: 0; list-style: none; } .md-earn b { color: #8fe3a4; } .md-earn span { float: right; color: var(--muted); }
+.md-totals-note { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; color: var(--muted); }
+
+.portal-hall .md-portal-mark .enemy-icon { width: 200px !important; filter: drop-shadow(0 0 14px var(--portal)) !important; }
+.page.md-page .md-card:has(.enemy-icon) .md-card-art { background: linear-gradient(180deg, transparent 45%, rgba(8, 8, 10, 0.92) 78%), radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--portal) 45%, #111), #0c0b10 72%); }
+.portal-hall .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+html:not(#t) .portal-hall .md-astro > button { display: grid; justify-items: center; padding: 5px 9px; font-size: 13px; }
+.portal-hall .md-astro > button img { width: 30px; height: 30px; }
+
+@media (max-width: 1180px) {
+  .portal-hall { display: grid; justify-items: center; gap: 12px; padding: 66px 14px 20px; background-size: auto 520px; background-position: center top; background-repeat: no-repeat; background-color: #0b0a16; }
+  .portal-hall .md-stage-device, .portal-hall .md-stage-info, .portal-hall .md-stage-stock { position: static; transform: none; width: min(560px, 100%); max-height: none; }
+  .portal-hall .md-device { width: min(330px, 84vw); }
+  .portal-hall .md-slot-panel { position: static; width: 100%; }
+}
+@media (max-width: 760px) { .portal-hall .md-device { width: 270px; } .portal-hall .md-portal-mark { font-size: 70px; } .portal-hall .md-orb { width: 52px; height: 52px; } .page.md-page .md-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .page.md-page .md-card { min-height: 160px; } }
+.portal-hall .md-mist-preview .craft-preview:not(.live, .blocked) { display: none; }
+.page.md-page .md-card:has(.enemy-icon) { min-height: 232px; }
