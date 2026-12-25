@@ -1,3 +1,4 @@
+import { heroArt } from '../places/heroes';
 import { Art } from '../components/common';
 import { useEffect, useState } from 'react';
 import { CLASSES, classDef, startClass, type ClassId } from '../../data/classes';
@@ -38,12 +39,12 @@ export function Crest({ classId, size = 56 }: { classId: ClassId; size?: number 
 /** The class's colour for the stripe down a character card; the three starting classes use brighter tones there. */
 const CARD_STRIPE: Partial<Record<ClassId, string>> = { warrior: '#ef4444', ranger: '#10b981', mage: '#3b82f6' };
 
-/** A class portrait in a square gold-rimmed frame, for the character list and the quick-continue card. */
+/** The class's hero standing in their colours, for the character list and the quick-continue card. */
 function ExilePortrait({ classId, size = 64 }: { classId: ClassId; size?: number }) {
   const c = classDef(classId);
   return (
     <span className="exile-portrait" style={{ width: size, height: size, ['--class' as string]: c.color }}>
-      <Art src={`portraits/class_${classId}`} alt={c.name} cover fallback={<Icon name={c.icon} size={size * 0.5} color={c.color} stroke={1.8} />} />
+      <img src={heroArt(classId)} alt={c.name} draggable={false} />
     </span>
   );
 }

@@ -284,7 +284,10 @@
   background: rgba(8, 11, 30, 0.86);
 }
 
-.vista-inner .char-card .exile-portrait { width: 100% !important; height: 210px !important; border: 0; border-radius: 0; border-bottom: 3px solid var(--stripe); }
+.exile-portrait { overflow: hidden; background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--class) 55%, #20243f), #0b0f24 72%) !important; }
+.exile-portrait img { width: 100%; height: 175%; object-fit: contain; object-position: 50% 0; }
+.vista-inner .char-card .exile-portrait img { width: 100%; height: 100%; padding-top: 12px; }
+.vista-inner .char-card .exile-portrait { width: 100% !important; height: 270px !important; border: 0; border-radius: 0; border-bottom: 3px solid var(--stripe); }
 .vista-inner .char-card-body { flex-direction: column; align-items: stretch; gap: 12px; }
 .vista-inner .char-card-body > div { padding: 0 18px; }
 .vista-inner .char-card .char-name { font-size: 24px; }

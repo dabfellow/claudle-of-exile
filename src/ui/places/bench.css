@@ -125,6 +125,9 @@ html:not(#t) .bench-card .bench-start { display: none; }
 @keyframes card-up { from { transform: translateY(60px); opacity: 0; } }
 @media (max-width: 760px) {
   .pic-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; }
+  .pic-tabs:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pic-tabs:has(> :nth-child(5):last-child) > * { grid-column: span 2; } .pic-tabs:has(> :nth-child(5):last-child) > :nth-child(n + 4) { grid-column: span 3; }
+  .pic-tabs:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pic-tabs button { grid-template: auto auto / 1fr; align-content: start; justify-items: center; min-width: 0; padding: 6px 3px; text-align: center; }
   .pic-tab-art { grid-row: auto; width: 38px; height: 38px; }
   .pic-tabs b, .pic-tabs b:last-child { grid-row: auto; font-size: 12px; }

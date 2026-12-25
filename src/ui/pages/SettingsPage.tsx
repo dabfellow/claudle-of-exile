@@ -6,7 +6,7 @@ import { replayTutorials, setTutorialMode } from '../../engine/tutorial';
 import { game, useGame } from '../../game';
 import { isCloudAccount } from '../../platform/accounts';
 import { cloudConfigured } from '../../platform/supabase';
-import { fmt, GameIcon } from '../components/common';
+import { fmt, GameIcon, MatIcon } from '../components/common';
 import { FeedbackCard } from '../components/FeedbackCard';
 import { LootFilterManager } from '../components/LootFilterManager';
 import { SupportCard, TorchbearersList } from '../components/Torchbearers';
@@ -187,22 +187,12 @@ function GameTab() {
       </div>
       <div className="card">
         <div className="card-title">Lifetime</div>
-        <div className="row wrap" style={{ gap: 18 }}>
-          <span className="muted">
-            Kills <b>{fmt(s.lifetime.kills)}</b>
-          </span>
-          <span className="muted">
-            Bosses <b>{s.lifetime.bossKills}</b>
-          </span>
-          <span className="muted">
-            Deaths <b>{s.lifetime.deaths}</b>
-          </span>
-          <span className="muted">
-            Items looted <b>{fmt(s.lifetime.itemsLooted)}</b>
-          </span>
-          <span className="muted">
-            Orbs used <b>{fmt(s.lifetime.orbsUsed)}</b>
-          </span>
+        <div className="settings-tally">
+          <span><GameIcon name="combat" size={26} /><b className="num">{fmt(s.lifetime.kills)}</b>Kills</span>
+          <span><GameIcon name="skull" size={26} /><b className="num">{fmt(s.lifetime.bossKills)}</b>Bosses</span>
+          <span><GameIcon name="heart" size={26} /><b className="num">{fmt(s.lifetime.deaths)}</b>Deaths</span>
+          <span><GameIcon name="stash" size={26} /><b className="num">{fmt(s.lifetime.itemsLooted)}</b>Items looted</span>
+          <span><MatIcon id="chaos" size={26} /><b className="num">{fmt(s.lifetime.orbsUsed)}</b>Orbs used</span>
         </div>
       </div>
     </>
