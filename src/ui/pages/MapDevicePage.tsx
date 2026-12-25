@@ -910,6 +910,8 @@ function BossesPanel({ loaded, onLoad }: { loaded: Loaded | null; onLoad: (l: Lo
   );
 }
 
+const WING_ICON: Record<AtlasWing, string> = { sustain: 'map', bounty: 'stash', surveying: 'book', peril: 'skull' };
+
 function AtlasPanel() {
   const s = useGame();
   const atlasUnlocked = stationLevel(s, 'map_device') >= MAP_DEVICE_ATLAS_LEVEL;
@@ -965,7 +967,7 @@ function AtlasPanel() {
         </details>
       </div>
       <div className="atlas-layout">
-        <div ref={treeViewport} className="atlas-tree-viewport" aria-label="Atlas skill tree">
+        <div ref={treeViewport} className="atlas-tree-viewport" style={{ '--sky': `url(${placeArt('observatory')})` } as CSSProperties} aria-label="Atlas skill tree">
           <div className="atlas-tree-canvas">
             <svg className="atlas-connections" viewBox="0 0 1280 1280" aria-hidden="true">
               {ATLAS_NODES.filter((node) => !node.requires?.length).map((node) => (
@@ -1003,7 +1005,7 @@ function AtlasPanel() {
                   aria-label={`${node.name}. ${node.desc}${allocated ? ' Allocated.' : blocker ? ` ${blocker}.` : ' Available.'}`}
                   onClick={() => setSelectedId(node.id)}
                 >
-                  <span>{node.keystone ? '◆' : node.notable ? '✦' : '·'}</span>
+                  <span><GameIcon name={WING_ICON[node.wing]} size={node.keystone ? 30 : node.notable ? 25 : 18} /></span>
                 </button>
               );
             })}

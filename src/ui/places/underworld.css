@@ -140,3 +140,19 @@ html:not(#t) .page .under-h { margin: 0 0 9px; color: var(--accent-2); font: 700
   .tally { top: auto; bottom: 8px; right: 8px; display: none; }
   .hideaway { padding-inline: 8px; }
 }
+/* who you're after, under the lamp */
+.mark-about { position: absolute; left: 50%; top: 88px; display: grid; place-items: end center; width: 176px; height: 186px; margin: 0; border: 7px solid #4a2f1a; border-radius: 88px 88px 6px 6px; background: radial-gradient(ellipse at 50% 30%, #ffc56b, #a35a22 58%, #40200f); box-shadow: 0 0 60px rgba(255, 170, 70, 0.55), inset 0 0 26px rgba(30, 10, 0, 0.7), 0 9px 0 -2px #2c1a0d; overflow: hidden; transform: translateX(-50%); pointer-events: none; }
+.mark-about img { image-rendering: pixelated; filter: drop-shadow(0 0 12px rgba(40, 14, 0, 0.8)); }
+.mark-about.live img { animation: mark-look 2.2s steps(1) infinite; } @keyframes mark-look { 50% { transform: scaleX(-1); } }
+.clipboard-shade, .clipboard-shut { display: none; }
+@media (max-width: 1080px) {
+  .under-body .clipboard { display: none; }
+  .under-body .clipboard.open { display: block; position: fixed; inset: auto 0 0; z-index: 81; max-width: 620px; max-height: 84dvh; margin: 0 auto; overflow-y: auto; border-radius: 18px 18px 0 0; animation: card-up 0.2s ease-out; }
+  .clipboard.open .clipboard-clip { top: 6px; }
+  .clipboard-shade.open { display: block; position: fixed; inset: 0; z-index: 80; background: rgba(4, 3, 3, 0.66); }
+  .clipboard.open .clipboard-shut { position: sticky; top: 0; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; margin: -30px 0 -10px auto; border: 0; border-radius: 50%; background: #3a2110; color: #ffe9c4; }
+}
+@media (max-width: 760px) { .mark-about { top: 188px; width: 158px; height: 166px; } .mark-about img { width: 132px !important; height: 132px !important; } }
+.mark-about { top: 62px; } .mark-about img { width: 100% !important; height: 100% !important; object-fit: cover; } .stage.at-thieving .stage-work { z-index: 1; }
+@media (max-width: 760px) { .mark-about { top: 184px; } .mark-about img { width: 100% !important; height: 100% !important; } }
+@media (max-width: 1080px) { .clipboard.open .clipboard-shut { margin: -34px -8px -6px auto; } }

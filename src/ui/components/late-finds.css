@@ -14,3 +14,4 @@ html:not(#t) .page :is(.late-finds, .reward-ladder) h3 { display: flex; align-it
 .reward-ladder li b { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 3px solid #42444e; border-radius: 50%; background: #1b1d24; color: var(--muted); font-size: 15px; }
 .reward-ladder li.got { color: #e9dcc2; } .reward-ladder li.got::before { background: var(--accent); }
 .reward-ladder li.got b { border-color: #ffe3a3; background: radial-gradient(circle at 35% 30%, #ffe9b4, #c8923e 65%, #7a5220); color: #2d1b07; }
+@media (max-width: 760px) { .reward-ladder ol { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 16px; overflow: visible; } .reward-ladder li:nth-child(4)::before { display: none; } }

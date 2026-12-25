@@ -37,3 +37,6 @@ html:not(#t) .page :is(.cart, .rings) h3 { margin: 0 0 12px; color: #ffe0a5; fon
   .woods-row { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 112px; overflow-x: auto; padding: 3px; } .grove-floor { grid-template-columns: minmax(0, 1fr); } .rings { grid-template-columns: 1fr; justify-items: center; text-align: center; } .rings ol { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .stage.running .giant-tree { animation: none !important; } }
+.giant-about { padding: 9px 13px; border-radius: 13px; background: rgba(12, 10, 7, 0.78); }
+@media (max-width: 760px) { .giant-tree { height: 270px; } }
+@media (max-width: 760px) { .at-woodcutting { min-height: 720px; } .part-tag:is(.crown, .limbs) { bottom: 266px; } .part-tag:is(.trunk, .heart) { bottom: 186px; } .giant-tree { bottom: 326px; height: 258px; } .big-tree.fallen .giant-tree { height: 200px; } .big-tree .giant-core { bottom: 350px; } }

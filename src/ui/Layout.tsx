@@ -212,7 +212,7 @@ export function PhoneBar({ page, go, open, setOpen }: { page: Page; go: (p: Page
       <button type="button" data-tut="nav-menu" className={open || elsewhere ? 'on' : ''} aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? <GameIcon name="close" size={21} /> : <svg viewBox="0 0 20 20" width="21" height="21" aria-hidden><path fill="currentColor" d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2zM11 11h7v7h-7z" /></svg>}
         <span>{open ? 'Close' : 'Menu'}</span>
-        {!open && (points > 0 || seeds || game.account?.provider === 'demo') && <i className="num">{points > 0 ? `+${points}` : '!'}</i>}
+        {!open && (points > 0 || seeds || game.account?.provider === 'demo') && <i className="dot" title={points > 0 ? `${points} points to spend` : 'Something is waiting'} />}
       </button>
     </nav>
   );

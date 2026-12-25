@@ -58,3 +58,5 @@ html:not(#t) .portal-hall .md-astro > button { display: grid; justify-items: cen
 @media (max-width: 760px) { .portal-hall .md-device { width: 270px; } .portal-hall .md-portal-mark { font-size: 70px; } .portal-hall .md-orb { width: 52px; height: 52px; } .page.md-page .md-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .page.md-page .md-card { min-height: 160px; } }
 .portal-hall .md-mist-preview .craft-preview:not(.live, .blocked) { display: none; }
 .page.md-page .md-card:has(.enemy-icon) { min-height: 232px; }
+.md-shelf .pic-tabs { flex: 1 1 auto; }
+@media (max-width: 760px) { .md-shelf .pic-tabs { flex-basis: 100%; } .md-shelf .pic-tabs .enemy-icon { width: 34px !important; height: 34px !important; } }

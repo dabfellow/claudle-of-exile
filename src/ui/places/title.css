@@ -378,3 +378,4 @@
   .class-open { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .create-next { position: sticky; bottom: 8px; }
 }
+.title-foot summary { cursor: pointer; } .title-foot summary:hover { color: #fff; }

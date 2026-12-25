@@ -142,7 +142,10 @@ export function InventoryPage({ go, openGuildStash, focusStash = false }: { go: 
       <div className={`rooms ${room} ${narrow ? 'narrow' : ''}`}>
         <div className="room-main">
           {room === 'hero' ? (
-            <HeroHall s={s} d={d} selected={selected} onPick={pickItem} onPickFlask={pickFlask} />
+            <>
+              <HeroHall s={s} d={d} selected={selected} onPick={pickItem} onPickFlask={pickFlask} />
+              {!narrow && <HeroDrawers s={s} d={d} />}
+            </>
           ) : (
             <StashPanel
               s={s}
@@ -181,7 +184,7 @@ export function InventoryPage({ go, openGuildStash, focusStash = false }: { go: 
               </>
             }
           />
-          {room === 'hero' && <HeroDrawers s={s} d={d} />}
+          {room === 'hero' && narrow && <HeroDrawers s={s} d={d} />}
         </div>
         {panel && !narrow && <aside className={`room-panel ${inBag ? 'over-main' : 'over-side'}`}>{panel}</aside>}
       </div>

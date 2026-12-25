@@ -22,7 +22,7 @@ import { EquipmentBasePreview, ItemIcon, ItemTip } from '../components/ItemView'
 import { HelpTip } from '../components/SkillHelp';
 import { SkillMinigame } from '../components/SkillMinigame';
 import type { Page } from '../Layout';
-import { BenchCard, LateShelf, PictureTabs, RecipeShelf, recipesOf, type PictureTab } from './Bench';
+import { BenchCard, KindShelves, LateShelf, PictureTabs, RecipeShelf, recipesOf, type PictureTab } from './Bench';
 import { Stage, workFor, type StageWork } from './Stage';
 
 const recipesFor = (skill: TunedSkill) => actionsFor(skill).filter((a) => !a.purpose && !a.batchOf && !a.id.startsWith('late_') && !a.woodcutting && (!a.baseId || obtainable(baseDef(a.baseId))));
@@ -248,7 +248,7 @@ export function GearBench({ skill, go, catalysts }: { skill: TunedSkill; go?: (p
         <PictureTabs label="What to make" tabs={tabs} value={room} onChange={enter} />
         <div className="bench-body">
           <div className="bench-shelves">
-            {[...shelves].map(([label, list]) => <RecipeShelf key={label} s={s} label={shelves.size > 1 ? label : undefined} recipes={list} picked={id} onPick={pick} name={(x) => (x.baseId ? baseDef(x.baseId).name : outputOf(x) ? materialDef(outputOf(x)).name : x.name)} counts={!a.baseId} />)}
+            <KindShelves shelves={shelves} picked={id}>{(label, list) => <RecipeShelf key={label} s={s} label={shelves.size > 1 ? label : undefined} recipes={list} picked={id} onPick={pick} name={(x) => (x.baseId ? baseDef(x.baseId).name : outputOf(x) ? materialDef(outputOf(x)).name : x.name)} counts={!a.baseId} />}</KindShelves>
             {late.length > 0 && roomOf(late[0]) === room && <LateShelf s={s} skill={skill} picked={id} onPick={pick} />}
             {room === 'prep' && <HideStall s={s} say={say} />}
           </div>

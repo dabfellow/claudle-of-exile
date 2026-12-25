@@ -45,13 +45,25 @@ const Face = ({ src, size }: { src?: string; size: number }) => <Art src={src ??
 const Prize = ({ id, size = 34 }: { id: string; size?: number }) => (id === GEAR ? <Icon name="equipment" size={size} color="#5b4223" /> : <MatIcon id={id} size={size} />);
 const prizeOf = (job: HeistJob) => (job.vault.find((d) => d.id !== GEAR && d.id !== 'gold') ?? job.vault.find((d) => d.id !== GEAR))?.id ?? GEAR;
 
-/** A sheet of paper on a wooden clipboard. */
+const BOARD_UP = 'clipboard-up';
+
+/** A sheet of paper on a wooden clipboard. On a narrow screen it stays down until you pick something. */
 function Clipboard({ label, stamp, children }: { label: string; stamp?: ReactNode; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const up = () => setOpen(true);
+    window.addEventListener(BOARD_UP, up);
+    return () => window.removeEventListener(BOARD_UP, up);
+  }, []);
   return (
-    <section className="clipboard" aria-label={label}>
+    <>
+    <div className={`clipboard-shade ${open ? 'open' : ''}`} onClick={() => setOpen(false)} />
+    <section className={`clipboard ${open ? 'open' : ''}`} aria-label={label}>
+      <button type="button" className="clipboard-shut" aria-label="Put the paper down" onClick={() => setOpen(false)}><Icon name="close" size={18} /></button>
       <span className="clipboard-clip" aria-hidden="true" />
       <div className="clipboard-paper">{stamp && <span className="stamp">{stamp}</span>}{children}</div>
     </section>
+    </>
   );
 }
 
@@ -69,7 +81,7 @@ function Pinned({ art, name, note, head, picked, locked, live, tag, tut, onClick
 }
 
 /** After a poster is picked on a narrow screen, bring its clipboard up. */
-const showBoard = () => { if (window.matchMedia('(max-width: 1080px)').matches) requestAnimationFrame(() => document.querySelector('.clipboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
+const showBoard = () => { if (window.matchMedia('(max-width: 1080px)').matches) window.dispatchEvent(new Event(BOARD_UP)); };
 
 function Loot({ list }: { list: { id: string; top: string; name?: string }[] }) {
   return <ul className="paper-loot">{list.map((d, i) => <li key={`${d.id}${i}`}><Prize id={d.id} /><b className="num">{d.top}</b><span>{d.name ?? takeName(d.id)}</span></li>)}</ul>;
@@ -98,7 +110,9 @@ function Marks({ s, go, bar, picked, onPick, toHeists }: { s: GameState; go?: (p
   const found = KEEPSAKES.filter((c) => s.collectibles.includes(c.id)).length;
   return (
     <>
-      <Stage skill="thieving" go={go} work={work} />
+      <Stage skill="thieving" go={go} work={work}>
+        <figure className={`mark-about ${running === a.id ? 'live' : ''}`} aria-hidden="true"><Face src={MARK_FACES[a.id]} size={150} /></figure>
+      </Stage>
       <div className="bench underworld">
         {bar}
         {(s.action?.kind === 'heist' || (s.heist.auto && s.action?.kind === 'skill')) && (

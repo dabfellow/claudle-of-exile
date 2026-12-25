@@ -100,3 +100,4 @@
 @media (prefers-reduced-motion: reduce) {
   .veyrath-fog path, .veyrath-region-highlight path { transition: none; }
 }
+.veyrath-here img { position: absolute; left: -62%; top: -12%; width: 230%; height: auto; max-width: none; transform: rotate(45deg); transform-origin: 48% 26%; }

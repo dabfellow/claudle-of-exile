@@ -116,3 +116,9 @@ html:not(#t) .page .herb-page h1 { margin: 12px 0 0; color: #35260f; font: 700 3
   .pressed-plant { width: 160px; height: 160px; }
   .perk-stems { grid-template-columns: 1fr; }
 }
+/* the plant stands in its pot, not above it */
+html:not(#t) .glasshouse .bed { grid-template-rows: 1fr auto; }
+html:not(#t) .glasshouse .gh-bed-canopy { align-content: end; height: auto; min-height: 122px; padding: 0; overflow: visible; }
+.glasshouse .gh-soil-mound { width: 86%; height: 18px; margin-bottom: -3px; border: 0; }
+.glasshouse .gh-plant-svg { transform-origin: 50% 100%; }
+.glasshouse .stage-seed .gh-plant-svg { width: 130px; height: 78px; }

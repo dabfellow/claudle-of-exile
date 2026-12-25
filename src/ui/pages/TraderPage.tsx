@@ -247,7 +247,9 @@ function SellTab({ s }: { s: GameState }) {
   const flaskGold = pickedFlasks.reduce((a, f) => a + flaskValue(f), 0);
   const byRarity = (r: Rarity) => pool.filter((i) => i.rarity === r);
   const held = (id: string) => s.storage.bank[id] ?? 0;
-  const mats = MATERIALS.filter((m) => m.kind !== 'gold' && held(m.id) > 0).sort((a, b) => a.value - b.value);
+  const mats = MATERIALS.filter((m) => m.kind !== 'gold' && held(m.id) > 0).sort((a, b) => b.value * held(b.id) - a.value * held(a.id));
+  const [junk, setJunk] = useState(false);
+  const worthless = mats.filter((m) => !(m.value > 0)).length;
   const pickedMats = mats.filter((m) => piles[m.id] > 0).map((m) => ({ m, n: Math.min(piles[m.id], held(m.id)) }));
   const matGold = pickedMats.reduce((a, { m, n }) => a + n * m.value, 0);
   const count = pickedItems.length + pickedFlasks.length + pickedMats.length;
@@ -302,7 +304,7 @@ function SellTab({ s }: { s: GameState }) {
         <h3>Materials</h3>
         {mats.length === 0 && <p className="dim small">Gather or loot materials to sell them here.</p>}
         <div className="tw-mats">
-          {mats.map((m) => {
+          {mats.filter((m) => junk || m.value > 0).map((m) => {
             const n = Math.min(piles[m.id] ?? 0, held(m.id));
             return (
               <div key={m.id} className={`tw-mat ${n ? 'on' : ''}`}>
@@ -310,13 +312,14 @@ function SellTab({ s }: { s: GameState }) {
                   <MatIcon id={m.id} size={40} />
                   <span>{m.name}</span>
                   <i className="num">{n ? `${fmt(n)} / ${fmt(held(m.id))}` : fmt(held(m.id))}</i>
-                  <small><MatIcon id="gold" size={12} /> {fmt(m.value)}</small>
+                  <small title={`${fmt(m.value)} gold each`}><MatIcon id="gold" size={14} /> {m.value > 0 ? <>{fmt(m.value)} each</> : 'Worth nothing'}</small>
                 </button>
                 {n > 0 && <div><button type="button" onClick={() => pile(m.id, 0)}>None</button><button type="button" disabled={n >= held(m.id)} onClick={() => pile(m.id, held(m.id))}>All</button></div>}
               </div>
             );
           })}
         </div>
+        {worthless > 0 && <button type="button" className="btn sm ghost" aria-expanded={junk} onClick={() => setJunk(!junk)}>{junk ? 'Hide what nobody buys' : `Show ${worthless} more that sell for nothing`}</button>}
       </div>
       <aside className="tw-scale" aria-label="On the scale">
         <h3>On the scale</h3>

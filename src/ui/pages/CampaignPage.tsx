@@ -201,6 +201,14 @@ function actProgress(s: GameState, act: number): { cleared: number; total: numbe
 /** Places a marker at a point given in percent of its picture. */
 const at = ([x, y]: MapPoint): CSSProperties => ({ left: `${x}%`, top: `${y}%` });
 
+/** One picture for each act, no two the same: its boss's zone, or the next zone along when another act already uses that view. */
+const ACT_VIEW: Record<number, string> = {};
+for (const { n } of ACTS) {
+  const boss = actBossZone(n);
+  const views = [...(boss ? [boss] : []), ...zonesInAct(n)].flatMap((z) => zoneBackdrop(z) ?? []);
+  ACT_VIEW[n] = views.find((v) => !Object.values(ACT_VIEW).includes(v)) ?? views[0] ?? '';
+}
+
 // ---------- level 1: the world ----------
 
 /** The atlas itself is the act picker: each outlined geographic region is a keyboard-accessible target. */
@@ -284,7 +292,7 @@ export function WorldMap({ s, onOpen }: { s: GameState; onOpen: (act: number) =>
         return (
           <li key={chapter.n}>
             <button type="button" className={`${here ? 'here' : ''} ${done ? 'done' : ''} ${open ? '' : 'shut'}`} disabled={!open} title={open ? undefined : `Finish Act ${chapter.n - 1} to get here`} onClick={() => onOpen(chapter.n)}
-              style={{ backgroundImage: `url(${zoneBackdrop(actBossZone(chapter.n) ?? zonesInAct(chapter.n)[0]) ?? ''})` }}>
+              style={{ backgroundImage: `url(${ACT_VIEW[chapter.n] ?? ''})` }}>
               <i className="num">{done ? '✓' : open ? chapter.n : <GameIcon name="lock" size={14} />}</i>
               <b>{chapter.name}</b>
               <small className="num">{here && !done ? zoneDef(defaultZone(s, cur)).name : open ? `${cleared}/${total} bosses` : `Act ${chapter.n}`}</small>

@@ -1975,7 +1975,7 @@ const SKILL_LABELS = Array.from(
       n.branch,
       {
         text: SKILLS[n.branch as SkillId].name.toUpperCase(),
-        x: Math.round(n.x * 2.8 + Math.sign(Math.round(n.x)) * 95),
+        x: Math.round(n.x * 2.8 + Math.sign(Math.round(n.x)) * (window.innerWidth <= 700 ? 40 : 95)),
         y: Math.round(n.y * 2.8),
         color: BRANCH_COLOR[n.branch] ?? '#d2a659',
         size: 30,
@@ -1998,7 +1998,7 @@ function SkillingTree({ s }: { s: GameState }) {
       <TreeCanvas
         nodes={SKILL_TREE_NODES}
         byId={SKILL_TREE_BY_ID}
-        size={window.innerWidth <= 700 ? 1640 : 1420}
+        size={window.innerWidth <= 700 ? 1560 : 1420}
         version={`${s.skillPassives.join(',')}|${skillPointsLeft(s)}|${JSON.stringify(s.skills)}`}
         isOn={isOn}
         canTake={canTake}

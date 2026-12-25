@@ -107,7 +107,7 @@ export function Pack({ s, onPick, selected, actions }: { s: GameState; onPick: (
       <ItemTiles
         s={s}
         items={shown}
-        slots={shelf === 'all' ? Math.max(items.length, Math.min(cap, Math.max(40, Math.ceil((items.length + 10) / 10) * 10))) : undefined}
+        slots={shelf === 'all' ? Math.max(items.length, Math.min(cap, Math.max(window.innerWidth > 1080 ? 100 : 40, Math.ceil((items.length + 10) / 10) * 10))) : undefined}
         empty={shelf === 'better' ? 'Nothing in your bag beats what you wear.' : 'None of these in your bag.'}
         compact
         verdicts

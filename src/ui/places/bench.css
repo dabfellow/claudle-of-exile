@@ -144,3 +144,14 @@ html:not(#t) .bench-card .bench-start { display: none; }
 .batch-pick button small { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; }
 .batch-pick button:disabled { color: var(--dim); cursor: help; }
 .batch-pick button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
+.pic-tab-art { overflow: hidden; } .pic-tab-art > * { max-width: 100%; max-height: 100%; }
+@media (max-width: 760px) { .pic-tab-art, .pic-tab-art img { max-height: 36px; } .pic-tab-art img { max-width: 36px; } }
+.shelf-item[aria-pressed='true']::before { background: linear-gradient(180deg, var(--plank-hi), var(--plank) 45%, color-mix(in srgb, var(--plank) 45%, #000)); }
+.shelf-item[aria-pressed='true']::after { content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 13px; background: linear-gradient(180deg, #ffe2a0, var(--accent) 60%, #7d5a21); }
+/* one shelf at a time where a bench makes many kinds */
+.shelf-kinds { display: flex; flex-wrap: wrap; gap: 7px; }
+.shelf-kinds button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 14px 3px 7px; border: 1px solid var(--line-2); border-radius: 22px; background: rgba(0, 0, 0, 0.28); color: var(--text); font: 600 var(--fs-sm) var(--font); cursor: pointer; }
+.shelf-kinds button:hover { border-color: var(--accent-line); }
+.shelf-kinds button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: #ffe6ae; }
+.shelf-kinds img { image-rendering: pixelated; }
+@media (max-width: 760px) { .shelf-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .shelf-kinds button { padding: 3px 6px; gap: 5px; border-radius: 12px; font-size: 12px; line-height: 1.15; text-align: left; } }

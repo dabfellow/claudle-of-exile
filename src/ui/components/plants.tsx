@@ -115,7 +115,7 @@ export function SeedPackets() {
 
 function SproutingStemSvg({ color, stage }: { color: string; stage: 'seed' | 'sprout' | 'bud' | 'bloom' }) {
   return (
-    <svg className={`gh-plant-svg ${stage}`} viewBox="0 0 110 64" aria-hidden="true">
+    <svg className={`gh-plant-svg stage-${stage}`} viewBox="0 0 110 64" aria-hidden="true">
       {stage === 'seed' && (
         <g>
           <path d="M55 60 Q55 48 52 40" stroke="#76b868" strokeWidth="3" strokeLinecap="round" fill="none" />
@@ -216,7 +216,7 @@ export function BedPlantVisual({
   const stage: 'seed' | 'sprout' | 'bud' | 'bloom' = ready ? 'bloom' : pct >= 0.6 ? 'bud' : pct >= 0.25 ? 'sprout' : 'seed';
   return (
     <div
-      className={`gh-bed-canopy grow ${stage} ${rarity ?? 'normal'}`}
+      className={`gh-bed-canopy grow stage-${stage} ${rarity ?? 'normal'}`}
       style={{ ['--bed-color' as string]: color1 } as CSSProperties}
     >
       <div className="gh-single-plant">

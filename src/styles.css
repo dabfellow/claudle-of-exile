@@ -327,6 +327,11 @@ h3 {
 .atlas-wing-label.surveying { left: 545px; top: 18px; }
 .atlas-wing-label.peril { left: 545px; bottom: 18px; }
 
+.atlas-tree-viewport { background: linear-gradient(rgba(9, 8, 24, 0.5), rgba(9, 8, 24, 0.5)), var(--sky) center / cover; }
+.atlas-node { width: 42px; height: 42px; background: radial-gradient(circle at 40% 30%, #37325e, #15132b); color: #b8b3d9; border-color: #5d5790; }
+.atlas-node.notable { width: 54px; height: 54px; } .atlas-node.sustain { --wing: var(--cold); } .atlas-node.bounty { --wing: var(--rare); } .atlas-node.surveying { --wing: var(--magic); } .atlas-node.peril { --wing: var(--danger); }
+.atlas-node { color: color-mix(in srgb, var(--wing) 70%, #fff); border-color: color-mix(in srgb, var(--wing) 60%, #26233f); } .atlas-connections line { stroke: #8a84c4; }
+
 .atlas-inspector {
   position: sticky;
   top: var(--s-3);

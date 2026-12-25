@@ -223,12 +223,15 @@ export function TitleScreen() {
       </main>
       <NewsRibbon open={() => setNews(true)} />
       <footer className="title-foot">
+        <details>
+          <summary>{game.hasGuest ? 'Guest progress stays in this browser' : 'The demo isn’t saved'} · Privacy</summary>
         <p>
           {game.hasGuest
             ? 'Guest progress stays in this browser. Make an account and you can move your guest characters to it.'
             : "The demo isn't saved: it ends when you close or refresh the tab. Make an account during it to keep your character."}
         </p>
         <p>An account stores your email and character saves; Google or Discord also share your name and avatar. No ads, no tracking.</p>
+        </details>
         <span className="title-version">v{APP_VERSION}</span>
       </footer>
       {news && <NewsDialog close={() => setNews(false)} />}

@@ -24,7 +24,7 @@ import { Icon } from '../components/Icon';
 import { EquipmentBasePreview, ItemIcon, ItemTip } from '../components/ItemView';
 import { HelpTip } from '../components/SkillHelp';
 import type { Page } from '../Layout';
-import { BenchCard, LateShelf, PictureTabs, RecipeShelf, recipesOf } from './Bench';
+import { BenchCard, KindShelves, LateShelf, PictureTabs, RecipeShelf, recipesOf } from './Bench';
 import { Stage, workFor, type StageWork } from './Stage';
 import './forge-bench.css';
 
@@ -55,7 +55,7 @@ function Steps({ s, plan, setPlan }: { s: GameState; plan: ForgePlan; setPlan: (
   return (
     <div className="forge-steps" aria-label="Forging steps">
       <b className="forge-steps-title">How to shape it <HelpTip tip={STAGES_TIP} /></b>
-      {forgeStages(base, !!plan.alloy).map((stage) => {
+      {forgeStages(base, !!plan.alloy).filter((stage) => more || plan.choices[stage.id] || stage.choices.some((c) => !forgeChoiceBlocker(s, stage.id, c))).map((stage) => {
         const now = stage.choices.find((c) => c.id === plan.choices[stage.id]);
         return (
           <div key={stage.id} className="forge-step">
@@ -223,7 +223,7 @@ export function ForgeBench({ go, catalysts }: { go?: (page: Page) => void; catal
           <div className="bench-body">
             <div className="bench-shelves">
               {master && <><h3 className="forge-pick-title">Pick an alloy</h3><Alloys s={s} plan={mine} setPlan={change} /></>}
-              {gear ? [...shelves].map(([label, recipes]) => <RecipeShelf key={label} s={s} label={label} recipes={recipes} picked={action.id} onPick={(a) => lay(a.baseId!)} name={(a) => baseDef(a.baseId!).name} />) : <>
+              {gear ? <KindShelves shelves={shelves} picked={action.id}>{(label, recipes) => <RecipeShelf key={label} s={s} label={label} recipes={recipes} picked={action.id} onPick={(a) => lay(a.baseId!)} name={(a) => baseDef(a.baseId!).name} />}</KindShelves> : <>
                 <RecipeShelf s={s} label={<>Before a fight <small className="shelf-hint">use them from the Inventory</small></>} counts recipes={supplies.filter((a) => a.id.startsWith('prep_craft_'))} picked={supply.id} onPick={setSupply} />
                 <RecipeShelf s={s} label="Boss keys" counts recipes={supplies.filter((a) => !a.id.startsWith('prep_craft_') && !isLateCraft(a))} picked={supply.id} onPick={setSupply} />
                 <LateShelf s={s} skill="smithing" picked={supply.id} onPick={setSupply} />

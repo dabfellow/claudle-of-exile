@@ -173,6 +173,22 @@ export function BatchPick({ s, a, onPick }: { s: GameState; a: SkillAction; onPi
   );
 }
 
+/** Many kinds at one bench: pick the kind, and only its shelf shows. */
+export function KindShelves({ shelves, picked, children }: { shelves: Map<string, SkillAction[]>; picked: string; children: (label: string, recipes: SkillAction[]) => ReactNode }) {
+  const [chosen, setChosen] = useState<string | null>(null);
+  const kinds = [...shelves];
+  if (kinds.length < 3) return <>{kinds.map(([label, recipes]) => children(label, recipes))}</>;
+  const now = kinds.find(([label]) => label === chosen) ?? kinds.find(([, list]) => list.some((a) => a.id === picked)) ?? kinds[0];
+  return (
+    <>
+      <div className="shelf-kinds" role="group" aria-label="Kind">
+        {kinds.map(([label, list]) => <button key={label} type="button" aria-pressed={label === now[0]} onClick={() => setChosen(label)}><ActionArt a={list[Math.min(2, list.length - 1)]} size={32} />{label}</button>)}
+      </div>
+      {children(now[0], now[1])}
+    </>
+  );
+}
+
 /** The side of the bench: a closer look at the recipe that's laid out. */
 export function BenchCard({ s, a, title, children, inputs = a.inputs ?? {}, style, work, art }: { art?: ReactNode; s: GameState; a: SkillAction; title: string; /** also offered here on narrow screens, where the scene is out of sight */ work?: StageWork; children?: ReactNode; inputs?: Record<string, number>; style?: CSSProperties }) {
   const d = deriveStats(s);

@@ -41,7 +41,7 @@ export function LapidaryMaterials({ s }: { s: GameState }) {
   return <ul className="lapidary-material-dock" aria-label="Gemcutting materials">
     {(['rough_gem', 'arcane_dust', 'emberroot'] as const).map((id) => (
       <li key={id}>
-        <span className="lapidary-socket"><ReagentIcon id={id} size={32} /></span>
+        <span className="lapidary-socket"><MatIcon id={id} size={32} /></span>
         <span>{id === 'rough_gem' ? 'Rough Gems' : materialDef(id).name}</span>
         <b className="num" title={recipeMaterialCount(s.storage.bank, id).toLocaleString()}>{fmt(recipeMaterialCount(s.storage.bank, id))}</b>
       </li>

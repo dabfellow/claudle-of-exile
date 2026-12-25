@@ -22,3 +22,4 @@
 .gem-named small { margin-left: 4px; }
 .gem-find { width: min(300px, 100%); }
 @media (max-width: 760px) { html:not(#t) .lapidary-recycle-grid { grid-template-columns: 1fr 1fr; } }
+.gem-facets ul { display: grid; grid-template-columns: 1fr 1fr; } .gem-facets li button { width: 100%; height: 100%; padding: 6px 10px; }

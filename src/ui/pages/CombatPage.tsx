@@ -871,8 +871,9 @@ function Globe({label,value,max,energy,barrier=0,manaShare=0}: GlobeProps) {
 
 function CombatDock({s,d,fx,edit,travel,actions}: {travel:ReactNode;actions:ReactNode;s:GameState;d:Derived;fx:Fx;edit:()=>void}) {
   const c = s.combat!;
+  const [more, setMore] = useState(false);
   const casting = c.using && aliveMonsters(c).length ? (c.using===DEFAULT_ATTACK.id ? DEFAULT_ATTACK : activeGemDef(c.using)) : null;
-  return <section className="battle-console" aria-label="Fight controls">
+  return <section className={`battle-console ${more ? 'show-more' : ''}`} aria-label="Fight controls">
     <div className="vital-rail">
       <Globe label="Life" value={s.life} max={d.maxLife} energy={{value:s.es,max:d.maxEs}} barrier={c.shield}/>
       <div className="cast-meter" title="Current action and time until it completes">
@@ -890,6 +891,7 @@ function CombatDock({s,d,fx,edit,travel,actions}: {travel:ReactNode;actions:Reac
       <section><h3>Flasks</h3><FlaskBelt s={s}/></section>
       {actions}
     </div>
+    <button type="button" className="btn battle-more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Fewer controls' : 'Zone, pace and skills'}</button>
     <div className="battle-options">
       <MovementBar s={s}/><TargetingSelector targeting={s.settings.targeting}/>
       <button className="btn" onClick={edit}>Edit skills</button>

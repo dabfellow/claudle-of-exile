@@ -91,6 +91,7 @@ function Sky({ s, target, onTarget }: { s: GameState; target: string; onTarget: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
+    <>
     <div className="sky-scroll" ref={centre}>
       <svg className="sky" viewBox="0 0 1600 640" role="group" aria-label="The night sky">
         {REGIONS.map((r) => {
@@ -122,6 +123,8 @@ function Sky({ s, target, onTarget }: { s: GameState; target: string; onTarget: 
         })}
       </svg>
     </div>
+    <span className="sky-hint" aria-hidden="true">‹ Drag the sky ›</span>
+    </>
   );
 }
 

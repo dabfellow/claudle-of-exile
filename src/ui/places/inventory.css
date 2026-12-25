@@ -212,13 +212,13 @@ html:not(#t) .page .vault-scene h2 { margin: 0; font-size: var(--fs-xl); color: 
 .vault-found i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #7a3f16, #c9732b); }
 .vault-found b { position: relative; font-size: var(--fs-sm); text-shadow: 0 1px 3px #000; }
 
-.vault .currency-row, .vault .material-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
-.vault :is(.material-tile, .currency-slot) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 4px; width: auto; min-width: 0; min-height: 96px; padding: 10px 5px 8px; border: 1px solid var(--line-2); border-radius: 9px; background: radial-gradient(circle at 50% 32%, #2b2e3a, #14161c 70%); color: var(--text); text-align: center; }
-.vault :is(.material-tile, .currency-slot) img { width: 48px; height: 48px; object-fit: contain; }
-.vault :is(.material-name, .currency-name) { color: #cfd2dc; font-size: 11px; line-height: 1.2; }
-.vault :is(.material-tile > b, .currency-count) { position: absolute; top: 4px; right: 5px; padding: 1px 6px; border-radius: 9px; background: rgba(6, 7, 10, 0.88); color: #ffe3a3; font-size: 12px; font-weight: 700; }
-.vault :is(.material-tile.none, .currency-slot.none) { opacity: 0.42; filter: saturate(0.3); }
-.vault button:is(.material-tile, .currency-slot):hover { border-color: var(--accent); }
+:is(.vault, .gv-mine) :is(.currency-row, .material-grid) { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+:is(.vault, .gv-mine) :is(.material-tile, .currency-slot) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 4px; width: auto; min-width: 0; min-height: 96px; padding: 10px 5px 8px; border: 1px solid var(--line-2); border-radius: 9px; background: radial-gradient(circle at 50% 32%, #2b2e3a, #14161c 70%); color: var(--text); text-align: center; }
+:is(.vault, .gv-mine) :is(.material-tile, .currency-slot) img { width: 48px; height: 48px; object-fit: contain; }
+:is(.vault, .gv-mine) :is(.material-name, .currency-name) { color: #cfd2dc; font-size: 11px; line-height: 1.2; }
+:is(.vault, .gv-mine) :is(.material-tile > b, .currency-count) { position: absolute; top: 4px; right: 5px; padding: 1px 6px; border-radius: 9px; background: rgba(6, 7, 10, 0.88); color: #ffe3a3; font-size: 12px; font-weight: 700; }
+:is(.vault, .gv-mine) :is(.material-tile.none, .currency-slot.none) { opacity: 0.42; filter: saturate(0.3); }
+:is(.vault, .gv-mine) button:is(.material-tile, .currency-slot):hover { border-color: var(--accent); }
 .vault .currency-pin { position: absolute; left: 4px; top: 4px; font-size: 10px; }
 
 .gem-tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
@@ -270,3 +270,4 @@ html:not(#t) .page .vault-scene h2 { margin: 0; font-size: var(--fs-xl); color: 
 .vault .unique-shelf .unique-spot-missing { opacity: 1; filter: none; background: radial-gradient(circle at 50% 35%, #33261b, #121115 70%); border: 1px dashed #4b3a2a; }
 .vault .unique-spot-missing .item-tile-icon { filter: brightness(0) invert(0.42) sepia(0.5); }
 .vault .unique-spot-missing .item-tile-name { color: #a08d78; font-weight: 500; }
+.rooms:not(.narrow) .room-main { display: grid; gap: var(--s-3); }

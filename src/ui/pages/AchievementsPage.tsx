@@ -1,15 +1,19 @@
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { ACHIEVEMENTS, CATEGORY_NAMES, perkTotals, type AchievementCategory, type AchievementDef } from '../../data/achievements';
 import { baseDef, uniqueDef } from '../../data/bases';
 import { materialDef } from '../../data/materials';
+import { HARD_BOSSES, UBER_BOSSES } from '../../data/maps';
+import { actBossZone, zonesInAct } from '../../data/zones';
 import { describeStats } from '../../data/statText';
 import { achievementProgress, perkText } from '../../engine/achievements';
 import { describeUniqueModDef } from '../../engine/items';
 import { isClassic } from '../../engine/challenge';
 import type { GameState } from '../../engine/types';
 import { useGame } from '../../game';
-import { fmt, GameIcon, MatIcon, Tabs, Tooltip } from '../components/common';
+import { Art, fmt, GameIcon, MatIcon, Tabs, Tooltip } from '../components/common';
+import { EnemyIcon } from '../components/EnemyIcon';
 import { Icon } from '../components/Icon';
+import { FLASK_ART } from '../itemArt';
 import './hall-of-deeds.css';
 
 const CATEGORIES = Object.keys(CATEGORY_NAMES) as AchievementCategory[];
@@ -17,9 +21,30 @@ type Show = 'all' | 'todo' | 'done';
 
 const CATEGORY_ICON: Record<AchievementCategory, string> = { campaign: 'book', combat: 'combat', bosses: 'skull', maps: 'map', crafting: 'forge', skilling: 'mining', character: 'tree', challenge: 'trophy' };
 
+/** A picture of the deed: the boss you beat, the thing you made. Falls back to its category's sign. */
+function deedArt(a: AchievementDef): ReactNode {
+  const mat = (id: string) => <MatIcon id={id} size={44} />;
+  const thing = (src: string) => <Art src={src} alt="" size={46} fallback={<Icon name={CATEGORY_ICON[a.category]} size={30} />} />;
+  const act = /act_(\d)/.exec(a.id) ?? /^conqueror_?(\d?)$/.exec(a.id);
+  if (act) {
+    const n = Number(act[1] || 1);
+    const zone = a.id.startsWith('conqueror') ? zonesInAct(n).find((z) => z.id !== actBossZone(n)?.id) : actBossZone(n);
+    if (zone) return <EnemyIcon id={zone.boss.id} />;
+  }
+  const by: [RegExp, () => ReactNode][] = [
+    [/^slayer/, () => thing('items/bastard_sword')], [/^rare_kills/, () => thing('monsters/hexmerchant')], [/^deaths/, () => <Icon name="skull" size={32} />], [/^deathless/, () => <Icon name="shield" size={32} />],
+    [/^flask|^brewer/, () => <img src={Object.values(FLASK_ART)[0]} width={42} height={42} alt="" />], [/^looter/, () => mat('gold')], [/^boss_/, () => <EnemyIcon id="boss_crownless" />], [/^hard_all/, () => <EnemyIcon id={HARD_BOSSES[0].id} />], [/^uber_all/, () => mat(UBER_BOSSES[0].keyId)],
+    [/^crafter/, () => mat('chaos')], [/^bench/, () => mat('alchemy')], [/^salvager/, () => mat('arcane_dust')], [/^unique|^rare_find/, () => thing(a.id.startsWith('rare') ? 'items/gladiator_sword' : 'items/dragonfang_sword')],
+    [/^total|^skill_99$/, () => <Icon name="mining" size={32} />], [/astrology/, () => <Icon name="astrology" size={32} />], [/^gatherer/, () => mat('yew_log')], [/^delve/, () => mat('adamant_ore')], [/^smith/, () => mat('mithril_bar')],
+    [/^heist/, () => thing('monsters/vaultthief')], [/^expedition/, () => mat('ancient_data')], [/^meals/, () => <Icon name="cooking" size={32} />], [/^maps_drawn/, () => <GameIcon name="map" size={34} color="#cfc9ff" />], [/^doomed_\d/, () => <GameIcon name="map" size={34} color="#ff7468" />],
+    [/^gem_/, () => mat('rough_gem')], [/^full_bar/, () => <Icon name="gem" size={32} />],
+  ];
+  return by.find(([test]) => test.test(a.id))?.[1]() ?? <Icon name={CATEGORY_ICON[a.category]} size={30} />;
+}
+
 /** The medal itself: bronze-dark with a ring filling up around it, then solid gold. */
-function Medal({ icon, pct }: { icon: string; pct: number }) {
-  return <span className="deed-medal" style={{ '--done': `${pct * 360}deg` } as CSSProperties} aria-hidden="true"><i><Icon name={icon} size={30} /></i></span>;
+function Medal({ art, pct }: { art: ReactNode; pct: number }) {
+  return <span className="deed-medal" style={{ '--done': `${pct * 360}deg` } as CSSProperties} aria-hidden="true"><i>{art}</i></span>;
 }
 
 /** An achievement-only unique, with its mods on hover or tap. */
@@ -71,7 +96,7 @@ function Deed({ s, a }: { s: GameState; a: AchievementDef }) {
   const pct = p.done ? 1 : Math.min(1, p.value / p.target);
   return (
     <li className={`deed-tile ${p.done ? 'done' : ''}`}>
-      <Medal icon={CATEGORY_ICON[a.category]} pct={pct} />
+      <Medal art={deedArt(a)} pct={pct} />
       <b>{a.name}</b>
       <span className="deed-what">{a.desc}</span>
       {!p.done && p.target > 1 && <span className="deed-far num">{fmt(p.value)} / {fmt(p.target)}</span>}

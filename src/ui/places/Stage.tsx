@@ -106,7 +106,7 @@ export function workFor(s: GameState, action: SkillAction): StageWork {
   return { action, blocker: actionBlocker(s, action), missing: missingMaterials(s, action), start: () => { game.act((st, ctx) => startSkillAction(st, ctx, action.id)); } };
 }
 
-function Stores({ s, skill }: { s: GameState; skill: SkillId }) {
+function Stores({ s, skill, work }: { s: GameState; skill: SkillId; work?: StageWork | null }) {
   switch (skill) {
     case 'mining': return <MiningHeroDock s={s} />;
     case 'woodcutting': return <WoodcuttingHeroDock s={s} />;
@@ -115,7 +115,7 @@ function Stores({ s, skill }: { s: GameState; skill: SkillId }) {
     case 'archaeology': return <ArchaeologyHeroDock s={s} />;
     case 'astrology': return <AstrologyHeroDock s={s} />;
     case 'smelting': return <SmeltingHeroDock s={s} />;
-    case 'smithing': return <ForgingHeroDock s={s} />;
+    case 'smithing': return <ForgingHeroDock s={s} needs={work?.action.inputs} />;
     case 'sawmilling': return <SawmillHeroDock s={s} />;
     case 'woodcrafting': return <WoodcraftingHeroDock s={s} />;
     case 'tailoring': return <TailoringHeroDock s={s} />;
@@ -200,21 +200,20 @@ export function Stage({ skill, go, work, children, title, place }: { /** another
   return (
     <section className={`stage at-${skill} ${swap ? 'swap' : running ? 'running' : ''} ${blocked ? 'blocked' : ''}`} style={{ '--skill': SKILLS[skill].color, backgroundImage: scene && `url(${placeArt(place ?? scene.place)})` } as CSSProperties} aria-label={SKILLS[skill].name}>
       <StageTitle skill={skill} title={title} />
-      <div className="stage-stores"><Stores s={s} skill={skill} /></div>
+      <div className="stage-stores"><Stores s={s} skill={skill} work={work} /></div>
       {showing && words && (
         <div className="stage-work">
           <button type="button" className="stage-thing" data-tut={`start-${skill}`} disabled={!!blocked}
             aria-label={running && !swap ? `Stop ${words.doing.toLowerCase()} ${name}` : `${words.verb} ${name}`}
             onClick={() => (running && !swap ? game.act(stopAction) : offer?.start())}>
             <span className="stage-glow" aria-hidden="true" />
-            <span className="stage-plate">
+            <span className="stage-plate" style={{ '--p': `${progress * 360}deg` } as CSSProperties}>
               <span className="stage-art">{offer?.art && (!running || swap || work) ? offer.art : <ActionArt a={showing} size={44} />}</span>
               <span className="stage-words">
                 <b>{running && !swap ? words.doing : words.verb}</b>
                 <span>{name}</span>
               </span>
               <small className="num">{running && !swap ? 'Stop' : fmtTime(actionIntervalMs(s, showing, d))}</small>
-              {running && !swap && <i className="stage-progress" style={{ width: `${progress * 100}%` }} />}
             </span>
           </button>
           {blocked && !!offer?.missing?.length && /^(Requires|Choose|Select|Opens|.* unlocks)/.test(blocked) && <span className="stage-why">{blocked}</span>}

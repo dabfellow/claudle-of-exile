@@ -841,7 +841,7 @@ export function SkillGemsPage({ go }: { go: (p: Page) => void }) {
       const def = activeGemDef(g.gemId);
       return kindMatches(def, gemKind) && (!gemAttr || def.attr === gemAttr) && has(def.name, gemSearch);
     })
-    .sort((a, b) => (gemSort === 'level' ? b.level - a.level || byName(a.gemId, b.gemId) : byName(a.gemId, b.gemId) || b.level - a.level));
+    .sort((a, b) => Number(!!gemUseReason(d.combatLevel, d.attributes, a)) - Number(!!gemUseReason(d.combatLevel, d.attributes, b)) || (gemSort === 'level' ? b.level - a.level || byName(a.gemId, b.gemId) : byName(a.gemId, b.gemId) || b.level - a.level));
   /** the bar slots a loose support would fit */
   const fitKeys = (supportId: string) => s.skillBar.flatMap((b, i) => (b && !supportReason(b, supportId) ? [i] : []));
   const fitSlot = supFit === '' || !s.skillBar[Number(supFit)] ? null : Number(supFit);

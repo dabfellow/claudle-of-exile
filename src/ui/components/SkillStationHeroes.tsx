@@ -59,11 +59,12 @@ export function WoodcuttingHeroDock({ s }: { s: GameState }) {
 }
 
 /** Forging: the four best bars your Forging level works, from the Crucible. */
-export function ForgingHeroDock({ s }: { s: GameState }) {
+export function ForgingHeroDock({ s, needs }: { s: GameState; /** what the piece laid out calls for */ needs?: Record<string, number> }) {
   const bars = MINING_METALS.map((m) => `${m.id}_bar`);
   const best = bars.reduce((last, id, i) => (held(s, id) > 0 ? i : last), 0);
   const start = Math.max(0, Math.min(best - 2, bars.length - 4));
-  const items = bars.slice(start, start + 4).map((id) => matItem(s, id, materialDef(id).name.replace(/ Bar$/, ''), 'smelted at the Crucible'));
+  const wanted = Object.keys(needs ?? {}).slice(0, 4);
+  const items = (wanted.length ? wanted : bars.slice(start, start + 4)).map((id) => matItem(s, id, materialDef(id).name.replace(/ Bar$/, ''), 'smelted at the Crucible'));
   return <StationDock label="Bars for the anvil" items={items} className="skill-station-dock" />;
 }
 
