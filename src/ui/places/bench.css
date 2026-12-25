@@ -81,7 +81,7 @@ html:not(#t) .page .bench-card h2 { margin: 0; font: 700 22px/1.2 var(--font-dis
 .jig-pips i { width: 15px; height: 7px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); }
 .jig-pips i.on { background: var(--accent); }
 .bench-pick { display: grid; gap: 5px; font-size: var(--fs-sm); }
-.bench-start { display: none; }
+html:not(#t) .bench-card .bench-start { display: none; }
 .bench-note { margin: 0; padding: 8px 12px; border-radius: 9px; background: rgba(0, 0, 0, 0.4); color: var(--accent-2); }
 
 .stall-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 12px; }
@@ -94,7 +94,7 @@ html:not(#t) .page .bench-card h2 { margin: 0; font: 700 22px/1.2 var(--font-dis
 .finished > span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); }
 .finished img { image-rendering: pixelated; }
 
-@media (max-width: 1080px) { .bench-body { grid-template-columns: minmax(0, 1fr); } .bench-card { position: static; } .bench-start { display: block; min-height: 50px; } }
+@media (max-width: 1080px) { .bench-body { grid-template-columns: minmax(0, 1fr); } .bench-card { position: static; } html:not(#t) .bench-card .bench-start { display: block; min-height: 50px; } }
 @media (max-width: 760px) {
   .pic-tabs { flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding: 6px 2px; margin: -6px -2px; scrollbar-width: none; }
   .pic-tabs button { flex: 1 0 auto; grid-template: auto auto / 1fr; justify-items: center; min-width: 74px; padding: 6px 9px; text-align: center; }

@@ -23,7 +23,7 @@ import { IngotRack } from './components/FurnaceView';
 import { ForgeRack } from './components/AnvilView';
 import { FinishedRack } from './places/GearBench';
 import { GemTray } from './components/LapidaryBench';
-import { SeedPackets } from './components/ForagingBench';
+import { SeedPackets } from './components/plants';
 import { AwayVials } from './components/AlchemyBench';
 import { AwayMaps } from './components/CartographyBoard';
 import { clearArrivals } from '../engine/deciphering';
@@ -111,7 +111,6 @@ const NAV: { label: string; items: NavEntry[] }[] = [
     // Production: anything that needs setup or waiting. Gathering above is set-and-forget.
     label: 'Production',
     items: [
-      { page: 'greenhouse', label: 'Greenhouse', icon: 'harvesting' },
       { page: 'smelting', label: 'Smelting', icon: 'smelting', skill: 'smelting' },
       { page: 'smithing', label: 'Forging', icon: 'smithing', skill: 'smithing' },
       { page: 'sawmilling', label: 'Sawmilling', icon: 'sawmilling', skill: 'sawmilling' },
@@ -214,7 +213,7 @@ export function Sidebar({ page, go, openJournal }: { page: Page; go: (p: Page) =
             const isActive = (it.skill && it.skill === active) || (it.page === 'mastery' && masterworkRunning);
             const color = it.skill ? SKILLS[it.skill].color : 'var(--muted)';
             return (
-              <button key={it.page} data-tut={`nav-${it.page}`} className={`nav-item ${page === it.page ? 'active' : ''}`} onClick={() => go(it.page)}>
+              <button key={it.page} data-tut={`nav-${it.page}`} className={`nav-item ${page === it.page || (it.page === 'harvesting' && page === 'greenhouse') ? 'active' : ''}`} onClick={() => go(it.page)}>
                 <span className="nav-icon">
                   <GameIcon name={it.icon} size={16} color={isActive ? color : undefined} />
                   {isActive && it.skill && <Ring value={progressOf(it.skill, s.skills[it.skill])} color={color} />}
@@ -233,7 +232,7 @@ export function Sidebar({ page, go, openJournal }: { page: Page; go: (p: Page) =
                 {it.page === 'tree' && points > 0 && <span className="nav-badge hot">+{points}</span>}
                 {it.page === 'equipment' && <span className="nav-badge" title="Items in your inventory">{s.inventory.length}</span>}
                 {it.page === 'combat' && s.ground.length + s.offlineHaul.length > 0 && <span className="nav-badge loot" title="Loot waiting to be picked up">{s.ground.length + s.offlineHaul.length}</span>}
-                {it.page === 'greenhouse' && harvestReady && (
+                {it.page === 'harvesting' && harvestReady && (
                   <span className="nav-badge hot" role="img" title="Greenhouse plants ready to harvest" aria-label="Greenhouse plants ready to harvest">!</span>
                 )}
               </button>

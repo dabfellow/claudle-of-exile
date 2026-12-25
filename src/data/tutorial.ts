@@ -127,9 +127,9 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   harvesting: {
     title: 'Foraging',
     steps: [
-      { text: 'Click to forage. Herbs go to Alchemy, flax to Tailoring.', at: [...start('harvesting'), '.foraging-field-stage .btn.primary'], click: true },
-      { text: 'Tap lit sprouts to forage faster.', at: ['.foraging-focus-stage'] },
-      { text: 'Plant the seeds you find in the Greenhouse from level 5.', at: ['[data-tut="nav-greenhouse"]'] },
+      { text: 'Click to forage. Herbs go to Alchemy, flax to Tailoring.', at: start('harvesting'), click: true },
+      { text: 'Tap lit sprouts to forage faster.', at: ['.page .minigame', '.stage-thing'] },
+      { text: 'Plant the seeds you find in the Greenhouse from level 5.', at: ['[data-tut="garden-glass"]'] },
     ],
   },
   thieving: {
@@ -163,7 +163,7 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
     steps: [
       { text: 'Pick a bed and sow a seed. Seeds come from Foraging.', at: ['.gh-bed'] },
       { text: 'It grows while you do other things. Harvest when ready.', at: ['.gh-beds'] },
-      { text: 'Press new strains in the Herbarium for permanent perks.', at: [tab(3)] },
+      { text: 'Every new plant you find is kept in the Herbarium, for permanent perks.', at: ['[data-tut="garden-book"]'] },
     ],
   },
   smelting: {

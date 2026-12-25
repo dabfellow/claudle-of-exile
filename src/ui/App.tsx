@@ -15,7 +15,6 @@ import { MapDevicePage } from './pages/MapDevicePage';
 import { CodexPage } from './pages/CodexPage';
 import { SkillPage } from './pages/SkillPage';
 import { FishingPage } from './pages/FishingPage';
-import { GreenhousePage } from './pages/GreenhousePage';
 import { MasteryPage } from './pages/MasteryPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { MarketPage } from './pages/MarketPage';
@@ -74,7 +73,7 @@ function Content({ page, go, questMapZone, showQuestOnMap, guildCategory, openGu
     case 'fishing':
       return <FishingPage go={go} />;
     case 'greenhouse':
-      return <GreenhousePage go={go} />;
+      return <SkillPage key="greenhouse" skill="harvesting" room="greenhouse" go={go} />;
     case 'mastery':
       return <MasteryPage go={go} />;
     default:

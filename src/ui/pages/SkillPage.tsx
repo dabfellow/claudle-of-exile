@@ -43,7 +43,7 @@ import { GearBench } from '../places/GearBench';
 import { SawBench } from '../places/SawBench';
 import { CraftOutputSettings } from '../components/CraftOutputSettings';
 import { LapidaryBench } from '../components/LapidaryBench';
-import { ForagingBench } from '../components/ForagingBench';
+import { Garden } from '../places/Garden';
 import { AlchemyBench } from '../components/AlchemyBench';
 import { CartographyBoard } from '../components/CartographyBoard';
 import { ProfessionWorkbench } from '../components/ProfessionWorkbench';
@@ -473,11 +473,6 @@ const RUNECARVING_TABS: { id: string; label: string }[] = [
   ...RUNECARVING_CATEGORIES.map((c) => ({ id: c.id, label: c.label })),
 ];
 
-const HARVESTING_TABS: { id: string; label: string }[] = [
-  { id: 'forage', label: 'Wild Foraging' },
-  { id: 'greenhouse', label: 'Greenhouse' },
-];
-
 function getSkillTabs(skill: SkillId): { id: string; label: string }[] | null {
   let baseTabs: { id: string; label: string }[] | null = null;
   if (skill === 'thieving') baseTabs = THIEVING_TABS;
@@ -486,7 +481,6 @@ function getSkillTabs(skill: SkillId): { id: string; label: string }[] | null {
   else if (skill === 'cooking') baseTabs = COOKING_TABS;
   else if (skill === 'gemcutting') baseTabs = GEMCUTTING_TABS;
   else if (skill === 'runecarving') baseTabs = RUNECARVING_TABS;
-  else if (skill === 'harvesting') baseTabs = HARVESTING_TABS;
   else if (skill === 'cartography') baseTabs = [{ id: 'charts', label: 'Map Case' }];
   else if (skill === 'woodcutting') baseTabs = [...GIANT_TABS];
 
@@ -497,7 +491,6 @@ function getSkillTabs(skill: SkillId): { id: string; label: string }[] | null {
 function defaultSkillTab(skill: SkillId): string {
   if (skill === 'thieving') return 'marks';
   if (skill === 'archaeology') return 'desk';
-  if (skill === 'harvesting') return 'forage';
   if (skill === 'cartography') return 'charts';
   if (skill === 'woodcutting') return 'giant';
   return 'all';
@@ -668,11 +661,11 @@ function LockedSkill({ skill, place }: { skill: SkillId; place: string }) {
   );
 }
 
-export function SkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => void }) {
+export function SkillPage({ skill, go, room }: { skill: SkillId; go?: (page: Page) => void; /** open straight into a part of the page */ room?: 'greenhouse' }) {
   const s = useGame();
   const lockedAt = skillLock(s, skill);
   if (lockedAt) return <LockedSkill skill={skill} place={lockedAt} />;
-  if (skill === 'mining' || skill === 'smelting' || skill === 'smithing' || skill === 'woodcrafting' || skill === 'tailoring' || skill === 'sawmilling' || skill === 'gemcutting' || skill === 'harvesting' || skill === 'alchemy' || skill === 'cartography') return <WorkshopPage key={skill} skill={skill} go={go} />;
+  if (skill === 'mining' || skill === 'smelting' || skill === 'smithing' || skill === 'woodcrafting' || skill === 'tailoring' || skill === 'sawmilling' || skill === 'gemcutting' || skill === 'harvesting' || skill === 'alchemy' || skill === 'cartography') return <WorkshopPage key={skill} skill={skill} go={go} room={room} />;
   return <OpenSkillPage skill={skill} go={go} />;
 }
 
@@ -713,9 +706,9 @@ function ForgePrepRecipes() {
 }
 
 /** Benches that lay a recipe out themselves, so the scene above them shows that one. */
-const OWN_STAGE = new Set<SkillId>(['woodcrafting', 'tailoring', 'sawmilling']);
+const OWN_STAGE = new Set<SkillId>(['woodcrafting', 'tailoring', 'sawmilling', 'harvesting']);
 
-function WorkshopPage({ skill, go }: { skill: 'mining' | 'smelting' | 'smithing' | 'woodcrafting' | 'tailoring' | 'sawmilling' | 'gemcutting' | 'harvesting' | 'alchemy' | 'cartography'; go?: (page: Page) => void }) {
+function WorkshopPage({ skill, go, room }: { room?: 'greenhouse'; skill: 'mining' | 'smelting' | 'smithing' | 'woodcrafting' | 'tailoring' | 'sawmilling' | 'gemcutting' | 'harvesting' | 'alchemy' | 'cartography'; go?: (page: Page) => void }) {
   const catalysts = <details className="profession-supplies"><summary>Catalysts & crafting output</summary><CatalystPanel /><CraftOutputSettings /></details>;
   return <div className={`page profession-page profession-${skill}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
     {!OWN_STAGE.has(skill) && <Stage skill={skill} go={go} />}
@@ -726,7 +719,7 @@ function WorkshopPage({ skill, go }: { skill: 'mining' | 'smelting' | 'smithing'
     {skill === 'tailoring' && <GearBench skill="tailoring" go={go} catalysts={catalysts} />}
     {skill === 'sawmilling' && <SawBench go={go} />}
     {skill === 'gemcutting' && <LapidaryBench />}
-    {skill === 'harvesting' && <ForagingBench onOpenGreenhouse={() => go?.('greenhouse')} />}
+    {skill === 'harvesting' && <Garden go={go} start={room === 'greenhouse' ? 'glass' : 'wild'} />}
     {skill === 'alchemy' && <AlchemyBench />}
     {skill === 'cartography' && <CartographyBoard />}
     {skill === 'smithing' && <ForgePrepRecipes />}
@@ -777,7 +770,6 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
     skill !== 'archaeology' &&
     skill !== 'thieving' &&
     skill !== 'fishing' &&
-    !(skill === 'harvesting' && tab === 'greenhouse') &&
     skill !== 'astrology' &&
     skill !== 'woodcutting';
 
