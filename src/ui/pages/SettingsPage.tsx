@@ -6,10 +6,11 @@ import { replayTutorials, setTutorialMode } from '../../engine/tutorial';
 import { game, useGame } from '../../game';
 import { isCloudAccount } from '../../platform/accounts';
 import { cloudConfigured } from '../../platform/supabase';
-import { fmt, PageHeader, Tabs } from '../components/common';
+import { fmt, GameIcon } from '../components/common';
 import { FeedbackCard } from '../components/FeedbackCard';
 import { LootFilterManager } from '../components/LootFilterManager';
 import { SupportCard, TorchbearersList } from '../components/Torchbearers';
+import { PictureTabs } from '../places/Bench';
 import { useMusicPrefs } from '../music';
 import { AccountBadge, leaveAccount } from '../screens/Screens';
 import '../round2-session3.css';
@@ -44,21 +45,22 @@ export function SettingsPage() {
   const unread = game.sandbox ? 0 : game.adminMail.filter((m) => !m.read_at).length;
   return (
     <div className="page r2-settings">
-      <PageHeader title="Settings" art="forest" />
-      <div className="r2-settings-tabs">
-        <Tabs
+      <header className="tree-head">
+        <h1>Settings</h1>
+        <PictureTabs<SettingsTab>
+          label="Settings"
           value={tab}
           onChange={setTab}
           tabs={[
-            { id: 'game', label: 'Game' },
-            { id: 'loot', label: 'Loot filters' },
-            { id: 'display', label: 'Display' },
-            { id: 'sound', label: 'Sound' },
-            { id: 'account', label: 'Account' },
-            ...(cloudConfigured() ? [{ id: 'feedback' as const, label: 'Feedback', count: unread || undefined, hot: unread > 0 }] : []),
+            { id: 'game', label: 'Game', art: <GameIcon name="settings" size={28} /> },
+            { id: 'loot', label: 'Loot filters', art: <GameIcon name="stash" size={28} /> },
+            { id: 'display', label: 'Display', art: <GameIcon name="astrology" size={28} /> },
+            { id: 'sound', label: 'Sound', art: <GameIcon name="bolt" size={28} /> },
+            { id: 'account', label: 'Account', art: <GameIcon name="lock" size={28} /> },
+            ...(cloudConfigured() ? [{ id: 'feedback' as const, label: 'Feedback', art: <GameIcon name="book" size={28} />, note: unread ? `${unread} new` : undefined, alert: unread > 0 }] : []),
           ]}
         />
-      </div>
+      </header>
       {tab === 'game' && <GameTab />}
       {tab === 'loot' && <LootTab />}
       {tab === 'display' && (
@@ -281,12 +283,14 @@ function AccountTab() {
           <b>Path of Idle</b> features six complete acts from the Mud Flats to the cathedral of Oriath, ten themed map tiers, doomed maps, twelve character
           ascendancies, and the endgame Map Device. Progress continues while you are away.
         </p>
-        <p className="dim small" style={{ marginBottom: 0 }}>
-          <b>Privacy:</b> the demo isn't saved anywhere, and guest saves stay in this browser. With an account, our sign-in service (Supabase) stores your
+        <details className="small">
+          <summary>Privacy: what we store</summary>
+          <p className="dim" style={{ marginBottom: 0 }}>The demo isn't saved anywhere, and guest saves stay in this browser. With an account, our sign-in service (Supabase) stores your
           email and player name (Google or Discord also share your name and avatar), and we store your character saves there so you can play anywhere.
           That's all: no ads, no analytics, no tracking. Signing out keeps your cloud saves. Feedback and reviews you send are stored there too. If you support the game on Ko-fi, we keep what Ko-fi sends us about the payment (amount, the name, email and message you gave Ko-fi) so we can give you your perks. If the
           game crashes, an error report (what went wrong, your browser and game version, never your name or email) goes to our error tracker, Sentry.
         </p>
+        </details>
         <p className="dim small" style={{ marginBottom: 0 }}>
           <b>Support:</b> questions, or want your account and saves deleted? Email <a href="mailto:support@dabfellow.party">support@dabfellow.party</a>.
         </p>

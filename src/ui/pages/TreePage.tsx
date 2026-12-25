@@ -4,7 +4,6 @@ import {
   ASCENDANCY_NODE_BY_ID,
   ascendanciesOf,
   SWITCH_MATERIAL_COST,
-  ASCENDANCY_MAX_POINTS,
   TRIALS,
   type AscendancyDef,
   type AscendancyId,
@@ -54,7 +53,10 @@ import { allocateSkillNode, refundSkillNode, refundSkillNodeReason, skillNodeRea
 import { deriveStats, passiveStats, type Derived } from '../../engine/stats';
 import type { GameState, NovaRelease, SkillId, TreeProfile, TargetOrder, TargetPriority } from '../../engine/types';
 import { game, useGame } from '../../game';
-import { PageHeader, Tabs } from '../components/common';
+import { GameIcon, MatIcon } from '../components/common';
+import { placeArt } from '../places/art';
+import { PictureTabs } from '../places/Bench';
+import { heroArt } from '../places/heroes';
 import { PocketShape } from '../components/tree/PocketShape';
 import { RoadShape, isRoad } from '../components/tree/RoadShape';
 import { searchStops, searchTree } from '../components/tree/search';
@@ -1802,25 +1804,18 @@ function CharacterTree({ s }: { s: GameState }) {
           )}
         </div>
 
-        {/* Row 2: Point Trackers & Search & Controls */}
-        <div className="tree-currency-row">
-          <span className="chip chip-point-gold" title="Used for every node except masteries. Most nodes cost 1.">
-            Passive Points: {s.passivePoints} / {totalPassive}
-          </span>
-          <span className="chip chip-point-purple" title="Used for cluster mastery sockets">
-            Mastery Points: {s.masteryPoints} / {totalMastery}
-          </span>
-
-          <span className="chip chip-regret">{s.storage.bank.regret ?? 0} Orbs of Regret</span>
-
+        <div className="tree-purse">
+          <PointOrb tone="gold" left={s.passivePoints} total={totalPassive} label="Passive points" tip="Used for every node except masteries. Most nodes cost 1." />
+          <PointOrb tone="purple" left={s.masteryPoints} total={totalMastery} label="Mastery points" tip="Used for cluster mastery sockets" />
           <button
-            className={`btn sm ${refundMode ? 'danger active btn-refund-toggle' : 'ghost btn-refund-toggle'}`}
+            className={`tree-regret ${refundMode ? 'active' : ''}`}
+            aria-pressed={refundMode}
             onClick={() => setRefundMode(!refundMode)}
             title={refundMode ? 'Click to exit refund mode' : 'Click to enter refund mode, then select an allocated node'}
           >
-            {refundMode ? '✓ Refund Mode Active' : 'Refund'}
+            <MatIcon id="regret" size={34} />
+            <span><b>{refundMode ? 'Refunding' : 'Refund'}</b><small className="num">{s.storage.bank.regret ?? 0} Orbs of Regret</small></span>
           </button>
-
         </div>
 
         {/* Row 3: search */}
@@ -1916,10 +1911,10 @@ function CharacterTree({ s }: { s: GameState }) {
         </span>
       </div>
 
-      <div className="card">
-        <div className="card-title">Bonuses from your tree</div>
+      <div className="tree-sum">
+        <h2>From your tree</h2>
         {totals.length === 0 ? (
-          <div className="dim">Nothing allocated yet. Start next to your class.</div>
+          <div className="dim">Nothing yet. Start next to your class.</div>
         ) : (
           <div className="tree-totals">
             {totals.map((l) => (
@@ -1968,6 +1963,8 @@ function SkillNodeTip({ s, n }: { s: GameState; n: SkillTreeNode }) {
   );
 }
 
+const SKILL_BACKDROP = { href: placeArt('grove'), x: -1300, y: -592, width: 2600, height: 1184 };
+
 /** Branch names placed just outside each branch's two forks. */
 const SKILL_LABELS = Array.from(
   new Map(
@@ -1975,9 +1972,10 @@ const SKILL_LABELS = Array.from(
       n.branch,
       {
         text: SKILLS[n.branch as SkillId].name.toUpperCase(),
-        x: Math.round(n.x * 2.75),
-        y: Math.round(n.y * 2.75),
+        x: Math.round(n.x * 2.8 + Math.sign(Math.round(n.x)) * 95),
+        y: Math.round(n.y * 2.8),
         color: BRANCH_COLOR[n.branch] ?? '#d2a659',
+        size: 30,
       },
     ]),
   ).values(),
@@ -1989,24 +1987,21 @@ function SkillingTree({ s }: { s: GameState }) {
   const canTake = (id: string) => !isOn(id) && skillNodeReason(s, id) === null;
   return (
     <>
-      <div className="row wrap">
-        <span className={`chip ${skillPointsLeft(s) > 0 ? 'good' : ''}`} style={{ fontSize: 14 }}>
-          {skillPointsLeft(s)} / {skillTreePoints(s)} points left
-        </span>
-        <span className="chip">{s.storage.bank.regret ?? 0} Orbs of Regret</span>
-        <span className="dim" style={{ fontSize: 12 }}>
-          1 point per 10 total levels across all 11 life skills, up to 36 points. Specialise: the whole tree cannot be filled.
-        </span>
+      <div className="tree-purse">
+        <PointOrb tone="green" left={skillPointsLeft(s)} total={skillTreePoints(s)} label="Skilling points" tip="1 point per 10 total levels across all your life skills. The whole tree can't be filled, so specialise." />
+        <span className="tree-regret" title="Refunding a node costs one"><MatIcon id="regret" size={34} /><span><b className="num">{s.storage.bank.regret ?? 0}</b><small>Orbs of Regret</small></span></span>
+        <small className="tree-earn">+1 point for every 10 skill levels</small>
       </div>
       <TreeCanvas
         nodes={SKILL_TREE_NODES}
         byId={SKILL_TREE_BY_ID}
-        size={1100}
+        size={1230}
         version={`${s.skillPassives.join(',')}|${skillPointsLeft(s)}|${JSON.stringify(s.skills)}`}
         isOn={isOn}
         canTake={canTake}
         matches={null}
         labels={SKILL_LABELS}
+        backdrop={SKILL_BACKDROP}
         renderNode={(n, on, can) => <NodeShape kind={n.kind} color={BRANCH_COLOR[n.branch]} on={on} can={can} />}
         tip={(n) => <SkillNodeTip s={s} n={n} />}
         onClick={(n) => {
@@ -2025,47 +2020,24 @@ function SkillingTree({ s }: { s: GameState }) {
 function AscendancyCard({ a, action }: { a: AscendancyDef; action: ReactNode }) {
   const color = classDef(a.classId).color;
   return (
-    <div className="card" style={{ flex: '1 1 300px' }}>
-      <div className="card-title" style={{ color }}>
-        {a.name}
-      </div>
-      <div className="dim" style={{ fontStyle: 'italic', marginBottom: 6 }}>
-        “{a.quote}”
-      </div>
-      <p className="muted" style={{ marginTop: 0, fontSize: 'var(--fs-sm)' }}>
-        {a.plays}
-      </p>
-      <div className="small" style={{ color: 'var(--accent-2)' }}>
-        The rule
-      </div>
-      <div className="mod">{a.gate.desc}</div>
-      <div className="small" style={{ color: 'var(--accent-2)', marginTop: 8 }}>
-        {a.name} paths
-      </div>
-      {a.signatureNotables.map((n) => (
-        <div key={n.id} className="mod">
-          <b>{n.name}:</b> {n.desc}
-        </div>
+    <section className="asc-card" style={{ '--asc': color } as CSSProperties} aria-label={a.name}>
+      <div className="asc-face"><img src={heroArt(a.classId)} alt="" draggable={false} /></div>
+      <h2>{a.name}</h2>
+      <p className="asc-quote">“{a.quote}”</p>
+      <p>{a.plays}</p>
+      <p className="asc-rule"><GameIcon name="bolt" size={18} /> <span>{a.gate.desc}</span></p>
+      {[
+        { title: `${a.name} paths`, nodes: a.signatureNotables },
+        { title: 'Class mechanic paths', nodes: a.mechanicNotables },
+        { title: 'Capstones', nodes: a.capstones },
+      ].map((group) => (
+        <details key={group.title}>
+          <summary>{group.title}: {group.nodes.map((n) => n.name).join(', ')}</summary>
+          {group.nodes.map((n) => <p key={n.id}><b>{n.name}:</b> {n.desc}</p>)}
+        </details>
       ))}
-      <div className="small" style={{ color: 'var(--accent-2)', marginTop: 8 }}>
-        Class mechanic paths
-      </div>
-      {a.mechanicNotables.map((n) => (
-        <div key={n.id} className="mod">
-          <b>{n.name}:</b> {n.desc}
-        </div>
-      ))}
-      <div className="small" style={{ color: 'var(--unique)', marginTop: 8 }}>
-        Capstones
-      </div>
-      {a.capstones.map((n) => (
-        <div key={n.id} className="mod">
-          <b>{n.name}:</b> {n.desc}
-        </div>
-      ))}
-      <div className="dim small">Every path is visible as soon as you ascend. Either capstone can follow any two notables; later trials only add points.</div>
-      <div style={{ marginTop: 12 }}>{action}</div>
-    </div>
+      {action}
+    </section>
   );
 }
 
@@ -2073,16 +2045,14 @@ function AscendancyChoice({ s }: { s: GameState }) {
   const [picked, setPicked] = useState<AscendancyDef | null>(null);
   return (
     <>
-      <p className="muted" style={{ fontSize: 'var(--fs-sm)' }}>
-        You have passed the first trial. Read both, then choose: the gate is free and works the moment you pick. You can switch later, for a Divine Orb and an Orb of Regret per node.
-      </p>
-      <div className="row wrap" style={{ alignItems: 'stretch' }}>
+      <p className="asc-ask"><b>Choose your ascendancy.</b> Its first power is free. Switching later costs a Divine Orb, and an Orb of Regret per node.</p>
+      <div className="asc-choice">
         {ascendanciesOf(s.character.classId).map((a) => (
           <AscendancyCard
             key={a.id}
             a={a}
             action={
-              <button className="btn" disabled={!!chooseReason(s, a.id)} onClick={() => setPicked(a)}>
+              <button className="btn primary" disabled={!!chooseReason(s, a.id)} onClick={() => setPicked(a)}>
                 Choose {a.name}
               </button>
             }
@@ -2197,12 +2167,10 @@ function AscendancyTree({ s, a }: { s: GameState; a: AscendancyDef }) {
   );
   return (
     <>
-      <div className="row wrap">
-        <span className={`chip ${ascendancyPointsLeft(s) > 0 ? 'good' : ''}`} style={{ fontSize: 14 }}>
-          {ascendancyPointsLeft(s)} / {s.ascendancy.points} ascendancy points left
-        </span>
-        <span className="chip">{s.storage.bank.regret ?? 0} Orbs of Regret</span>
-        <span className="chip">{s.storage.bank.divine ?? 0} Divine Orbs</span>
+      <div className="tree-purse">
+        <PointOrb tone="gold" left={ascendancyPointsLeft(s)} total={s.ascendancy.points} label="Ascendancy points" tip="Trials are the only way to earn these" />
+        <span className="tree-regret"><MatIcon id="regret" size={34} /><span><b className="num">{s.storage.bank.regret ?? 0}</b><small>Orbs of Regret</small></span></span>
+        <span className="tree-regret"><MatIcon id="divine" size={34} /><span><b className="num">{s.storage.bank.divine ?? 0}</b><small>Divine Orbs</small></span></span>
         <span className="spacer" />
         <AscendancySettings s={s} a={a} />
       </div>
@@ -2241,22 +2209,15 @@ function AscendancyTree({ s, a }: { s: GameState; a: AscendancyDef }) {
 /** Where every point comes from. No trial locks individual nodes. */
 function TrialList({ s }: { s: GameState }) {
   return (
-    <div className="card" style={{ marginBottom: 12 }}>
-      <h3 style={{ margin: 0 }}>Trials</h3>
-      <p className="muted small" style={{ margin: '4px 0' }}>
-        Ascendancy points come only from passing a trial, once each. The first trial opens every node. All four trials give {ASCENDANCY_MAX_POINTS} points, supporting a normal build of any three notables and either capstone. There is no hard node-count limit.
-      </p>
-      {TRIALS.map((t) => {
-        return (
-          <div key={t.n} className={`small ${s.ascendancy.trials >= t.n ? '' : 'muted'}`}>
-            <b>
-              Trial {t.n}, {t.name} ({t.place}):
-            </b>{' '}
-            {s.ascendancy.trials >= t.n ? 'passed.' : 'not passed yet.'} {t.points} points. {t.result}
-          </div>
-        );
-      })}
-    </div>
+    <ol className="trial-road" aria-label="Trials">
+      {TRIALS.map((t) => (
+        <li key={t.n} className={s.ascendancy.trials >= t.n ? 'done' : s.ascendancy.trials + 1 === t.n ? 'next' : ''} title={t.result}>
+          <i>{s.ascendancy.trials >= t.n ? '✓' : t.n}</i>
+          <b>{t.name}</b>
+          <small>{t.place}, +{t.points} points{s.ascendancy.trials >= t.n ? ', passed' : ''}</small>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -2270,31 +2231,40 @@ function AscendancyPane({ s }: { s: GameState }) {
   );
 }
 
-const TREE_HEADERS = {
-  character: 'Character tree: combat power. Points from character levels.',
-  skilling: 'Skilling tree: gathering and production. Points from total skill levels.',
-  ascendancy: 'Ascendancy: its own points, from passing trials.',
-};
+/** Points left to spend, as one big coin. It glows while there are some. */
+function PointOrb({ tone, left, total, label, tip }: { tone: 'gold' | 'purple' | 'green'; left: number; total: number; label: string; tip: string }) {
+  return (
+    <span className={`point-orb ${tone} ${left > 0 ? 'lit' : ''}`} title={tip}>
+      <b className="num">{left}</b>
+      <span>{label}<small className="num">{left > 0 ? `of ${total} to spend` : `all ${total} spent`}</small></span>
+    </span>
+  );
+}
+
+type TreeTab = 'character' | 'skilling' | 'ascendancy';
 
 export function TreePage() {
   const s = useGame();
-  const [picked, setTab] = useState<keyof typeof TREE_HEADERS>('character');
+  const [picked, setTab] = useState<TreeTab>('character');
   const ascends = canAscend(s);
   const classic = isClassic(s);
   const tab = (picked === 'ascendancy' && !ascends) || (picked === 'skilling' && classic) ? 'character' : picked;
   const ascBadge = !s.ascendancy.id ? 1 : ascendancyPointsLeft(s);
   return (
-    <div className="page wide">
-      <PageHeader title="Passive Trees" art="tree">{TREE_HEADERS[tab]}</PageHeader>
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { id: 'character', label: 'Character', count: pointsLeft(s) > 0 ? pointsLeft(s) : undefined, hot: true },
-          ...(classic ? [] : [{ id: 'skilling' as const, label: 'Skilling', count: skillPointsLeft(s) > 0 ? skillPointsLeft(s) : undefined, hot: true }]),
-          ...(ascends ? [{ id: 'ascendancy' as const, label: 'Ascendancy', count: ascBadge > 0 ? ascBadge : undefined, hot: true }] : []),
-        ]}
-      />
+    <div className={`page wide tree-page at-${tab}`}>
+      <header className="tree-head">
+        <h1>Passive Tree</h1>
+        <PictureTabs<TreeTab>
+          label="Trees"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { id: 'character', label: 'Character', art: <img src={heroArt(s.character.classId)} alt="" />, note: 'Combat', alert: pointsLeft(s) > 0 },
+            ...(classic ? [] : [{ id: 'skilling' as const, label: 'Skilling', art: <GameIcon name="mining" size={30} />, note: 'Gathering and crafting', alert: skillPointsLeft(s) > 0 }]),
+            ...(ascends ? [{ id: 'ascendancy' as const, label: 'Ascendancy', art: <GameIcon name="trophy" size={30} />, note: currentAscendancy(s)?.name ?? 'Choose one', alert: ascBadge > 0 }] : []),
+          ]}
+        />
+      </header>
       {tab === 'character' ? <CharacterTree s={s} /> : tab === 'skilling' ? <SkillingTree s={s} /> : <AscendancyPane s={s} />}
     </div>
   );

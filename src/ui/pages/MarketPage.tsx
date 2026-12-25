@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { BASES, uniqueDef } from '../../data/bases';
 import { CURRENCIES, currencyDef } from '../../data/materials';
 import { MARKET_CUT_PCT, MARKET_MAX_LISTINGS, MARKET_MAX_PRICE, minBid, saleProceeds } from '../../engine/market';
@@ -8,7 +8,9 @@ import { game, useGame } from '../../game';
 import { errorText } from '../../platform/feedback';
 import { MARKET_OPEN, marketApi, type MarketFilters, type MarketListing, type MarketMode, type MarketScope } from '../../platform/market';
 import { refreshMarketLeftovers } from '../marketWindDown';
-import { Badge, EmptyState, fmt, fmtTime, MatIcon, PageHeader, Tabs, Tooltip } from '../components/common';
+import { Badge, EmptyState, fmt, fmtTime, MatIcon, Tabs, Tooltip } from '../components/common';
+import { placeArt } from '../places/art';
+import '../places/stage.css';
 import { ItemTiles } from '../components/Inventory';
 import { ItemIcon, ItemTip } from '../components/ItemView';
 
@@ -243,6 +245,15 @@ function ScopeSection({ s, scope, heading, empty }: { s: GameState; scope: Marke
   );
 }
 
+function MarketFront({ children }: { children: ReactNode }) {
+  return (
+    <section className="stage shut" style={{ backgroundImage: `url(${placeArt('town_pawn')})` }}>
+      <div className="stage-title"><h1>Player Market</h1></div>
+      <div className="stage-closed">{children}</div>
+    </section>
+  );
+}
+
 /**
  * The market while it's closed (MARKET_OPEN): nothing to browse, sell or bid on, only a way to get back what's still
  * there. Deliveries also arrive by themselves each time a character loads.
@@ -262,10 +273,7 @@ function MarketClosing({ s }: { s: GameState }) {
   };
   return (
     <div className="page">
-      <PageHeader title="Player Market" art="town" kicker="Closed">
-        The Player Market is closed for now. Nothing of yours is lost: collect anything waiting for you and take down your listings here. Auctions that already
-        have a bid run to their end, and the item or your refund arrives the same way.
-      </PageHeader>
+      <MarketFront><b>Closed for now</b><span>Nothing of yours is lost. Collect what's waiting, and take down your listings here. Auctions with a bid run to their end.</span></MarketFront>
       {access === 'guest' ? (
         <div className="card muted">Sign in to the account you traded on to collect what the market is holding for you.</div>
       ) : (
@@ -307,16 +315,7 @@ export function MarketPage() {
   if (!MARKET_OPEN) return <MarketClosing s={s} />;
   return (
     <div className="page">
-      <PageHeader
-        art="town"
-        title="Player Market"
-        kicker="Trade gear with other exiles"
-        actions={
-          <span className="gold-amount">
-            <MatIcon id="gold" size={18} /> {fmt(s.storage.bank.gold ?? 0)}
-          </span>
-        }
-      />
+      <MarketFront><b><MatIcon id="gold" size={24} /> {fmt(s.storage.bank.gold ?? 0)}</b><span>Trade gear with other exiles</span></MarketFront>
       {access === 'guest' && <div className="card muted">Sign in to use the market. You can look around, but only accounts can list or buy.</div>}
       {access === 'locked' && <div className="card muted">Clear Act 1 to trade here. You can look around until then.</div>}
       {access === 'open' ? (
