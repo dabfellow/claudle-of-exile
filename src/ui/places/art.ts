@@ -4,6 +4,7 @@ const FILES = import.meta.glob('../../assets/places/*.webp', { eager: true, impo
 export type Place =
   | 'title' | 'season_christmas' | 'season_halloween' | 'season_valentine'
   | 'mining' | 'woodcutting' | 'harvesting' | 'thieving' | 'archaeology' | 'observatory' | 'fishing' | 'greenhouse'
+  | 'dig_cutting' | 'dig_barrow' | 'dig_colossus' | 'dig_adit' | 'dig_heart' | 'dig_reliquary'
   | 'smelting' | 'smithing' | 'sawmilling' | 'woodcrafting' | 'tailoring' | 'alchemy' | 'gemcutting' | 'cartography' | 'mastery'
   | 'town_magic' | 'town_armour' | 'town_gems' | 'town_pawn'
   | 'hideout' | 'vault' | 'guildvault' | 'armoury' | 'codex' | 'portal' | 'shrine';

@@ -3,23 +3,17 @@ import {
   CHAPTERS, chapterNeed, CODEX_TIERS, EARLY_SCRIPTS, FIRST_SCRIPT_GATE, INSCRIPTION_CHANCE, meaningDef, SCRIPTS, SECRET_CHAPTERS, SECRET_DATA,
   type ChapterReward, type ScriptDef, type ScriptId,
 } from '../../data/deciphering';
-import { isChamberAction, ROSETTA_STONE, SITES, siteOf, siteOfAction, TRAIL } from '../../data/expedition';
-import { actionDef } from '../../data/skills';
-import { hasPassport } from '../../engine/expedition';
-import DESK_ART from '../../assets/scenes/scholars-desk.webp';
+import { ROSETTA_STONE, SITES } from '../../data/expedition';
 import {
-  clearArrivals, codexDigSpeed, codexTier, crackedCount, firstScriptHintSource, firstScriptOpen, glyphOf, meaningName, readInscription, revealThreshold, seenMeanings, setGuess,
+  clearArrivals, codexTier, crackedCount, firstScriptHintSource, firstScriptOpen, glyphOf, meaningName, readInscription, revealThreshold, seenMeanings, setGuess,
   trueMeaning, useRosetta, type ReadResult,
 } from '../../engine/deciphering';
-import { actionIntervalMs, skillLevel, startSkillAction, stopAction } from '../../engine/skills';
-import { deriveStats } from '../../engine/stats';
 import { glyphIds } from '../../data/deciphering';
 import type { GameState, Inscription } from '../../engine/types';
 import { game, useGame } from '../../game';
 import { MatIcon, ProgressBar } from './common';
 import { GlyphTile } from './Glyph';
-import { HelpTip, SkillIntro } from './SkillHelp';
-import { SkillMinigame } from './SkillMinigame';
+import { HelpTip } from './SkillHelp';
 import '../archaeology.css';
 
 export function rewardText(r: ChapterReward): string {
@@ -102,7 +96,7 @@ function Picker({ s, ins, glyph, onDone }: { s: GameState; ins: Inscription; gly
   };
   return (
     <div className="picker" role="group" aria-label="Pick a meaning">
-      <div className="small dim">Pictures seen so far for this script. Tap one to pencil it in.</div>
+      <b className="small">What does it mean?</b>
       <div className="picker-grid">
         {seen.map((m) => (
           <button key={m} type="button" className={`picker-opt ${current === m ? 'on' : ''}`} onClick={() => pick(m)} aria-pressed={current === m}>
@@ -128,8 +122,8 @@ function Inscriptions({ s }: { s: GameState }) {
     return (
       <div className="desk-paper empty">
         {result?.r.translated && <p className="read-result good">Translated. +{SCRIPTS.find((x) => x.id === result.script)!.data} Ancient Data</p>}
-        <p>Nothing on the desk yet. About 1 dig in {Math.round(1 / INSCRIPTION_CHANCE)} brings up an inscription, and it lands here.</p>
-        <p className="dim small">Each one carries a few glyphs and picture hints. Match each glyph to a picture, press Read, and see how many you got right. Glyphs you keep getting right crack for good.</p>
+        <h3>Nothing to read yet</h3>
+        <p>About 1 dig in {Math.round(1 / INSCRIPTION_CHANCE)} turns up an inscription</p>
       </div>
     );
   }
@@ -169,7 +163,7 @@ function Inscriptions({ s }: { s: GameState }) {
         })}
       </div>
       <div className="hints">
-        <div className="small dim">Picture hints. They don't say which glyph is which.</div>
+        <b className="small">Somewhere in it</b>
         <HintRow s={s} ins={ins} />
       </div>
       {picking && <Picker s={s} ins={ins} glyph={picking} onDone={() => setPicking(null)} />}
@@ -185,70 +179,6 @@ function Inscriptions({ s }: { s: GameState }) {
   );
 }
 
-function DigStatusPanel({ s }: { s: GameState }) {
-  const runningSiteAction = s.action?.kind === 'skill' && siteOfAction(s.action.actionId) ? actionDef(s.action.actionId) : null;
-  const runningSite = runningSiteAction ? siteOfAction(runningSiteAction.id) : null;
-  const anyArchAction = s.action?.kind === 'skill' && actionDef(s.action.actionId).skill === 'archaeology' ? actionDef(s.action.actionId) : null;
-  const activeAction = runningSiteAction ?? anyArchAction;
-  const interval = activeAction ? actionIntervalMs(s, activeAction, deriveStats(s)) : 0;
-  const speed = codexDigSpeed(s);
-  const rosettas = s.storage.bank[ROSETTA_STONE] ?? 0;
-  const level = skillLevel(s, 'archaeology');
-  // the furthest site you can dig right now, for the one-tap start
-  const startId = [...TRAIL].reverse().find((id) => hasPassport(s, id) && level >= siteOf(id)!.level);
-  const startSite = startId ? siteOf(startId) : undefined;
-
-  return (
-    <aside className="dig-side-panel">
-      <div className="dig-kicker">Active dig & focus</div>
-      {activeAction ? (
-        <>
-          <div className="dig-active-head">
-            <div>
-              <b>{runningSite ? runningSite.name : activeAction.name}</b>
-              {runningSiteAction && isChamberAction(runningSiteAction.id) && (
-                <div className="small dim">Hidden chamber</div>
-              )}
-            </div>
-            <button className="btn sm ghost" onClick={() => game.act((st) => stopAction(st))}>
-              Stop
-            </button>
-          </div>
-          <ProgressBar
-            value={s.action?.kind === 'skill' && interval > 0 ? s.action.progress / interval : 0}
-            color="var(--success)"
-            className="action-progress dig-progress"
-          />
-          <div className="small dim">
-            Every {(interval / 1000).toFixed(1)}s{speed ? ` · ${speed}% faster from your codex` : ''}.
-          </div>
-          <SkillMinigame skill="archaeology" />
-        </>
-      ) : (
-        <div className="dig-idle-note">
-          <p className="small">No dig running.</p>
-          {startSite ? (
-            <button className="btn primary" onClick={() => game.act((st, ctx) => startSkillAction(st, ctx, startSite.id))}>
-              Dig at {startSite.name}
-            </button>
-          ) : null}
-          <p className="small dim">
-            Or pick another site on the trail above. While you dig, its progress and the brushing minigame show here.
-          </p>
-        </div>
-      )}
-      {rosettas > 0 && (
-        <div className="row" style={{ gap: 6, alignItems: 'center', marginTop: 4 }}>
-          <button className="btn sm" onClick={() => game.act((st, ctx) => useRosetta(st, ctx))}>
-            Use a Rosetta Stone <span className="num">×{rosettas}</span>
-          </button>
-          <HelpTip tip="Consumes 1 Rosetta Stone to reveal glyphs across all scripts and open a culture's secret chapter once you are 3 chapters in." />
-        </div>
-      )}
-    </aside>
-  );
-}
-
 /** A script shows on the desk once you have met it: the first is always there, the rest once something of theirs turns up. */
 function scriptMet(s: GameState, id: ScriptId): boolean {
   const a = s.archaeology;
@@ -258,36 +188,16 @@ function scriptMet(s: GameState, id: ScriptId): boolean {
 export function DeskView() {
   const s = useGame();
   const a = s.archaeology;
-  const met = SCRIPTS.filter((x) => scriptMet(s, x.id));
+  const rosettas = s.storage.bank[ROSETTA_STONE] ?? 0;
   return (
-    <section className="expedition desk">
-      <SkillIntro step="Reading inscriptions">
-        Dig at a site on the trail above. About one dig in {Math.round(1 / INSCRIPTION_CHANCE)} brings up an inscription. Read it here: tap each glyph, pencil in the picture you think it means, then press Read.
-      </SkillIntro>
-      <div className="expedition-banner desk-banner" style={{ ['--desk-art' as string]: `url("${DESK_ART}")` }}>
-        <div>
-          <div className="dig-kicker">The Hollow Peaks</div>
-          <h3 className="expedition-title">The Scholar's Desk</h3>
-          {a.title ? <div className="dig-kicker desk-title">{a.title}</div> : <p className="banner-sub">Where the dead peoples' writing gives up its meaning, one glyph at a time.</p>}
-        </div>
-        <div className="expedition-stats">
-          {met.map((x) => (
-            <div key={x.id} className="exp-stat" style={{ ['--script' as string]: x.color }}>
-              <span className="exp-stat-label">{x.name}</span>
-              <b className="num">{crackedCount(a, x.id)}/{x.glyphs} glyphs</b>
-            </div>
-          ))}
-          <div className="exp-stat">
-            <span className="exp-stat-label">To read</span>
-            <b className="num">{a.inscriptions.length}</b>
-          </div>
-        </div>
-      </div>
-      <RubbingsCard s={s} onOpen={() => game.act((st) => clearArrivals(st))} />
-      <div className="desk-layout">
-        <Inscriptions s={s} />
-        <DigStatusPanel s={s} />
-      </div>
+    <section className="scholar">
+      <RubbingsCard s={s} onOpen={() => game.act((st) => clearArrivals(st))} openLabel="Got it" />
+      <Inscriptions s={s} />
+      <footer>
+        {SCRIPTS.filter((x) => scriptMet(s, x.id)).map((x) => <span key={x.id} style={{ ['--script' as string]: x.color }}><GlyphTile script={x.id} glyph="g0" size={26} cracked /><b>{x.name}</b><small className="num">{crackedCount(a, x.id)}/{x.glyphs} known</small></span>)}
+        {a.title && <em>{a.title}</em>}
+        {rosettas > 0 && <button className="btn" title="Reveals glyphs in every script, and opens a people's secret chapter once you are 3 chapters in" onClick={() => game.act((st, ctx) => useRosetta(st, ctx))}><MatIcon id={ROSETTA_STONE} size={24} /> Use a Rosetta Stone ×{rosettas}</button>}
+      </footer>
     </section>
   );
 }
@@ -345,10 +255,7 @@ export function CodexView() {
   const [picked, setPicked] = useState<ScriptId | null>(null);
   const script = order.find((x) => x.id === picked) ?? working;
   return (
-    <section className="expedition">
-      <SkillIntro step="Codex & Story">
-        Every glyph you crack goes in the codex and makes digging faster. Every inscription you translate moves that people's story on, and each chapter opens something new: a site, a hidden chamber, a better shelf or a relic form.
-      </SkillIntro>
+    <section className="lost-book">
       <div className="script-tabs" role="tablist" aria-label="Choose a people">
         {order.map((x) => {
           const gated = x.id === 'first' && !firstScriptOpen(a);
@@ -362,9 +269,10 @@ export function CodexView() {
               style={{ ['--script' as string]: x.color }}
               onClick={() => setPicked(x.id)}
             >
+              <GlyphTile script={x.id} glyph="g0" size={40} cracked={!gated} />
               <b>{x.name}</b>
               <span className="small dim num">
-                {gated ? 'Not yet' : `Chapter ${a.chapters[x.id] ?? 0} of ${x.chapters} · ${crackedCount(a, x.id)}/${x.glyphs} glyphs`}
+                {gated ? 'Not yet' : `Chapter ${a.chapters[x.id] ?? 0} of ${x.chapters}`}
               </span>
             </button>
           );
@@ -380,9 +288,6 @@ export function CodexView() {
           </p>
         </div>
       </div>
-      <p className="small dim">
-        <MatIcon id={ROSETTA_STONE} size={12} /> A Rosetta Stone, found very rarely at the Imperial Adit, the Hollow Heart or the Sealed Reliquary, cracks glyphs in every script and opens a people's secret chapter once you are three chapters in.
-      </p>
     </section>
   );
 }

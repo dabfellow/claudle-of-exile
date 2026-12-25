@@ -24,7 +24,7 @@ import { hasAccomplishment } from '../../engine/professions';
 import type { GameState } from '../../engine/types';
 import { game, useGame, useGameEvent } from '../../game';
 import { Art, Badge, fmt, GameIcon, MatIcon, ProgressBar } from '../components/common';
-import { ExpeditionBoard } from '../components/ExpeditionBoard';
+import { DigSite } from '../places/DigSite';
 import { MapCaseBoard } from '../components/MapCaseBoard';
 import { Observatory } from '../places/Observatory';
 import { PantryBoard } from '../components/PantryBoard';
@@ -41,10 +41,11 @@ import { CraftOutputSettings } from '../components/CraftOutputSettings';
 import { GemBench } from '../places/GemBench';
 import { Garden } from '../places/Garden';
 import { BrewBench } from '../places/BrewBench';
-import { CartographyBoard } from '../components/CartographyBoard';
+import { MapBench } from '../places/MapBench';
 import { ProfessionWorkbench } from '../components/ProfessionWorkbench';
 import { Icon, Orb, Swatch } from '../components/Icon';
 import { MasteryProgress } from '../components/MasteryProgress';
+import { LateFinds } from '../components/LateFinds';
 import { GlobalBuffLadder } from '../components/GlobalBuffLadder';
 import { skillLock } from '../skillLock';
 import { masteryLevel } from '../../engine/skillingMastery';
@@ -436,12 +437,6 @@ interface Tier {
   actions: SkillAction[];
 }
 
-const ARCHAEOLOGY_TABS: { id: string; label: string }[] = [
-  { id: 'desk', label: 'Dig & Desk' },
-  { id: 'codex', label: 'Codex & Story' },
-  { id: 'relics', label: 'Relics' },
-  { id: 'merchants', label: 'Merchants' },
-];
 
 const ALCHEMY_TABS: { id: string; label: string }[] = [
   { id: 'all', label: 'All Recipes' },
@@ -465,8 +460,7 @@ const RUNECARVING_TABS: { id: string; label: string }[] = [
 
 function getSkillTabs(skill: SkillId): { id: string; label: string }[] | null {
   let baseTabs: { id: string; label: string }[] | null = null;
-  if (skill === 'archaeology') baseTabs = ARCHAEOLOGY_TABS;
-  else if (skill === 'alchemy') baseTabs = ALCHEMY_TABS;
+  if (skill === 'alchemy') baseTabs = ALCHEMY_TABS;
   else if (skill === 'cooking') baseTabs = COOKING_TABS;
   else if (skill === 'gemcutting') baseTabs = GEMCUTTING_TABS;
   else if (skill === 'runecarving') baseTabs = RUNECARVING_TABS;
@@ -658,12 +652,13 @@ function LateCraftRecipes({ skill }: { skill: SkillId }) {
 }
 
 /** Benches with a shelf of their own for the Inventory's crafting materials. */
-const LATE_ON_SHELF = new Set<SkillId>(['smelting', 'smithing', 'alchemy', 'gemcutting']);
+const LATE_ON_SHELF = new Set<SkillId>(['smelting', 'smithing', 'alchemy', 'gemcutting', 'cartography']);
 
 /** Benches that lay a recipe out themselves, so the scene above them shows that one. */
-const OWN_STAGE = new Set<SkillId>(['woodcrafting', 'tailoring', 'sawmilling', 'harvesting', 'smelting', 'smithing', 'alchemy', 'gemcutting']);
+const OWN_STAGE = new Set<SkillId>(['woodcrafting', 'tailoring', 'sawmilling', 'harvesting', 'smelting', 'smithing', 'alchemy', 'gemcutting', 'cartography']);
 
 function WorkshopPage({ skill, go, room }: { room?: 'greenhouse'; skill: 'mining' | 'smelting' | 'smithing' | 'woodcrafting' | 'tailoring' | 'sawmilling' | 'gemcutting' | 'harvesting' | 'alchemy' | 'cartography'; go?: (page: Page) => void }) {
+  const s = useGame();
   const catalysts = <details className="profession-supplies"><summary>Catalysts & crafting output</summary><CatalystPanel /><CraftOutputSettings /></details>;
   return <div className={`page profession-page profession-${skill}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
     {!OWN_STAGE.has(skill) && <Stage skill={skill} go={go} />}
@@ -676,8 +671,10 @@ function WorkshopPage({ skill, go, room }: { room?: 'greenhouse'; skill: 'mining
     {skill === 'gemcutting' && <GemBench go={go} />}
     {skill === 'harvesting' && <Garden go={go} start={room === 'greenhouse' ? 'glass' : 'wild'} />}
     {skill === 'alchemy' && <BrewBench go={go} />}
-    {skill === 'cartography' && <CartographyBoard />}
+    {skill === 'cartography' && <MapBench go={go} />}
     {!LATE_ON_SHELF.has(skill) && <LateCraftRecipes skill={skill} />}
+    <LateFinds s={s} skill={skill} />
+    <GlobalBuffLadder s={s} skill={skill} />
   </div>;
 }
 
@@ -729,7 +726,7 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
 
   return (
     <div className={`page ${skill === 'thieving' ? 'thieving-page' : `profession-page profession-${skill}`}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
-      {skill !== 'astrology' && skill !== 'thieving' && <Stage skill={skill} go={go} />}
+      {skill !== 'astrology' && skill !== 'thieving' && skill !== 'archaeology' && <Stage skill={skill} go={go} />}
       {skill !== 'thieving' && skill !== 'archaeology' && skill !== 'woodcutting' && skill !== 'astrology' && !showActivities && <SkillMinigame skill={skill} />}
 
       {tabs && (
@@ -787,7 +784,7 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
 
       {skill === 'thieving' && <Underworld go={go} />}
 
-      {skill === 'archaeology' && <ExpeditionBoard view={tab as 'desk' | 'codex' | 'relics' | 'merchants'} />}
+      {skill === 'archaeology' && <DigSite go={go} />}
       {skill === 'fishing' && (
         <div className="callout skill-note">
           Fishing is coming soon. The rod is strung, the spots are scouted and the passive tree is ready. The fish have not been told.
@@ -801,8 +798,7 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
       {skill === 'runecarving' && <details className="profession-supplies"><summary>Equipped runes & resonance reference</summary><RuneBoard /></details>}
       {skill === 'cooking' && <details className="profession-supplies"><summary>Pantry & active meal</summary><PantryBoard /></details>}
       {skill === 'cartography' && <details className="profession-supplies"><summary>Map case & Sextant supplies</summary><MapCaseBoard /></details>}
-      <GlobalBuffLadder s={s} skill={skill} />
-      <LateCraftRecipes skill={skill} />
+      {skill !== 'archaeology' && <><LateFinds s={s} skill={skill} /><GlobalBuffLadder s={s} skill={skill} /></>}
     </div>
   );
 }

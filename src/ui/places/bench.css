@@ -1,5 +1,5 @@
 /* A workbench under its scene: picture tabs, recipes on wooden shelves, and a card for the one laid out. */
-.bench { --plank: #7a5230; --plank-hi: #ab7a47; display: grid; gap: 16px; }
+.bench { --plank: #7a5230; --plank-hi: #ab7a47; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .profession-tailoring .bench { --plank: #63395c; --plank-hi: #a0629a; }
 .profession-sawmilling .bench { --plank: #80592f; --plank-hi: #bb8b50; }
 

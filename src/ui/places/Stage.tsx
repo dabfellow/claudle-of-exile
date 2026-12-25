@@ -53,6 +53,8 @@ export function wordsFor(a: SkillAction): { verb: string; doing: string } {
   if (a.id.startsWith('weave_')) return { verb: 'Weave', doing: 'Weaving' };
   if (a.id.startsWith('tan_')) return { verb: 'Tan', doing: 'Tanning' };
   if (a.id.startsWith('watch_')) return { verb: 'Watch', doing: 'Watching' };
+  if (a.id.startsWith('sift_')) return { verb: 'Sift', doing: 'Sifting' };
+  if (a.id.startsWith('restore_')) return { verb: 'Mend', doing: 'Mending' };
   if (a.id === 'delve_push') return { verb: 'Dig deeper', doing: 'Digging deeper' };
   return SCENE[a.skill] ?? { verb: 'Start', doing: 'Working' };
 }
@@ -62,7 +64,7 @@ export function actionName(s: GameState, a: SkillAction): string {
   if (a.id.startsWith('giant_') && s.giant.current) return giantName(s.giant.current);
   if (a.id === 'brew_infusion' && s.alchemy.queue[0]) return `${infusionDef(s.alchemy.queue[0].infusion)?.name} infusion`;
   if (a.baseId) return baseDef(a.baseId).name;
-  return a.name.replace(/^(Smelt|Cut|Weave|Tan|Research|Watch|Saw|Refine|Make) (the )?/, '');
+  return a.name.replace(/^(Smelt|Cut|Weave|Tan|Research|Watch|Saw|Refine|Make|Sift|Restore) (the )?/, '');
 }
 
 export function ActionArt({ a, size = 48 }: { a: SkillAction; size?: number }) {
@@ -157,7 +159,7 @@ function Missing({ list, skill, go, make }: { list: MissingMaterial[]; skill: Sk
  * The top of a skill's page: the place it happens. The thing in the middle of the picture is what you click to start;
  * it carries a label with what you'll make, and shows its progress and a Stop button once it's going.
  */
-export function Stage({ skill, go, work, children, title }: { skill: SkillId; go?: (page: Page) => void; work?: StageWork; children?: ReactNode; title?: string }) {
+export function Stage({ skill, go, work, children, title, place }: { /** another scene than the skill's own */ place?: Place; skill: SkillId; go?: (page: Page) => void; work?: StageWork; children?: ReactNode; title?: string }) {
   const s = useGame();
   const scene = SCENE[skill];
   const active = s.action?.kind === 'skill' ? s.action : null;
@@ -186,7 +188,7 @@ export function Stage({ skill, go, work, children, title }: { skill: SkillId; go
   const name = showing && (running && !swap ? actionName(s, showing) : offer?.name ?? actionName(s, showing));
 
   return (
-    <section className={`stage at-${skill} ${swap ? 'swap' : running ? 'running' : ''} ${blocked ? 'blocked' : ''}`} style={{ '--skill': SKILLS[skill].color, backgroundImage: scene && `url(${placeArt(scene.place)})` } as CSSProperties} aria-label={SKILLS[skill].name}>
+    <section className={`stage at-${skill} ${swap ? 'swap' : running ? 'running' : ''} ${blocked ? 'blocked' : ''}`} style={{ '--skill': SKILLS[skill].color, backgroundImage: scene && `url(${placeArt(place ?? scene.place)})` } as CSSProperties} aria-label={SKILLS[skill].name}>
       <StageTitle skill={skill} title={title} />
       <div className="stage-stores"><Stores s={s} skill={skill} /></div>
       {showing && words && (

@@ -1066,5 +1066,70 @@ def observatory():
     # a brass telescope on its stand, left; dome, right
     b = BRASS(); d = V((.42, .3, .86)).normalized(); r = d.to_track_quat('Z', 'Y').to_euler(); o = V((-5.4, 1.4, 1.6)); [cyl(q, l, o + d * k, b if i % 2 == 0 else mat('3a2436', .5, 0, .2), r, r2=q2) for i, (q, q2, l, k) in enumerate(((.2, .2, .5, -1.1), (.26, .3, 1.5, -.2), (.35, .35, .16, .6), (.32, .38, 1.5, 1.4), (.44, .44, .2, 2.2)))]; [cyl(.06, 2.6, (-5.4 + .55 * math.cos(q), 1.4 + .55 * math.sin(q), .35), wood(WOOD), (.42 * math.sin(q), -.42 * math.cos(q), 0)) for q in (.6, 2.7, 4.8)]; ball(.2, o, b)
     st = mat('4a4e74', .9, 0, .25, 1); cyl(2.6, 2.6, (7.4, 7, .6), st, n=36, bevel=0); lathe([(2.75, 0), (2.7, .5), (2.4, 1.3), (1.75, 2.05), (.9, 2.5), (0, 2.62)], (7.4, 7, 1.9), mat('6a7098', .4, .6, .25, 2)); cyl(2.8, .16, (7.4, 7, 1.9), b, n=36); box((.9, .1, 2.7), (6.5, 4.75, 3.0), mat('ffc86a', emit=1.6), (-.62, 0, .3), 0); [box((.4, .1, .7), (7.4 + 2.55 * math.sin(q), 7 - 2.55 * math.cos(q), .8), mat('ffb85a', emit=4), (0, 0, q), 0) for q in (-.75, 0, .75)]; light('POINT', (6.6, 3.4, 2), 90, 'ffb85a', .3); lantern((-4.0, .8, .5), 60, 1, chain=0); light('AREA', (0, -8, 6), 120, '8a9aff', 4, (0, 4, 0)); render('observatory')
+# ---- the dig sites, after the Giant's Cairn (which is the archaeology scene) ----
+@scene
+def dig_cutting():
+    stage(.55, 'f0c89a', .8, 11, ((0, -8.6, 3.0), (0, 4, 1.7)), 31, top=[(.07, 'f4d09a'), (.4, '6a9ac0')]); light('SUN', (14, 2, 13), 5, 'ffd49a', .02, (0, 3, 0)); so = mat('b0803f', .97, 0, .3, 1, bump=.5)
+    ground((60, 50), so, .25, .2, 160, (0, 16, 0))
+    for k in range(6): st = STONE(('b08a56', '9a7444', 'c09a62')[k % 3]); [box((2.4, 1.6, .95), (-13 + i * 2.35 + R.uniform(-.1, .1), 6.4 + k * 1.15 + R.uniform(-.2, .2), .4 + k * .92), st, (0, 0, R.uniform(-.04, .04)), .06) for i in range(12)]
+    def tripod(): [cyl(.05, 2.5, (.5 * math.cos(q), .5 * math.sin(q), 1.1), wood(WOOD), (.4 * math.sin(q), -.4 * math.cos(q), 0)) for q in (.5, 2.6, 4.7)]; cyl(.2, .2, (0, 0, 2.2), BRASS()); cyl(.16, .95, (0, 0, 2.5), BRASS(), (math.pi / 2 - .12, 0, .5), r2=.21); ball(.13, (0, 0, 2.3), GOLD())
+    group(tripod, (0, 2.2, 0), (0, 0, .2), 1.12)
+    for i, x in enumerate((-4.4, -2.6, 2.7, 4.5)): box((.09, .09, 1.5), (x, 2.4 + (i % 2) * .5, .7), wood(PALE)); flat([(0, 0), (.6, -.15), (0, -.34)], (x, 2.4 + (i % 2) * .5, 1.45), mat('c0392b', .8), thick=.02)
+    rope([(-4.4, 2.4, 1.0), (-3.5, 2.6, .9), (-2.6, 2.9, 1.0)], .018, mat('f0e8d0')); rope([(2.7, 2.4, 1.0), (3.6, 2.6, .9), (4.5, 2.9, 1.0)], .018, mat('f0e8d0')); crate((-5.3, 1.6, 0), .8, .3); crate((5.8, 1.7, 0), .85, -.3); barrel((-6.4, 2.4, 0), .9)
+    table(3.0, 5.0, 1.1, .8, .9); box((1.3, .7, .02), (4, 1.05, .82), mat('e8dab2', .95), (0, 0, .1)); mountain((-26, 60, -3), 34, 15, mat('a87a50', .95), None, 90, 5); render('dig_cutting')
+
+@scene
+def dig_barrow():
+    stage(.5, '9ab8d8', .55, 6, ((0, -8.6, 2.5), (0, 4, 1.8)), 31, top=[(.08, 'b8c8e8'), (.4, '3a5a90')]); light('SUN', (-12, -2, 9), 2.6, 'cfe0ff', .05, (0, 3, 0)); sn = mat('e6eefa', .85, 0, .08, 1)
+    ground((60, 50), sn, .5, .2, 160, (0, 16, -.1)); ball(5.2, (0, 8.4, -.9), sn, (1.5, 1, .82), .06); st = STONE('6a7486')
+    for a in (-1, 1): box((.75, .9, 2.7), (1.25 * a, 3.6, 1.3), st, (0, .04 * a, 0), .07); [box((.9 + R.random() * .3, .8, R.uniform(1.1, 1.9)), (a * (2.6 + i * 1.1), 3.9 + i * .5, .6), st, (0, R.uniform(-.1, .1), .1 * a), .08) for i in range(3)]
+    box((3.7, 1.2, .72), (0, 3.6, 2.95), st, (0, .02, 0), .08); box((3.8, 1.25, .16), (0, 3.6, 3.38), sn, bevel=.07); box((1.8, .1, 2.6), (0, 4.3, 1.3), mat('2a7aff', emit=.8), bevel=0); light('POINT', (0, 2.9, 1.4), 170, '6ac0ff', .4)
+    [box((.1, .06, .36), (x, 3.06, 2.96), mat('8ad8ff', emit=6), (0, r, 0), 0) for x, r in ((-1.1, .5), (-.8, -.4), (-.25, .3), (.1, 0), (.5, -.5), (.95, .4))]; [pine((x, y, -.2), h, 1) for x, y, h in ((-7.4, 6, 5), (-9.4, 9, 6.6), (7.6, 6.4, 5.2), (9.8, 9.6, 6.8), (-5.8, 9.8, 4.4), (12, 12, 7))]
+    crystal((-3.4, 2.2, 0), '7ad0ff', 1.2, .5, 5); crystal((3.7, 2.3, 0), '7ad0ff', 1.0, .5, 5); lantern((-1.9, 2.5, .35), 60, 1, chain=0); lantern((2.0, 2.4, .35), 60, 1, chain=0); mountain((-24, 60, -3), 34, 20, mat('8a9ab8', .95), ('5a6a88', 'f0f6ff'), 110, 4); mountain((26, 70, -3), 38, 22, mat('8a9ab8', .95), ('5a6a88', 'f0f6ff'), 110, 9)
+    [ball(R.uniform(.012, .03), (R.uniform(-6, 6), R.uniform(-3, 5), R.uniform(0, 5.4)), mat('ffffff', emit=1.6), sub=1) for _ in range(150)]; render('dig_barrow')
+
+@scene
+def dig_colossus():
+    stage(.55, 'e89a6a', .6, 10, ((0, -8.8, 2.3), (0, 4, 2.0)), 30, top=[(.05, 'ffb070'), (.2, 'a0608a'), (.5, '38406e')]); light('SUN', (-14, 10, 6), 5, 'ffb27a', .03, (0, 3, 0)); light('AREA', (3, -7, 6), 420, 'ffcfa8', 4, (0, 4, 1)); gr = mat('6a6a3a', .97, 0, .45, .7, bump=.5); st = STONE('9a8e80')
+    ground((60, 50), gr, .5, .2, 160, (0, 16, -.1))
+    def head():
+        ball(2.0, (0, 0, 0), st, (1, 1.05, 1.3), .02); box((.5, .8, 1.35), (0, -1.95, -.1), st, (.16, 0, 0), .16); box((2.6, .7, .42), (0, -1.72, .72), st, (.1, 0, 0), .15); box((1.25, .4, .16), (0, -1.86, -1.18), st, bevel=.06); box((1.2, .4, .16), (0, -1.8, -1.42), st, bevel=.06); ball(1.0, (0, -.9, -1.9), st, (1.15, .85, .6), .02)
+        for a in (-1, 1): ball(.33, (.72 * a, -1.72, .28), mat('241c1c', 1), (1.2, .5, .7)); ball(.42, (2.0 * a, .1, 0), st, (.5, .8, 1.2)); box((.5, 1.6, .3), (1.3 * a, -.7, 1.7), GOLD(), (0, -.5 * a, 0), .08)
+        lathe([(2.02, 1.2), (2.12, 1.5), (1.95, 1.8)], (0, .1, 0), GOLD())
+    group(head, (-.2, 4.6, 1.5), (.1, -.62, .22), 1.05)
+    for i in range(4): x = 4.1 + i * .62; h = (2.3, 2.9, 2.7, 2.0)[i]; cyl(.3, h * .6, (x, 3.6, h * .3 - .2), st, (.1, 0, 0)); cyl(.29, h * .5, (x, 3.35, h * .72 - .1), st, (.62, 0, 0), r2=.22); ball(.3, (x, 3.55, h * .55 - .15), st)
+    ball(1.4, (5, 4, -.4), st, (1.05, .7, .7)); [box((1.4 + R.random(), 1.2, R.uniform(.5, 1.4)), (x, y, .2), st, (R.uniform(-.2, .2), R.uniform(-.3, .3), R.uniform(0, 2)), .09) for x, y in ((-5.4, 4.6), (-7, 6.4), (-4.2, 2.2), (7.8, 6), (2.6, 7.6), (-8.6, 4))]
+    [rope([(x, y, 0), (x + .1, y, .2), (x + R.uniform(-.2, .2), y, R.uniform(.3, .6))], .02, mat('8a8a44', .95)) for x, y in ((R.uniform(-8, 8), R.uniform(-1, 4)) for _ in range(170))]
+    group(lambda: [(cyl(.06, 4.4, (a * .32, 0, 2.2), wood(PALE)), [box((.68, .06, .06), (0, 0, .4 + i * .42), wood(PALE)) for i in range(9)] if a > 0 else 0) for a in (-1, 1)], (-2.9, 2.4, -.1), (-.3, .1, .2), .9); lantern((1.9, 1.7, .32), 70, 1, chain=0); mountain((-28, 70, -3), 34, 16, mat('6a4a5a', .95), None, 90, 5); mountain((22, 80, -3), 40, 18, mat('6a4a5a', .95), None, 90, 8); render('dig_colossus')
+
+@scene
+def dig_adit():
+    stage(.6, '2a2838', .3, 5, ((0, -7.6, 2.5), (0, 4, 1.8)), 31); cave('8a6a4e'); st = STONE('a89680'); b = GOLD()
+    for a in (-1, 1): box((1.1, 1.1, 3.4), (2.2 * a, 4, 1.7), st, bevel=.06); box((1.35, 1.3, .35), (2.2 * a, 4, 3.5), st, bevel=.05); box((1.35, 1.3, .4), (2.2 * a, 4, .2), st, bevel=.05); cyl(.42, .08, (2.2 * a, 3.42, 2.3), b, (math.pi / 2, 0, 0)); shield((2.2 * a, 3.35, 1.4), '7a1f24', s=.62); lantern((1.35 * a, 3.2, 2.5), 90)
+    box((6, 1.4, .75), (0, 4, 4.05), st, bevel=.07); flat([(-2.4, 0), (2.4, 0), (0, 1.05)], (0, 4, 4.4), st, thick=1.2); cyl(.5, .12, (0, 3.2, 4.1), b, (math.pi / 2, 0, 0)); flat([(-.9, .1), (-.2, -.1), (0, .28), (.2, -.1), (.9, .1), (.55, .42), (.12, .3), (0, .5), (-.12, .3), (-.55, .42)], (0, 3.12, 4.0), b, thick=.08)
+    box((3.3, .1, 3.4), (0, 9, 1.7), mat('1a1008', 1), bevel=0); light('POINT', (0, 6.8, 1.6), 260, 'ff9a3c', .4); [box((3.2, .3, .26), (0, 5 + i * 1.2, 3.2), wood(DARKWOOD)) for i in range(3)]
+    [box((1.9, .24, .09), (0, -1.4 + i * .62, .05), wood(DARKWOOD)) for i in range(15)]; [box((.08, 10, .1), (.55 * a, 3, .15), IRON()) for a in (-1, 1)]
+    def cart(): box((1.5, 1.2, .85), (0, 0, .85), IRON(), bevel=.05); [cyl(.24, .1, (.55 * a, c, .24), IRON(), (0, math.pi / 2, 0)) for a in (-1, 1) for c in (-.4, .4)]; [ball(R.uniform(.14, .27), (R.uniform(-.5, .5), R.uniform(-.4, .4), 1.32 + R.random() * .22), mat(R.choice(['d0a040', '7a6a5a', 'e0b860']), .4, .6, .3, 4), rough=.3, sub=2) for _ in range(26)]
+    group(cart, (0, 2.2, .1), (0, 0, 0), .95); crate((-4.3, 2.2, 0), .8, .3); crate((-4.4, 2.3, .8), .6, -.1); barrel((4.3, 2.4, 0), .95); light('AREA', (0, -4, 5), 620, 'ffe4c0', 3, (0, 3, 1)); render('dig_adit')
+
+@scene
+def dig_heart():
+    stage(.5, '2a4a7a', .4, 5, ((0, -7.6, 2.4), (0, 4, 1.9)), 31); cave('4a78a8'); ic = mat('8ac8f0', .15, 0, .3, 1.5, glass=.2)
+    for a in (-1, 1): [cyl(R.uniform(.2, .42), h, (a * x, y, 5.4 - h / 2), ic, r2=.0, rot=(math.pi, 0, 0), n=7, smooth=False) for x, y, h in ((1.6, 5, 2.2), (2.6, 4, 1.6), (3.6, 5, 2.8), (4.7, 4, 1.9), (.7, 6, 1.4))]; crystal((a * 3.7, 3.4, 0), '7adcff', 2.2, .55, 8); light('POINT', (a * 3.3, 2.4, 1), 120, '6ac8ff', .3); crystal((a * 5.6, 4.6, 0), 'a0a8ff', 2.6, .4, 7)
+    cyl(1.9, .3, (0, 3.8, .1), ic, n=9, smooth=False); cyl(1.1, .5, (0, 3.8, .4), ic, n=8, smooth=False)
+    hr = mat('5ab8ff', emit=1.15)
+    group(lambda: (ball(.62, (-.4, 0, .35), hr, (1, .8, 1)), ball(.62, (.4, 0, .35), hr, (1, .8, 1)), cyl(.98, 1.35, (0, 0, -.42), hr, r2=.0, rot=(math.pi, 0, 0), n=24)), (0, 3.7, 2.5), (0, .08, 0), 1.0); light('POINT', (0, 2.6, 2.5), 200, '8ad8ff', .6)
+    for i in range(9): q = math.tau * i / 9; rope([(0, 3.8, 2.3), (1.4 * math.cos(q), 4.1, 2.4 + 1.2 * math.sin(q)), (3.4 * math.cos(q), 5, 2.4 + 3 * math.sin(q))], .035, mat('8adcff', emit=2))
+    [ball(.025, (R.gauss(0, 2), 3 + R.gauss(0, .8), 2.4 + R.gauss(0, 1.2)), mat('d8f4ff', emit=14), sub=1) for _ in range(90)]; lantern((-1.9, 1.6, .32), 70, 1, chain=0); light('AREA', (0, -4, 5), 130, 'c0e0ff', 3, (0, 3, 1)); render('dig_heart')
+
+@scene
+def dig_reliquary():
+    stage(.6, '241c30', .28, 5, ((0, -7.4, 2.6), (0, 4, 1.8)), 31); room(12, 6.4, 5.2, STONE('4a4256'), STONE('544a5a'), False, False); st = STONE('7a6a72'); g = GOLD()
+    for a in (-1, 1): [(cyl(.36, 4.6, (a * x, y, 2.3), st, n=14, smooth=False), cyl(.5, .3, (a * x, y, .15), g), cyl(.5, .3, (a * x, y, 4.5), g)) for x, y in ((2.5, 5.2), (4.2, 3.6))]; [candle((a * (1.75 + i * .24), 2.0 + i * .1, 0), .2 + .12 * i, 18) for i in range(3)]
+    for k in range(3): box((4.6 - k * .9, 2.6 - k * .5, .24), (0, 4, .12 + k * .24), st, bevel=.03)
+    box((2.3, 1.15, .95), (0, 4, 1.2), st, bevel=.05); [box((2.4, 1.2, .1), (0, 4, z), g, bevel=.03) for z in (.8, 1.62)]; box((2.2, 1.05, .22), (.35, 4.05, 1.8), st, (0, .1, .16), .06); box((1.2, .6, .08), (0, 3.75, 1.68), mat('ffd070', emit=5), bevel=0); light('POINT', (0, 3.2, 2.2), 330, 'ffc860', .5)
+    lathe([(0, 0), (.24, 0), (.08, .1), (.06, .34), (.3, .55), (.36, .95), (.31, .95), (.25, .6), (0, .5)], (0, 3.7, 2.25), g); [ball(.02, (R.gauss(0, .7), 3.6 + R.gauss(0, .3), 2.4 + R.random() * 2), mat('ffe08a', emit=18), sub=1) for _ in range(70)]
+    cyl(1.35, .1, (0, 6.1, 3.3), g, (math.pi / 2, 0, 0), n=40); cyl(1.1, .12, (0, 6.05, 3.3), mat('2a2036', .6), (math.pi / 2, 0, 0), n=40); [cyl(.62, .16, (0, 6.0, 3.3), g, (math.pi / 2, 0, 0), n=n) for n in (3,)]; [box((.08, .1, .5), (1.2 * math.cos(q), 5.98, 3.3 + 1.2 * math.sin(q)), mat('ffd070', emit=4), (0, math.pi / 2 - q, 0), 0) for q in (math.tau * i / 9 for i in range(9))]
+    coins((-3.1, 2.6, 0), .8, 160); coins((3.3, 2.5, 0), .7, 130); sword((3.3, 2.6, .2), (.2, .3, 0), .9); shield((-3.2, 2.9, .75), '3a2a6a', (-.3, .2, 0), .8); light('AREA', (0, -3.6, 5), 170, 'ffe0c0', 3, (0, 3, 1)); render('dig_reliquary')
 if __name__ == '__main__':
     for a in ARGS[1:]: SCENES[a]()

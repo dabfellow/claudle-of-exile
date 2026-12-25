@@ -1,0 +1,79 @@
+/* Archaeology: postcards along a route, a field notebook, a scholar's desk and three market stalls. */
+.digsite { --plank: #7d6240; --plank-hi: #b99968; }
+.stage-shut { position: absolute; inset: auto 0 34px; display: flex; justify-content: center; align-items: center; gap: 10px; color: #fff; font: 700 20px var(--font-display); text-shadow: 0 2px 8px #000; }
+.postcards { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; padding: 14px 4px 8px; }
+.postcards::before { content: ''; position: absolute; left: 4%; right: 4%; top: 48%; border-top: 5px dotted #c8a566; opacity: 0.7; }
+.postcards button { position: relative; display: grid; gap: 6px; align-content: start; padding: 8px 8px 9px; border: 0; border-radius: 3px; background: #efe3c8; color: #37281a; font: inherit; text-align: center; cursor: pointer; box-shadow: 0 7px 14px rgba(0, 0, 0, 0.5); transition: transform 0.14s; }
+.postcards button:nth-child(odd) { transform: rotate(-2deg); } .postcards button:nth-child(even) { transform: rotate(1.6deg) translateY(9px); }
+.postcards button::before { content: ''; position: absolute; top: -6px; left: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9c86, #b8321f 60%); box-shadow: 0 3px 3px rgba(0, 0, 0, 0.45); }
+.postcards button > span { position: relative; display: grid; place-items: center; height: 92px; background-size: cover; background-position: center 60%; }
+.postcards button > b { min-height: 34px; display: grid; place-items: center; font: 700 14px/1.2 var(--font-display); }
+.postcards em { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 9px; background: rgba(0, 0, 0, 0.78); color: #fff; font: 700 12.5px var(--font); } .postcards em.go { background: #2b7a48; }
+.postcards button > i { display: flex; justify-content: center; gap: 5px; } .postcards u { width: 11px; height: 11px; border: 2px solid #98805c; border-radius: 50%; } .postcards u.on { background: #c98a1c; }
+.postcards .shut { background: #b8ac94; } .postcards .shut > span { filter: none; background-blend-mode: luminosity; background-color: #55504a; }
+.postcards button:hover { transform: translateY(-5px); }
+.postcards button[aria-pressed='true'] { transform: scale(1.07); z-index: 1; background: #fffbea; box-shadow: 0 0 0 4px var(--accent), 0 10px 22px rgba(0, 0, 0, 0.6); }
+.notebook { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; padding: 26px 34px; border-radius: 8px; background: linear-gradient(90deg, transparent calc(50% - 22px), rgba(90, 60, 25, 0.32) 50%, transparent calc(50% + 22px)), repeating-linear-gradient(transparent 0 31px, rgba(90, 120, 160, 0.2) 31px 32px), #f0e6cc; color: #3a2a18; box-shadow: 0 0 0 7px #5a3820, 0 14px 26px rgba(0, 0, 0, 0.5); }
+html:not(#t) .page .notebook h2 { margin: 0; color: #3a2412; font: 700 27px/1.2 var(--font-display); }
+.notebook header p { margin: 7px 0 14px; color: #5d472c; font-style: italic; }
+.notebook ul { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; padding: 0; list-style: none; font-size: 14px; } .notebook ul li { display: flex; align-items: center; gap: 6px; } .notebook ul b { font-size: 18px; }
+.dig-where { display: flex; gap: 7px; margin-top: 14px; } .dig-where button { flex: 1; min-height: 42px; border: 2px solid #9d8058; border-radius: 8px; background: transparent; color: #3a2a18; font: 700 14px var(--font); cursor: pointer; } .dig-where button[aria-pressed='true'] { background: #6d4a22; color: #fff; }
+.notebook .dig-shut { display: flex; align-items: center; gap: 7px; margin: 14px 0 0; color: #9c2b16; font-style: normal; font-weight: 700; }
+.notebook ol { display: grid; align-content: center; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.notebook ol li { display: grid; grid-template-columns: 50px 1fr; align-items: center; gap: 2px 14px; color: #8a755a; }
+.notebook ol li > span { grid-row: 1 / 3; display: grid; place-items: center; width: 50px; height: 50px; border: 2px dashed #a8926e; border-radius: 9px; font: 700 23px var(--font-display); }
+.notebook li.found { color: #3a2a18; } .notebook li.found > span { border: 2px solid #b27a18; background: #ffdf94; color: #7c4d08; } .notebook li.next { color: #3a2a18; }
+.notebook ol b { grid-row: span 1; } .notebook ol li:not(.next) b { grid-row: 1 / 3; }
+.notebook li u { height: 9px; border-radius: 5px; background: rgba(80, 50, 20, 0.22); overflow: hidden; } .notebook li s { display: block; height: 100%; background: #c98a1c; }
+.notebook ol p { margin: 4px 0 0; color: #6d563a; font-size: 13px; }
+
+/* the desk */
+.scholar { display: grid; gap: 14px; padding: 30px; border: 10px solid #3b2412; border-radius: 12px; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0 2px, transparent 2px 120px), linear-gradient(180deg, #70492a, #4a2e18); box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55); }
+html:not(#t) .page .scholar .desk-paper.desk-paper { width: min(680px, 100%); margin: 0 auto; padding: 24px 30px 28px; border: 0; border-radius: 5px; background: radial-gradient(ellipse at 50% 30%, #f7ecd0, #e2cd9f); color: #38271a; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5); }
+html:not(#t) .page .scholar .desk-paper.desk-paper :is(.dig-kicker, .dim, .small, h3, p) { color: #4c3822; } .scholar .desk-paper.empty { text-align: center; }
+.scholar .inscription-row { display: flex; justify-content: center; gap: 18px; padding: 20px; border: 0; border-radius: 10px; background: linear-gradient(160deg, #948a7c, #615a50); box-shadow: inset 0 3px 5px #ffffff4a, inset 0 -5px 9px #0007, 0 7px 12px #0006; }
+html:not(#t) .scholar .inscription-row .glyph-tile { width: 88px !important; height: 88px !important; border: 3px solid #413b34; border-radius: 9px; background: #787064; color: #221d17; box-shadow: inset 0 3px 8px #0009; } html:not(#t) .scholar .glyph-tile.selected { background: #ffd98a; border-color: #fff3cf; } html:not(#t) .scholar .inscription-row .glyph-tile.cracked { background: #d9b04f; }
+.scholar .glyph-guess { color: #fff; font-weight: 700; } html:not(#t) .scholar .glyph-guess .dim { color: #f0e6d2; font-size: 17px; }
+.scholar .hints { align-items: center; margin-top: 14px; } .scholar .meaning-icon { font-size: 30px; } .scholar .hint-row .meaning { flex-direction: column; font-weight: 700; }
+html:not(#t) .scholar .picker { border: 0; background: rgba(90, 60, 30, 0.16); } .scholar .picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); } html:not(#t) .scholar .picker-opt { min-height: 66px; border: 2px solid #b29a70; background: #fffaeb; color: #38271a; } html:not(#t) .scholar .picker-opt.on { border-color: #b8321f; background: #ffe3a6; } .scholar .picker-opt .meaning { flex-direction: column; font-size: 11.5px; } .scholar .picker-opt .meaning-icon { font-size: 25px; }
+.scholar .read-bar { justify-content: center; } .scholar .read-bar .btn { min-width: 180px; min-height: 46px; } html:not(#t) .scholar .read-result { color: #7a3f0a; } html:not(#t) .scholar .read-result.good { color: #1d6b38; }
+.scholar footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; } .scholar footer > span { display: flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 10px; background: rgba(15, 9, 5, 0.6); } .scholar footer small { color: #d6c5a8; }
+html:not(#t) .scholar .rubbings-card { width: min(680px, 100%); margin: 0 auto; }
+
+/* the merchants */
+.dig-stalls { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; align-items: start; }
+.dig-stall { border: 2px solid color-mix(in srgb, var(--site) 55%, #1a1510); border-radius: 14px; background: #1b1713; overflow: hidden; }
+.dig-stall header { position: relative; display: flex; align-items: end; justify-content: space-between; gap: 10px; min-height: 158px; padding: 14px; background-size: cover; background-position: center; }
+.dig-stall header::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, rgba(20, 15, 11, 0.92)); }
+.dig-stall header::after { content: ''; position: absolute; inset: 0 0 auto; height: 26px; background: repeating-linear-gradient(90deg, var(--site) 0 34px, #efe6d2 34px 68px); clip-path: polygon(0 0, 100% 0, 100% 60%, 95% 100%, 90% 60%, 85% 100%, 80% 60%, 75% 100%, 70% 60%, 65% 100%, 60% 60%, 55% 100%, 50% 60%, 45% 100%, 40% 60%, 35% 100%, 30% 60%, 25% 100%, 20% 60%, 15% 100%, 10% 60%, 5% 100%, 0 60%); }
+.dig-stall header > * { position: relative; } html:not(#t) .page .dig-stall h2 { margin: 0 0 5px; color: #fff; font: 700 19px/1.2 var(--font-display); }
+.dig-stall header p { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; } .dig-stall header p span { display: flex; gap: 3px; } .dig-stall header p i { width: 11px; height: 11px; border: 2px solid var(--site); transform: rotate(45deg) scale(0.8); } .dig-stall header p i.on { background: var(--site); }
+.dig-stall header > b { display: flex; align-items: center; gap: 6px; font-size: 21px; }
+.stall-shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; padding: 13px; }
+.stall-ware { display: grid; grid-template-rows: 1fr auto; }
+.stall-buy, .stall-next { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; width: 100%; padding: 11px 5px 8px; border: 1px solid #54473a; border-radius: 11px 11px 0 0; background: radial-gradient(circle at 50% 28%, rgba(255, 220, 160, 0.17), transparent 60%), #262019; color: var(--text); font: inherit; cursor: pointer; }
+.stall-buy:not(:disabled):hover { border-color: var(--accent); background-color: #3d3020; } .stall-buy:disabled { cursor: not-allowed; }
+.stall-buy b, .stall-next b { display: grid; place-items: center; min-height: 32px; font-size: 12.5px; line-height: 1.25; text-align: center; }
+.stall-buy > span { display: flex; align-items: center; gap: 4px; color: #ffe2a0; font-weight: 700; } .stall-ware.cant .stall-buy > span { color: #ff8f7d; } .stall-ware.cant .stall-buy > :first-child { opacity: 0.6; }
+.stall-buy > i { position: absolute; top: 6px; right: 8px; font-style: normal; font-weight: 700; } .stall-buy u { width: 74%; height: 5px; border-radius: 3px; background: #0008; overflow: hidden; } .stall-buy s { display: block; height: 100%; background: #8fcf8f; } .stall-buy small { color: var(--muted); font-size: 11.5px; }
+.stall-order { min-height: 34px; border: 1px solid #54473a; border-top: 0; border-radius: 0 0 11px 11px; background: #17130f; color: #cbbba3; font: 600 12px var(--font); cursor: pointer; } .stall-order[aria-pressed='true'] { background: #2b7a48; color: #fff; }
+.stall-next { border-style: dashed; border-radius: 11px; opacity: 0.6; cursor: default; } .stall-next span { font-size: 12px; }
+.stall-swap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 26px); min-height: 46px; margin: 0 13px 13px; border: 1px solid #6d5b45; border-radius: 11px; background: #2c241b; color: var(--text); font: 500 13px var(--font); cursor: pointer; } .stall-swap:disabled { opacity: 0.6; cursor: help; }
+@media (max-width: 1080px) { .postcards { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 148px; overflow-x: auto; padding: 16px 10px 24px; } }
+@media (max-width: 760px) { .notebook { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px; background: repeating-linear-gradient(transparent 0 31px, rgba(90, 120, 160, 0.2) 31px 32px), #f0e6cc; } .scholar { padding: 12px; border-width: 6px; } html:not(#t) .page .scholar .desk-paper.desk-paper { padding: 16px 12px; } .scholar .inscription-row { gap: 9px; padding: 14px 8px; } html:not(#t) .scholar .inscription-row .glyph-tile { width: 72px !important; height: 72px !important; } }
+
+/* the book of lost stories */
+.lost-book { display: grid; }
+.lost-book .script-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 24px 9px; }
+html:not(#t) .page .lost-book .script-tab { display: grid; grid-template: auto auto / 44px auto; align-items: center; gap: 0 10px; min-width: 170px; padding: 8px 14px 12px 8px; border: 2px solid #6b4a2a; border-bottom: 0; border-radius: 12px 12px 0 0; background: #6d5233; color: #f2e5c9; text-align: left; }
+.lost-book .script-tab > .glyph-tile { grid-row: 1 / 3; } .lost-book .script-tab b { align-self: end; } html:not(#t) .page .lost-book .script-tab .dim { align-self: start; color: #dcc9a4; }
+html:not(#t) .page .lost-book .script-tab.on { background: #f0e6cc; color: #3a2a18; } html:not(#t) .page .lost-book .script-tab.on .dim { color: #6d563a; }
+.lost-book .codex-story { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; padding: 26px 34px; border-radius: 8px; background: linear-gradient(90deg, transparent calc(50% - 26px), rgba(90, 60, 25, 0.36) 50%, transparent calc(50% + 26px)), #f0e6cc; color: #3a2a18; box-shadow: 0 0 0 9px #5a3820, 0 16px 28px rgba(0, 0, 0, 0.5); }
+html:not(#t) .page .lost-book .codex-story .card { padding: 0; border: 0; background: none; box-shadow: none; color: #3a2a18; }
+html:not(#t) .page .lost-book .codex-story :is(.card-title, .dim, .small, .num, .meaning, .chapter-lore, .lock-note, li, p, b) { color: #4c3822; } html:not(#t) .page .lost-book .card-title { font: 700 22px var(--font-display); }
+.lost-book .chapter-list { display: grid; gap: 10px; margin: 12px 0; padding: 0; list-style: none; } html:not(#t) .page .lost-book .chapter-list li { padding: 9px 13px; border: 0; border-left: 4px solid #c9b48a; background: none; } html:not(#t) .page .lost-book .chapter-list li.next { border-color: #c98a1c; background: rgba(201, 138, 28, 0.14); } .lost-book .chapter-list li.later { opacity: 0.6; }
+.lost-book .chapter-lore { font-style: italic; }
+.lost-book .codex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; margin: 12px 0; } html:not(#t) .page .lost-book .codex-cell { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border: 0; border-radius: 8px; background: rgba(120, 90, 45, 0.15); } html:not(#t) .page .lost-book .codex-cell.done { background: #ffdf94; }
+html:not(#t) .page .lost-book .glyph-tile { background: #6b6357; color: #fff; }
+.lost-book .codex-perks { margin: 12px 0 0; padding-left: 18px; font-size: 13px; } .lost-book .codex-perks li.on { font-weight: 700; }
+@media (max-width: 760px) { .lost-book .codex-story { grid-template-columns: 1fr; padding: 18px 14px; background: #f0e6cc; } .lost-book .script-tabs { margin: 0 6px 9px; } html:not(#t) .page .lost-book .script-tab { min-width: 0; flex: 1 1 44%; } }

@@ -229,8 +229,8 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
     title: 'Cartography',
     steps: [
       { text: 'Click to draft inks, folios and Sextants.', at: start('cartography'), click: true },
-      { text: 'Turn spare maps into higher tiers here.', at: [tab(2)], click: true, press: true },
-      { text: 'Draw special maps here from scraps.', at: [tab(1)], click: true, press: true },
+      { text: 'Turn spare maps into higher tiers here.', at: ['[data-tut="carto-upgrades"]'], click: true, press: true },
+      { text: 'Draw special maps here from scraps.', at: ['[data-tut="carto-special"]'], click: true, press: true },
       { text: 'Run them at the Map Device.', at: ['[data-tut="nav-maps"]'] },
     ],
   },

@@ -1,0 +1,16 @@
+.late-finds, .reward-ladder { margin-top: 26px; }
+html:not(#t) .page :is(.late-finds, .reward-ladder) h3 { display: flex; align-items: baseline; gap: 9px; margin: 0 0 10px; color: var(--accent-2); font: 700 var(--fs-md)/1.3 var(--font-display); }
+:is(.late-finds, .reward-ladder) h3 small { color: var(--muted); font: 500 12.5px var(--font); }
+.late-finds ul { display: flex; flex-wrap: wrap; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.late-finds li { position: relative; display: grid; grid-template: auto auto / 42px auto; align-items: center; column-gap: 11px; min-width: 200px; padding: 8px 40px 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.045); }
+.late-finds li > :first-child { grid-row: 1 / 3; }
+.late-finds li b { align-self: end; font-size: 13.5px; } .late-finds li small { align-self: start; color: var(--muted); font-size: 12px; }
+.late-finds li i { position: absolute; top: 8px; right: 11px; color: var(--dim); font-style: normal; font-weight: 700; } .late-finds li.have i { color: #ffe3a3; }
+.late-finds li:not(.have) > :first-child { opacity: 0.5; }
+.reward-ladder ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr); gap: 0; margin: 0; padding: 0 0 4px; list-style: none; overflow-x: auto; isolation: isolate; }
+.reward-ladder li { position: relative; display: grid; justify-items: center; gap: 7px; padding: 0 5px; color: var(--muted); font-size: 12.5px; line-height: 1.3; text-align: center; }
+.reward-ladder li::before { content: ''; z-index: -1; position: absolute; top: 21px; right: 50%; width: 100%; height: 4px; background: #2e3038; }
+.reward-ladder li:first-child::before { display: none; }
+.reward-ladder li b { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 3px solid #42444e; border-radius: 50%; background: #1b1d24; color: var(--muted); font-size: 15px; }
+.reward-ladder li.got { color: #e9dcc2; } .reward-ladder li.got::before { background: var(--accent); }
+.reward-ladder li.got b { border-color: #ffe3a3; background: radial-gradient(circle at 35% 30%, #ffe9b4, #c8923e 65%, #7a5220); color: #2d1b07; }
