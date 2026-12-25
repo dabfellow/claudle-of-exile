@@ -4,7 +4,6 @@ import { baseDef } from '../../data/bases';
 import { FOSSILS, fossilDef, RESINS } from '../../data/craftMats';
 import { flaskDef } from '../../data/flasks';
 import { ACTIVE_GEMS, activeGemDef, SUPPORT_GEMS, supportGemDef } from '../../data/gems';
-import { HEIST_JOBS, heistJob } from '../../data/heist';
 import { materialDef } from '../../data/materials';
 import { recipeMaterialCount } from '../../engine/bank';
 import { isMapId } from '../../data/maps';
@@ -16,8 +15,6 @@ import { zoneDef } from '../../data/zones';
 import { cartographyPreview, upgradeCost } from '../../engine/cartography';
 import { mapsHeld } from '../../engine/maps';
 import { BENCH_UNBUILT, benchBuilt } from '../../engine/crafting';
-import { crewSlots, jobBlocker } from '../../engine/heist';
-import { talentPoints } from '../../data/rogues';
 import { AGILITY_SHORTCUTS } from '../../data/agility';
 import { actionBlocker, actionIntervalMs, actionPlaceNeeded, agilityBlocker, gemCutPool, setSmithCatalyst, skillLevel, smithIlvl, startSkillAction, stopAction } from '../../engine/skills';
 import { deriveStats } from '../../engine/stats';
@@ -28,13 +25,12 @@ import type { GameState } from '../../engine/types';
 import { game, useGame, useGameEvent } from '../../game';
 import { Art, Badge, fmt, GameIcon, MatIcon, ProgressBar } from '../components/common';
 import { ExpeditionBoard } from '../components/ExpeditionBoard';
-import { HeistBoard } from '../components/HeistBoard';
 import { MapCaseBoard } from '../components/MapCaseBoard';
 import { Observatory } from '../places/Observatory';
 import { PantryBoard } from '../components/PantryBoard';
 import { RuneBoard } from '../components/RuneBoard';
 import { SkillMinigame } from '../components/SkillMinigame';
-import { ThievingLedger } from '../components/ThievingLedger';
+import { Underworld } from '../places/Underworld';
 import { Stage } from '../places/Stage';
 import { FurnaceView } from '../components/FurnaceView';
 import { DelveView } from '../components/DelveView';
@@ -440,12 +436,6 @@ interface Tier {
   actions: SkillAction[];
 }
 
-const THIEVING_TABS: { id: string; label: string }[] = [
-  { id: 'marks', label: 'Street Marks' },
-  { id: 'heists', label: 'Heist Operations' },
-  { id: 'crew', label: 'Rogue Crew' },
-];
-
 const ARCHAEOLOGY_TABS: { id: string; label: string }[] = [
   { id: 'desk', label: 'Dig & Desk' },
   { id: 'codex', label: 'Codex & Story' },
@@ -475,8 +465,7 @@ const RUNECARVING_TABS: { id: string; label: string }[] = [
 
 function getSkillTabs(skill: SkillId): { id: string; label: string }[] | null {
   let baseTabs: { id: string; label: string }[] | null = null;
-  if (skill === 'thieving') baseTabs = THIEVING_TABS;
-  else if (skill === 'archaeology') baseTabs = ARCHAEOLOGY_TABS;
+  if (skill === 'archaeology') baseTabs = ARCHAEOLOGY_TABS;
   else if (skill === 'alchemy') baseTabs = ALCHEMY_TABS;
   else if (skill === 'cooking') baseTabs = COOKING_TABS;
   else if (skill === 'gemcutting') baseTabs = GEMCUTTING_TABS;
@@ -489,7 +478,6 @@ function getSkillTabs(skill: SkillId): { id: string; label: string }[] | null {
 }
 
 function defaultSkillTab(skill: SkillId): string {
-  if (skill === 'thieving') return 'marks';
   if (skill === 'archaeology') return 'desk';
   if (skill === 'cartography') return 'charts';
   if (skill === 'woodcutting') return 'giant';
@@ -530,21 +518,6 @@ function tiersOf(skill: SkillId, actions: SkillAction[]): Tier[] {
     if (sifting.length > 0) groups.push({ key: 'sifting', label: 'Sifting', actions: sifting });
     if (restorations.length > 0) groups.push({ key: 'restorations', label: 'Relic Restorations', actions: restorations });
     if (groups.length > 0) return groups;
-  }
-  if (skill === 'thieving') {
-    const groups: Tier[] = [
-      { key: 'street', label: 'Street Targets (Lv 1–16)', actions: [] },
-      { key: 'civic', label: 'Civic & Wealthy (Lv 17–35)', actions: [] },
-      { key: 'underworld', label: 'Underworld Figures (Lv 36–60)', actions: [] },
-      { key: 'highcourt', label: 'High Court & Vaults (Lv 61–90)', actions: [] },
-    ];
-    for (const a of actions) {
-      if (a.level <= 16) groups[0].actions.push(a);
-      else if (a.level <= 35) groups[1].actions.push(a);
-      else if (a.level <= 60) groups[2].actions.push(a);
-      else groups[3].actions.push(a);
-    }
-    return groups.filter((g) => g.actions.length > 0);
   }
   if (skill === 'agility') return actions.length ? [{ key: 'courses', label: 'Courses', actions }] : [];
   if (skill === 'alchemy') {
@@ -775,28 +748,14 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
 
   return (
     <div className={`page ${skill === 'thieving' ? 'thieving-page' : `profession-page profession-${skill}`}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
-      {skill !== 'astrology' && <Stage skill={skill} go={go} />}
+      {skill !== 'astrology' && skill !== 'thieving' && <Stage skill={skill} go={go} />}
       {skill !== 'thieving' && skill !== 'archaeology' && skill !== 'woodcutting' && skill !== 'astrology' && !showActivities && <SkillMinigame skill={skill} />}
 
       {tabs && (
         <div className="smith-tabs" style={{ marginTop: 8 }}>
           {tabs.map((x) => {
             let countText = '';
-            let isActiveProject = false;
-            if (skill === 'thieving') {
-              if (x.id === 'marks') countText = `${selectedActions.filter(isUnlocked).length}/${selectedActions.length}`;
-              else if (x.id === 'heists') countText = `${HEIST_JOBS.filter((j) => !jobBlocker(s, j)).length}/${HEIST_JOBS.length}`;
-              else if (x.id === 'crew') {
-                countText = `${s.heist.crew.length}/${crewSlots(s)}`;
-                const unlocked = s.heist.unlockedRogues ?? [];
-                const hasUnspentTalents = unlocked.some((id) => {
-                  const rp = s.heist.roster?.[id];
-                  return rp ? talentPoints(rp) > 0 : false;
-                });
-                const hasOpenSlot = unlocked.length > s.heist.crew.length && s.heist.crew.length < crewSlots(s);
-                isActiveProject = hasUnspentTalents || hasOpenSlot;
-              }
-            } else if (skill === 'archaeology') {
+            if (skill === 'archaeology') {
               if (x.id === 'desk') countText = `${s.archaeology.inscriptions.length}`;
               else if (x.id === 'codex') countText = `${SCRIPT_IDS.reduce((n, id) => n + (s.archaeology.chapters[id] ?? 0), 0)}/${SCRIPTS.reduce((n, x) => n + x.chapters, 0)}`;
               else if (x.id === 'relics') {
@@ -828,20 +787,6 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
               >
                 {x.label}
                 {countText && <span className="dim num" style={{ marginLeft: 5 }}>{countText}</span>}
-                {isActiveProject && (
-                  <span
-                    style={{
-                      display: 'inline-block',
-                      width: 6,
-                      height: 6,
-                      borderRadius: '50%',
-                      background: 'var(--gold)',
-                      marginLeft: 6,
-                      verticalAlign: 'middle',
-                    }}
-                    title="Active project running"
-                  />
-                )}
               </button>
             );
           })}
@@ -859,34 +804,7 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
         </div>
       )}
 
-      {skill === 'thieving' && tab === 'marks' && (
-        <>
-          {s.action?.kind === 'heist' && (
-            <div className="callout" style={{ borderColor: 'var(--success)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span>
-                <b>Heist in progress:</b> {heistJob(s.action.jobId).name} · Room {s.action.room} of {s.action.lastRoom}
-              </span>
-              <button className="btn sm" onClick={() => setTab('heists')}>
-                View Heist
-              </button>
-            </div>
-          )}
-          {s.heist.auto && s.action?.kind === 'skill' && (
-            <div className="callout" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span>
-                <b>Casing {heistJob(s.heist.auto).name}:</b> working street marks for prep
-              </span>
-              <button className="btn sm ghost" onClick={() => setTab('heists')}>
-                View Heist
-              </button>
-            </div>
-          )}
-          <ThievingLedger />
-        </>
-      )}
-
-      {skill === 'thieving' && tab === 'heists' && <HeistBoard view="jobs" />}
-      {skill === 'thieving' && tab === 'crew' && <HeistBoard view="crew" />}
+      {skill === 'thieving' && <Underworld go={go} />}
 
       {skill === 'archaeology' && <ExpeditionBoard view={tab as 'desk' | 'codex' | 'relics' | 'merchants'} />}
       {skill === 'fishing' && (

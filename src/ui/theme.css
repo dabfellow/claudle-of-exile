@@ -145,7 +145,7 @@ html:not(#t) :is(.sawmill-row[aria-pressed='true'], .carto-folio-row[aria-presse
 }
 
 /* ---------- buttons ---------- */
-html:not(#t) :is(.bz-price, .bz-sell-btn, .btn.carto-draft-button, .btn.sawmill-saw-button, .btn.delve-work-button, .btn.delve-push-button, .btn.thief-pickpocket, .lapidary .btn:not(.lapidary-choice, .ghost), .chronicle-act) {
+html:not(#t) :is(.bz-price, .bz-sell-btn, .btn.carto-draft-button, .btn.sawmill-saw-button, .btn.delve-work-button, .btn.delve-push-button, .lapidary .btn:not(.lapidary-choice, .ghost), .chronicle-act) {
   border: 1px solid var(--line-2);
   border-radius: var(--r-sm);
   background: var(--panel-2);
@@ -158,13 +158,13 @@ html:not(#t) :is(.bz-price, .bz-sell-btn, .btn.carto-draft-button, .btn.sawmill-
   text-transform: none;
 }
 
-html:not(#t) :is(.bz-price.ready, .bz-sell-btn.ready, .btn.carto-draft-button.primary, .btn.sawmill-saw-button.primary, .btn.delve-work-button, .btn.thief-pickpocket, .lapidary .btn.primary, .chronicle-act):not(:disabled) {
+html:not(#t) :is(.bz-price.ready, .bz-sell-btn.ready, .btn.carto-draft-button.primary, .btn.sawmill-saw-button.primary, .btn.delve-work-button, .lapidary .btn.primary, .chronicle-act):not(:disabled) {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
 }
 
-html:not(#t) :is(.bz-price.ready, .bz-sell-btn.ready, .btn.carto-draft-button.primary, .btn.sawmill-saw-button.primary, .btn.delve-work-button, .btn.thief-pickpocket, .lapidary .btn.primary, .chronicle-act):hover:not(:disabled) {
+html:not(#t) :is(.bz-price.ready, .bz-sell-btn.ready, .btn.carto-draft-button.primary, .btn.sawmill-saw-button.primary, .btn.delve-work-button, .lapidary .btn.primary, .chronicle-act):hover:not(:disabled) {
   border-color: var(--accent-2);
   background: var(--accent-2);
   filter: none;
@@ -226,9 +226,9 @@ html:not(#t) :is(.sawmill-pill[aria-pressed='true'], .alch-chip.on, .tree-chip.o
 }
 
 /* ---------- type ---------- */
-html:not(#t) .page :is(h2):not(.sr-only) { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-lg); line-height: 1.2; letter-spacing: 0.01em; text-transform: none; color: var(--text); }
-html:not(#t) .page :is(h3, h4) { font-family: var(--font); letter-spacing: normal; }
-html:not(#t) .page h3:not(.section-label, [class*='rarity']) { font-size: var(--fs-md); font-weight: 600; text-transform: none; color: var(--text); }
+html:not(#t) .page :where(h2:not(.sr-only)) { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-lg); line-height: 1.2; letter-spacing: 0.01em; text-transform: none; color: var(--text); }
+html:not(#t) .page :where(h3, h4) { font-family: var(--font); letter-spacing: normal; }
+html:not(#t) .page :where(h3:not(.section-label, [class*="rarity"])) { font-size: var(--fs-md); font-weight: 600; text-transform: none; color: var(--text); }
 html:not(#t) .page h4 { font-size: var(--fs); font-weight: 600; text-transform: none; }
 html:not(#t) .page :is(.thief-rewards, .thief-dossier-section, .thief-casing-head, .battle-keys) h3 {
   color: var(--dim);

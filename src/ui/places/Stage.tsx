@@ -25,6 +25,7 @@ import { SawmillHeroDock } from '../components/SawmillHero';
 import { SmeltingHeroDock } from '../components/SmeltingHero';
 import { WoodcraftingHeroDock } from '../components/WoodcraftingHero';
 import { placeArt, type Place } from './art';
+import { ThievingStores } from './Underworld';
 import './stage.css';
 
 /** Where each skill happens, and what you call doing it. */
@@ -92,6 +93,7 @@ function Stores({ s, skill }: { s: GameState; skill: SkillId }) {
   switch (skill) {
     case 'mining': return <MiningHeroDock s={s} />;
     case 'woodcutting': return <WoodcuttingHeroDock s={s} />;
+    case 'thieving': return <ThievingStores s={s} />;
     case 'harvesting': return <ForagingHeroDock s={s} />;
     case 'archaeology': return <ArchaeologyHeroDock s={s} />;
     case 'astrology': return <AstrologyHeroDock s={s} />;

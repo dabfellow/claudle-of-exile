@@ -135,9 +135,9 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   thieving: {
     title: 'Thieving',
     steps: [
-      { text: 'Click to pickpocket for gold and Heist prep.', at: [...start('thieving'), '.thief-pickpocket'], click: true },
-      { text: 'Pick a different mark here.', at: ['.thief-target.selected', '.thief-target'], click: true },
-      { text: 'Tap while their back is turned to go faster.', at: ['.thief-alley-stage'] },
+      { text: 'Click to pickpocket for gold and Heist prep.', at: start('thieving'), click: true },
+      { text: 'Pick a different mark here.', at: ['.pinned:nth-child(2)', '.pinned'], click: true },
+      { text: 'Tap while their back is turned to go faster.', at: ['.thief-alley-stage .minigame', '.stage-thing'] },
       { text: 'Spend prep on Heists. Recruits join your crew.', at: ['[data-tut="skill-tab-heists"]'] },
     ],
   },

@@ -349,40 +349,6 @@ export function ForagingGame({ onSwing }: { matId?: string; onSwing: OnSwing }) 
   );
 }
 
-/** Idle 3×3 soil beds matching `ForagingGame` geometry so clicking any bed starts foraging with zero layout jump. */
-export function ForagingBedsIdle({
-  onStart,
-  disabled,
-  speciesName,
-}: {
-  onStart: () => void;
-  disabled?: boolean;
-  speciesName: string;
-}) {
-  return (
-    <div className="forage-bed-grid idle" role="group" aria-label={`Garden beds for ${speciesName}`}>
-      {Array.from({ length: 9 }, (_, cell) => (
-        <button
-          key={cell}
-          type="button"
-          className="forage-bed idle"
-          disabled={disabled}
-          title={disabled ? `${speciesName} is locked` : `Start foraging ${speciesName}`}
-          aria-label={disabled ? `${speciesName} bed ${cell + 1} (locked)` : `Start foraging ${speciesName} from bed ${cell + 1}`}
-          onClick={onStart}
-        >
-          <svg className="forage-bed-icon" viewBox="0 0 32 32" aria-hidden>
-            <path d="M5 24 Q16 16 27 24 Z" fill="#3b2d20" stroke="#5a4633" strokeWidth="1" />
-            <path d="M16 21 V15" stroke="#6ea568" strokeWidth="1.8" strokeLinecap="round" opacity="0.72" />
-            <path d="M16 17 C13.5 16 12 14 12.5 12 C14.5 12 16 14 16 17 Z" fill="#70b46c" opacity="0.78" />
-          </svg>
-          <span className="forage-bed-sub">{disabled ? 'Locked' : 'Tap to forage'}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 const TELESCOPE_LOCK_TEXT: Record<SwingResult, string> = {
   double: 'Razor sharp — double Focus',
   hit: 'Locked — Sharp focus',
@@ -1028,53 +994,6 @@ function LiftGame({ markLevel, portrait, targetName, onSwing }: { markLevel: num
         {alert ? <span key={alert.id}>{alert.text}</span> : (phase === 'away' ? 'Tap or press Space while back is turned!' : 'Hands off until they turn away')}
       </div>
     </div>
-  );
-}
-
-/** Always-present idle alley stage matching `LiftGame` geometry so clicking starts pickpocketing immediately. */
-export function LiftGameIdle({
-  targetName,
-  portrait,
-  locked,
-  onStart,
-}: {
-  targetName: string;
-  portrait?: string;
-  locked?: boolean;
-  onStart: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className="lift-arena idle"
-      disabled={locked}
-      title={locked ? `${targetName} is locked` : `Start pickpocketing ${targetName}`}
-      aria-label={locked ? `${targetName} (locked)` : `Start pickpocketing ${targetName}`}
-      onClick={onStart}
-    >
-      <span className="lift-badge idle">{locked ? 'Target Locked' : 'Lantern Alley · Ready'}</span>
-      <div className="lift-gaze-wrap">
-        <svg className="lift-gaze-svg" viewBox="0 0 110 110" aria-hidden>
-          <circle cx="55" cy="55" r="46" fill="none" stroke="#c9a35a" strokeOpacity="0.32" strokeWidth="2" strokeDasharray="5 4" />
-          <path d="M55,55 L27,18 A46,46 0 0 1 83,18 Z" fill="#c9a35a" opacity="0.16" />
-          {!portrait && (
-            <>
-              <circle cx="55" cy="55" r="18" fill="#1e222b" stroke="#c9a35a" strokeWidth="2.4" />
-              <circle cx="49" cy="49" r="2.2" fill="#c9a35a" />
-              <circle cx="61" cy="49" r="2.2" fill="#c9a35a" />
-            </>
-          )}
-        </svg>
-        {portrait && (
-          <span className="lift-portrait-token idle" aria-hidden>
-            <Art src={portrait} alt="" size={38} fallback={<GameIcon name="thieving" size={20} />} />
-          </span>
-        )}
-      </div>
-      <div className="lift-feedback idle">
-        {locked ? `Reach the required level to work ${targetName}` : `Click or press Pickpocket to start working ${targetName}`}
-      </div>
-    </button>
   );
 }
 
