@@ -156,3 +156,5 @@ html:not(#t) .page .under-h { margin: 0 0 9px; color: var(--accent-2); font: 700
 .mark-about { top: 62px; } .mark-about img { width: 100% !important; height: 100% !important; object-fit: cover; } .stage.at-thieving .stage-work { z-index: 1; }
 @media (max-width: 760px) { .mark-about { top: 184px; } .mark-about img { width: 100% !important; height: 100% !important; } }
 @media (max-width: 1080px) { .clipboard.open .clipboard-shut { margin: -34px -8px -6px auto; } }
+.paper-pay { display: none; }
+@media (max-width: 1080px) { .paper-pay { display: grid; gap: 13px; } }

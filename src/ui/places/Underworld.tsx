@@ -212,6 +212,20 @@ function JobSheet({ s, job, toMarks }: { s: GameState; job: HeistJob; toMarks: (
   const rooms: { n: number; kind: 'room' | 'hidden' | 'vault' }[] = Array.from({ length: job.rooms - 1 }, (_, i) => ({ n: i + 1, kind: 'room' }));
   if (has('ledger')) rooms.push({ n: job.rooms, kind: 'hidden' });
   rooms.push({ n: job.rooms + (has('ledger') ? 1 : 0), kind: 'vault' });
+  const pay = (
+    <>
+      <h3>In the vault</h3>
+      <Loot list={job.vault.map((d) => ({ id: d.id, top: d.chance < 1 ? pct(d.chance) : `${fmt(d.qty)}`, name: d.chance < 1 && d.qty > 1 ? `${fmt(d.qty)} ${takeName(d.id)}` : undefined }))} />
+      <h3>In each room <span>more in deeper rooms</span></h3>
+      <Loot list={[{ id: 'gold', top: `${job.gold}` }, ...job.drops.map((d) => ({ id: d.id, top: `${+(d.chance * 100).toFixed(1)}%`, name: d.qty > 1 ? `${d.qty} ${takeName(d.id)}` : undefined }))]} />
+      {job.id === 'occult_treasury' && <p className="paper-note">Each room gives a Treasury Fragment, and a clean vault gives 4 more, plus an Oath Fragment and a 0.5% chance of Borrowed Tomorrow. Every 12 rooms gives an Oath Fragment too ({(s.professionProgress.counters['thieving.treasury_rooms'] ?? 0) % 12}/12).</p>}
+      {gear && !blocker && !run && <>
+        <h3>Gear to look for <span className="num">{gear.bases.length} kinds, item level {gear.ilvl}</span></h3>
+        <div className="paper-choices">{(['all', 'weapon', 'armour', 'jewellery'] as const).map((c) => <button key={c} type="button" aria-pressed={gear.category === c} onClick={() => game.act((st) => setJobGearTarget(st, job.id, c))}>{{ all: 'Anything', weapon: 'Weapons', armour: 'Armour', jewellery: 'Jewellery' }[c]}</button>)}</div>
+      </>}
+      {!blocker && <MasteryProgress s={s} mastery={job.mastery} compact />}
+    </>
+  );
   return (
     <>
     <Clipboard label={job.name} stamp={run ? 'Inside' : s.professionProgress.discoveries[`heist_clean_${job.id}`] ? 'Done clean' : undefined}>
@@ -259,27 +273,16 @@ function JobSheet({ s, job, toMarks }: { s: GameState; job: HeistJob; toMarks: (
                 <b>{def.name}</b>
                 <Pips n={held[e.kind] ?? 0} of={PREP_CAP} />
                 <small>{def.effect}</small>
-                <button type="button" className="btn sm" disabled={!mark || working} title={`${fine(prepChance(s, e.mark))} each time`} onClick={() => { game.act((st, ctx) => { startSkillAction(st, ctx, e.mark); }); toMarks(e.mark); }}>{working ? 'Working' : `Rob ${mark?.name ?? 'the mark'}`}</button>
+                <button type="button" className="btn sm" disabled={!mark || working || s.action?.kind === 'heist'} title={s.action?.kind === 'heist' ? 'Your crew is inside. Stop the heist first.' : `${fine(prepChance(s, e.mark))} each time`} onClick={() => { game.act((st, ctx) => { startSkillAction(st, ctx, e.mark); }); toMarks(e.mark); }}>{working ? 'Working' : `Rob ${mark?.name ?? 'the mark'}`}</button>
               </div>
             );
           })}
         </div>
         <button type="button" className={`btn sm plan-toggle ${planned ? 'selected' : ''}`} aria-pressed={planned} title="Shows which marks carry prep for this job" onClick={() => game.act((st) => { setPlannedJob(st, planned ? null : job.id); })}>{planned ? '✓ Shown on the posters' : 'Show who carries it'}</button>
       </>}
-
+      <div className="paper-pay">{pay}</div>
       </Clipboard>
-      <section className="loot-sheet clipboard-paper clipboard" aria-label="What it pays">
-      <h3>In the vault</h3>
-      <Loot list={job.vault.map((d) => ({ id: d.id, top: d.chance < 1 ? pct(d.chance) : `${fmt(d.qty)}`, name: d.chance < 1 && d.qty > 1 ? `${fmt(d.qty)} ${takeName(d.id)}` : undefined }))} />
-      <h3>In each room <span>more in deeper rooms</span></h3>
-      <Loot list={[{ id: 'gold', top: `${job.gold}` }, ...job.drops.map((d) => ({ id: d.id, top: `${+(d.chance * 100).toFixed(1)}%`, name: d.qty > 1 ? `${d.qty} ${takeName(d.id)}` : undefined }))]} />
-      {job.id === 'occult_treasury' && <p className="paper-note">Each room gives a Treasury Fragment, and a clean vault gives 4 more, plus an Oath Fragment and a 0.5% chance of Borrowed Tomorrow. Every 12 rooms gives an Oath Fragment too ({(s.professionProgress.counters['thieving.treasury_rooms'] ?? 0) % 12}/12).</p>}
-      {gear && !blocker && !run && <>
-        <h3>Gear to look for <span className="num">{gear.bases.length} kinds, item level {gear.ilvl}</span></h3>
-        <div className="paper-choices">{(['all', 'weapon', 'armour', 'jewellery'] as const).map((c) => <button key={c} type="button" aria-pressed={gear.category === c} onClick={() => game.act((st) => setJobGearTarget(st, job.id, c))}>{{ all: 'Anything', weapon: 'Weapons', armour: 'Armour', jewellery: 'Jewellery' }[c]}</button>)}</div>
-      </>}
-      {!blocker && <MasteryProgress s={s} mastery={job.mastery} compact />}
-      </section>
+      <section className="loot-sheet clipboard-paper clipboard" aria-label="What it pays">{pay}</section>
     </>
   );
 }
@@ -328,7 +331,7 @@ function Crew({ s, bar, toMarks }: { s: GameState; bar: ReactNode; toMarks: () =
         <div className="seats">
           {Array.from({ length: crewSlots(s) }, (_, i) => {
             const r = ROGUES.find((x) => x.id === s.heist.crew[i]);
-            return <button key={i} type="button" className={r ? 'on' : ''} disabled={!r} onClick={() => r && setPicked(r.id)}><span>{r ? <Face src={ROGUE_FACES[r.id]} size={118} /> : <Icon name="plus" size={40} />}</span><b>{r?.name ?? 'Empty seat'}</b><small>{r ? `${r.class}, level ${s.heist.roster?.[r.id]?.level ?? 1}` : met.length ? 'Pick someone below' : 'Nobody yet'}</small></button>;
+            return <button key={i} type="button" className={r ? 'on' : ''} disabled={!r} onClick={() => { if (r) { setPicked(r.id); showBoard(); } }}><span>{r ? <Face src={ROGUE_FACES[r.id]} size={118} /> : <Icon name="plus" size={40} />}</span><b>{r?.name ?? 'Empty seat'}</b><small>{r ? `${r.class}, level ${s.heist.roster?.[r.id]?.level ?? 1}` : met.length ? 'Pick someone below' : 'Nobody yet'}</small></button>;
           })}
         </div>
       </section>

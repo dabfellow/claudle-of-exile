@@ -67,9 +67,9 @@ function usePointer(step: TutorialStep, key: string) {
       if (!c || !r) return;
       const target = findTarget(step.at);
       // a slide-up panel left open would cover the next thing to look at
-      if (target && !target.closest('.bench-card') && target !== shutFor) {
+      if (target && !target.closest('.bench-card, .clipboard') && target !== shutFor) {
         shutFor = target;
-        document.querySelector<HTMLElement>('.bench-shade')?.click();
+        document.querySelector<HTMLElement>('.bench-shade, .clipboard-shade.open')?.click();
       }
       // an open window goes first: the tutorial waits under it, unless it's pointing at something inside
       const modal = document.querySelector('.modal-backdrop');

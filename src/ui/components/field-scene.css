@@ -546,3 +546,4 @@
 .app .battle-more { display: none; }
 @media (max-width: 760px) { .app .battle-more { display: block; } .app .battle-keys { align-items: start; } .app .battle-keys h3 { font-size: 9.5px; text-align: left; justify-content: start; white-space: nowrap; } .app .battle-keys .cast-key { height: 56px; } }
 @media (max-width: 760px) { html:not(#t) .app .page .battle-keys h3 { font-size: 11px; letter-spacing: 0; text-transform: none; } }
+@media (max-width: 760px) { .app .page .bf-target-popover { position: fixed; left: 12px; right: 12px; bottom: 96px; min-width: 0; max-height: 60dvh; overflow-y: auto; } }
