@@ -24,7 +24,7 @@ import { ForgeRack } from './components/AnvilView';
 import { FinishedRack } from './places/GearBench';
 import { GemTray } from './components/LapidaryBench';
 import { SeedPackets } from './components/plants';
-import { AwayVials } from './components/AlchemyBench';
+import { AwayVials } from './components/AwayVials';
 import { AwayMaps } from './components/CartographyBoard';
 import { clearArrivals } from '../engine/deciphering';
 import { ChallengeTag, Crest } from './screens/Screens';

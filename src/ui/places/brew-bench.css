@@ -1,0 +1,37 @@
+.brewery { --plank: #2c3b33; --plank-hi: #5a8a6c; }
+.brew-pixel { image-rendering: pixelated; object-fit: contain; }
+.brew-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid #5a8a6c; border-radius: 13px; background: #131b18; }
+.brew-line > b { color: var(--accent-2); font: 700 16px var(--font-display); }
+.brew-line > span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 4px 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); font-size: 13px; }
+.brew-line > span.short { color: #ffa79e; }
+.brew-line i { width: 32px; height: 32px; background-size: auto 32px; image-rendering: pixelated; }
+.brew-line span button { width: 28px; height: 28px; border: 0; background: none; color: var(--muted); font-size: 17px; cursor: pointer; }
+.brew-line .btn { margin-left: auto; }
+.brew-herbs > b { display: block; margin-bottom: 7px; }
+.brew-herbs > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); gap: 7px; }
+.brew-herbs button { position: relative; display: grid; justify-items: center; gap: 2px; padding: 9px 4px; border: 2px solid var(--line-2); border-radius: 11px; background: rgba(0, 0, 0, 0.32); color: var(--text); font: 500 12px var(--font); cursor: pointer; }
+.brew-herbs button > b { color: #8fdca4; font-size: 15px; } .brew-herbs button.short > b { color: #ff8f85; }
+.brew-herbs i { color: var(--muted); font-size: 11px; font-style: normal; }
+.brew-herbs em { position: absolute; right: 5px; top: 4px; color: #8fdca4; font-size: 11px; font-style: normal; }
+.brew-herbs button[aria-pressed='true'] { border-color: #7be0a4; background: rgba(70, 190, 120, 0.18); }
+.brew-rank { display: flex; align-items: center; gap: 10px; }
+.brew-rank small { color: var(--muted); }
+.brew-rank > span { flex: 1; height: 9px; border-radius: 5px; background: rgba(0, 0, 0, 0.5); overflow: hidden; }
+.brew-rank > span i { display: block; height: 100%; background: linear-gradient(90deg, #48a56e, #a6f0bd); }
+.brew-tip { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0; color: #dcd5c8; text-align: center; }
+.brew-none { display: flex; align-items: center; gap: 13px; padding: 10px 16px; border: 0; background: none; color: var(--accent-2); font: inherit; text-align: left; cursor: pointer; }
+.brew-none img { opacity: 0.55; } .brew-none b { display: block; color: var(--text); }
+.brew-flasks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; padding: 26px 18px 20px; border-radius: 17px; background: repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.1) 0 3px, transparent 3px 8px), linear-gradient(180deg, #6a4527, #452a15); box-shadow: inset 0 0 0 2px rgba(255, 214, 150, 0.22), inset 0 0 40px rgba(0, 0, 0, 0.5); outline: 2px dashed rgba(255, 220, 160, 0.3); outline-offset: -10px; }
+.brew-flasks article { display: grid; justify-items: center; align-content: start; gap: 7px; min-width: 0; padding: 14px 10px; border-radius: 13px; background: rgba(12, 9, 7, 0.62); text-align: center; }
+.brew-flasks article.can { box-shadow: 0 0 0 2px #7be0a4, 0 0 18px rgba(100, 240, 160, 0.3); }
+.brew-flasks article.wont, .brew-flasks article.none { opacity: 0.5; }
+.brew-flask { display: grid; place-items: center; width: 100px; height: 100px; border: 0; background: radial-gradient(circle, rgba(255, 230, 180, 0.2), transparent 70%); cursor: inherit; }
+.brew-flask:not(:disabled) { cursor: pointer; }
+.brew-ghost { width: 46px; height: 74px; margin: 13px; border: 2px dashed rgba(255, 220, 170, 0.4); border-radius: 18px; }
+.brew-flasks article > div { display: grid; gap: 6px; width: 100%; }
+.brew-flasks article > div button { display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 4px 9px; border: 1px dashed rgba(255, 220, 170, 0.35); border-radius: 10px; background: rgba(0, 0, 0, 0.35); color: #d9ccb9; font: 500 13px var(--font); text-align: left; }
+.brew-flasks article > div button.full { border-style: solid; background: rgba(255, 220, 160, 0.13); color: #fff; }
+.brew-flasks article > div button:not(:disabled) { cursor: pointer; } .brew-flasks article > div button:not(:disabled):hover { border-color: #7be0a4; }
+.brew-flasks article > div span { flex: 1; min-width: 0; }
+.brew-flasks article > div i { width: 20px; height: 20px; margin: 0 5px; border: 2px dashed rgba(255, 220, 170, 0.4); border-radius: 50%; }
+@media (max-width: 760px) { .brew-flasks { grid-template-columns: 1fr 1fr; padding: 20px 12px; gap: 9px; } .brew-flask { width: 80px; height: 84px; } }

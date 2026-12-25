@@ -1,0 +1,23 @@
+.gemworks { --plank: #35294d; --plank-hi: #8468c0; }
+.gem-rough > b, .gem-facets > b { display: block; margin-bottom: 7px; }
+.gem-rough > div { display: flex; gap: 5px; }
+.gem-rough button { position: relative; display: grid; place-items: center; flex: 1; height: 58px; padding: 0 0 12px; border: 2px solid var(--line-2); border-radius: 11px; background: rgba(0, 0, 0, 0.35); cursor: pointer; }
+.gem-rough button.none img { filter: grayscale(1); opacity: 0.35; }
+.gem-rough small { position: absolute; bottom: 2px; font-size: 11px; color: var(--text); }
+.gem-rough button[aria-pressed='true'] { border-color: #b594ff; background: rgba(140, 100, 240, 0.25); }
+.gem-slots { display: flex; gap: 6px; margin-bottom: 8px; }
+.gem-slots > * { display: grid; place-items: center; flex: 1; min-width: 0; height: 40px; border: 2px dashed rgba(200, 175, 255, 0.4); border-radius: 0; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%); background: rgba(160, 130, 255, 0.12); color: #cbbce9; font: 500 12.5px var(--font); }
+.gem-slots .on { border: 0; background: linear-gradient(140deg, #c3a5ff, #6b49c8); color: #fff; font-weight: 700; cursor: pointer; }
+.gem-facets ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.gem-facets li button { width: 100%; height: 100%; padding: 7px 9px; border: 1px solid var(--line-2); border-radius: 10px; background: rgba(255, 255, 255, 0.04); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.gem-facets li b { display: block; font-size: 13.5px; }
+.gem-facets li span { color: #c4bed0; font-size: 12px; line-height: 1.3; }
+.gem-facets li button:disabled { opacity: 0.45; cursor: default; }
+.gem-facets li button[aria-pressed='true'] { border-color: #b594ff; background: rgba(140, 100, 240, 0.25); }
+.gem-named { display: flex; gap: 6px; }
+.gem-named button { flex: 1; min-height: 34px; padding: 4px; border: 1px solid var(--line-2); border-radius: 9px; background: rgba(255, 255, 255, 0.05); color: var(--text); font: 500 12.5px var(--font); cursor: pointer; }
+.gem-named button:disabled { color: var(--dim); cursor: help; }
+.gem-named button[aria-pressed='true'] { border-color: #ffd05e; background: rgba(255, 200, 80, 0.2); }
+.gem-named small { margin-left: 4px; }
+.gem-find { width: min(300px, 100%); }
+@media (max-width: 760px) { html:not(#t) .lapidary-recycle-grid { grid-template-columns: 1fr 1fr; } }

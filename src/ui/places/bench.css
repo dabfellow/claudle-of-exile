@@ -108,3 +108,8 @@ html:not(#t) .bench-card .bench-start { display: none; }
 .mat-art.crude { filter: saturate(0.45) brightness(0.68); }
 .mat-art.pure { filter: brightness(1.12) drop-shadow(0 0 4px #6cb9ff); }
 .mat-art.flawless { filter: brightness(1.2) saturate(1.15) drop-shadow(0 0 5px #ffd05e); }
+.batch-pick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.batch-pick button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 42px; border: 1px solid var(--line-2); border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: var(--text); font: inherit; cursor: pointer; }
+.batch-pick button small { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; }
+.batch-pick button:disabled { color: var(--dim); cursor: help; }
+.batch-pick button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }

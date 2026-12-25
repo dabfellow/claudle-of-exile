@@ -56,10 +56,11 @@ function showCard() {
 }
 
 /** Recipes standing on a shelf. Click one and it goes on the bench above. */
-export function RecipeShelf({ s, label, recipes, picked, onPick, name = (a) => a.name, counts }: {
+export function RecipeShelf({ s, label, recipes, picked, onPick, name = (a) => a.name, counts, art }: {
   s: GameState; label?: ReactNode; recipes: SkillAction[]; picked: string; onPick: (a: SkillAction) => void; name?: (a: SkillAction) => string;
   /** show how many you already have, for recipes that make stock */
   counts?: boolean;
+  art?: (a: SkillAction) => ReactNode;
 }) {
   if (!recipes.length) return null;
   const level = skillLevel(s, recipes[0].skill);
@@ -78,7 +79,7 @@ export function RecipeShelf({ s, label, recipes, picked, onPick, name = (a) => a
           return (
             <button key={a.id} type="button" data-tut={`action-${a.id}`} aria-pressed={a.id === picked} title={`${name(a)} · ${note}`}
               className={`shelf-item ${locked ? 'locked' : missing.length ? 'short' : 'ready'} ${running ? 'running' : ''}`} onClick={() => { onPick(a); showCard(); }}>
-              <span className="shelf-art"><ActionArt a={a} size={58} /></span>
+              <span className="shelf-art">{art ? art(a) : <ActionArt a={a} size={58} />}</span>
               <b>{name(a)}</b>
               {running ? <span className="shelf-state go">In hand</span>
                 : locked ? <span className="shelf-state"><Icon name="lock" size={11} /> {a.level}</span>
@@ -115,13 +116,29 @@ export function LateShelf({ s, skill, picked, onPick }: { s: GameState; skill: S
   return <RecipeShelf s={s} counts label={<>For crafting on your gear <small className="shelf-hint">used in the Inventory</small></>} recipes={recipesOf(s, skill).filter(isLateCraft)} picked={picked} onPick={onPick} />;
 }
 
+/** Make one, or a bigger batch once the recipe is mastered. */
+export function BatchPick({ s, a, onPick }: { s: GameState; a: SkillAction; onPick: (a: SkillAction) => void }) {
+  const one = a.batchOf ?? a.id;
+  const batches = actionsFor(a.skill).filter((b) => b.batchOf === one);
+  if (!batches.length) return null;
+  const single = actionsFor(a.skill).find((b) => b.id === one)!;
+  return (
+    <div className="batch-pick" role="group" aria-label="How many">
+      {[single, ...batches].map((b) => {
+        const locked = !!b.batchMastery && (!b.mastery || masteryLevel(s, b.mastery.id) < b.batchMastery);
+        return <button key={b.id} type="button" aria-pressed={b.id === a.id} disabled={locked} title={locked ? `Opens at Mastery ${b.batchMastery}` : undefined} onClick={() => onPick(b)}><b className="num">×{b.batch ?? 1}</b>{locked && <small><Icon name="lock" size={10} /> Mastery {b.batchMastery}</small>}</button>;
+      })}
+    </div>
+  );
+}
+
 /** The side of the bench: a closer look at the recipe that's laid out. */
-export function BenchCard({ s, a, title, children, inputs = a.inputs ?? {}, style, work }: { s: GameState; a: SkillAction; title: string; /** also offered here on narrow screens, where the scene is out of sight */ work?: StageWork; children?: ReactNode; inputs?: Record<string, number>; style?: CSSProperties }) {
+export function BenchCard({ s, a, title, children, inputs = a.inputs ?? {}, style, work, art }: { art?: ReactNode; s: GameState; a: SkillAction; title: string; /** also offered here on narrow screens, where the scene is out of sight */ work?: StageWork; children?: ReactNode; inputs?: Record<string, number>; style?: CSSProperties }) {
   const d = deriveStats(s);
   return (
     <aside className="bench-card" style={style} aria-label={title}>
       <header>
-        <span className="bench-card-art"><ActionArt a={a} size={72} /></span>
+        <span className="bench-card-art">{art ?? <ActionArt a={a} size={72} />}</span>
         <div>
           <h2>{title}</h2>
           <p className="num"><span title="Time for each one"><Icon name="clock" size={13} /> {fmtTime(actionIntervalMs(s, a, d))}</span><span title="Experience for each one"><Icon name="bolt" size={13} /> {fmt(a.xp)} XP</span></p>

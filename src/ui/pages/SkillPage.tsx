@@ -38,9 +38,9 @@ import { ForgeBench } from '../places/ForgeBench';
 import { GearBench } from '../places/GearBench';
 import { SawBench } from '../places/SawBench';
 import { CraftOutputSettings } from '../components/CraftOutputSettings';
-import { LapidaryBench } from '../components/LapidaryBench';
+import { GemBench } from '../places/GemBench';
 import { Garden } from '../places/Garden';
-import { AlchemyBench } from '../components/AlchemyBench';
+import { BrewBench } from '../places/BrewBench';
 import { CartographyBoard } from '../components/CartographyBoard';
 import { ProfessionWorkbench } from '../components/ProfessionWorkbench';
 import { Icon, Orb, Swatch } from '../components/Icon';
@@ -658,10 +658,10 @@ function LateCraftRecipes({ skill }: { skill: SkillId }) {
 }
 
 /** Benches with a shelf of their own for the Inventory's crafting materials. */
-const LATE_ON_SHELF = new Set<SkillId>(['smelting', 'smithing']);
+const LATE_ON_SHELF = new Set<SkillId>(['smelting', 'smithing', 'alchemy', 'gemcutting']);
 
 /** Benches that lay a recipe out themselves, so the scene above them shows that one. */
-const OWN_STAGE = new Set<SkillId>(['woodcrafting', 'tailoring', 'sawmilling', 'harvesting', 'smelting', 'smithing']);
+const OWN_STAGE = new Set<SkillId>(['woodcrafting', 'tailoring', 'sawmilling', 'harvesting', 'smelting', 'smithing', 'alchemy', 'gemcutting']);
 
 function WorkshopPage({ skill, go, room }: { room?: 'greenhouse'; skill: 'mining' | 'smelting' | 'smithing' | 'woodcrafting' | 'tailoring' | 'sawmilling' | 'gemcutting' | 'harvesting' | 'alchemy' | 'cartography'; go?: (page: Page) => void }) {
   const catalysts = <details className="profession-supplies"><summary>Catalysts & crafting output</summary><CatalystPanel /><CraftOutputSettings /></details>;
@@ -673,9 +673,9 @@ function WorkshopPage({ skill, go, room }: { room?: 'greenhouse'; skill: 'mining
     {skill === 'woodcrafting' && <GearBench skill="woodcrafting" go={go} catalysts={catalysts} />}
     {skill === 'tailoring' && <GearBench skill="tailoring" go={go} catalysts={catalysts} />}
     {skill === 'sawmilling' && <SawBench go={go} />}
-    {skill === 'gemcutting' && <LapidaryBench />}
+    {skill === 'gemcutting' && <GemBench go={go} />}
     {skill === 'harvesting' && <Garden go={go} start={room === 'greenhouse' ? 'glass' : 'wild'} />}
-    {skill === 'alchemy' && <AlchemyBench />}
+    {skill === 'alchemy' && <BrewBench go={go} />}
     {skill === 'cartography' && <CartographyBoard />}
     {!LATE_ON_SHELF.has(skill) && <LateCraftRecipes skill={skill} />}
   </div>;

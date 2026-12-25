@@ -213,16 +213,16 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
     title: 'Alchemy',
     steps: [
       { text: 'Click to brew. Herbs come from Foraging.', at: start('alchemy'), click: true },
-      { text: 'Pick a different recipe here.', at: ['.alch-chips'] },
-      { text: 'Pour infusions into your flasks for permanent upgrades.', at: ['.alch-shelf'] },
+      { text: 'Pick a different recipe here.', at: ['.shelf-item'] },
+      { text: 'Pour infusions into your flasks for permanent upgrades.', at: ['[data-tut="brew-belt"]'] },
     ],
   },
   gemcutting: {
     title: 'Gemcutting',
     steps: [
-      { text: 'Click to cut a gem for your Skills page. Mining drops Rough Gems.', at: [...start('gemcutting'), '.lapidary-operation .btn.primary'], click: true },
-      { text: 'Pick a different gem here.', at: ['.lapidary-panel-head .btn'] },
-      { text: 'Add facets to change what it does.', at: ['.lapidary-choice'] },
+      { text: 'Click to cut a gem for your Skills page. Mining drops Rough Gems.', at: start('gemcutting'), click: true },
+      { text: 'Pick a different gem here.', at: ['.shelf-item'] },
+      { text: 'Add facets to change what it does.', at: ['.gem-facets'] },
     ],
   },
   cartography: {

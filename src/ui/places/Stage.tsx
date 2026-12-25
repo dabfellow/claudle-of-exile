@@ -1,4 +1,5 @@
 import { useCallback, useState, type CSSProperties, type ReactNode } from 'react';
+import { infusionDef } from '../../data/alchemy';
 import { baseDef } from '../../data/bases';
 import { isMaterial, materialDef } from '../../data/materials';
 import { actionDef, SKILLS, type SkillAction } from '../../data/skills';
@@ -59,6 +60,7 @@ export function wordsFor(a: SkillAction): { verb: string; doing: string } {
 export function actionName(s: GameState, a: SkillAction): string {
   if (a.skill === 'mining') return `Depth ${s.action?.kind === 'skill' && s.action.actionId.startsWith('delve') ? s.action.delveLayer ?? s.delve.deepest : s.delve.deepest}`;
   if (a.id.startsWith('giant_') && s.giant.current) return giantName(s.giant.current);
+  if (a.id === 'brew_infusion' && s.alchemy.queue[0]) return `${infusionDef(s.alchemy.queue[0].infusion)?.name} infusion`;
   if (a.baseId) return baseDef(a.baseId).name;
   return a.name.replace(/^(Smelt|Cut|Weave|Tan|Research|Watch|Saw|Refine|Make) (the )?/, '');
 }
@@ -80,6 +82,9 @@ export interface StageWork {
   /** full cost, where the bench adds to the recipe */
   missing?: MissingMaterial[];
   name?: string;
+  art?: ReactNode;
+  /** the same recipe is running but for something else, like another infusion */
+  other?: boolean;
   /** how to make a missing thing at this same bench */
   make?: (id: string) => (() => void) | undefined;
 }
@@ -172,7 +177,7 @@ export function Stage({ skill, go, work, children, title }: { skill: SkillId; go
   const offer: StageWork | null = work ?? (quick && { action: quick.action, blocker: quick.blocker, missing: quick.missing, start: () => { game.act((st, ctx) => startQuick(st, ctx, skill)); } });
   const d = deriveStats(s);
   /** something else is laid out while this runs: a click swaps to it */
-  const swap = !!running && !!work && work.action.id !== running.id;
+  const swap = !!running && !!work && (work.action.id !== running.id || !!work.other);
   const showing = running && !swap ? running : offer?.action;
   const interval = running ? actionIntervalMs(s, running, d) : 0;
   const progress = running && active ? Math.min(1, active.progress / interval) : 0;
@@ -191,7 +196,7 @@ export function Stage({ skill, go, work, children, title }: { skill: SkillId; go
             onClick={() => (running && !swap ? game.act(stopAction) : offer?.start())}>
             <span className="stage-glow" aria-hidden="true" />
             <span className="stage-plate">
-              <span className="stage-art"><ActionArt a={showing} size={44} /></span>
+              <span className="stage-art">{offer?.art && (!running || swap || work) ? offer.art : <ActionArt a={showing} size={44} />}</span>
               <span className="stage-words">
                 <b>{running && !swap ? words.doing : words.verb}</b>
                 <span>{name}</span>
