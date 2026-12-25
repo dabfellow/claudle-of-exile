@@ -10,6 +10,8 @@
 
 - **heroes/\*.webp** — Standing poses of the seven class models, rendered with Blender from the models in `scripts/class_attacks.py`.
 
+- **trees/\*.webp, maps/t\*.webp, maps/d\*.webp, maps/grand.webp, olmec.webp, trial.webp, vaults.webp** — Trees and map pictures. Original models rendered with Blender from `scripts/scenes.py`.
+
 - **monsters/kenney-dungeon.png** — [Tiny Dungeon 1.0](https://kenney.nl/assets/tiny-dungeon) by Kenney, CC0 1.0. Packed character, monster, prop and weapon sprites for the battlefield.
 - **zones/kenney-*.png** — [Tiny Town 1.1](https://kenney.nl/assets/tiny-town) by Kenney, CC0 1.0. Terrain and environmental details.
 
