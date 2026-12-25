@@ -118,8 +118,8 @@ function Marks({ s, go, bar, picked, onPick, toHeists }: { s: GameState; go?: (p
         {(s.action?.kind === 'heist' || (s.heist.auto && s.action?.kind === 'skill')) && (
           <p className="bench-note">{s.action.kind === 'heist' ? `Your crew is in ${HEIST_JOBS.find((j) => s.action?.kind === 'heist' && j.id === s.action.jobId)?.name}. Picking a pocket calls it off.` : `Finding prep for ${HEIST_JOBS.find((j) => j.id === s.heist.auto)?.name}. The heist starts by itself.`} <button type="button" className="btn sm" onClick={toHeists}>See the heist</button></p>
         )}
-        <div className="thief-alley-stage"><SkillMinigame skill="thieving" portrait={MARK_FACES[a.id]} targetName={a.name} /></div>
         <div className="under-body">
+          <div className="thief-alley-stage"><SkillMinigame skill="thieving" portrait={MARK_FACES[a.id]} targetName={a.name} /></div>
           <div className="pin-wall" aria-label="Marks">
             {MARKS.map((m) => {
               const locked = actionBlocker(s, m);

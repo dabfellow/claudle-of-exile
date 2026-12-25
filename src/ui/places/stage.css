@@ -97,3 +97,8 @@ html:not(#t) .stage-stores li .station-dock-label { color: #d6cdbf; font-size: 1
   html:not(#t) .stage-stores li b { font-size: 13px; }
 }
 @media (max-width: 760px) { .stage.at-fishing { background-position: 60% 60%; } }
+@media (max-width: 760px) {
+  html:not(#t) .stage-stores ul { flex-wrap: nowrap; overflow-x: auto; margin-right: -12px; padding-right: 12px; scrollbar-width: none; }
+  html:not(#t) .stage-stores li { flex: none; } html:not(#t) .stage-stores li > :not(:first-child, b, .num) { max-width: 96px; }
+  .stage.at-fishing .stage-closed { bottom: 14px; padding: 12px 20px; }
+}

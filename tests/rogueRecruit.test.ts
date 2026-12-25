@@ -42,20 +42,20 @@ describe('Zero-start rogue recruitment', () => {
     expect(s.heist.unlockedRogues).toEqual([]);
     giveMinPrep(s, 'cinder_toll');
 
-    expect(canStartJob(s, 'cinder_toll')).toBe('Recruit 3 rogues from Street Marks first');
-    expect(startHeist(s, ctx(), 'cinder_toll')).toBe('Recruit 3 rogues from Street Marks first');
+    expect(canStartJob(s, 'cinder_toll')).toBe('Meet 3 rogues picking pockets first');
+    expect(startHeist(s, ctx(), 'cinder_toll')).toBe('Meet 3 rogues picking pockets first');
   });
 
   it('blocks assigning unrecruited rogues and requires 3 assigned crew once 3 are unlocked', () => {
     const s = newGame(1, { name: 'Rookie', classId: 'shadow' });
     giveMinPrep(s, 'cinder_toll');
 
-    expect(toggleCrew(s, 'infiltrator')).toBe('Recruit this rogue by working Street Marks first');
+    expect(toggleCrew(s, 'infiltrator')).toBe('Meet this rogue picking pockets first');
     expect(s.heist.crew).toEqual([]);
 
     s.heist.unlockedRogues = ['infiltrator', 'locksmith', 'lookout'];
-    expect(canStartJob(s, 'cinder_toll')).toBe('Assign 3 rogues on the Rogue Crew tab first');
-    expect(startHeist(s, ctx(), 'cinder_toll')).toBe('Assign 3 rogues on the Rogue Crew tab first');
+    expect(canStartJob(s, 'cinder_toll')).toBe('Choose 3 rogues on the Crew tab first');
+    expect(startHeist(s, ctx(), 'cinder_toll')).toBe('Choose 3 rogues on the Crew tab first');
 
     expect(toggleCrew(s, 'infiltrator')).toBeNull();
     expect(toggleCrew(s, 'locksmith')).toBeNull();

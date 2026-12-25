@@ -1,5 +1,5 @@
 import { isLateCraft } from '../../data/lateCrafts';
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { baseDef, obtainable, WEAPON_FAMILIES } from '../../data/bases';
 import { materialDef } from '../../data/materials';
 import { actionDef, actionsFor, type SkillAction, type TunedSkill } from '../../data/skills';
@@ -75,7 +75,7 @@ function Lean({ s, recipe, dials, living, item, change }: { s: GameState; recipe
             </button>
           );
         });
-        return <div className="lean-dial" key={dial.name}>{sides}<input type="range" aria-label={dial.name} min={-max} max={max} value={values[index]} onChange={(e) => set(Number(e.target.value))} /></div>;
+        return <div className="lean-dial" key={dial.name}>{sides}<input type="range" aria-label={dial.name} min={-max} max={max} value={values[index]} style={{ '--at': `${max ? 50 + (values[index] / max) * 50 : 50}%` } as CSSProperties} onChange={(e) => set(Number(e.target.value))} /></div>;
       })}
     </div>
   );
@@ -243,10 +243,10 @@ export function GearBench({ skill, go, catalysts }: { skill: TunedSkill; go?: (p
     <>
       <Stage skill={skill} go={go} work={work} />
       <div className="bench">
-        <SkillMinigame skill={skill} />
         <FinishedRack s={s} />
         <PictureTabs label="What to make" tabs={tabs} value={room} onChange={enter} />
         <div className="bench-body">
+          <SkillMinigame skill={skill} />
           <div className="bench-shelves">
             <KindShelves shelves={shelves} picked={id}>{(label, list) => <RecipeShelf key={label} s={s} label={shelves.size > 1 ? label : undefined} recipes={list} picked={id} onPick={pick} name={(x) => (x.baseId ? baseDef(x.baseId).name : outputOf(x) ? materialDef(outputOf(x)).name : x.name)} counts={!a.baseId} />}</KindShelves>
             {late.length > 0 && roomOf(late[0]) === room && <LateShelf s={s} skill={skill} picked={id} onPick={pick} />}

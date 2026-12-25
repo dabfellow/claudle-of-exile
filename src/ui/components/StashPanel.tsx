@@ -34,7 +34,7 @@ const CURRENCY_LAYOUT: { label: string; ids: string[] }[] = [
   { label: 'Precious', ids: ['exalted', 'divine', 'fractured', 'expansion', 'instill'] },
 ];
 
-const MATERIAL_GROUPS: { label: string; kinds: string[] }[] = [
+export const MATERIAL_GROUPS: { label: string; kinds: string[] }[] = [
   { label: 'Ores & Gems', kinds: ['ore', 'gem'] },
   { label: 'Bars & Planks', kinds: ['component'] },
   { label: 'Logs', kinds: ['log'] },

@@ -158,3 +158,9 @@ html:not(#t) .page .under-h { margin: 0 0 9px; color: var(--accent-2); font: 700
 @media (max-width: 1080px) { .clipboard.open .clipboard-shut { margin: -34px -8px -6px auto; } }
 .paper-pay { display: none; }
 @media (max-width: 1080px) { .paper-pay { display: grid; gap: 13px; } }
+.under-body:has(> .thief-alley-stage > *) { grid-template-rows: auto 1fr; row-gap: 16px; } .thief-alley-stage:empty { display: none; }
+.under-body > .thief-alley-stage { grid-column: 2; grid-row: 1; }
+.under-body > .pin-wall { grid-column: 1; grid-row: 1 / span 2; } .under-body:has(.loot-sheet) > .pin-wall { grid-row: 1; }
+.under-body:has(> .thief-alley-stage > *) > .clipboard { grid-row: 2; }
+@media (max-width: 1080px) { .under-body > * { grid-column: 1 !important; grid-row: auto !important; } }
+html:not(#t) .clipboard .skilling-mastery .bar, .clipboard .bar { background: #cdb98c; box-shadow: inset 0 0 0 1px #97805a; }

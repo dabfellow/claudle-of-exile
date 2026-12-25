@@ -7,6 +7,7 @@ import { characterLevel } from '../../engine/character';
 import { flaskName, flaskValue, sellFlasks } from '../../engine/flasks';
 import { buyGem, buyOffer, gemShopOffers, nextGemShopArea, offerName, rerollCost, rerollVendor, sellItems, sellMaterial } from '../../engine/hideout';
 import { itemName, sellValue } from '../../engine/items';
+import { MATERIAL_GROUPS } from '../components/StashPanel';
 import { equipReason } from '../../engine/equipment';
 import type { GameState, Item, Rarity, ShopId, VendorOffer } from '../../engine/types';
 import '../round2-session3.css';
@@ -249,6 +250,15 @@ function SellTab({ s }: { s: GameState }) {
   const held = (id: string) => s.storage.bank[id] ?? 0;
   const mats = MATERIALS.filter((m) => m.kind !== 'gold' && held(m.id) > 0).sort((a, b) => b.value * held(b.id) - a.value * held(a.id));
   const [junk, setJunk] = useState(false);
+  const [find, setFind] = useState('');
+  const [kind, setKind] = useState('');
+  const wanted = mats.filter((m) => (junk || m.value > 0) && m.name.toLowerCase().includes(find.trim().toLowerCase()));
+  const grouped = new Set(MATERIAL_GROUPS.flatMap((g) => g.kinds));
+  const kinds = [
+    ...MATERIAL_GROUPS.map((g) => ({ label: g.label, list: wanted.filter((m) => g.kinds.includes(m.kind)) })),
+    { label: 'Orbs, keys and the rest', list: wanted.filter((m) => !grouped.has(m.kind)) },
+  ].filter((g) => g.list.length);
+  const shownKind = kinds.find((g) => g.label === kind) ?? (find.trim() ? undefined : kinds[0]);
   const worthless = mats.filter((m) => !(m.value > 0)).length;
   const pickedMats = mats.filter((m) => piles[m.id] > 0).map((m) => ({ m, n: Math.min(piles[m.id], held(m.id)) }));
   const matGold = pickedMats.reduce((a, { m, n }) => a + n * m.value, 0);
@@ -301,10 +311,11 @@ function SellTab({ s }: { s: GameState }) {
             </div>
           </>
         )}
-        <h3>Materials</h3>
+        <div className="tw-sell-head"><h3>Materials</h3><span className="grow" /><input className="input tw-find" type="search" placeholder="Find a material" aria-label="Find a material" value={find} onChange={(e) => { setFind(e.target.value); setKind(''); }} /></div>
+        {kinds.length > 1 && !find.trim() && <div className="shelf-kinds" role="group" aria-label="Kind">{kinds.map((g) => <button key={g.label} type="button" aria-pressed={shownKind === g} onClick={() => setKind(g.label)}><MatIcon id={g.list[0].id} size={30} />{g.label} <small className="num">{g.list.length}</small></button>)}</div>}
         {mats.length === 0 && <p className="dim small">Gather or loot materials to sell them here.</p>}
         <div className="tw-mats">
-          {mats.filter((m) => junk || m.value > 0).map((m) => {
+          {(shownKind?.list ?? wanted).map((m) => {
             const n = Math.min(piles[m.id] ?? 0, held(m.id));
             return (
               <div key={m.id} className={`tw-mat ${n ? 'on' : ''}`}>
@@ -319,6 +330,7 @@ function SellTab({ s }: { s: GameState }) {
             );
           })}
         </div>
+        {mats.length > 0 && !wanted.length && <p className="dim small">Nothing like that to sell.</p>}
         {worthless > 0 && <button type="button" className="btn sm ghost" aria-expanded={junk} onClick={() => setJunk(!junk)}>{junk ? 'Hide what nobody buys' : `Show ${worthless} more that sell for nothing`}</button>}
       </div>
       <aside className="tw-scale" aria-label="On the scale">

@@ -399,3 +399,7 @@ button.tree-regret { cursor: pointer; } button.tree-regret:hover { border-color:
   .tree-page .tree-wrap { height: max(420px, calc(100dvh - 330px)); }
   .tree-begin { font-size: 13.5px; top: 62px; }
 }
+.tree-badge { display: grid; place-items: center; width: 124px; height: 124px; border: 6px solid currentColor; border-radius: 50%; background: rgba(12, 14, 16, 0.92); }
+.tree-start-ring { fill: rgba(255, 214, 120, 0.16); stroke: #ffd878; stroke-width: 7px; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: tree-start 1.4s ease-in-out infinite; }
+@keyframes tree-start { 50% { transform: scale(1.5); stroke-opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .tree-start-ring { animation: none; } }

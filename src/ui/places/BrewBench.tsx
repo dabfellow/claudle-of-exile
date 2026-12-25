@@ -200,15 +200,16 @@ export function BrewBench({ go }: { go?: (page: Page) => void }) {
       <Stage skill="alchemy" go={go} work={room === 'belt' ? null : work} />
       <div className="bench brewery">
         <LineUp s={s} say={say} />
-        <SkillMinigame skill="alchemy" />
         <PictureTabs label="Alchemy" value={room} onChange={enter} tabs={[
           { id: 'flasks', label: 'Flasks', art: <img className="brew-pixel" src={bottleArt('red')} width={42} height={42} alt="" />, note: 'To drink in a fight' },
           { id: 'infusions', label: 'Infusions', art: <img className="brew-pixel" src={bottleArt('purple')} width={42} height={42} alt="" />, note: 'To better a flask', tut: 'brew-infusions' },
           { id: 'reagents', label: 'Orbs and supplies', art: <MatIcon id="oil_amber" size={36} />, note: 'For crafting' },
           { id: 'belt', label: 'Your flasks', art: <Icon name="belt" size={32} color="#e9c98f" />, note: s.alchemy.vials.length ? `${s.alchemy.vials.length} to pour` : 'Pour vials in', alert: s.alchemy.vials.length > 0, tut: 'brew-belt' },
         ]} />
+        {room === 'belt' && <SkillMinigame skill="alchemy" />}
         {room === 'belt' ? <Belt s={s} say={say} brew={() => enter('infusions')} /> : (
           <div className="bench-body">
+            <SkillMinigame skill="alchemy" />
             <div className="bench-shelves">
               {room === 'infusions' && <InfusionShelf s={s} picked={inf} onPick={(id) => { setInf(id); setSource(null); say(''); }} />}
               {room === 'flasks' && FLASK_SHELVES.map(([id, label]) => <RecipeShelf key={id} s={s} label={label} recipes={recipes.filter((x) => alchemyCategory(x) === id)} picked={mark} onPick={pick} />)}

@@ -89,7 +89,6 @@ export function GemBench({ go }: { go?: (page: Page) => void }) {
     <>
       <Stage skill="gemcutting" go={go} work={room === 'crusher' || room === 'catalogue' ? null : work} />
       <div className="bench gemworks">
-        <SkillMinigame skill="gemcutting" />
         <GemTray />
         <PictureTabs label="Gemcutting" value={room} onChange={enter} tabs={[
           { id: 'lucky', label: 'Surprise cuts', art: <StationIcon name="amethyst" size={40} />, note: 'Cheap and random' },
@@ -99,8 +98,10 @@ export function GemBench({ go }: { go?: (page: Page) => void }) {
           { id: 'crusher', label: 'Crusher', art: <StationIcon name="crusher" size={40} />, note: `${getUnequippedGems(s).length} spare gems` },
           { id: 'catalogue', label: 'Catalogue', art: <Icon name="book" size={30} color="#e9c98f" />, note: `${s.gemcutting.catalogue.length} cut` },
         ]} />
+        {(room === 'catalogue' || room === 'crusher') && <SkillMinigame skill="gemcutting" />}
         {room === 'catalogue' ? <Catalogue s={s} /> : room === 'crusher' ? <Recycling s={s} notify={say} onGoLoupe={() => enter('lucky')} /> : (
           <div className="bench-body">
+            <SkillMinigame skill="gemcutting" />
             <div className="bench-shelves">
               {(room === 'exact_skill' || room === 'exact_support') && <input className="input gem-find" type="search" placeholder="Find a gem" aria-label="Find a gem" value={find} onChange={(e) => setFind(e.target.value)} />}
               {room === 'lucky' ? <>{shelf('Any gem', here.filter((x) => gemcuttingCategory(x) === 'general'))}{shelf('Any gem of a kind', here.filter((x) => gemcuttingCategory(x) === 'family'))}</>

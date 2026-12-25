@@ -155,3 +155,12 @@ html:not(#t) .bench-card .bench-start { display: none; }
 .shelf-kinds button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: #ffe6ae; }
 .shelf-kinds img { image-rendering: pixelated; }
 @media (max-width: 760px) { .shelf-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .shelf-kinds button { padding: 3px 6px; gap: 5px; border-radius: 12px; font-size: 12px; line-height: 1.15; text-align: left; } }
+/* the hands-on part sits above the card, so starting work never pushes the shelves down */
+.bench-body { grid-template-rows: auto 1fr; row-gap: 0; }
+.bench-body > .bench-shelves { grid-column: 1; grid-row: 1 / span 2; }
+.bench-body > :is(.play, .anvil-hammer, .furnace-bellows-card) { grid-column: 2; grid-row: 1; margin-bottom: 16px; }
+.bench-body > .bench-card { grid-column: 2; grid-row: 2; }
+.bench > :is(.play, .anvil-hammer) { justify-self: center; width: min(100%, 620px); }
+@media (max-width: 1080px) { .bench-body { row-gap: 16px; } .bench-body > * { grid-column: 1 !important; grid-row: auto !important; } .bench-body > :is(.play, .anvil-hammer, .furnace-bellows-card) { margin: 0; } }
+.lean-dial input { appearance: none; background: linear-gradient(90deg, #35322f min(50%, var(--at)), var(--accent) min(50%, var(--at)) max(50%, var(--at)), #35322f max(50%, var(--at))) center / 100% 8px no-repeat; }
+.lean-dial input::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border: 3px solid #2b1d10; border-radius: 50%; background: #f0c876; } .lean-dial input::-moz-range-thumb { width: 18px; height: 18px; border: 3px solid #2b1d10; border-radius: 50%; background: #f0c876; }

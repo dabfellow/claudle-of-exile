@@ -170,7 +170,7 @@ export function AnvilHammer({ recipe, s }: { recipe: SkillAction; s: GameState }
   return (
     <aside className="anvil-hammer">
       <b>Hammer on the beat</b>
-      <span className="dim small">Strike the mark when the ring closes on it</span>
+      <span className="small">Strike as the ring closes</span>
       <div className="anvil-strike"><div className="anvil-strike-field">
         <svg className="anvil-outline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {closed

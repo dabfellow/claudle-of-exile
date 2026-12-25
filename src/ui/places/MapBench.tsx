@@ -66,7 +66,6 @@ export function MapBench({ go }: { go?: (page: Page) => void }) {
       <Stage skill="cartography" go={go} work={room === 'atlas' ? null : work} />
       <div className="bench chartroom">
         <AwayMaps />
-        <SkillMinigame skill="cartography" />
         <PictureTabs label="Cartography" value={room} onChange={enter} tabs={[
           { id: 'special', label: 'Special maps', art: <StationArt name="boss-map" size={42} />, note: ready.length ? `${ready.length} ready to run` : 'Bosses and vaults', alert: ready.length > 0, tut: 'carto-special' },
           { id: 'upgrades', label: 'Better maps', art: <StationArt name="plain-map" size={42} />, note: 'Trade up a tier', tut: 'carto-upgrades' },
@@ -89,8 +88,10 @@ export function MapBench({ go }: { go?: (page: Page) => void }) {
           </section>
         )}
 
+        {room === 'atlas' && <SkillMinigame skill="cartography" />}
         {room === 'atlas' ? <AtlasTab s={s} /> : (
           <div className="bench-body">
+            <SkillMinigame skill="cartography" />
             <div className="bench-shelves">
               {room === 'special' && (
                 <div className="chart-table" role="group" aria-label="Special maps">

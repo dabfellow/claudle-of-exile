@@ -1,0 +1,85 @@
+/* The hands-on part of a skill: its own scene behind it, the thing you handle in front. */
+.play { position: relative; isolation: isolate; display: grid; gap: 12px; overflow: hidden; min-width: 0; padding: 14px; border: 1px solid color-mix(in srgb, var(--skill, #a8763f) 60%, #000); border-radius: var(--r-lg); background: #17120f; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
+.play::before { content: ''; position: absolute; inset: -14px; z-index: -1; background: linear-gradient(180deg, rgba(14, 10, 9, 0.62), rgba(14, 10, 9, 0.8)), var(--scene) center / cover; filter: blur(5px) saturate(1.2); }
+.play > header { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; }
+html:not(#t) .page .play > header h3 { margin: 0; color: #ffe2ad; font: 700 20px/1.15 var(--font-display); letter-spacing: 0; text-transform: none; }
+.play > header p { grid-column: 1; margin: 3px 0 0; color: #e8ddcb; font-size: 13.5px; }
+.play-help { grid-area: 1 / 2 / span 2; width: 30px; height: 30px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 50%; background: rgba(0, 0, 0, 0.45); color: #ffe2ad; font: 700 15px var(--font); cursor: pointer; }
+.play-how { margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.62); color: #eee3d0; font-size: 13px; line-height: 1.45; }
+.play .minigame-foot { display: flex; align-items: center; gap: 9px; padding: 7px 11px; border-radius: 12px; background: rgba(0, 0, 0, 0.55); }
+.play .minigame-foot .num { color: #ffe2ad; font-weight: 700; }
+.play .minigame-result { min-width: 0; font-size: 13.5px; }
+
+/* alchemy: a round flask filling from a tilted jug */
+.alchemy-pour-wrap { display: grid; }
+.alchemy-pour { position: relative; display: grid; justify-items: center; gap: 10px; padding: 26px 0 12px; border: 0; border-radius: 14px; background: radial-gradient(ellipse at 50% 60%, rgba(98, 214, 140, 0.3), transparent 62%), linear-gradient(180deg, transparent 78%, #5b3820 78%, #37200f); color: #fff; font: inherit; cursor: pointer; touch-action: none; user-select: none; }
+.alchemy-pour b { padding: 6px 18px; border-radius: 16px; background: linear-gradient(180deg, #e8c27c, #b98a3f); color: #2a1a08; font-size: 14px; }
+.alchemy-pour:hover b { background: #ffdc9a; }
+.alchemy-stream { position: absolute; top: 0; left: 50%; width: 7px; height: 0; margin-left: -3px; border-radius: 4px; background: linear-gradient(180deg, #b8ffce, #49c97c); box-shadow: 0 0 10px #49c97c; }
+.pouring .alchemy-stream { height: 150px; }
+.alchemy-vial { position: relative; display: block; width: 92px; height: 172px; overflow: hidden; border: 3px solid rgba(222, 243, 255, 0.72); border-top-width: 7px; border-radius: 12px 12px 44px 44px; background: linear-gradient(100deg, rgba(255, 255, 255, 0.24) 0 14%, rgba(180, 220, 255, 0.1) 26% 100%); box-shadow: 0 9px 14px -5px #000, inset 0 0 14px rgba(200, 240, 255, 0.24); }
+.alchemy-liquid { position: absolute; inset: auto 0 0; background: linear-gradient(180deg, #a5ffc2 0 4px, #44c677 5px, #1b7a49); box-shadow: 0 0 18px #44c677; }
+.alchemy-target { position: absolute; left: 0; right: 0; height: 5px; margin-bottom: -2px; background: var(--double); box-shadow: 0 0 9px var(--double); }
+
+/* tailoring, sawmilling: a seam in cloth, a cut in a board */
+.wood-curve { position: relative; overflow: hidden; border-radius: 12px; }
+.wood-curve svg { position: relative; display: block; cursor: grab; }
+.wood-curve.of-tailoring { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 4px), linear-gradient(170deg, #85508f, #5a3069 60%, #43214f); box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.5); }
+.wood-curve.of-sawmilling { background: repeating-linear-gradient(1.5deg, transparent 0 9px, rgba(60, 28, 8, 0.32) 10px 11px, transparent 12px 21px), linear-gradient(180deg, #b98045, #8c5a2b); box-shadow: inset 0 9px 0 #6b4220, inset 0 -9px 0 #5a3518, inset 0 0 26px rgba(0, 0, 0, 0.4); }
+.curve-line { stroke: #ffe9bd; stroke-width: 3; stroke-dasharray: 10 8; stroke-linecap: round; }
+.of-sawmilling .curve-line { stroke: #2c1607; stroke-width: 4; }
+.curve-done { stroke: #ffd257; stroke-width: 4; stroke-linecap: round; }
+.of-sawmilling .curve-done { stroke: #170b03; stroke-width: 7; }
+.curve-end, .curve-tool { position: absolute; pointer-events: none; transform: translate(-50%, -50%); }
+.curve-end { width: 24px; height: 24px; border: 3px solid var(--double); border-radius: 50%; }
+.curve-tool { width: 38px; height: 38px; border-radius: 50%; }
+.of-tailoring .curve-tool { background: linear-gradient(#f5f8ff, #aeb7cc) center / 5px 34px no-repeat, radial-gradient(circle, rgba(255, 210, 87, 0.65), transparent 68%); transform: translate(-50%, -50%) rotate(52deg); }
+.of-sawmilling .curve-tool { background: radial-gradient(circle, #5a4a34 0 5px, #c9d2da 6px 13px, transparent 13.5px), repeating-conic-gradient(#e8eef2 0 12deg, transparent 12deg 24deg); border: 0; -webkit-mask: radial-gradient(circle, #000 18px, transparent 18.5px); mask: radial-gradient(circle, #000 18px, transparent 18.5px); filter: drop-shadow(0 0 6px #ffd257); }
+.curve-time { position: absolute; right: 9px; top: 7px; padding: 2px 9px; border-radius: 9px; background: rgba(0, 0, 0, 0.5); color: #fff; font-size: 12.5px; pointer-events: none; }
+
+/* cartography: an old chart */
+.play .carto-sighting-wrap .carto-sighting { width: 100%; height: 220px; border: 0; border-radius: 6px; background: radial-gradient(ellipse at center, transparent 55%, rgba(92, 52, 16, 0.5)), linear-gradient(160deg, #ecd9ae, #d3b67d); box-shadow: 0 5px 14px rgba(0, 0, 0, 0.6), inset 0 0 0 5px rgba(120, 78, 34, 0.24); }
+.carto-coast { position: absolute; inset: 0; width: 100%; height: 100%; fill: #a3b9ad; stroke: #7b5a30; stroke-width: 1.500; }
+.carto-coast .ridge { fill: none; stroke: #8a6636; stroke-width: 2; } .carto-coast .road { fill: none; stroke: #a04c2c; stroke-width: 2; stroke-dasharray: 5 5; }
+.play .carto-sighting-wrap .carto-landmark { width: 24px; height: 28px; border: 0; border-radius: 0; background: none; } .carto-landmark svg { display: block; fill: #4a1d12; }
+.play .carto-zone-hit { border-color: #6d4a1e; background: rgba(120, 78, 34, 0.16); } .play .carto-zone-double { border-color: #a0341c; background: rgba(255, 190, 40, 0.5); }
+.play .carto-sighting-wrap .carto-line-v:not(.locked), .play .carto-sighting-wrap .carto-line-h:not(.locked) { background: #a0241a; box-shadow: 0 0 5px rgba(160, 36, 26, 0.5); }
+.play .carto-sighting-wrap .locked { background: #2d6b3a; }
+.carto-status { color: #ffe2ad; font-size: 14px; }
+
+/* foraging, archaeology: earth you can touch */
+.play .forage-bed-grid { max-width: none; gap: 7px; padding: 9px; border-radius: 12px; background: linear-gradient(180deg, #6f4a2a, #452b16); box-shadow: inset 0 0 0 2px #8f6238; }
+.play .forage-bed { height: 78px; border-color: #22150b; background: radial-gradient(circle at 24% 30%, #6d4a30 0 3px, transparent 4px), radial-gradient(circle at 72% 64%, #2b1a0f 0 4px, transparent 5px), radial-gradient(circle at 56% 22%, #2b1a0f 0 2px, transparent 3px), linear-gradient(180deg, #4d3220, #37220f); }
+.play .forage-bed.lit { background: radial-gradient(circle at 50% 50%, rgba(136, 235, 128, 0.55), transparent 70%), #3c3318; }
+.play .forage-bed.lit.gold { background: radial-gradient(circle at 50% 50%, rgba(255, 215, 80, 0.7), transparent 72%), #4a3514; }
+.play .forage-bed-icon { width: 38px; height: 38px; }
+.play .mini-brush-wrap .mini-brush { max-width: 380px; gap: 3px; padding: 9px; border: 0; background: linear-gradient(180deg, #7c5a33, #4c3318); box-shadow: inset 0 0 0 2px #a27a48; }
+.play .mini-brush-tile { background: radial-gradient(circle at 30% 34%, #c19a63 0 2px, transparent 3px), radial-gradient(circle at 70% 70%, #7b5830 0 3px, transparent 4px), linear-gradient(160deg, #ab824c, #8c6636); }
+.play .mini-brush-tile.ghost { background: radial-gradient(circle, rgba(255, 238, 190, 0.45), transparent 70%), linear-gradient(160deg, #ab824c, #8c6636); }
+.play .mini-brush-tile.crack:not(.open) { background: linear-gradient(58deg, transparent 44%, #2a1808 46% 51%, transparent 53%), linear-gradient(-40deg, transparent 47%, #2a1808 48% 51%, transparent 52%), linear-gradient(160deg, #a07a48, #7f5b30); color: transparent; }
+.play .mini-brush-tile.open { background: #2e2013; } .play .mini-brush-tile.open.find { background: radial-gradient(circle, #ffe7a3, #c08a35); color: #6a3e0d; }
+.mini-brush-chips { color: #efe2c9; }
+
+/* thieving: under a street lamp */
+.play .lift-arena { gap: 7px; border-width: 2px; border-radius: 14px; background: radial-gradient(ellipse at 50% 34%, rgba(255, 205, 120, 0.26), transparent 62%), repeating-linear-gradient(0deg, transparent 0 19px, rgba(0, 0, 0, 0.34) 20px 21px), #2a211d; }
+.play .lift-badge { font: 700 17px var(--font-display); letter-spacing: 0; text-transform: none; }
+.play .lift-gaze-wrap, .play .lift-gaze-svg { width: 164px; height: 164px; } .play .lift-portrait-token { width: 78px; height: 78px; } .play .lift-portrait-token .art-img { filter: none; opacity: 1; image-rendering: pixelated; }
+.play .lift-progress-row { font-size: 13px; }
+.play .mini-lock { height: 104px; border: 0; background: linear-gradient(180deg, #7a6238, #4b3a1d); box-shadow: inset 0 0 0 3px #a98a52; }
+.play .mini-pin { background: linear-gradient(90deg, #8d929c, #dfe4ea 45%, #7b808b); border-color: #22252b; } .play .mini-pin.lit { background: #ffd257; box-shadow: 0 0 16px #ffd257; } .play .mini-pin.set { background: #63c284; }
+
+/* gems, stars and curls already have a surface */
+.play .lapidary-dop { min-height: 168px; border: 0; border-radius: 12px; font-weight: 700; }
+.play .lapidary-rotor { width: 108px; height: 108px; background-size: 90px, auto; } .play .lapidary-rotor span { height: 52px; }
+.play .mini-patch.mini-sky.mini-telescope { border: 0; border-radius: 14px; }
+
+/* forge and furnace match */
+.smithy .anvil-hammer { position: relative; isolation: isolate; overflow: hidden; }
+.anvil-hammer > .small { color: #e8ddcb; }
+.smithy .anvil-strike { width: 100%; max-width: 330px; height: 250px; background: radial-gradient(ellipse at 50% 45%, rgba(255, 140, 50, 0.24), transparent 65%), linear-gradient(180deg, transparent 84%, #4d5058 84%, #24262b); border-radius: 12px; }
+.smithy .anvil-outline { stroke: #ffb066; stroke-width: 9; stroke-linecap: round; filter: drop-shadow(0 0 9px #ff5a14); }
+.furnace-heat { height: 34px; border-radius: 17px; }
+.play .lift-portrait-token img { width: 78px; height: 78px; object-fit: cover; } .play .lift-pip { width: 15px; height: 13px; border-color: #b49a6a; background: rgba(0, 0, 0, 0.5); }
+.play .woodcarving-status span { display: none; } .play .woodcarving-status { justify-content: center; margin: 7px 0 0; }
+.furnace-bellows > .row:first-child b { color: #ffe2ad; font: 700 20px/1.15 var(--font-display); } .furnace-pump-row .furnace-pump { flex: 1; min-height: 46px; }
+.furnace-fire-pips span { width: 11px; height: 15px; }

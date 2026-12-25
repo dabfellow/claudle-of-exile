@@ -57,6 +57,7 @@ function Trail({ s, site, onPick, chamber, setChamber, dig }: { s: GameState; si
           );
         })}
       </div>
+      <div className="dig-row"><SkillMinigame skill="archaeology" />
       <section className="notebook" aria-label={site.name}>
         <header>
           <h2>{site.name}</h2>
@@ -80,7 +81,7 @@ function Trail({ s, site, onPick, chamber, setChamber, dig }: { s: GameState; si
           ))}
           <p title={site.relic ? 'The Reliquary belongs to everyone, so finds here pay no standing' : undefined}>{site.relic ? 'Each find: +25% Artifacts here' : `Each find: +1 standing with ${culture.merchant}, +25% Artifacts here`}</p>
         </ol>
-      </section>
+      </section></div>
     </>
   );
 }
@@ -166,7 +167,6 @@ export function DigSite({ go }: { go?: (page: Page) => void }) {
     <>
       <Stage skill="archaeology" go={go} place={sceneOf(siteId)} work={room === 'relics' && benchWork ? benchWork : dig} />
       <div className="bench digsite">
-        <SkillMinigame skill="archaeology" />
         <PictureTabs label="Archaeology" value={room} onChange={setRoom} tabs={[
           { id: 'trail', label: 'Dig sites', art: <MatIcon id="giant_tally" size={36} />, note: `${TRAIL.filter((id) => hasPassport(s, id)).length} of ${TRAIL.length} open` },
           { id: 'desk', label: 'Inscriptions', art: <MatIcon id="rosetta_stone" size={36} />, note: toRead ? `${toRead} to read` : 'Match the glyphs', alert: toRead > 0, tut: 'skill-tab-desk' },
@@ -174,6 +174,7 @@ export function DigSite({ go }: { go?: (page: Page) => void }) {
           { id: 'relics', label: 'Relics', art: <MatIcon id={SEALED_RELIC} size={36} />, note: job ? 'One open' : sealed ? `${sealed} sealed` : 'Mend and restore', alert: !!job, tut: 'skill-tab-relics' },
           { id: 'merchants', label: 'Merchants', art: <Icon name="coin" size={30} color="#ffd36b" />, note: 'Trade Artifacts', tut: 'skill-tab-merchants' },
         ]} />
+        {room !== 'trail' && <SkillMinigame skill="archaeology" />}
         {room === 'trail' && <Trail s={s} site={site} onPick={(id) => { setSite(id); setChamber(false); }} chamber={chamber} setChamber={setChamber} dig={dig} />}
         {room === 'desk' && <DeskView />}
         {room === 'codex' && <CodexView />}

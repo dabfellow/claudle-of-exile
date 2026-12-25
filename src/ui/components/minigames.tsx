@@ -339,7 +339,6 @@ export function ForagingGame({ onSwing }: { matId?: string; onSwing: OnSwing }) 
                   <path d="M5 24 Q16 16 27 24 Z" fill="#3b2d20" stroke="#53402e" strokeWidth="1" />
                   <circle cx="16" cy="19" r="1.7" fill="#5e4b36" />
                 </svg>
-                <span className="forage-bed-sub">Dormant</span>
               </>
             )}
           </button>
@@ -572,7 +571,7 @@ function TelescopeGame({ onSwing }: { onSwing: OnSwing }) {
       <div className="telescope-status" aria-live="polite">
         {feedback
           ? <span key={feedback.id} className={`telescope-lock-msg ${feedback.r}`}>{TELESCOPE_LOCK_TEXT[feedback.r]}</span>
-          : <span>Release the ring or dial when the star is sharp. If you scroll to focus, press Space or Lock Focus.</span>}
+          : <span>&nbsp;</span>}
       </div>
     </div>
   );
@@ -702,9 +701,14 @@ function CartographyGame({ onSwing }: { onSwing: OnSwing }) {
           }
         }}
       >
+        <svg className="carto-coast" viewBox="0 0 240 180" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 34 C34 22 44 52 78 44 S120 12 160 28 205 14 240 30 V0 H0Z M0 150 C40 132 62 160 104 148 S170 120 240 146 V180 H0Z" />
+          <path className="ridge" d="M28 96l11-16 11 16M46 104l9-13 9 13M176 84l11-16 11 16M192 94l9-13 9 13M108 74l9-13 9 13" />
+          <path className="road" d="M18 124 C70 100 96 128 140 104 S206 118 226 74" />
+        </svg>
         <span className="carto-zone-hit" style={{ left: `${target.x * 100}%`, top: `${target.y * 100}%` }} aria-hidden />
         <span className="carto-zone-double" style={{ left: `${target.x * 100}%`, top: `${target.y * 100}%` }} aria-hidden />
-        <span className="carto-landmark" style={{ left: `${target.x * 100}%`, top: `${target.y * 100}%` }} aria-hidden />
+        <span className="carto-landmark" style={{ left: `${target.x * 100}%`, top: `${target.y * 100}%` }} aria-hidden><svg viewBox="0 0 24 28"><path d="M6 27V11H4V4h4v3h2.500V4h3v3H16V4h4v7h-2v16h-4v-6a2 2 0 0 0-4 0v6z" /></svg></span>
         {phase === 'x' && <span ref={lineVRef} className="carto-line-v" style={{ left: '50%' }} aria-hidden />}
         {(phase === 'y' || phase === 'result') && lockedX !== null && (
           <span className="carto-line-v locked" style={{ left: `${lockedX * 100}%` }} aria-hidden />
@@ -718,8 +722,8 @@ function CartographyGame({ onSwing }: { onSwing: OnSwing }) {
         {phase === 'result' && lastResult
           ? SIGHTING_TEXT[lastResult]
           : phase === 'x'
-            ? '1/2 · Tap as vertical line crosses landmark'
-            : '2/2 · Tap as horizontal line crosses landmark'}
+            ? 'First, across'
+            : 'Now, down'}
       </div>
     </div>
   );
@@ -787,9 +791,9 @@ function ThievingGame({ onSwing }: { onSwing: OnSwing }) {
 type LiftPhase = 'away' | 'glancing' | 'watching';
 
 const LIFT_BADGE: Record<LiftPhase, string> = {
-  away: 'LIFT NOW! (spam click)',
-  glancing: 'TURNING BACK!',
-  watching: 'WATCHING — STOP',
+  away: 'Now!',
+  glancing: 'Turning back',
+  watching: 'Hands off',
 };
 
 /**
@@ -988,10 +992,10 @@ function LiftGame({ markLevel, portrait, targetName, onSwing }: { markLevel: num
           ))}
         </div>
         <span className="lift-count-text num">{progressText}</span>
-        <span className="lift-streak num">Streak: {total}</span>
+        {total > 0 && <span className="lift-streak num">{total} in a row</span>}
       </div>
       <div className={`lift-feedback ${alert?.kind ?? ''}`} aria-live="polite">
-        {alert ? <span key={alert.id}>{alert.text}</span> : (phase === 'away' ? 'Tap or press Space while back is turned!' : 'Hands off until they turn away')}
+        {alert ? <span key={alert.id}>{alert.text}</span> : '\u00a0'}
       </div>
     </div>
   );
@@ -1053,9 +1057,8 @@ function ArchaeologyGame({ onSwing }: { onSwing: OnSwing }) {
         })}
       </div>
       <div className="mini-brush-chips" aria-label={`${chips} chips`}>
-        <span>Chips {chips}</span>
+        <span>{chips ? `${chips} chipped` : 'No chips yet'}</span>
         {[0, 1, 2].map((i) => <span key={i} className={`mini-brush-pip ${i < chips ? 'used' : ''}`} />)}
-        <span className="dim small">0 is a double</span>
       </div>
     </div>
   );
@@ -1099,18 +1102,19 @@ function AlchemyGame({ onSwing }: { onSwing: OnSwing }) {
 
   return (
     <div className="alchemy-pour-wrap">
-      <div className="alchemy-vial" aria-label="Infusion vial">
-        <span className="alchemy-liquid" style={{ height: `${Math.min(100, level * 100)}%` }} />
-        <span className="alchemy-target" style={{ bottom: `${target * 100}%` }} />
-      </div>
       <button
         type="button"
-        className="btn primary"
+        className={`alchemy-pour ${level > 0 ? 'pouring' : ''}`}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); startPour(); }}
         onPointerUp={stopPour}
         onPointerCancel={stopPour}
       >
-        Hold to pour
+        <span className="alchemy-stream" aria-hidden="true" />
+        <span className="alchemy-vial" role="img" aria-label="Infusion vial">
+          <span className="alchemy-liquid" style={{ height: `${Math.min(100, level * 100)}%` }} />
+          <span className="alchemy-target" style={{ bottom: `${target * 100}%` }} />
+        </span>
+        <b>{level > 0 ? 'Let go at the mark' : 'Hold to pour'}</b>
       </button>
     </div>
   );
@@ -1224,7 +1228,7 @@ function curveY(x: number): number {
   return CURVE_POINTS[index] + (CURVE_POINTS[index + 1] - CURVE_POINTS[index]) * (point - index);
 }
 
-function CurveGame({ onSwing }: { onSwing: OnSwing }) {
+function CurveGame({ skill, onSwing }: { skill: SkillId; onSwing: OnSwing }) {
   const drag = useRef<{ pointer: number; start: number; x: number; y: number; distance: number } | null>(null);
   const [progress, setProgress] = useState(0);
   const [remaining, setRemaining] = useState(4);
@@ -1247,9 +1251,10 @@ function CurveGame({ onSwing }: { onSwing: OnSwing }) {
     return { x: Math.max(0, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.08) / 0.84)), y: (event.clientY - rect.top) / rect.height };
   };
   const points = CURVE_POINTS.map((y, index) => `${8 + 84 * index / (CURVE_POINTS.length - 1)},${y * 40}`).join(' ');
-  return <div className="wood-curve">
+  const tool = drag.current ? progress : 0;
+  return <div className={`wood-curve of-${skill}`}>
     <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Drawknife path. Drag the marked line from the left circle to the right circle."
-      style={{ width: '100%', height: 128, touchAction: 'none' }}
+      style={{ width: '100%', height: 150, touchAction: 'none' }}
       onPointerDown={(event) => {
         const point = locate(event);
         if (drag.current || point.x > 0.05 || Math.abs(point.y - curveY(0)) > 0.14) return;
@@ -1277,12 +1282,12 @@ function CurveGame({ onSwing }: { onSwing: OnSwing }) {
       onPointerCancel={() => finish(false)}
       onLostPointerCapture={() => finish(false)}
     >
-      <polyline points={points} fill="none" stroke="var(--accent)" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
-      <circle cx="8" cy={curveY(0) * 40} r="2.4" fill="var(--accent)" />
-      <circle cx="92" cy={curveY(1) * 40} r="2.4" fill="none" stroke="var(--accent)" />
-      {progress > 0 && <circle cx={8 + 84 * progress} cy={40 * curveY(progress)} r="1.4" fill="white" />}
+      <polyline className="curve-line" points={points} fill="none" vectorEffect="non-scaling-stroke" />
+      <polyline className="curve-done" points={points} fill="none" vectorEffect="non-scaling-stroke" pathLength={100} strokeDasharray={`${progress * 100} 200`} style={{ opacity: progress > 0 ? 1 : 0 }} />
     </svg>
-    <div className="row small"><span>Start</span><span className="spacer" /><span>{remaining.toFixed(1)}s</span><span className="spacer" /><span>Finish</span></div>
+    <i className="curve-end" style={{ left: '92%', top: `${curveY(1) * 100}%` }} />
+    <i className="curve-tool" style={{ left: `${8 + 84 * tool}%`, top: `${curveY(tool) * 100}%` }} />
+    <span className="curve-time num">{remaining.toFixed(1)}s</span>
   </div>;
 }
 
@@ -1302,7 +1307,7 @@ export function SkillGame({ skill, matId, markLevel, portrait, targetName, onSwi
     case 'woodcrafting':
     case 'tailoring':
     case 'sawmilling':
-      return <CurveGame onSwing={onSwing} />;
+      return <CurveGame skill={skill} onSwing={onSwing} />;
     case 'alchemy':
       return <AlchemyGame onSwing={onSwing} />;
     case 'gemcutting':

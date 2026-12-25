@@ -133,14 +133,14 @@ export function SmeltBench({ go }: { go?: (page: Page) => void }) {
           { id: 'furnace', label: 'Your furnace', art: <Icon name="forge" size={32} color="#ff9b45" />, note: `${FURNACE_PARTS.reduce((n, p) => n + s.smelting.parts[p], 0)}/16 upgrades`, alert: FURNACE_PARTS.some((p) => { const up = furnacePartUpgrade(s, p); return !!up && !up.blocker; }) },
           { id: 'alloys', label: 'Master alloys', art: <MatIcon id="kingsbronze" size={38} />, note: level < 80 ? 'Level 80' : undefined },
         ]} />
-        {hot && running && room !== 'furnace' && (
-          <section className="furnace-bellows-card">
-            <BellowsGame key={`${running.id}-${s.smelting.parts.bellows}`} metal={hot.id} tier={s.smelting.parts.bellows} onSwing={(r) => game.act((st) => { if (st.action?.kind === 'skill' && st.action.actionId === running.id) minigameSwing(st, r); })} />
-            <div className="row furnace-focus"><span>Focus</span><ProgressBar value={focusOf(s)} className="grow" /><span className="num">+{Math.round((focusMult(s, 'smelting') - 1) * 100)}% speed</span></div>
-          </section>
-        )}
         {room === 'furnace' ? <Parts s={s} /> : (
           <div className="bench-body">
+            {hot && running && (
+              <section className="furnace-bellows-card">
+                <BellowsGame key={`${running.id}-${s.smelting.parts.bellows}`} metal={hot.id} tier={s.smelting.parts.bellows} onSwing={(r) => game.act((st) => { if (st.action?.kind === 'skill' && st.action.actionId === running.id) minigameSwing(st, r); })} />
+                <div className="row furnace-focus"><span>Focus</span><ProgressBar value={focusOf(s)} className="grow" /><span className="num">+{Math.round((focusMult(s, 'smelting') - 1) * 100)}% speed</span></div>
+              </section>
+            )}
             <div className="bench-shelves">
               {room === 'bars' && <>
                 <RecipeShelf s={s} label="Bars" counts recipes={bars.filter((r) => !r.batchOf)} picked={a.id} onPick={setA} name={name} />

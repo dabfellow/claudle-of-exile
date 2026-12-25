@@ -147,8 +147,8 @@ export function canStartJob(s: GameState, jobId: string): string | null {
   const blocker = jobBlocker(s, job);
   if (blocker) return blocker;
   if (s.heist.roster) {
-    if ((s.heist.unlockedRogues?.length ?? 0) < 3) return 'Recruit 3 rogues from Street Marks first';
-    if (activeCrew(s).length !== 3) return 'Assign 3 rogues on the Rogue Crew tab first';
+    if ((s.heist.unlockedRogues?.length ?? 0) < 3) return 'Meet 3 rogues picking pockets first';
+    if (activeCrew(s).length !== 3) return 'Choose 3 rogues on the Crew tab first';
   }
   const t = skillTreeStats(s);
   const board = prepBoard(jobId);
@@ -213,7 +213,7 @@ export function toggleCrew(s: GameState, id: string): string | null {
   if (h.roster) {
     if (s.action?.kind === 'heist') return 'Finish the current heist first';
     if (!rogueById(id) || !h.roster[id]) return 'Unknown rogue';
-    if (!h.crew.includes(id) && !(h.unlockedRogues ?? []).includes(id)) return 'Recruit this rogue by working Street Marks first';
+    if (!h.crew.includes(id) && !(h.unlockedRogues ?? []).includes(id)) return 'Meet this rogue picking pockets first';
     if (h.roster[id].training) return 'Unavailable during mentor training';
     h.crew = h.crew.includes(id) ? h.crew.filter((x) => x !== id) : [...h.crew, id].slice(-3);
     return null;
@@ -356,8 +356,8 @@ export function startHeist(s: GameState, ctx: Ctx, jobId: string): string | null
     return blocker;
   }
   if (s.heist.roster) {
-    if ((s.heist.unlockedRogues?.length ?? 0) < 3) return 'Recruit 3 rogues from Street Marks first';
-    if (activeCrew(s).length !== 3) return 'Assign 3 rogues on the Rogue Crew tab first';
+    if ((s.heist.unlockedRogues?.length ?? 0) < 3) return 'Meet 3 rogues picking pockets first';
+    if (activeCrew(s).length !== 3) return 'Choose 3 rogues on the Crew tab first';
   }
   s.combat = null;
   s.heist.planned = job.id;

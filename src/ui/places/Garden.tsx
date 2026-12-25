@@ -43,8 +43,8 @@ function Wild({ s, go, picked, onPick, bar }: { s: GameState; go?: (p: Page) => 
       <Stage skill="harvesting" go={go} work={work} />
       <div className="bench garden">
         {bar}
-        <SkillMinigame skill="harvesting" />
         <div className="bench-body">
+          <SkillMinigame skill="harvesting" />
           <div className="bench-shelves">
             <RecipeShelf s={s} label="What grows wild" recipes={patches} picked={a.id} onPick={(x) => onPick(x.id)} name={(x) => speciesDef(x.foraging?.plant ?? '')?.name ?? x.name} counts />
           </div>

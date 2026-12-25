@@ -207,7 +207,6 @@ export function ForgeBench({ go, catalysts }: { go?: (page: Page) => void; catal
         {last && <Tooltip content={<ItemTip item={last} state={s} />}><span className="forge-made" role="status" tabIndex={0}><ItemIcon item={last} size={44} /><span>Finished<b>{itemName(last)}</b></span></span></Tooltip>}
       </Stage>
       <div className="bench smithy">
-        {runningKey && <AnvilHammer recipe={runningKey} s={s} key={runningKey.id} />}
         <PictureTabs label="What to forge" value={room} onChange={enter} tabs={[
           { id: 'weapons', label: 'Weapons', art: baseArt('rusted_sword'), tut: 'forge-weapons' },
           { id: 'shields', label: 'Shields', art: baseArt(list('shields')[0].baseId!) },
@@ -219,8 +218,10 @@ export function ForgeBench({ go, catalysts }: { go?: (page: Page) => void; catal
           { id: 'book', label: 'Journal', art: <Icon name="trophy" size={30} color="#e9c98f" />, note: `${forgeChaptersCompleted(s)}/${FORGE_CHAPTERS.length}` },
         ]} />
         <ForgeRack includeSongs />
+        {runningKey && (room === 'saved' || room === 'book') && <AnvilHammer recipe={runningKey} s={s} key={runningKey.id} />}
         {room === 'saved' ? <Saved s={s} start={start} /> : room === 'book' ? <Journal s={s} /> : (
           <div className="bench-body">
+            {runningKey && <AnvilHammer recipe={runningKey} s={s} key={runningKey.id} />}
             <div className="bench-shelves">
               {master && <><h3 className="forge-pick-title">Pick an alloy</h3><Alloys s={s} plan={mine} setPlan={change} /></>}
               {gear ? <KindShelves shelves={shelves} picked={action.id}>{(label, recipes) => <RecipeShelf key={label} s={s} label={label} recipes={recipes} picked={action.id} onPick={(a) => lay(a.baseId!)} name={(a) => baseDef(a.baseId!).name} />}</KindShelves> : <>

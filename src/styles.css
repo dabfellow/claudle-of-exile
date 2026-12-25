@@ -9095,3 +9095,11 @@ button.hx-mat:hover {
 .journal-heading {padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .journal-dialog .feed {display:flex;grid-area:auto;border:none;flex:1;min-height:0}
 .journal-dialog .feed-list {overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+/* the Atlas is the whole page: its sky fills it and the points sit in the corner */
+html:not(#t) .page .atlas-title { margin: 0 0 12px; font: 700 38px/1.1 var(--font-display); }
+.atlas-sky { position: relative; }
+.atlas-sky > .atlas-summary { position: absolute; left: 14px; top: 14px; z-index: 3; max-width: 320px; margin: 0; padding: 10px 14px; background: rgba(12, 11, 26, 0.9); border-color: #6b62a6; }
+.atlas-sky .atlas-tree-viewport { min-height: 0; height: max(560px, calc(100dvh - 250px)); max-height: none; }
+@media (max-width: 900px) { .atlas-sky > .atlas-summary { left: 8px; right: 8px; top: 8px; max-width: none; } .atlas-sky .atlas-tree-viewport { height: 62dvh; min-height: 420px; } .atlas-sky .atlas-inspector { grid-row: auto; min-height: 0; } html:not(#t) .page .atlas-title { font-size: 29px; } }
+.atlas-sky .atlas-tree-canvas { zoom: 0.82; }
+@media (max-width: 900px) { .atlas-sky .atlas-tree-canvas { zoom: 0.56; } .atlas-sky > .atlas-summary { position: static; margin-bottom: 10px; } }

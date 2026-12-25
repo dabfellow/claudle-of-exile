@@ -151,7 +151,7 @@ export function MasteryPage({ go }: { go: (page: Page) => void }) {
             ) : (
               <button type="button" className="stage-thing" data-tut="mastery-begin" disabled={!!reason} onClick={() => game.act((st, ctx) => startProject(st, ctx, chosen.id, 1))}>
                 <span className="stage-glow" aria-hidden="true" />
-                <span className="stage-plate"><span className="stage-art"><ItemArt baseId={baseOf(chosen).id} size={44} /></span><span className="stage-words"><b>Make it</b><span>{chosen.name}</span></span><small className="num" title={`+${fmt(chosen.xp)} ${SKILLS[chosen.skill].name} XP`}>{fmtTime(chosen.durationMs)}</small></span>
+                <span className="stage-plate"><span className="stage-art"><GameIcon name="smithing" size={46} color="#ffd98f" /></span><span className="stage-words"><b>Make it</b><span>{chosen.name}</span></span><small className="num" title={`+${fmt(chosen.xp)} ${SKILLS[chosen.skill].name} XP`}>{fmtTime(chosen.durationMs)}</small></span>
               </button>
             )}
             {!run && reason && <span className="stage-why">{reason}</span>}

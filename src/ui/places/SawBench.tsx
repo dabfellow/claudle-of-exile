@@ -35,8 +35,8 @@ export function SawBench({ go }: { go?: (page: Page) => void }) {
     <>
       <Stage skill="sawmilling" go={go} work={workFor(s, a)} />
       <div className="bench">
-        <SkillMinigame skill="sawmilling" />
         <div className="bench-body">
+          <SkillMinigame skill="sawmilling" />
           <div className="bench-shelves saw-shelves">
             {SHELVES.map((x) => <RecipeShelf key={x.label} s={s} label={x.label} counts picked={id} onPick={(n) => setId(n.id)}
               recipes={all.filter((r) => x.test(r) && !SHELVES.slice(0, SHELVES.indexOf(x)).some((y) => y.test(r))).sort((m, n) => m.level - n.level)} name={(r) => (r.batchOf ? r.name : materialDef(out(r)).name)} />)}

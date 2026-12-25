@@ -942,7 +942,7 @@ function AtlasPanel() {
   }
 
   return (
-    <>
+    <div className="atlas-sky">
       <div className="card atlas-summary">
         <div className="row" style={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <div>
@@ -1030,7 +1030,7 @@ function AtlasPanel() {
           )}
         </aside>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -1086,7 +1086,7 @@ function MapDeviceContent({ go, openGuildMaps }: { go: (p: Page) => void; openGu
   ];
   return (
     <div className="page md-page">
-      <DeviceStage loaded={tab === 'atlas' ? loaded ?? defaultLoaded(s, 'maps') : loaded} picked={picked} onOpened={() => setPicked(false)} go={go} />
+      {tab === 'atlas' ? <h1 className="atlas-title">Map Device</h1> : <DeviceStage loaded={loaded} picked={picked} onOpened={() => setPicked(false)} go={go} />}
 
       <div className="md-shelf">
         <PictureTabs label="Map Device" tabs={tabs} value={tab} onChange={pickTab} />

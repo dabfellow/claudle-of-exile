@@ -110,6 +110,8 @@ interface CanvasLabel {
   y: number;
   color: string;
   size?: number;
+  /** drawn as a badge instead of a word, where words would be too small */
+  icon?: string;
 }
 
 function TreeCanvas<N extends CanvasNode>({
@@ -564,6 +566,7 @@ function TreeCanvas<N extends CanvasNode>({
     setView(next);
   }, [goTo]); // eslint-disable-line react-hooks/exhaustive-deps
   const goNode = goTo ? byId[goTo.id] : undefined;
+  const starts = useMemo(() => (tutId ? nodes.filter((n) => tutId(n.id) === 'tree-start') : []), [version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Names show up once zoomed in to at least 1.8x, and dynamically scale to stay clear and readable
   const showNames = view.k >= 1.8;
@@ -734,7 +737,9 @@ function TreeCanvas<N extends CanvasNode>({
               <image className="tree-backdrop" href={backdrop.href} x={backdrop.x} y={backdrop.y} width={backdrop.width} height={backdrop.height} preserveAspectRatio="none" mask="url(#tree-backdrop-fade)" />
             </>
           )}
-          {labels?.map((l) => (
+          {labels?.map((l) => l.icon ? (
+            <foreignObject key={l.text} x={l.x - 62} y={l.y - 62} width={124} height={124} style={{ overflow: 'visible' }}><div className="tree-badge" style={{ color: l.color }} title={l.text}><GameIcon name={l.icon} size={82} /></div></foreignObject>
+          ) : (
             <text key={l.text} x={l.x} y={l.y} textAnchor="middle" dominantBaseline="middle" fill={l.color} className="tree-class-name" fontFamily="Cinzel, serif" fontSize={l.size ?? 24} letterSpacing={5}>
               {l.text}
             </text>
@@ -742,6 +747,7 @@ function TreeCanvas<N extends CanvasNode>({
           {layer}
           {areaLayer}
           {nameLayer}
+          {starts.map((n) => <circle key={n.id} className="tree-start-ring" cx={n.x} cy={n.y} r={30} />)}
           {goNode && <circle className="tree-go-ring" cx={goNode.x} cy={goNode.y} r={48} />}
           {kbActive && kbNode && <circle className="tree-kb-focus" cx={kbNode.x} cy={kbNode.y} r={46} />}
         </g>
@@ -1975,8 +1981,9 @@ const SKILL_LABELS = Array.from(
       n.branch,
       {
         text: SKILLS[n.branch as SkillId].name.toUpperCase(),
-        x: Math.round(n.x * 2.8 + Math.sign(Math.round(n.x)) * (window.innerWidth <= 700 ? 40 : 95)),
+        x: Math.round(n.x * 2.8 + Math.sign(Math.round(n.x)) * (window.innerWidth <= 700 ? 10 : 95)),
         y: Math.round(n.y * 2.8),
+        icon: window.innerWidth <= 700 ? n.branch : undefined,
         color: BRANCH_COLOR[n.branch] ?? '#d2a659',
         size: 30,
       },

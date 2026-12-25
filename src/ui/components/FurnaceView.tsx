@@ -84,6 +84,7 @@ export function BellowsGame({ metal, tier, onSwing }: { metal: string; tier: num
     <div className={`furnace-bellows heat-${tone}${flare ? ' flaring' : ''}`}>
       <div className="row">
         <b>Keep the heat</b>
+        <HelpTip tip="Pump to stoke the fire and hold the needle in the band. The gold middle fills the bar fastest and earns a double. The fire keeps building on its own, so ease off before it scorches." />
         <span className="spacer" />
         <span className={`small furnace-zone ${tone}`}>{zone}</span>
       </div>
@@ -103,7 +104,7 @@ export function BellowsGame({ metal, tier, onSwing }: { metal: string; tier: num
         <span className="furnace-needle" aria-hidden style={{ left: `${Math.min(1, heat) * 100}%` }} />
       </div>
       <div className="row furnace-melt">
-        <span className="small">Melt</span>
+        <span className="small">Bar</span>
         <ProgressBar value={melt} color="#f4cd73" className="grow" />
       </div>
       <div className="row furnace-fire-row small">
@@ -129,7 +130,6 @@ export function BellowsGame({ metal, tier, onSwing }: { metal: string; tier: num
         </button>
         {result && <strong key={result.id} role="status" className={`minigame-result ${result.r}`}>{result.r === 'miss' ? 'Scorched!' : RESULT_TEXT[result.r]}</strong>}
       </div>
-      <p className="muted small">Tap Pump to stoke the fire. Hold the needle in the band to fill the melt; the gold centre fills it fastest and makes a double. As the fire catches it runs hotter on its own, so ease off the bellows before it scorches.</p>
     </div>
   );
 }
