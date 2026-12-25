@@ -1,0 +1,66 @@
+/* Skills: a crystal shrine. The gems you use float over the altar; click one to look at it, drag to swap. */
+.gem-shrine { min-height: 480px; border-radius: var(--r-lg); overflow: hidden; background-position: center 20%; }
+.gem-shrine::before { background: linear-gradient(180deg, rgba(6, 6, 12, 0.55), transparent 30%), linear-gradient(transparent 40%, rgba(7, 8, 16, 0.9) 88%); }
+.gem-sets { position: absolute; right: 16px; top: 16px; max-width: 60%; }
+.gem-picking { position: absolute; left: 50%; top: 18px; display: flex; align-items: center; gap: 12px; padding: 9px 14px; border: 2px solid #f0c876; border-radius: 13px; background: rgba(14, 11, 16, 0.94); color: #ffe2a3; transform: translateX(-50%); z-index: 3; }
+.gem-altars { position: absolute; inset: auto 16px 16px; display: grid; grid-template-columns: 4fr 2fr; gap: 26px; }
+html:not(#t) .page .gem-altar h2 { margin: 0 0 6px; text-align: center; color: #cfe3ff; font: 700 17px var(--font-display); text-shadow: 0 1px 5px #000, 0 0 10px #000; }
+html:not(#t) .page .gem-altar.reactions h2 { color: #ffd9a8; }
+html:not(#t) .gem-altar .order-rows { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+html:not(#t) .gem-altar :is(.order-line, .order-wrap) { display: block; position: relative; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; height: 100%; }
+html:not(#t) .gem-altar .order-button { position: relative; display: grid; justify-items: center; align-content: start; gap: 7px; width: 100%; height: 100%; min-height: 190px; padding: 16px 8px 12px; border: 2px solid transparent; border-radius: 16px; background: radial-gradient(circle at 50% 54px, color-mix(in srgb, var(--wt-attr, #8ea3c8) 45%, transparent), transparent 74px), rgba(8, 9, 18, 0.58); color: #fff; text-align: center; cursor: pointer; transition: transform 0.12s, border-color 0.12s; }
+html:not(#t) .gem-altar .order-button:hover { transform: translateY(-4px); border-color: #cfe3ff; }
+html:not(#t) .gem-altar .order-line.selected .order-button { border-color: #f0c876; background-color: rgba(30, 24, 20, 0.86); }
+.gem-altar .order-button kbd { position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.7); color: #e6ecf8; font: 700 12px var(--font); }
+.gem-altar .order-button.filled > :nth-child(2) { filter: drop-shadow(0 0 13px color-mix(in srgb, var(--wt-attr, #fff) 80%, #fff)); animation: gem-float 3.6s ease-in-out infinite; }
+.gem-altar .order-line:nth-child(2n) .order-button.filled > :nth-child(2) { animation-delay: -1.7s; }
+@keyframes gem-float { 50% { transform: translateY(-6px); } }
+html:not(#t) .gem-altar .order-copy { display: grid; gap: 1px; min-width: 0; text-align: center; }
+html:not(#t) .gem-altar .order-copy b { font: 700 15.5px/1.15 var(--font-display); color: #fff; }
+html:not(#t) .gem-altar .order-copy small { color: #c6cde0; font-size: 12px; white-space: normal; }
+html:not(#t) .gem-altar .add-gem { display: grid; place-items: center; width: 76px; height: 76px; margin: 0; border: 2px dashed #8590ab; border-radius: 50%; background: rgba(0, 0, 0, 0.35); color: #cdd7ee; font-size: 34px; }
+.gem-altar .wt-links { margin-top: auto; }
+.gem-altar .order-wrap > .btn, .gem-altar .order-wrap > button:not(.order-button) { position: absolute; right: 6px; top: 6px; }
+
+.gem-floor { display: grid; grid-template-columns: minmax(330px, 1fr) minmax(0, 1.35fr); gap: 22px; align-items: start; margin-top: 20px; }
+.gem-floor > .skill-storage:only-child { grid-column: 1 / -1; }
+html:not(#t) .page .gem-floor h2 { margin: 0 0 8px; font: 700 21px var(--font-display); color: #cfe3ff; }
+html:not(#t) .gem-floor .skill-storage { margin: 0; padding: 0; border: 0; background: none; }
+html:not(#t) .gem-floor .wt-inspector { position: static; }
+html:not(#t) .gem-floor .skill-detail { padding: 16px; border: 1px solid #46506b; border-radius: 16px; background: radial-gradient(circle at 60px 50px, rgba(90, 130, 220, 0.24), transparent 220px), #12131d; }
+html:not(#t) .gem-floor .skill-detail .card-title { font: 700 22px/1.15 var(--font-display); color: #fff; }
+html:not(#t) .gem-floor .sockets { display: flex; flex-wrap: wrap; gap: 10px; }
+html:not(#t) .gem-floor .socket { display: grid; justify-items: center; align-content: start; gap: 6px; width: 104px; min-height: 92px; padding: 10px 6px; border: 1px solid #3b4258; border-radius: 13px; background: #0b0c14; font-size: 12px; text-align: center; }
+html:not(#t) .gem-floor .socket:hover { border-color: #cfe3ff; }
+html:not(#t) .gem-floor .socket.open, html:not(#t) .gem-floor .socket.target { border-color: #f0c876; }
+html:not(#t) .gem-floor .socket-hole { width: 42px; height: 42px; border: 2px dashed #6d7894; border-radius: 50%; background: #05060b; }
+html:not(#t) .gem-floor .wt-tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+html:not(#t) .gem-floor .wt-tile { position: relative; display: grid; grid-template-columns: 1fr; justify-items: center; align-content: start; gap: 6px; height: auto; min-height: 118px; padding: 12px 6px 9px; border: 1px solid #333a50; border-radius: 13px; background: radial-gradient(circle at 50% 36px, color-mix(in srgb, var(--wt-attr, #8ea3c8) 34%, transparent), transparent 56px), #10111a; text-align: center; }
+html:not(#t) .gem-floor .wt-tile:hover { border-color: #cfe3ff; transform: translateY(-2px); }
+html:not(#t) .gem-floor .wt-tile.selected { border: 2px solid #f0c876; }
+html:not(#t) .gem-floor .wt-tile.nofit { opacity: 1; filter: saturate(0.45) brightness(0.82); }
+html:not(#t) .gem-floor .wt-tile-socket { width: 50px; height: 50px; border: 0; background: none; box-shadow: none; }
+html:not(#t) .gem-floor .r2-gem-text { display: grid; justify-items: center; width: 100%; min-width: 0; margin: 0; text-align: center; }
+html:not(#t) .gem-floor .r2-gem-text b { font-size: 13px; line-height: 1.2; white-space: normal; }
+html:not(#t) .gem-floor .r2-gem-text .small { font-size: 11.5px; white-space: normal; }
+html:not(#t) .gem-floor .wt-lv { position: absolute; right: 6px; top: 6px; margin: 0; padding: 1px 6px; border: 0; border-radius: 7px; background: rgba(0, 0, 0, 0.66); color: #fff; font-size: 11.5px; }
+html:not(#t) .gem-floor .r2-fit-keys { position: absolute; left: 5px; top: 5px; display: flex; gap: 2px; margin: 0; }
+
+@media (max-width: 1080px) { .gem-floor { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .gem-shrine { min-height: 700px; background-size: auto 62%; background-position: center top; background-color: #0b0c16; }
+  .gem-shrine::before { background: linear-gradient(180deg, rgba(6, 6, 12, 0.4), transparent 20%), linear-gradient(transparent 26%, rgba(7, 8, 16, 0.94) 60%); }
+  .gem-altars { inset: auto 10px 12px; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  html:not(#t) .gem-altar .order-rows { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html:not(#t) .gem-altar .order-button { min-height: 150px; padding: 12px 6px 9px; gap: 4px; }
+  html:not(#t) .gem-floor .wt-tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+html:not(#t) .gem-floor .r2-fit-list { margin-top: 10px; padding: 0; border: 0; background: none; }
+html:not(#t) .gem-floor .r2-fit-list .r2-gem-grid { display: grid; grid-template-columns: 1fr; gap: 5px; max-height: 430px; overflow-y: auto; }
+html:not(#t) .gem-floor .r2-fit-list .gem-card { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 11px; padding: 6px 11px 6px 7px; border: 1px solid #333a50; border-radius: 10px; background: #0b0c14; text-align: left; }
+html:not(#t) .gem-floor .r2-fit-list .gem-card:hover { border-color: #f0c876; }
+html:not(#t) .gem-floor .r2-fit-list .r2-gem-text { justify-items: start; text-align: left; }
+.gem-floor .r2-fit-list em { font-style: normal; font-weight: 700; } .gem-floor .r2-fit-list em.up { color: #8fe3a4; } .gem-floor .r2-fit-list em.down { color: #ff9d8b; }
+html:not(#t) .gem-floor .wt-tile { padding-inline: 4px; }
+html:not(#t) .gem-floor .r2-gem-text b { font-size: 12.5px; overflow-wrap: normal; word-break: normal; }
+html:not(#t) .page .gem-altar h2 { justify-self: center; width: max-content; margin-inline: auto; padding: 1px 14px; border-radius: 99px; background: rgba(8, 9, 18, 0.72); }
