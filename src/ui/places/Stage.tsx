@@ -60,6 +60,7 @@ export function wordsFor(a: SkillAction): { verb: string; doing: string } {
 }
 
 export function actionName(s: GameState, a: SkillAction): string {
+  if (a.id === 'delve_push') return `Depth ${s.delve.deepest + 1}`;
   if (a.skill === 'mining') return `Depth ${s.action?.kind === 'skill' && s.action.actionId.startsWith('delve') ? s.action.delveLayer ?? s.delve.deepest : s.delve.deepest}`;
   if (a.id.startsWith('giant_') && s.giant.current) return giantName(s.giant.current);
   if (a.id === 'brew_infusion' && s.alchemy.queue[0]) return `${infusionDef(s.alchemy.queue[0].infusion)?.name} infusion`;
@@ -214,6 +215,17 @@ export function Stage({ skill, go, work, children, title, place }: { /** another
         </div>
       )}
       {children}
+    </section>
+  );
+}
+
+/** The same scene with nothing to do in it yet: a skill that hasn't opened. */
+export function ShutStage({ skill, children }: { skill: SkillId; children: ReactNode }) {
+  const scene = SCENE[skill];
+  return (
+    <section className={`stage shut at-${skill}`} style={{ '--skill': SKILLS[skill].color, backgroundImage: scene && `url(${placeArt(scene.place)})` } as CSSProperties} aria-label={SKILLS[skill].name}>
+      <div className="stage-title"><h1>{SKILLS[skill].name}</h1></div>
+      <div className="stage-closed">{children}</div>
     </section>
   );
 }

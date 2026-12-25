@@ -10,7 +10,6 @@ import { isMapId } from '../../data/maps';
 import { SEALED_RELIC } from '../../data/expedition';
 import { SCRIPT_IDS, SCRIPTS } from '../../data/deciphering';
 import { actionsFor, SKILLS, type SkillAction } from '../../data/skills';
-import { isLateCraft, LATE_CRAFT_SOURCES } from '../../data/lateCrafts';
 import { zoneDef } from '../../data/zones';
 import { cartographyPreview, upgradeCost } from '../../engine/cartography';
 import { mapsHeld } from '../../engine/maps';
@@ -31,9 +30,9 @@ import { PantryBoard } from '../components/PantryBoard';
 import { RuneBoard } from '../components/RuneBoard';
 import { SkillMinigame } from '../components/SkillMinigame';
 import { Underworld } from '../places/Underworld';
-import { Stage } from '../places/Stage';
+import { ShutStage, Stage } from '../places/Stage';
 import { SmeltBench } from '../places/SmeltBench';
-import { DelveView } from '../components/DelveView';
+import { MineShaft } from '../places/MineShaft';
 import { ForgeBench } from '../places/ForgeBench';
 import { GearBench } from '../places/GearBench';
 import { SawBench } from '../places/SawBench';
@@ -55,7 +54,7 @@ import { smithingPreview } from '../../engine/smithing';
 import { foragingAccessHint, foragingPreview } from '../../engine/foraging';
 import { WOODS } from '../../data/woodcutting';
 import { unlockedRegions } from '../../engine/woodcutting';
-import { GIANT_TABS, GiantView, isGiantTab } from '../components/GiantView';
+import { GiantGrove } from '../places/GiantGrove';
 import { alchemyPreview } from '../../engine/alchemy';
 import { alchemyCategory, ALCHEMY_CATEGORIES } from '../../data/alchemy';
 import { COOKING_CATEGORIES, cookingCategory, cookingPreview } from '../../engine/cooking';
@@ -465,7 +464,6 @@ function getSkillTabs(skill: SkillId): { id: string; label: string }[] | null {
   else if (skill === 'gemcutting') baseTabs = GEMCUTTING_TABS;
   else if (skill === 'runecarving') baseTabs = RUNECARVING_TABS;
   else if (skill === 'cartography') baseTabs = [{ id: 'charts', label: 'Map Case' }];
-  else if (skill === 'woodcutting') baseTabs = [...GIANT_TABS];
 
   // masterworks have their own page under Mastery, so a skill page only lists its own tabs
   return baseTabs ? [...baseTabs] : null;
@@ -597,33 +595,14 @@ function AgilityShortcuts({ level }: { level: number }) {
 }
 
 /** A life skill you can't use yet: what it does and how to open it, in place of its activities. */
-function LockedSkill({ skill, place }: { skill: SkillId; place: string }) {
-  const def = SKILLS[skill];
+function LockedSkill({ skill, place, go }: { skill: SkillId; place: string; go?: (page: Page) => void }) {
   return (
     <div className="page">
-      <div className="card skill-hero" style={{ ['--skill' as string]: def.color }}>
-        <div className="skill-hero-icon">
-          <GameIcon name={skill} size={32} color={def.color} />
-        </div>
-        <div className="skill-hero-text" style={{ minWidth: 0 }}>
-          <span className="page-kicker">Skilling</span>
-          <h1>
-            {def.name} <Badge tone="locked">Locked</Badge>
-          </h1>
-          <p>{def.desc}</p>
-        </div>
-      </div>
-      <div className="card r2-locked-skill">
-        <GameIcon name="lock" size={28} color="var(--dim)" />
-        <div>
-          <b>
-            {def.name} unlocks when you reach {place}.
-          </b>
-          <p className="muted small" style={{ margin: '4px 0 0' }}>
-            Carry on through the campaign from the World Map. Once {place} is open, {def.name} is ready to train here.
-          </p>
-        </div>
-      </div>
+      <ShutStage skill={skill}>
+        <Icon name="lock" size={30} />
+        <b>Opens at {place}</b>
+        {go && <button type="button" className="btn primary" onClick={() => go('campaign')}>Show me the way</button>}
+      </ShutStage>
     </div>
   );
 }
@@ -631,38 +610,20 @@ function LockedSkill({ skill, place }: { skill: SkillId; place: string }) {
 export function SkillPage({ skill, go, room }: { skill: SkillId; go?: (page: Page) => void; /** open straight into a part of the page */ room?: 'greenhouse' }) {
   const s = useGame();
   const lockedAt = skillLock(s, skill);
-  if (lockedAt) return <LockedSkill skill={skill} place={lockedAt} />;
+  if (lockedAt) return <LockedSkill skill={skill} place={lockedAt} go={go} />;
   if (skill === 'mining' || skill === 'smelting' || skill === 'smithing' || skill === 'woodcrafting' || skill === 'tailoring' || skill === 'sawmilling' || skill === 'gemcutting' || skill === 'harvesting' || skill === 'alchemy' || skill === 'cartography') return <WorkshopPage key={skill} skill={skill} go={go} room={room} />;
   return <OpenSkillPage skill={skill} go={go} />;
 }
 
-/** Level 50–99 materials for Inventory's Skilling crafts: where they're found, and the recipes for the rest. */
-function LateCraftRecipes({ skill }: { skill: SkillId }) {
-  const s = useGame();
-  const level = skillLevel(s, skill);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const recipes = actionsFor(skill).filter((a) => isLateCraft(a) && (!a.batchMastery || (!!a.mastery && masteryLevel(s, a.mastery.id) >= a.batchMastery)));
-  const source = LATE_CRAFT_SOURCES[skill];
-  if (!recipes.length && !source) return null;
-  return <details className="profession-supplies">
-    <summary>Late-game crafting materials (Lv 50+)</summary>
-    <p className="dim small">{source ? `${source} ` : ''}Spend these under Skilling in the Inventory’s crafting panel{skill === 'gemcutting' ? ', or on a gem’s own panel on the Skills page' : skill === 'cartography' ? '. Mist Orbs and Awakened Sextants are used at the Map Device' : ''}.</p>
-    {recipes.map((a) => <ActionCard key={a.id} a={a} level={level} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? null : a.id)} />)}
-  </details>;
-}
-
-/** Benches with a shelf of their own for the Inventory's crafting materials. */
-const LATE_ON_SHELF = new Set<SkillId>(['smelting', 'smithing', 'alchemy', 'gemcutting', 'cartography']);
-
 /** Benches that lay a recipe out themselves, so the scene above them shows that one. */
-const OWN_STAGE = new Set<SkillId>(['woodcrafting', 'tailoring', 'sawmilling', 'harvesting', 'smelting', 'smithing', 'alchemy', 'gemcutting', 'cartography']);
+const OWN_STAGE = new Set<SkillId>(['mining', 'woodcrafting', 'tailoring', 'sawmilling', 'harvesting', 'smelting', 'smithing', 'alchemy', 'gemcutting', 'cartography']);
 
 function WorkshopPage({ skill, go, room }: { room?: 'greenhouse'; skill: 'mining' | 'smelting' | 'smithing' | 'woodcrafting' | 'tailoring' | 'sawmilling' | 'gemcutting' | 'harvesting' | 'alchemy' | 'cartography'; go?: (page: Page) => void }) {
   const s = useGame();
   const catalysts = <details className="profession-supplies"><summary>Catalysts & crafting output</summary><CatalystPanel /><CraftOutputSettings /></details>;
   return <div className={`page profession-page profession-${skill}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
     {!OWN_STAGE.has(skill) && <Stage skill={skill} go={go} />}
-    {skill === 'mining' && <DelveView />}
+    {skill === 'mining' && <MineShaft go={go} />}
     {skill === 'smelting' && <SmeltBench go={go} />}
     {skill === 'smithing' && <ForgeBench go={go} catalysts={catalysts} />}
     {skill === 'woodcrafting' && <GearBench skill="woodcrafting" go={go} catalysts={catalysts} />}
@@ -672,7 +633,6 @@ function WorkshopPage({ skill, go, room }: { room?: 'greenhouse'; skill: 'mining
     {skill === 'harvesting' && <Garden go={go} start={room === 'greenhouse' ? 'glass' : 'wild'} />}
     {skill === 'alchemy' && <BrewBench go={go} />}
     {skill === 'cartography' && <MapBench go={go} />}
-    {!LATE_ON_SHELF.has(skill) && <LateCraftRecipes skill={skill} />}
     <LateFinds s={s} skill={skill} />
     <GlobalBuffLadder s={s} skill={skill} />
   </div>;
@@ -726,7 +686,8 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
 
   return (
     <div className={`page ${skill === 'thieving' ? 'thieving-page' : `profession-page profession-${skill}`}`} style={{ ['--profession' as string]: SKILLS[skill].color }}>
-      {skill !== 'astrology' && skill !== 'thieving' && skill !== 'archaeology' && <Stage skill={skill} go={go} />}
+      {skill !== 'astrology' && skill !== 'thieving' && skill !== 'archaeology' && skill !== 'woodcutting' && skill !== 'fishing' && <Stage skill={skill} go={go} />}
+      {skill === 'fishing' && <ShutStage skill="fishing"><b>Coming soon</b><span>The rod is strung. The fish have not been told.</span></ShutStage>}
       {skill !== 'thieving' && skill !== 'archaeology' && skill !== 'woodcutting' && skill !== 'astrology' && !showActivities && <SkillMinigame skill={skill} />}
 
       {tabs && (
@@ -773,7 +734,7 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
 
       {skill === 'astrology' && <Observatory go={go} />}
       {skill === 'agility' && <AgilityShortcuts level={level} />}
-      {skill === 'woodcutting' && isGiantTab(tab) && <GiantView tab={tab} />}
+      {skill === 'woodcutting' && <GiantGrove go={go} />}
 
       {skill === 'alchemy' && <div className="callout skill-note">Salvage unwanted items in your Inventory for Arcane Dust, then transmute it into orbs here.</div>}
       {skill === 'gemcutting' && (
@@ -785,11 +746,6 @@ function OpenSkillPage({ skill, go }: { skill: SkillId; go?: (page: Page) => voi
       {skill === 'thieving' && <Underworld go={go} />}
 
       {skill === 'archaeology' && <DigSite go={go} />}
-      {skill === 'fishing' && (
-        <div className="callout skill-note">
-          Fishing is coming soon. The rod is strung, the spots are scouted and the passive tree is ready. The fish have not been told.
-        </div>
-      )}
 
       {showActivities && (
         <ProfessionWorkbench key={`${skill}:${tab}`} skill={skill} groups={tiers} isUnlocked={isUnlocked} renderAction={(a) => <ActionCard key={a.id} a={a} level={level} open workbench onToggle={() => {}} />} />

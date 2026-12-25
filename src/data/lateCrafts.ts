@@ -38,15 +38,6 @@ export const LATE_CRAFTS: SkillAction[] = [
 
 export const isLateCraft = (a: { id: string }): boolean => a.id.startsWith('late_');
 
-/** Where the gathered materials come from, for the skills that have no recipes of their own here. */
-export const LATE_CRAFT_SOURCES: Partial<Record<SkillId, string>> = {
-  mining: 'Fossil beds below layer 135 hold Resonators. From layer 225 they also hold Deep-Seam Fossils, and from layer 270 fossil and crystal layers hold Primal Core Shards.',
-  woodcutting: 'The hearts of Ancient giants hold Containment Sap. Spirit and Worldwood hearts also hold Living Heartwood.',
-  harvesting: 'Patches from level 40 give Lifeforce. Moon and Star Blooms give more. Star Blooms, wild or grown in the Greenhouse, can hold a Sacred Blossom.',
-  thieving: 'Marks from level 52 carry Kroten Ciphers, and marks from level 68 carry Contraband Blueprints. Clean heists for level 50 and 70 loot can also hold them.',
-  archaeology: 'Digs from level 55 turn up their people’s Seal-Stones. The Sealed Reliquary can hold a Tri-Seal Awakener.',
-};
-
 /** Extra loot on the higher marks. */
 export function lateMarkLoot(level: number): { id: string; chance: number; qty: number }[] {
   return [

@@ -74,3 +74,6 @@ html:not(#t) .stage-stores li .station-dock-label { color: #d6cdbf; font-size: 1
   .stage-thing { height: 270px; }
   .stage-plate { min-width: 250px; }
 }
+
+.stage.shut { min-height: 560px; } .stage-closed { position: absolute; left: 50%; bottom: 70px; display: grid; justify-items: center; gap: 8px; min-width: min(330px, 92%); padding: 20px 28px; border: 2px solid #8f7750; border-radius: 16px; background: rgba(17, 13, 10, 0.92); color: #e9dcc6; text-align: center; transform: translateX(-50%); }
+.stage-closed b { color: #ffe2a3; font: 700 22px var(--font-display); }

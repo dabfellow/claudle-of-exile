@@ -1,3 +1,4 @@
+import { isLateCraft } from '../../data/lateCrafts';
 import { useState, type ReactNode } from 'react';
 import { baseDef, obtainable, WEAPON_FAMILIES } from '../../data/bases';
 import { materialDef } from '../../data/materials';
@@ -21,7 +22,7 @@ import { EquipmentBasePreview, ItemIcon, ItemTip } from '../components/ItemView'
 import { HelpTip } from '../components/SkillHelp';
 import { SkillMinigame } from '../components/SkillMinigame';
 import type { Page } from '../Layout';
-import { BenchCard, PictureTabs, RecipeShelf, type PictureTab } from './Bench';
+import { BenchCard, LateShelf, PictureTabs, RecipeShelf, recipesOf, type PictureTab } from './Bench';
 import { Stage, workFor, type StageWork } from './Stage';
 
 const recipesFor = (skill: TunedSkill) => actionsFor(skill).filter((a) => !a.purpose && !a.batchOf && !a.id.startsWith('late_') && !a.woodcutting && (!a.baseId || obtainable(baseDef(a.baseId))));
@@ -184,7 +185,8 @@ function HideStall({ s, say }: { s: GameState; say: (text: string) => void }) {
 /** Tailoring and Woodcrafting: pick a piece off the shelf, lean it how you like, and click the scene to make it. */
 export function GearBench({ skill, go, catalysts }: { skill: TunedSkill; go?: (page: Page) => void; catalysts: ReactNode }) {
   const s = useGame();
-  const all = RECIPES[skill];
+  const late = recipesOf(s, skill).filter(isLateCraft);
+  const all = [...RECIPES[skill], ...late];
   const level = skillLevel(s, skill);
   const [id, setId] = useState(() => {
     const going = s.action?.kind === 'skill' ? s.action.actionId : undefined;
@@ -226,7 +228,7 @@ export function GearBench({ skill, go, catalysts }: { skill: TunedSkill; go?: (p
   };
 
   const shelves = new Map<string, SkillAction[]>();
-  for (const x of inRoom(room)) shelves.set(shelfOf(x), [...(shelves.get(shelfOf(x)) ?? []), x]);
+  for (const x of inRoom(room)) if (!isLateCraft(x)) shelves.set(shelfOf(x), [...(shelves.get(shelfOf(x)) ?? []), x]);
   const rooms = (Object.keys(ROOM[skill]) as Room[]).filter((r) => inRoom(r).length);
   const tabs: PictureTab<Room>[] = rooms.map((r) => {
     const def = ROOM[skill][r]!;
@@ -247,6 +249,7 @@ export function GearBench({ skill, go, catalysts }: { skill: TunedSkill; go?: (p
         <div className="bench-body">
           <div className="bench-shelves">
             {[...shelves].map(([label, list]) => <RecipeShelf key={label} s={s} label={shelves.size > 1 ? label : undefined} recipes={list} picked={id} onPick={pick} name={(x) => (x.baseId ? baseDef(x.baseId).name : outputOf(x) ? materialDef(outputOf(x)).name : x.name)} counts={!a.baseId} />)}
+            {late.length > 0 && roomOf(late[0]) === room && <LateShelf s={s} skill={skill} picked={id} onPick={pick} />}
             {room === 'prep' && <HideStall s={s} say={say} />}
           </div>
           <BenchCard s={s} a={a} work={work} inputs={inputs} title={base?.name ?? materialDef(outputOf(a)).name}>

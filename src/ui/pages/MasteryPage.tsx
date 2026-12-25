@@ -8,19 +8,21 @@ import { cancelProject, isRetiredRun, MASTERY_SKILLS, masterySkillsReady, master
 import { skillLevel } from '../../engine/skills';
 import type { GameState, SkillId } from '../../engine/types';
 import { game, useGame } from '../../game';
-import { Badge, fmt, fmtTime, GameIcon, MatIcon, PageHeader, ProgressBar } from '../components/common';
+import { fmt, fmtTime, GameIcon, MatIcon } from '../components/common';
+import { Icon } from '../components/Icon';
 import { UseBarGrade } from '../components/FurnaceView';
 import { resolveMaterialSource } from '../components/projectHelpers';
 import { ITEM_ART } from '../itemArt';
 import type { Page } from '../Layout';
+import { placeArt } from '../places/art';
 import './mastery.css';
 
 const RANKS: MasterworkRank[] = ['adept', 'master', 'grandmaster'];
 
-const PERK_TEXT: Record<MasterworkPerk, { name: string; text: string }> = {
-  voidSlot: { name: 'Void Slot', text: 'A seventh modifier slot, filled with another Tier 1 modifier.' },
-  doomImplicit: { name: 'Doom Implicit', text: 'One Doom Implicit, as an Architect’s Doom Sigil gives.' },
-  doomTier: { name: 'Doom Tier', text: 'One modifier raised to Tier 0, 30% stronger than Tier 1.' },
+const PERK_TEXT: Record<MasterworkPerk, { name: string; text: string; icon: string }> = {
+  voidSlot: { name: 'Void Slot', text: 'A seventh modifier, also Tier 1', icon: 'plus' },
+  doomImplicit: { name: 'Doom Implicit', text: 'Carries one Doom Implicit', icon: 'skull' },
+  doomTier: { name: 'Doom Tier', text: 'One modifier 30% stronger than Tier 1', icon: 'bolt' },
 };
 
 
@@ -54,284 +56,117 @@ function ItemArt({ baseId, size }: { baseId: string; size: number }) {
   return <GameIcon name={baseDef(baseId).slot} size={size * 0.6} />;
 }
 
-/** The sealed door: five sockets that light as life skills reach level 25. */
-function SealedAtelier({ s }: { s: GameState }) {
+const RANK_COLOR: Record<MasterworkRank, string> = { adept: '#e0a050', master: '#a9c4e8', grandmaster: '#c08cf0' };
+
+/** The sealed hall: five lamps around the wheel, lit by life skills at level 25. */
+function SealedHall({ s }: { s: GameState }) {
   const ready = masterySkillsReady(s);
-  const sorted = [...MASTERY_SKILLS].sort((a, b) => skillLevel(s, b) - skillLevel(s, a));
-  const lit = Math.min(MASTERY_UNLOCK.skills, ready.length);
+  const rest = MASTERY_SKILLS.filter((x) => !ready.includes(x)).sort((a, b) => skillLevel(s, b) - skillLevel(s, a));
+  const lamps = [...ready, ...rest].slice(0, MASTERY_UNLOCK.skills);
   return (
-    <section className="mw-seal card">
-      <div className="mw-seal-door" aria-hidden>
-        <div className="mw-seal-ring">
-          {Array.from({ length: MASTERY_UNLOCK.skills }, (_, i) => {
-            const skill = ready[i];
-            const angle = -90 + (360 / MASTERY_UNLOCK.skills) * i;
-            return (
-              <span
-                key={i}
-                className={`mw-socket ${skill ? 'lit' : ''}`}
-                style={{ ['--a' as string]: `${angle}deg`, ['--c' as string]: skill ? SKILLS[skill].color : undefined } as CSSProperties}
-              >
-                {skill && <GameIcon name={skill} size={18} color="#120d08" />}
-              </span>
-            );
-          })}
-          <div className="mw-seal-core">
-            <GameIcon name="lock" size={26} />
-            <b>{lit}/{MASTERY_UNLOCK.skills}</b>
-          </div>
-        </div>
-      </div>
-      <div className="mw-seal-text">
-        <div className="mw-kicker">The atelier is sealed</div>
-        <h2>Master five crafts to open it</h2>
-        <p className="muted">
-          Masterworks take finds from several gathering skills, goods from your production benches and drops from the hardest fights.
-          The door opens once {MASTERY_UNLOCK.skills} life skills reach level {MASTERY_UNLOCK.level}.
-        </p>
-        <div className="mw-seal-skills">
-          {sorted.slice(0, 8).map((id) => {
-            const lvl = skillLevel(s, id);
-            const done = lvl >= MASTERY_UNLOCK.level;
-            return (
-              <div key={id} className={`mw-seal-skill ${done ? 'done' : ''}`}>
-                <GameIcon name={id} size={14} color={SKILLS[id].color} />
-                <span>{SKILLS[id].name}</span>
-                <ProgressBar value={Math.min(1, lvl / MASTERY_UNLOCK.level)} color={done ? 'var(--accent)' : SKILLS[id].color} />
-                <b className="num">{lvl}/{MASTERY_UNLOCK.level}</b>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** One display case in the gallery. */
-function Vitrine({ p, s, selected, onPick }: { p: ProfessionProject; s: GameState; selected: boolean; onPick: () => void }) {
-  const base = baseOf(p);
-  const share = stockShare(s, p);
-  const reason = professionAccessReason(s, p);
-  const ready = !projectPreview(s, p.id).reason;
-  const made = s.professionProgress.projects[p.id]?.completed ?? 0;
-  const running = s.professionProgress.activeProject?.project.id === p.id;
-  return (
-    <button type="button" className={`mw-vitrine rank-${p.rank} ${selected ? 'selected' : ''} ${ready ? 'ready' : ''} ${reason ? 'sealed' : ''}`} onClick={onPick} aria-pressed={selected}>
-      <span className="mw-vitrine-glass">
-        <ItemArt baseId={base.id} size={56} />
-        <svg className="mw-vitrine-ring" viewBox="0 0 36 36" aria-hidden>
-          <circle cx="18" cy="18" r="16" pathLength={100} className="track" />
-          <circle cx="18" cy="18" r="16" pathLength={100} className="fill" strokeDasharray={`${share * 100} 100`} />
-        </svg>
-      </span>
-      <span className="mw-vitrine-name">{p.name}</span>
-      <span className="mw-vitrine-meta">
-        {running ? <Badge tone="success" live>Crafting</Badge>
-          : ready ? <Badge tone="gold">Ready</Badge>
-          : reason && !skillsMet(s, p) ? <Badge tone="locked">Skills needed</Badge>
-          : <span className="dim small">{Math.round(share * 100)}% stocked</span>}
-        {made > 0 && <span className="mw-made" title={`Made ${made} times`}>★{made}</span>}
-      </span>
-    </button>
-  );
-}
-
-function Requirements({ p, s }: { p: ProfessionProject; s: GameState }) {
-  return (
-    <div className="mw-reqs">
-      {Object.entries(p.skillLevels ?? {}).map(([id, lvl]) => {
-        const skill = id as SkillId;
-        const have = skillLevel(s, skill);
-        const ok = have >= (lvl ?? 0);
-        return (
-          <span key={id} className={`mw-req ${ok ? 'ok' : ''}`} title={`${SKILLS[skill].name}: level ${have} of ${lvl}`}>
-            <GameIcon name={skill} size={13} color={ok ? SKILLS[skill].color : undefined} />
-            {SKILLS[skill].name} <b className="num">{lvl}</b>
-          </span>
-        );
-      })}
+    <div className="mw-lamps">
+      <h2><Icon name="lock" size={22} /> Raise {MASTERY_UNLOCK.skills} life skills to level {MASTERY_UNLOCK.level}</h2>
+      <ul>{lamps.map((id) => { const level = skillLevel(s, id); const lit = level >= MASTERY_UNLOCK.level; return <li key={id} className={lit ? 'lit' : ''} style={{ '--p': `${Math.min(1, level / MASTERY_UNLOCK.level) * 100}%` } as CSSProperties}><span><GameIcon name={id} size={30} color={lit ? '#2a1a08' : SKILLS[id].color} /></span><b>{SKILLS[id].name}</b><small className="num">{level} / {MASTERY_UNLOCK.level}</small></li>; })}</ul>
     </div>
   );
 }
 
-function Materials({ p, s, go }: { p: ProfessionProject; s: GameState; go: (page: Page) => void }) {
+/** A masterwork on its plinth, under its rank's banner. */
+function Plinth({ p, s, selected, sealed, onPick }: { p: ProfessionProject; s: GameState; selected: boolean; sealed: boolean; onPick: () => void }) {
+  const share = stockShare(s, p);
+  const able = skillsMet(s, p) && !professionAccessReason(s, p);
+  const ready = !projectPreview(s, p.id).reason;
+  const made = s.professionProgress.projects[p.id]?.completed ?? 0;
+  const running = s.professionProgress.activeProject?.project.id === p.id;
   return (
-    <ul className="mw-mats">
-      {Object.entries(p.inputs).map(([id, need]) => {
-        const have = recipeMaterialCount(s.storage.bank, id);
-        const source = resolveMaterialSource(id, p.sources);
-        const done = have >= need;
-        const jump = source && source.skill !== 'combat' ? source.skill : null;
-        return (
-          <li key={id} className={`mw-mat ${done ? 'done' : ''}`}>
-            <MatIcon id={id} size={18} />
-            <div className="mw-mat-body">
-              <div className="mw-mat-line">
-                <span className="mw-mat-name">{materialDef(id).name}</span>
-                <b className="num">{fmt(Math.min(have, need))}/{fmt(need)}</b>
-              </div>
-              <ProgressBar value={Math.min(1, have / need)} color={done ? 'var(--good)' : 'var(--accent)'} />
-              {source && (
-                jump ? (
-                  <button type="button" className="mw-mat-source" onClick={() => go(jump)} title={`Go to ${SKILLS[jump].name}`}>
-                    <GameIcon name={jump} size={11} color={SKILLS[jump].color} /> {source.label} <span aria-hidden>↗</span>
-                  </button>
-                ) : (
-                  <span className="mw-mat-source"><GameIcon name="combat" size={11} /> {source.label}</span>
-                )
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <button type="button" className={`mw-plinth ${ready ? 'ready' : ''} ${sealed ? 'sealed' : ''}`} disabled={sealed} onClick={onPick} aria-pressed={selected}>
+      <span className="mw-plinth-glass"><ItemArt baseId={baseOf(p).id} size={84} />{made > 0 && <i title={`Made ${made} times`}>★ {made}</i>}</span>
+      <b>{p.name}</b>
+      {!sealed && <small className="num">{running ? 'Being made' : ready ? 'Ready to make' : !able ? <><Icon name="lock" size={12} /> Skills needed</> : `${Math.round(share * 100)}% gathered`}</small>}
+      {!sealed && <u><s style={{ width: `${share * 100}%` }} /></u>}
+    </button>
   );
 }
 
-/** The workbench for the chosen masterwork: what it makes, what it needs, and the button. */
-function MasterworkBench({ p, s, go }: { p: ProfessionProject; s: GameState; go: (page: Page) => void }) {
+/** What the chosen one is, and everything that goes into it. */
+function MasterworkCard({ p, s, go }: { p: ProfessionProject; s: GameState; go: (page: Page) => void }) {
   const base = baseOf(p);
   const perks = perksOf(p);
-  const reason = projectPreview(s, p.id).reason;
-  const rank = MASTERWORK_RANKS[p.rank ?? 'adept'];
-  const defence = [base.armour && `${base.armour} Armour`, base.evasion && `${base.evasion} Evasion`, base.energyShield && `${base.energyShield} Energy Shield`].filter(Boolean).join(' · ');
-  const made = s.professionProgress.projects[p.id]?.completed ?? 0;
+  const defence = [base.armour && `${base.armour} Armour`, base.evasion && `${base.evasion} Evasion`, base.energyShield && `${base.energyShield} Energy Shield`].filter(Boolean).join(', ');
   return (
-    <section className={`mw-bench card rank-${p.rank}`} aria-label={p.name}>
-      <header className="mw-bench-head">
-        <div className="mw-bench-plinth">
-          <ItemArt baseId={base.id} size={96} />
-        </div>
-        <div className="mw-bench-title">
-          <div className="mw-kicker">{rank.name} masterwork · {slotName(base.id)}</div>
-          <h2>{p.name}</h2>
-          <p className="mw-lore">{p.use}</p>
-        </div>
-      </header>
-
-      <div className="mw-item-card">
-        <div className="mw-item-line dim small">
-          {base.phys ? `${base.phys[0]}–${base.phys[1]} Physical Damage · ${base.crit}% crit` : defence || 'Jewellery'}
-          {' · '}Item level 86 · Level {base.reqLevel}
-        </div>
-        {(base.implicits ?? []).filter((i) => i.text).map((i) => <div key={i.text} className="mw-implicit">{i.text}</div>)}
-        <div className="mw-divider" />
-        <div className="mw-tier-line"><span className="mw-t1">T1</span> Six modifiers, every one at its top tier</div>
-        {perks.map((perk) => (
-          <div key={perk} className={`mw-perk perk-${perk}`}>
-            <b>{PERK_TEXT[perk].name}</b> {PERK_TEXT[perk].text}
-          </div>
-        ))}
-        <p className="dim small mw-reroll">Rerolled with orbs, it stays a masterwork: every new modifier is Tier 1 too, and a Chaos Orb gives six.</p>
+    <section className="mw-bench" aria-label={p.name}>
+      <div className="mw-what">
+        <h2>{p.name}</h2>
+        <p>{MASTERWORK_RANKS[p.rank ?? 'adept'].name} {slotName(base.id).toLowerCase()}, level {base.reqLevel}</p>
+        <ul>
+          <li>{base.phys ? `${base.phys[0]}–${base.phys[1]} Physical Damage, ${base.crit}% crit` : defence || 'Item level 86'}</li>
+          {(base.implicits ?? []).filter((i) => i.text).map((i) => <li key={i.text}>{i.text}</li>)}
+        </ul>
+        <div className="mw-t1" title="Orbs keep it that way: every new modifier is Tier 1 too, and a Chaos Orb gives six. Item level 86."><b>T1</b> Six modifiers, all top tier</div>
+        {perks.map((x) => <div key={x} className="mw-perk"><Icon name={PERK_TEXT[x].icon} size={22} /><span><b>{PERK_TEXT[x].name}</b>{PERK_TEXT[x].text}</span></div>)}
       </div>
-
-      <div className="mw-section-label">Mastery required</div>
-      <Requirements p={p} s={s} />
-
-      <div className="mw-section-label">Materials</div>
-      <Materials p={p} s={s} go={go} />
-      {Object.keys(p.inputs).some((id) => id.endsWith('_bar')) && <UseBarGrade label="Spend this bar quality first" />}
-
-      <footer className="mw-bench-foot">
-        <span className="mw-foot-stat"><GameIcon name="clock" size={13} /> {fmtTime(p.durationMs)} of work</span>
-        <span className="mw-foot-stat"><GameIcon name={p.skill} size={13} color={SKILLS[p.skill].color} /> +{fmt(p.xp)} {SKILLS[p.skill].name} XP</span>
-        {made > 0 && <span className="mw-foot-stat">★ Made {made}×</span>}
-        <span className="spacer" />
-        {reason && <span className="mw-blocker"><GameIcon name="lock" size={12} /> {reason}</span>}
-        <button type="button" className="btn primary" disabled={!!reason} title={reason ?? ''} onClick={() => game.act((st, ctx) => startProject(st, ctx, p.id, 1))}>
-          Begin masterwork
-        </button>
-      </footer>
-    </section>
-  );
-}
-
-/** Whatever project is underway: a masterwork, or an older one from before Masterworks moved here. */
-function ActiveWork({ s }: { s: GameState }) {
-  const run = s.professionProgress.activeProject;
-  if (!run) return null;
-  const retired = isRetiredRun(run);
-  const working = s.action?.kind === 'project';
-  const left = Math.max(0, run.project.durationMs - run.elapsedMs);
-  return (
-    <section className={`mw-active card ${retired ? 'retired' : ''}`}>
-      <div className="mw-active-head">
-        <GameIcon name={run.project.skill} size={18} color={SKILLS[run.project.skill].color} />
-        <b>{run.project.name}</b>
-        {retired ? <Badge tone="warn">Retired recipe</Badge>
-          : <Badge tone={run.status === 'return' ? 'danger' : working ? 'success' : 'warn'} live={working}>{run.status === 'return' ? 'Space needed' : run.stopReason ?? (working ? 'Working' : 'Paused')}</Badge>}
-        <span className="spacer" />
-        {!retired && <span className="dim small">{fmtTime(left)} left</span>}
-      </div>
-      {retired ? (
-        <p className="small muted">The old masterworks have been taken out. Cancel this one to get every reserved material back in full.</p>
-      ) : (
-        <ProgressBar value={run.elapsedMs / run.project.durationMs} color="var(--accent)" smooth />
-      )}
-      <div className="mw-active-actions">
-        {!retired && <button type="button" className="btn sm primary" disabled={working || run.status === 'return'} onClick={() => game.act((st) => resumeProject(st))}>Resume</button>}
-        <button type="button" className="btn sm" onClick={() => game.act((st) => cancelProject(st))}>
-          {run.status === 'return' ? 'Collect original base' : 'Cancel and return materials'}
-        </button>
+      <div className="mw-need">
+        <ul className="mw-reqs">{Object.entries(p.skillLevels ?? {}).map(([id, need]) => {
+          const skill = id as SkillId; const have = skillLevel(s, skill);
+          return <li key={id}><button type="button" className={have >= (need ?? 0) ? 'ok' : ''} title={`${SKILLS[skill].name}: you are level ${have}`} onClick={() => go(skill)}><GameIcon name={skill} size={24} color={SKILLS[skill].color} /><b>{SKILLS[skill].name}</b><span className="num">{Math.min(have, need ?? 0)} / {need}</span></button></li>;
+        })}</ul>
+        <ul className="mw-mats">{Object.entries(p.inputs).map(([id, need]) => {
+          const have = recipeMaterialCount(s.storage.bank, id);
+          const source = resolveMaterialSource(id, p.sources);
+          const jump = source && source.skill !== 'combat' ? source.skill : null;
+          const inside = <><MatIcon id={id} size={52} /><b>{materialDef(id).name}</b><span className="num">{fmt(Math.min(have, need))} / {fmt(need)}</span><u><s style={{ width: `${Math.min(1, have / need) * 100}%` }} /></u>{source && <small>{jump ? `${SKILLS[jump].name} ›` : 'From bosses'}</small>}</>;
+          return <li key={id} className={have >= need ? 'done' : ''}>{jump ? <button type="button" className="mw-mat-source" title={source!.label} onClick={() => go(jump)}>{inside}</button> : <div title={source?.label}>{inside}</div>}</li>;
+        })}</ul>
+        {Object.keys(p.inputs).some((id) => id.endsWith('_bar')) && <UseBarGrade label="Spend these bars first" />}
       </div>
     </section>
   );
 }
 
-/**
- * Masterworks: its own page under Mastery. Sealed until five life skills reach level 25; then ten masterworks in
- * three ranks, each asking for high-level finds from several gathering skills, production goods and a rare drop.
- */
+/** Masterworks: a hall with the piece you've chosen in the light, and the rest on plinths by rank. Sealed until five life skills reach level 25. */
 export function MasteryPage({ go }: { go: (page: Page) => void }) {
   const s = useGame();
   const unlocked = masteryUnlocked(s);
-  const activeId = s.professionProgress.activeProject?.project.id;
-  const [picked, setPicked] = useState<string>(() => MASTERWORKS.find((p) => p.id === activeId)?.id ?? MASTERWORKS[0].id);
+  const run = s.professionProgress.activeProject;
+  const [picked, setPicked] = useState<string>(() => MASTERWORKS.find((p) => p.id === run?.project.id)?.id ?? MASTERWORKS[0].id);
   const chosen = MASTERWORKS.find((p) => p.id === picked) ?? MASTERWORKS[0];
   const made = MASTERWORKS.filter((p) => (s.professionProgress.projects[p.id]?.completed ?? 0) > 0).length;
+  const reason = projectPreview(s, chosen.id).reason;
+  const retired = !!run && isRetiredRun(run);
+  const working = s.action?.kind === 'project';
+  const shown = run && !retired ? MASTERWORKS.find((p) => p.id === run.project.id) ?? chosen : chosen;
+  const status = !run ? '' : retired ? 'This recipe is gone. Take everything back.' : run.status === 'return' ? 'No room for it' : run.stopReason ?? (working ? 'Being made' : 'Paused');
 
   return (
-    <div className="page profession-page mastery-page" style={{ ['--profession' as string]: 'var(--accent)' }}>
-      <PageHeader title="Masterworks" art="forge"
-        actions={unlocked ? <Badge tone="gold">{made}/{MASTERWORKS.length} mastered</Badge> : <Badge tone="locked">Sealed</Badge>}>
-        Gear that only knows Tier 1. Each one draws on three or more gathering skills at level 60+, a production craft and a rare drop.
-      </PageHeader>
-
-      <ActiveWork s={s} />
-
-      {!unlocked ? (
-        <>
-          <SealedAtelier s={s} />
-          <div className="mw-gallery sealed-preview" aria-label="Masterworks to come">
-            {MASTERWORKS.map((p) => (
-              <div key={p.id} className={`mw-vitrine silhouette rank-${p.rank}`}>
-                <span className="mw-vitrine-glass"><ItemArt baseId={baseOf(p).id} size={56} /></span>
-                <span className="mw-vitrine-name">{p.name}</span>
-              </div>
-            ))}
+    <div className="page mastery-page" style={{ '--skill': '#f0c46c' } as CSSProperties}>
+      <section className={`stage at-mastery ${run && working ? 'running' : ''}`} style={{ backgroundImage: `url(${placeArt('mastery')})` }} aria-label="Masterworks">
+        <div className="stage-title"><h1>Masterworks</h1><p>{unlocked ? `${made} of ${MASTERWORKS.length} made` : 'The finest gear there is'}</p></div>
+        {!unlocked && !run ? <SealedHall s={s} /> : <>
+          <div className="mw-light" key={shown.id} aria-hidden="true"><ItemArt baseId={baseOf(shown).id} size={150} /></div>
+          <div className="stage-work">
+            {run ? (
+              <div className="mw-active"><span className="stage-plate"><span className="stage-words"><b>{run.project.name}</b><span>{status}</span></span>{!retired && <small className="num">{fmtTime(Math.max(0, run.project.durationMs - run.elapsedMs))} left</small>}{!retired && <i className="stage-progress" style={{ width: `${(run.elapsedMs / run.project.durationMs) * 100}%` }} />}</span>
+                <span>{!retired && !working && run.status !== 'return' && <button type="button" className="btn primary" onClick={() => game.act((st) => resumeProject(st))}>Carry on</button>}
+                  <button type="button" className="btn" onClick={() => game.act((st) => cancelProject(st))}>{run.status === 'return' ? 'Collect original base' : 'Cancel and take materials back'}</button></span></div>
+            ) : (
+              <button type="button" className="stage-thing" data-tut="mastery-begin" disabled={!!reason} onClick={() => game.act((st, ctx) => startProject(st, ctx, chosen.id, 1))}>
+                <span className="stage-glow" aria-hidden="true" />
+                <span className="stage-plate"><span className="stage-art"><ItemArt baseId={baseOf(chosen).id} size={44} /></span><span className="stage-words"><b>Make it</b><span>{chosen.name}</span></span><small className="num" title={`+${fmt(chosen.xp)} ${SKILLS[chosen.skill].name} XP`}>{fmtTime(chosen.durationMs)}</small></span>
+              </button>
+            )}
+            {!run && reason && <span className="stage-why">{reason}</span>}
           </div>
-        </>
-      ) : (
-        <div className="mw-layout">
-          <div className="mw-gallery-col">
-            {RANKS.map((rank) => (
-              <section key={rank} className={`mw-rank rank-${rank}`}>
-                <div className="mw-rank-head">
-                  <span className="mw-rank-name">{MASTERWORK_RANKS[rank].name}</span>
-                  <span className="dim small">{MASTERWORK_RANKS[rank].blurb}</span>
-                </div>
-                <div className="mw-gallery">
-                  {MASTERWORKS.filter((p) => p.rank === rank).map((p) => (
-                    <Vitrine key={p.id} p={p} s={s} selected={p.id === chosen.id} onPick={() => setPicked(p.id)} />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-          <MasterworkBench p={chosen} s={s} go={go} />
-        </div>
-      )}
+        </>}
+      </section>
+      <div className="mw-hall">
+        {RANKS.map((rank) => (
+          <section key={rank} className="mw-rank" style={{ '--rank': RANK_COLOR[rank] } as CSSProperties}>
+            <h3 title={MASTERWORK_RANKS[rank].blurb}>{MASTERWORK_RANKS[rank].name}</h3>
+            <div>{MASTERWORKS.filter((p) => p.rank === rank).map((p) => <Plinth key={p.id} p={p} s={s} sealed={!unlocked} selected={unlocked && p.id === chosen.id} onPick={() => setPicked(p.id)} />)}</div>
+          </section>
+        ))}
+      </div>
+      {unlocked && <MasterworkCard p={chosen} s={s} go={go} />}
     </div>
   );
 }

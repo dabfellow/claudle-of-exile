@@ -109,18 +109,18 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   mining: {
     title: 'Mining',
     steps: [
-      { text: 'Click to mine. You get ore and Rubble.', at: [...start('mining'), '.delve-work-button'], click: true },
-      { text: 'Spend Rubble to dig deeper for better ore.', at: ['.delve-push-button'], click: true },
-      { text: 'Press the fix that matches each warning to mine faster.', at: ['.delve-brace'] },
-      { text: 'Upgrade your pick and shaft here.', at: ['.delve-view [role="tab"]:nth-child(2)'] },
+      { text: 'Click to mine. You get ore and Rubble.', at: start('mining'), click: true },
+      { text: 'Spend Rubble to dig deeper for better ore.', at: ['[data-tut="delve-push"]'], click: true },
+      { text: 'Press the fix that matches each warning to mine faster.', at: ['[data-tut="delve-hazards"]'] },
+      { text: 'Better picks and machines are here.', at: ['[data-tut="mine-tools"]'] },
     ],
   },
   woodcutting: {
     title: 'Woodcutting',
     steps: [
-      { text: 'Click to start chopping.', at: [...start('woodcutting'), '.forest-scene .btn.primary'], click: true },
-      { text: 'Pick a part to cut. Cut through the Trunk and the tree falls.', at: ['.giant-pin.trunk'], click: true },
-      { text: 'Split logs evenly to chop faster.', at: ['.forest-side > :first-child'] },
+      { text: 'Click to start chopping.', at: start('woodcutting'), click: true },
+      { text: 'Pick a part to cut. Cut through the Trunk and the tree falls.', at: ['[data-tut="giant-trunk"]'], click: true },
+      { text: 'Split logs evenly to chop faster.', at: ['[data-tut="chopping-block"]'] },
       { text: 'Spend wood on upgrades here.', at: ['[data-tut="skill-tab-lodge"]'] },
     ],
   },
@@ -237,9 +237,9 @@ export const PAGE_TUTORIALS: Record<string, PageTutorial> = {
   mastery: {
     title: 'Masterworks',
     steps: [
-      { text: 'Pick a masterwork.', at: ['.mw-vitrine'], click: true },
+      { text: 'Pick a masterwork.', at: ['.mw-plinth'], click: true },
       { text: 'Gather what it needs. Click a material to see where.', at: ['.mw-mat-source', '.mw-bench'] },
-      { text: 'Begin when stocked. It makes top-tier gear.', at: ['.mw-bench .btn.primary', '.mw-bench'] },
+      { text: 'Begin when stocked. It makes top-tier gear.', at: ['[data-tut="mastery-begin"]', '.at-mastery'] },
     ],
   },
 };

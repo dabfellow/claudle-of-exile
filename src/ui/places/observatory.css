@@ -70,12 +70,12 @@ html:not(#t) .page .my-sky h1 { margin: 0; color: #fff; font: 700 32px/1.2 var(-
 .star-shelf .placed .star-medal { opacity: 0.55; }
 .star-shelf i { position: absolute; top: 7px; right: 7px; padding: 1px 8px; border-radius: 9px; background: #2b7a48; color: #fff; font-size: 11px; font-style: normal; }
 
-.fallen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 13px 18px; border-radius: var(--r-lg); background: linear-gradient(100deg, #2c2140, #151628 60%); }
-.fallen > .astro-fallen-glyph { width: 46px; height: 46px; }
-.fallen > div { flex: 1; min-width: 200px; }
-html:not(#t) .page .fallen h2 { margin: 0; font: 700 var(--fs-md)/1.3 var(--font-display); color: #ffe1a1; }
-.fallen p { margin: 2px 0 0; color: #c3c6de; }
-.fallen ul { margin: 5px 0 0; padding: 0; list-style: none; }
+.star-falls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 13px 18px; border-radius: var(--r-lg); background: linear-gradient(100deg, #2c2140, #151628 60%); }
+.star-falls > .astro-fallen-glyph { width: 46px; height: 46px; }
+.star-falls > div { flex: 1; min-width: 200px; }
+html:not(#t) .page .star-falls h2 { margin: 0; font: 700 var(--fs-md)/1.3 var(--font-display); color: #ffe1a1; }
+.star-falls p { margin: 2px 0 0; color: #c3c6de; }
+.star-falls ul { margin: 5px 0 0; padding: 0; list-style: none; }
 
 @media (max-width: 760px) {
   .stage.at-astrology { min-height: 0; background-size: cover; }

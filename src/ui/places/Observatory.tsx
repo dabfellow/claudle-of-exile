@@ -269,7 +269,7 @@ function Constellation({ s, toSky }: { s: GameState; toSky: () => void }) {
 function FallenStars({ s }: { s: GameState }) {
   const slots = chartSlots(s);
   return (
-    <section className="fallen">
+    <section className="star-falls">
       <span className="astro-fallen-glyph" aria-hidden="true" />
       <div>
         <h2>Fallen stars <b className="num">{s.astrology.fallen.length}</b></h2>

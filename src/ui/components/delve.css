@@ -375,12 +375,12 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-:is(.delve-view, .delve-replay) [data-tone="cave-in"], :is(.delve-view, .delve-replay) [data-tone="unstable"] { --delve-tone: #f0ad83; }
-:is(.delve-view, .delve-replay) [data-tone="flood"], :is(.delve-view, .delve-replay) [data-tone="flooded"] { --delve-tone: #8bccf4; }
-:is(.delve-view, .delve-replay) [data-tone="gas"] { --delve-tone: #b7dc88; }
-:is(.delve-view, .delve-replay) [data-tone="rich"], :is(.delve-view, .delve-replay) [data-tone="motherlode"] { --delve-tone: #f4cf70; }
-:is(.delve-view, .delve-replay) [data-tone="crystal"] { --delve-tone: #e0b6f7; }
-:is(.delve-view, .delve-replay) [data-tone="fossil"] { --delve-tone: #dbbe9c; }
+:is(.mine, .delve-replay) [data-tone="cave-in"], :is(.mine, .delve-replay) [data-tone="unstable"] { --delve-tone: #f0ad83; }
+:is(.mine, .delve-replay) [data-tone="flood"], :is(.mine, .delve-replay) [data-tone="flooded"] { --delve-tone: #8bccf4; }
+:is(.mine, .delve-replay) [data-tone="gas"] { --delve-tone: #b7dc88; }
+:is(.mine, .delve-replay) [data-tone="rich"], :is(.mine, .delve-replay) [data-tone="motherlode"] { --delve-tone: #f4cf70; }
+:is(.mine, .delve-replay) [data-tone="crystal"] { --delve-tone: #e0b6f7; }
+:is(.mine, .delve-replay) [data-tone="fossil"] { --delve-tone: #dbbe9c; }
 
 /* Focus strip */
 .delve-brace {
