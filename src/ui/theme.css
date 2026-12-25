@@ -276,6 +276,13 @@ html:not(#t) :is(.skill-intro-banner, .upcoming-hero) {
 }
 
 /* Fishing opens later, but its page already belongs with the rest */
-.profession-fishing .profession-header {
+html:not(#t) .profession-fishing .profession-header {
   background: linear-gradient(90deg, var(--panel) 12%, color-mix(in srgb, var(--panel) 60%, transparent) 60%, color-mix(in srgb, var(--panel) 30%, transparent)), url('../assets/zones/terrain-coast-storm.webp') center / cover no-repeat;
 }
+
+/* the XP numbers sit inside their bar instead of being cut off by it */
+html:not(#t) .xp-label { line-height: 12px; font-size: 11px; }
+/* a long "Requires…" button wraps rather than pushing its card over the next one */
+html:not(#t) .carto-card, html:not(#t) .carto-control { grid-template-columns: minmax(0, 1fr); }
+html:not(#t) .carto-draft-button { white-space: normal; }
+.md-mist-preview { flex: 1 1 100%; }

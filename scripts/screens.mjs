@@ -81,6 +81,9 @@ for (const [size, [width, height]] of Object.entries(sizes)) {
       h = Math.min(4200, Math.max(height, inner));
       if (h !== height) { await metrics(h); await wait(250); }
     }
+    // icons and scenes still loading would come out blank
+    await js(`Promise.race([new Promise((r) => setTimeout(r, 8000)), Promise.all([...document.images].filter((i) => !i.complete && i.getClientRects().length && i.loading !== 'lazy').map((i) => new Promise((r) => { i.onload = i.onerror = r; })))]).then(() => 1)`);
+    await js(`Promise.race([new Promise((r) => setTimeout(r, 8000)), Promise.all([...document.images].filter((i) => i.getClientRects().length && i.loading !== 'lazy').map((i) => i.decode().catch(() => 0)))]).then(() => 1)`);
     const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
     writeFileSync(join(dir, `${name}.jpg`), Buffer.from(r.result.data, 'base64'));
     if (h !== height) await metrics(height);

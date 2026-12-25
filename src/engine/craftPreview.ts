@@ -443,13 +443,12 @@ function effectOf(s: GameState, item: Item, op: CraftOp): Effect {
       case 'void_sigil': return { headline: 'Opens a seventh modifier slot', notes: ['Fill it with an Exalted Orb. It can be a prefix or a suffix.'] };
       case VALOR_ORB: {
         const bad = badCorruptions(item);
-        const text = { destroy: 'the item is destroyed', lower: 'its modifiers drop a tier', remove: 'it loses a modifier', transform: 'it turns into another base with no modifiers', strip: 'it loses its base implicits' };
+        const text = { destroy: 'destroyed', lower: 'modifiers drop a tier', remove: 'loses a modifier', transform: 'becomes another base, no modifiers', strip: 'loses base implicits' };
         return {
-          headline: 'Seals the item for good. Good, bad or nothing, each as likely',
+          headline: 'Seals it for good. A good result, a bad one or nothing else, each as likely',
           notes: [
-            `Good: ${mods.some(numericMod) ? 'a modifier rises a tier, or it gains a corruption implicit' : 'it gains a corruption implicit'}`,
+            `Good: ${mods.some(numericMod) ? 'a modifier rises a tier, or a corruption implicit' : 'a corruption implicit'}`,
             `Bad: ${listing(bad.map((b) => text[b]))}`,
-            'Nothing: only the seal',
           ],
           danger: true,
           fate: () => 'risk',

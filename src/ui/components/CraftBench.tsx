@@ -108,12 +108,16 @@ function handlers<Op, P extends Look>(bench: Bench<Op, P>, op: Op, name: string,
     'aria-disabled': !!bench.reasonFor(op) || undefined,
     onPointerDown: (e: React.PointerEvent) => { pointer.current = e.pointerType; },
     onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType !== 'touch') bench.show(op, name, false); },
+    // a pop-up that closes under the pointer leaves no "enter" behind it, so moving counts too
+    onPointerMove: (e: React.PointerEvent) => { if (e.pointerType !== 'touch' && !bench.settled && bench.active?.key !== key) bench.show(op, name, false); },
     onFocus: (e: React.FocusEvent) => { if (e.currentTarget.matches(':focus-visible')) bench.show(op, name, false); },
     onClick: () => {
+      if (pointer.current && performance.now() - shiftedAt < 350) return;
       const touch = pointer.current === 'touch';
       pointer.current = '';
-      if (touch && bench.active?.key !== key) bench.show(op, name, true);
-      else bench.use(op, name);
+      const shown = bench.active?.key === key;
+      if (!shown) bench.show(op, name, touch);
+      if (shown || !touch) bench.use(op, name);
     },
   };
 }
@@ -154,10 +158,28 @@ export function CraftButton<Op, P extends Look>({ bench, op, name, children, mat
 }
 
 /** What the tool under the pointer would do. It keeps its height, so nothing below moves while you compare tools. */
+/** When the layout last moved under the pointer. A click right after that was aimed at whatever used to be there. */
+let shiftedAt = -Infinity;
+
+/** Text that changes with the tool can wrap. Its box only ever grows, so the tools below move once at most. */
+function useGrowOnly() {
+  const box = useRef<HTMLDivElement>(null);
+  const tallest = useRef(0);
+  useLayoutEffect(() => {
+    if (!box.current) return;
+    const height = box.current.offsetHeight;
+    if (tallest.current && height > tallest.current) shiftedAt = performance.now();
+    tallest.current = Math.max(tallest.current, height);
+    box.current.style.minHeight = `${tallest.current}px`;
+  });
+  return box;
+}
+
 export function PreviewBox<Op, P extends Look>({ bench, owned, pool }: { bench: Bench<Op, P>; owned?: string; pool?: string }) {
   const { active, preview } = bench;
+  const box = useGrowOnly();
   return (
-    <div className={`craft-preview ${preview ? (preview.reason ? 'blocked' : 'live') : ''} ${preview?.danger ? 'danger' : ''}`} aria-live="polite">
+    <div ref={box} className={`craft-preview ${preview ? (preview.reason ? 'blocked' : 'live') : ''} ${preview?.danger ? 'danger' : ''}`} aria-live="polite">
       {!active || !preview ? (
         <p className="dim small">
           <span className="on-mouse">Point at a tool to see what it would do. Click to use it.</span>
@@ -249,14 +271,7 @@ export function ItemSlots({ s, item, preview, settled }: { s: GameState; item: I
   };
   const rows = [side('prefix'), side('suffix')];
   const [from, to] = p?.rarity ?? [item.rarity, item.rarity];
-  // a longer line can wrap: the box only ever grows, or the tools below would slide out from under the pointer
-  const box = useRef<HTMLDivElement>(null);
-  const tallest = useRef(0);
-  useLayoutEffect(() => {
-    if (!box.current) return;
-    tallest.current = Math.max(tallest.current, box.current.offsetHeight);
-    box.current.style.minHeight = `${tallest.current}px`;
-  });
+  const box = useGrowOnly();
   return (
     <div ref={box} className={`craft-slots rar-${rarity}`}>
       <div className="craft-slots-head">

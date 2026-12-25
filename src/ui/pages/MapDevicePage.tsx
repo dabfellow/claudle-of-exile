@@ -568,7 +568,6 @@ function SextantSlotPanel({ idx, onClose }: { idx: number; onClose: () => void }
               No Sextant modifier active in this slot.
             </p>
           )}
-          <PreviewBox bench={bench} />
           <CraftTools bench={bench}>
             <div className="row wrap" style={{ gap: 6 }}>
               {SEXTANTS.map((sex) => (
@@ -579,6 +578,7 @@ function SextantSlotPanel({ idx, onClose }: { idx: number; onClose: () => void }
               )}
             </div>
           </CraftTools>
+          <PreviewBox bench={bench} />
         </>
       )}
     </div>
@@ -608,7 +608,7 @@ function MistLayers() {
       {owned.map((m) => (
         <CraftButton key={m.id} bench={bench} op={m.id} name={m.name} mat={m.id}>{m.name} ×{s.storage.bank[m.id]}</CraftButton>
       ))}
-      {owned.length > 0 && <PreviewBox bench={bench} />}
+      {owned.length > 0 && <div className="md-mist-preview"><PreviewBox bench={bench} /></div>}
     </div>
   );
 }

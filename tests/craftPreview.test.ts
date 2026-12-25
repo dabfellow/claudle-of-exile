@@ -319,7 +319,7 @@ describe('crafting previews', () => {
         const result = events.find((e) => e.t === 'craft')!.text!.split('corrupted: ')[1];
         const says: [RegExp, string, string][] = [
           [/Raised a modifier tier/, good, 'rises a tier'], [/Added a corruption implicit/, good, 'corruption implicit'], [/Destroyed/, bad, 'destroyed'], [/Lowered/, bad, 'drop a tier'],
-          [/Removed a modifier/, bad, 'loses a modifier'], [/Transformed/, bad, 'another base'], [/Removed the base/, bad, 'base implicits'], [/No stat change/, p.notes[2], 'Nothing'],
+          [/Removed a modifier/, bad, 'loses a modifier'], [/Transformed/, bad, 'another base'], [/Removed the base/, bad, 'base implicits'], [/No stat change/, p.headline, 'nothing else'],
         ];
         const [, line, words] = says.find(([re]) => re.test(result))!;
         expect(line, result).toContain(words);
