@@ -133,9 +133,10 @@ export function GemBench({ go }: { go?: (page: Page) => void }) {
                       const f = CUT_FACETS[key];
                       const n = facets.filter((x) => x === key).length;
                       const full = facets.length >= room4 || n >= f.max || (isWild(key) && wildUsed >= slots.wild);
-                      return <li key={key}><button type="button" aria-pressed={n > 0} disabled={full && !n} onClick={() => setFacets(full ? facets.filter((x) => x !== key) : [...facets, key])}><b>{f.name}{n > 1 && ` ×${n}`}</b><span>{f.effect}</span></button></li>;
+                      return <li key={key}><button type="button" aria-pressed={n > 0} disabled={full && !n} title={f.effect} onClick={() => setFacets(full ? facets.filter((x) => x !== key) : [...facets, key])}><b>{f.name}{n > 1 && ` ×${n}`}</b></button></li>;
                     })}
                   </ul>
+                  {[...new Set(facets)].map((key) => <p key={key} className="gem-facet-says"><b>{CUT_FACETS[key].name}</b> {CUT_FACETS[key].effect}</p>)}
                 </div>
               )}
               {a.gem && (

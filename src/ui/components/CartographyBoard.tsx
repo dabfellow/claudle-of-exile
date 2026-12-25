@@ -1,10 +1,11 @@
+import { StationDock } from './StationDock';
 import { useState } from 'react';
 import { ATLAS_SPECIAL_PERKS, SPECIAL_MAP_ACTIONS, type SpecialMapKind } from '../../data/cartography';
 import { materialDef } from '../../data/materials';
 import type { SkillAction } from '../../data/skills';
 import type { GameState } from '../../engine/types';
 import { game, useGame } from '../../game';
-import { fmt, MatIcon } from './common';
+import { MatIcon } from './common';
 import './cartography-board.css';
 
 const SCRAP_KEYS = [
@@ -44,12 +45,7 @@ function MaterialArt({ id, size = 34 }: { id: string; size?: number }) {
 }
 
 export function CartographyStocks({ s }: { s: GameState }) {
-  return <ul className="carto-stocks" aria-label="Survey currencies">
-    {SCRAP_KEYS.map(([id, label]) => <li key={id} title={materialDef(id).desc}>
-      <span className="carto-socket"><MaterialArt id={id} /><b className="num">{fmt(s.storage.bank[id] ?? 0)}</b></span>
-      <span>{label}</span>
-    </li>)}
-  </ul>;
+  return <StationDock label="Survey currencies" items={SCRAP_KEYS.map(([id, label]) => ({ key: id, icon: <MaterialArt id={id} size={26} />, label, value: s.storage.bank[id] ?? 0, title: materialDef(id).desc, dim: !s.storage.bank[id] }))} />;
 }
 
 export function OutputArt({ a, size = 44 }: { a: SkillAction; size?: number }) {

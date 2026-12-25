@@ -45,6 +45,8 @@ const baseArt = (id: string, size = 42) => <Art src={`items/${id}`} alt="" size=
 function Steps({ s, plan, setPlan }: { s: GameState; plan: ForgePlan; setPlan: (p: ForgePlan) => void }) {
   const base = baseDef(plan.baseId);
   const level = skillLevel(s, 'smithing');
+  const [more, setMore] = useState(false);
+  const shut = forgeStages(base, !!plan.alloy).reduce((n, st) => n + st.choices.filter((c) => forgeChoiceBlocker(s, st.id, c)).length, 0);
   const choose = (id: ForgeStageId, value: string) => {
     const from = plan.legacyPurpose ? defaultForgePlan(s, plan.baseId, plan.alloy) : plan;
     const choices = { ...from.choices, [id]: value };
@@ -59,16 +61,18 @@ function Steps({ s, plan, setPlan }: { s: GameState; plan: ForgePlan; setPlan: (
           <div key={stage.id} className="forge-step">
             <span>{stage.label}</span>
             <div>
-              {stage.choices.map((c) => {
+              {stage.choices.filter((c) => more || !forgeChoiceBlocker(s, stage.id, c)).map((c) => {
                 const locked = !!forgeChoiceBlocker(s, stage.id, c);
                 const why = locked ? (level < c.level ? `Opens at level ${c.level}` : c.unlock ? `Forge ${c.unlock.count} pieces ${forgeUnlockText(c)} (${Math.min(c.unlock.count, forgeUnlockProgress(s, c))} so far)` : 'Locked') : '';
                 return <button key={c.id} type="button" className={locked ? 'locked' : ''} aria-disabled={locked} aria-pressed={now?.id === c.id} title={why ? `${why}. ${c.effect}` : c.effect} onClick={() => !locked && choose(stage.id, c.id)}>{locked && <Icon name="lock" size={10} />} {c.name}</button>;
               })}
             </div>
             {now && <small>{now.effect}</small>}
+            {more && stage.choices.filter((c) => c.id !== now?.id && forgeChoiceBlocker(s, stage.id, c)).map((c) => <small key={c.id}><b>{c.name}</b>: {level < c.level ? `level ${c.level}` : c.unlock ? `forge ${c.unlock.count} pieces ${forgeUnlockText(c)}, ${Math.min(c.unlock.count, forgeUnlockProgress(s, c))} so far` : 'locked'}. {c.effect}</small>)}
           </div>
         );
       })}
+      {shut > 0 && <button type="button" className="forge-more" aria-expanded={more} onClick={() => setMore(!more)}><Icon name="lock" size={12} /> {more ? 'Hide locked steps' : `${shut} more to unlock`}</button>}
       {plan.choices.temper === 'oil' && base.slot !== 'weapon' && (
         <div className="forge-step"><span>Resist</span><div>{ELEMENTS.map((e) => <button key={e.id} type="button" aria-pressed={(plan.element ?? 'fire') === e.id} onClick={() => setPlan({ ...plan, legacyPurpose: undefined, element: e.id })}>{e.name}</button>)}</div></div>
       )}

@@ -70,7 +70,7 @@ html:not(#t) .stage-stores li .station-dock-label { color: #d6cdbf; font-size: 1
   html:not(#t) .stage-stores ul { justify-content: flex-start; gap: 5px; }
   html:not(#t) .stage-stores li { padding: 3px 10px 3px 4px; grid-template: auto / auto auto; }
   html:not(#t) .stage-stores li > :first-child { grid-row: 1; width: 28px; height: 28px; }
-  html:not(#t) .stage-stores li .station-dock-label { display: none; }
+  html:not(#t) .stage-stores li > :not(:first-child, b, .num) { display: none; }
   .stage-thing { height: 270px; }
   .stage-plate { min-width: 250px; }
 }

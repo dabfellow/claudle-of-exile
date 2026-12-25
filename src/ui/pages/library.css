@@ -16,6 +16,7 @@ html:not(#t) .page .trophy h2 { margin: 2px 0 0; color: #ffe9c4; font-size: 18px
 .trophy-bar b { position: relative; color: #fff; font-size: 12.5px; text-shadow: 0 1px 3px #000; }
 .trophy p { margin: 0; font-size: 13px; } .trophy p b { color: #ffd98a; }
 .trophy small { color: #cfb79c; font-size: 12px; }
+.trophy { padding-top: 46px; }
 .trophy-pin { position: absolute; right: 9px; top: 9px; display: flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid #7a573a; border-radius: 9px; background: rgba(20, 11, 6, 0.75); color: #e3ceb3; font: 600 11.5px var(--font); cursor: pointer; }
 .trophy-pin:hover:not(:disabled), .trophy-pin[aria-pressed='true'] { border-color: #f0c876; color: #ffe2a3; }
 .trophy-pin:disabled { opacity: 0.4; cursor: default; }
@@ -47,7 +48,7 @@ html:not(#t) .museum-shelf .unique-spot-known .item-tile-name { color: #ffb37a; 
   .trophy-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .trophy { padding: 42px 8px 12px; } .trophy-head { width: 100px; height: 110px; }
   html:not(#t) .page .trophy h2 { font-size: 15px; }
-  .museum-road { margin-right: 34px; } .museum-road span { font-size: 9.5px; } .museum-road i { width: 34px; font-size: 11px; }
+  .museum-road { margin-right: 34px; margin-bottom: 74px; } .museum-road span { font-size: 9.5px; } .museum-road span b { max-width: 40px; white-space: normal; text-align: center; line-height: 1.15; } .museum-road i { width: 34px; font-size: 11px; }
   .museum-relics, .museum-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 html:not(#t) .museum-shelf .item-tile-icon { display: grid; place-items: center; width: 100%; height: 52px; margin: 0; }

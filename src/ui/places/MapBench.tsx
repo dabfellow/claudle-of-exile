@@ -135,7 +135,7 @@ export function MapBench({ go }: { go?: (page: Page) => void }) {
                 </div></div>
               )}
               {a.specialMap ? <ul className="map-perks">{PERKS[a.specialMap.kind].map((p) => <li key={p}>{p}</li>)}</ul>
-                : cartographyPreview(s, a).map((line) => <p key={line} className="bench-note">{line}</p>)}
+                : cartographyPreview(s, a).filter((line) => !line.startsWith('Supplies cover')).map((line) => <p key={line} className="bench-note">{line}</p>)}
               <BatchPick s={s} a={a} onPick={pick} />
               {note && <p className="bench-note" role="status">{note}</p>}
             </BenchCard>

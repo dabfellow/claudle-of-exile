@@ -1487,7 +1487,7 @@ function ProfileSettingsModal({
 const CHAR_TREE_SIZE = Math.ceil((2 * Math.max(...PASSIVE_NODES.map((n) => Math.max(Math.abs(n.x), Math.abs(n.y)))) + 220) / 20) * 20;
 /** Tree units across the canvas at the closest zoom, and where the page opens. */
 const CLOSEST_VIEW = 500;
-const HOME_VIEW = 2600;
+const HOME_VIEW = 1950;
 const PHONE_VIEW = 1050;
 const CHAR_TREE_ZOOM = CHAR_TREE_SIZE / CLOSEST_VIEW;
 
@@ -1966,7 +1966,7 @@ function SkillNodeTip({ s, n }: { s: GameState; n: SkillTreeNode }) {
   );
 }
 
-const SKILL_BACKDROP = { href: placeArt('grove'), x: -1300, y: -592, width: 2600, height: 1184 };
+const SKILL_BACKDROP = { href: placeArt('grove'), x: -2500, y: -1230, width: 5000, height: 2277 };
 
 /** Branch names placed just outside each branch's two forks. */
 const SKILL_LABELS = Array.from(
@@ -1998,7 +1998,7 @@ function SkillingTree({ s }: { s: GameState }) {
       <TreeCanvas
         nodes={SKILL_TREE_NODES}
         byId={SKILL_TREE_BY_ID}
-        size={1230}
+        size={window.innerWidth <= 700 ? 1640 : 1420}
         version={`${s.skillPassives.join(',')}|${skillPointsLeft(s)}|${JSON.stringify(s.skills)}`}
         isOn={isOn}
         canTake={canTake}
