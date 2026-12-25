@@ -134,4 +134,4 @@ button.tw-mat[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 
   .tw-ware > b { max-width: 104px; font-size: 11.5px; }
   .tw-look { position: fixed; inset: auto 0 0; z-index: 80; width: auto; justify-self: stretch; max-height: 78dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.6); }
 }
-.tw-goods { grid-template-columns: repeat(auto-fit, minmax(118px, 190px)); justify-content: center; }
+@media (min-width: 861px) { .tw-goods, .tw-goods.roomy { grid-template-columns: repeat(auto-fit, minmax(150px, 215px)); justify-content: center; } .tw-goods > :first-child::before { left: -3000px; } }
