@@ -88,17 +88,6 @@ html .profession-page.profession-woodcrafting .profession-catalogue {
 .profession-woodcrafting .profession-workpiece h2 { color: var(--accent-2); margin-block: 4px 0; }
 .profession-woodcrafting .profession-readout .working { color: var(--accent-2); }
 
-.woodcraft-pattern-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 52px;
-  height: 48px;
-  border: 1px solid var(--accent-line);
-  border-radius: 3px;
-  background: repeating-linear-gradient(0deg, transparent 0 7px, #80583042 8px), #b08c62;
-  box-shadow: 2px 3px #1e130d;
-}
-
 html .profession-woodcrafting .profession-station .woodcarving-focus,
 html .profession-woodcrafting > .woodcarving-focus {
   margin: 0 0 16px;
@@ -109,8 +98,6 @@ html .profession-woodcrafting > .woodcarving-focus {
 
 .woodcarving-focus .card-title { color: var(--accent-2); }
 .woodcarving-focus .card-hint { color: var(--muted); }
-.woodcraft-surface { margin-block: 12px 16px; }
-html .profession-woodcrafting .woodcraft-surface .woodcarving-focus { margin: 0; }
 
 .woodcarving canvas {
   display: block;
@@ -136,7 +123,6 @@ html .profession-woodcrafting .woodcraft-surface .woodcarving-focus { margin: 0;
 .profession-woodcrafting .profession-station .action-card .skilling-mastery { border-color: var(--line-2); }
 .profession-woodcrafting .profession-station .action-card .action-head { order: 0; margin-top: 0; }
 .profession-woodcrafting .profession-station .action-card .action-progress { order: 1; }
-.profession-woodcrafting .profession-station .action-card .woodcraft-surface { order: 2; }
 .profession-woodcrafting .profession-station .action-card .action-body { order: 3; }
 .profession-woodcrafting .profession-station .action-card .action-head > .btn {
   background: linear-gradient(#684427, #4c301d);
@@ -144,10 +130,6 @@ html .profession-woodcrafting .woodcraft-surface .woodcarving-focus { margin: 0;
   color: var(--text);
 }
 .profession-woodcrafting .profession-station .action-card .action-head > .btn:not(:disabled):hover { background: #77502f; }
-.profession-woodcrafting .woodcraft-settings { border-color: var(--bench-edge); background: var(--panel); }
-.woodcraft-settings > div { display: grid; gap: 12px; }
-.woodcraft-settings .equipment-purpose { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-.woodcraft-settings .equipment-purpose select { max-width: 100%; min-width: 0; }
 
 @container (max-width: 700px) {
   .profession-woodcrafting .profession-workspace { grid-template-columns: minmax(0, 1fr); }

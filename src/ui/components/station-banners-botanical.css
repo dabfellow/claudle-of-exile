@@ -58,46 +58,7 @@ html .profession-page.profession-harvesting .profession-header.station-hero:not(
 
 /* ---------- Greenhouse: sun-dappled Victorian glasshouse ---------- */
 
-html .profession-page.profession-harvesting .profession-header.greenhouse-hero {
-  --station-art: url('../../../public/assets/stations/greenhouse-blechen-palmhouse.webp');
-  --station-art-pos: center 40%;
-  --station-base: #10150e;
-  --station-rim: #b8954a;
-  --station-ink: #fff0cc;
-  --station-shade:
-    radial-gradient(45% 95% at 68% -12%, #ffe7a02a, transparent 70%),
-    linear-gradient(90deg, #0a0e09f2 3%, #0f150dc4 29%, #11170e30 54%, #0f140c99 74%, #0a0d08f0);
-}
-
-.profession-harvesting .greenhouse-hero .xp .dim { text-shadow: 0 1px 4px #000; }
-
-.profession-harvesting .greenhouse-hero .station-dock li {
-  border-color: #a5843f;
-  background: linear-gradient(#1b1f16f2, #10130df4);
-  box-shadow: inset 0 0 0 2px #171a12, inset 0 1px 0 #f4d58a33, 0 3px 9px #06070490;
-  color: #e8d9b2;
-}
-
 /* Brass-rimmed glass socket: a pale pane with a highlight across the top-left. */
-.profession-harvesting .greenhouse-hero .station-socket {
-  position: relative;
-  overflow: hidden;
-  border: 2px solid #b8954a;
-  background:
-    radial-gradient(circle at 34% 28%, #f2fff433, transparent 42%),
-    radial-gradient(circle, #24342a, #0b110d 78%);
-  box-shadow: inset 0 2px 6px #000b, inset 0 0 0 1px #f8e2a455, 0 0 0 1px #3b2d12;
-}
-
-.profession-harvesting .greenhouse-hero .station-socket::after {
-  content: '';
-  position: absolute;
-  inset: 3px 50% 50% 4px;
-  border-radius: 50% 0 0 0;
-  border-top: 1px solid #ffffff38;
-  border-left: 1px solid #ffffff22;
-  pointer-events: none;
-}
 
 /* ---------- Sockets shared by both ---------- */
 

@@ -126,9 +126,6 @@ html:not(#t) :is(.deed.todo, .deed.done, .carto-card, .carto-atlas-grid li, .car
 }
 
 html:not(#t) .deed.done { border-color: var(--accent-line); }
-html:not(#t) .bz-card { border-width: 1px; }
-html:not(#t) .sawmill-row { border-left: 3px solid var(--saw-species, var(--saw-tier, var(--line-2))); }
-html:not(#t) .relic-form { border-width: 1px; }
 html:not(#t) .lapidary-recycle-card { border-width: 1px; }
 
 /* one hover and one chosen state for every row you can click */
@@ -169,8 +166,6 @@ html:not(#t) :is(.bz-price.ready, .bz-sell-btn.ready, .btn.carto-draft-button.pr
   background: var(--accent-2);
   filter: none;
 }
-
-html:not(#t) .bz-price.ready * { color: inherit; text-shadow: none; }
 
 /* ---------- tabs ---------- */
 html:not(#t) :is(.smith-tabs, .md-tabs, .delve-view > .tabs, .carto-station > .tabs, .lapidary > .tabs) {
@@ -249,7 +244,6 @@ html:not(#t) :is(.alch-kicker, .tailor-scene-kicker, .dig-kicker, .relic-form-ki
 /* ---------- "how this works" strips and disclosures ---------- */
 /* the thing to do comes first; the explanation sits under it */
 html:not(#t) .skill-intro-banner { order: 5; }
-html:not(#t) .fold.hx-stations-wrap > .fold-head { font: 600 var(--fs-md)/1.4 var(--font); letter-spacing: normal; text-transform: none; }
 html:not(#t) .page .btn { font-family: var(--font); }
 
 /* ---------- smelting ---------- */
@@ -259,8 +253,6 @@ html:not(#t) :is(.smelt-ore-pill, .smelt-forge-row > .card) {
   background: var(--bg-2);
   box-shadow: none;
 }
-html:not(#t) .smelt-ore-pill:hover { background: var(--panel-2); border-color: var(--line-2); }
-html:not(#t) .smelt-ore-pill.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg-2)); }
 
 html:not(#t) :is(.skill-intro-banner, .upcoming-hero) {
   border: 1px solid var(--line);
@@ -285,6 +277,4 @@ html:not(#t) .profession-fishing .profession-header {
 /* the XP numbers sit inside their bar instead of being cut off by it */
 html:not(#t) .xp-label { line-height: 12px; font-size: 11px; }
 /* a long "Requires…" button wraps rather than pushing its card over the next one */
-html:not(#t) .carto-card, html:not(#t) .carto-control { grid-template-columns: minmax(0, 1fr); }
-html:not(#t) .carto-draft-button { white-space: normal; }
 .md-mist-preview { flex: 1 1 100%; }

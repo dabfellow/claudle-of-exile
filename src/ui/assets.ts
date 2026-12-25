@@ -649,7 +649,7 @@ export const SCENE_ART: Record<string, string> = {
   hideout: new URL('../assets/scenes/gegx-tavern-night.webp', import.meta.url).href,
 };
 
-/** Woodcutting Giant tree sprites (`src/assets/trees/*.png`, CC0 — see src/assets/CREDITS.md). */
+/** Painted trees for the woods page. */
 export const TREE_ART: Record<string, string> = {
   ash: new URL('../assets/trees/ash.webp', import.meta.url).href,
   oak: new URL('../assets/trees/oak.webp', import.meta.url).href,

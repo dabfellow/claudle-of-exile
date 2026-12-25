@@ -51,10 +51,6 @@
 }
 
 /* ============ Hideout: banner vitals ============ */
-.hideout-hero .char-banner {
-  flex-wrap: wrap;
-  row-gap: var(--s-3);
-}
 
 .char-vitals {
   flex: 1 1 100%;
@@ -128,18 +124,7 @@
 }
 
 @container (max-width: 640px) {
-  .hideout-hero {
-    padding: var(--s-3);
-  }
-  .hideout-hero .char-banner {
-    gap: var(--s-3);
-    padding: var(--s-3);
-  }
   /* the crest's size comes in as an inline style */
-  .hideout-hero .char-banner .crest {
-    width: 52px !important;
-    height: 52px !important;
-  }
   .char-banner-level {
     min-width: 64px;
     padding: 6px 8px;
@@ -169,135 +154,13 @@
 }
 
 /* ============ Hideout: character, equipment and life skills ============ */
-.fold.home-character {
-  background: linear-gradient(155deg, var(--accent-soft), transparent 55%), var(--panel);
-}
-
-.fold.home-doll {
-  background: var(--bg-2);
-}
-
-.home-doll > .fold-body {
-  --doll-width: min(100%, 292px);
-  container-type: inline-size;
-  display: grid;
-  justify-items: center;
-  gap: var(--s-2);
-}
-
-.home-doll .doll {
-  width: var(--doll-width);
-  --doll-gap: 8px;
-  /* Resolve the slot heights against the actual available gear width. */
-  --u: min(42px, calc((100cqw - 40px) / 6));
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: calc(var(--u) * 1.35) calc(var(--u) * 2.5) var(--u) calc(var(--u) * 1.35);
-  row-gap: 22px;
-}
-
-.home-doll .doll-slot:is(.slot-weapon, .slot-offhand) {
-  height: calc(var(--u) * 2.2);
-}
-
-.home-doll .doll-flasks {
-  width: var(--doll-width);
-}
-
-.home-doll .doll-flasks .flask-cell {
-  aspect-ratio: 1;
-}
-
-.fold.home-skills {
-  grid-column: 1 / -1;
-}
-
-.home-skills > .fold-body {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-2) var(--s-4);
-}
-
-.home-skills .hl-now {
-  grid-column: 1 / -1;
-}
-
-@container (min-width: 980px) {
-  .home-skills .hl-skills {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container (max-width: 640px) {
-  .home-skills .fold-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .home-skills .hl-skills {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 4px;
-  }
-}
 
 /* what's running now */
-.hl-now {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 12px;
-  margin-bottom: 6px;
-  border-radius: var(--r);
-  border: 1px solid color-mix(in srgb, var(--skill, var(--line)) 55%, var(--line));
-  background: radial-gradient(260px 90px at 0% 50%, color-mix(in srgb, var(--skill, transparent) 16%, transparent), transparent 70%), var(--bg-2);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.hl-now.idle {
-  cursor: default;
-  border-style: dashed;
-  border-color: var(--line-2);
-  font-size: var(--fs-sm);
-}
-
-.hl-now-icon {
-  width: 36px;
-  height: 36px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 2px solid var(--skill);
-  background: var(--panel);
-  animation: hl-pulse 2.4s ease-in-out infinite;
-}
 
 @keyframes hl-pulse {
   50% {
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--skill) 22%, transparent);
   }
-}
-
-.hl-now-body {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-
-.hl-now-kicker {
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--skill);
-  font-weight: 600;
-}
-
-.hl-group {
-  display: grid;
-  align-content: start;
-  gap: 4px;
 }
 
 .hl-skills {
@@ -307,172 +170,8 @@
 }
 
 /* one life skill: icon, name, level, a thin bar and its next unlock */
-.hl-skill {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
-  grid-template-areas:
-    'icon name lvl'
-    'icon bar bar'
-    'icon next next';
-  align-items: center;
-  column-gap: 8px;
-  row-gap: 2px;
-  width: 100%;
-  padding: 5px 6px;
-  border-radius: var(--r-sm);
-  border: 1px solid transparent;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.hl-skill > .game-icon,
-.hl-skill > svg {
-  grid-area: icon;
-  align-self: start;
-  margin-top: 2px;
-}
-
-.hl-skill:hover {
-  border-color: var(--line-2);
-  background: var(--bg-2);
-}
-
-.hl-skill.running {
-  border-color: color-mix(in srgb, var(--skill) 60%, var(--line));
-  background: color-mix(in srgb, var(--skill) 8%, var(--bg-2));
-}
-
-.hl-skill.is-soon {
-  opacity: 0.6;
-}
-
-.hl-skill-name {
-  grid-area: name;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hl-skill-lvl {
-  grid-area: lvl;
-  font-size: var(--fs-sm);
-}
-
-.hl-skill-bar {
-  grid-area: bar;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--bg-2);
-  overflow: hidden;
-}
-
-.hl-skill-bar > span {
-  display: block;
-  height: 100%;
-  background: var(--skill);
-}
-
-.hl-skill-next {
-  grid-area: next;
-  font-size: var(--fs-2xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 /* ============ Hideout: upgrades ============ */
-.fold.hx-stations-wrap {
-  display: grid;
-  gap: var(--s-3);
-  background: var(--bg-2);
-}
-
-.fold.hx-stations-wrap > .fold-head {
-  margin-bottom: 0;
-  padding-bottom: var(--s-2);
-  border-bottom: 1px solid var(--line);
-  font-family: var(--font-display);
-  font-size: var(--fs-lg);
-}
-
-.fold.hx-stations-wrap > .fold-body {
-  display: grid;
-  gap: 10px;
-}
-
-.hx-stations-wrap .hx-stations {
-  align-items: start;
-}
-
-.hx-stations .hx-station {
-  border-radius: var(--r-sm);
-}
-@container (max-width: 640px) {
-  .fold.hx-stations-wrap.closed > .fold-body {
-    display: none;
-  }
-
-  .fold.hx-stations-wrap.closed > .fold-head {
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-}
-
-.hx-next {
-  display: grid;
-  gap: 6px;
-  padding: 10px 12px;
-  border-radius: var(--r-sm);
-  border: 1px solid color-mix(in srgb, var(--station) 35%, var(--line));
-  border-inline-start: 3px solid color-mix(in srgb, var(--station) 65%, var(--line));
-  background: var(--bg-2);
-}
-
-.hx-next.ready {
-  border-color: color-mix(in srgb, var(--success) 60%, var(--line));
-  border-inline-start-color: var(--success);
-  background: color-mix(in srgb, var(--success) 8%, var(--bg-2));
-}
-
-.hx-next-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.hx-next-head .grow {
-  flex: 1;
-}
-
-.hx-next-effect {
-  font-weight: 600;
-  font-size: var(--fs-sm);
-}
-
-.hx-next-buy {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-}
-
-.hx-ladder > summary {
-  cursor: pointer;
-  font-size: var(--fs-xs);
-  color: var(--muted);
-  padding: 2px 0;
-}
-
-.hx-ladder[open] > summary {
-  margin-bottom: 8px;
-}
 
 /* ============ Campaign: the drawn maps ============ */
 .card.cmap-card {
@@ -1586,36 +1285,6 @@ img.ct-svg {
 }
 
 /* tabs */
-.md-tabs {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--line);
-}
-
-.md-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 16px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.md-tab:hover {
-  color: var(--text);
-}
-
-.md-tab.active {
-  color: var(--accent-2);
-  border-bottom-color: var(--accent);
-}
 
 /* maps as portal cards */
 .md-cards {
@@ -1861,9 +1530,6 @@ img.ct-svg {
   .md-totals-note {
     text-align: left;
   }
-  .md-tab {
-    padding: 10px 10px;
-  }
 }
 
 /* ============ Cartography: the map case ============ */
@@ -1938,8 +1604,7 @@ img.ct-svg {
   .md-runes,
   .md-portal-swirl,
   .md-device.open .md-portal,
-  .md-card.running,
-  .hl-now-icon {
+  .md-card.running {
     animation: none;
   }
 }

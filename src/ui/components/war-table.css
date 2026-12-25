@@ -18,88 +18,13 @@
 }
 
 /* ---------- banner ---------- */
-.page.war-table-page .wt-hero.station-hero {
-  --station-art: url('../../../public/assets/stations/war-table-kivshenko-fili.webp');
-  --station-art-position: center 58%;
-  --station-shade:
-    radial-gradient(22% 70% at 50% 52%, #ffc8702a, transparent 72%),
-    linear-gradient(90deg, #0d0a08f2 3%, #120d0acc 26%, #1a120c33 46%, #1a120c22 56%, #110c09c4 72%, #0c0907f4);
-  --station-rim: var(--wt-brass);
-  --station-ink: var(--wt-ink);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "emblem title dock";
-  align-items: center;
-  gap: 12px 18px;
-  min-height: 170px;
-  margin: 0;
-  padding: 16px 22px;
-  /* .card would otherwise paint over the station art */
-  border: 1px solid var(--wt-brass-lo);
-  border-radius: 6px;
-  background:
-    var(--station-shade),
-    var(--station-art) var(--station-art-position) / cover no-repeat,
-    #15110e;
-}
-
-.wt-crest-emblem {
-  grid-area: emblem;
-  position: relative;
-  width: 64px;
-  height: 64px;
-  border: 2px solid transparent;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 40%, #2a2018, #0b0907 75%) padding-box,
-    linear-gradient(160deg, var(--wt-brass-hi), var(--wt-brass) 40%, var(--wt-brass-lo) 75%, var(--wt-brass)) border-box;
-  box-shadow: 0 0 18px #000a, inset 0 2px 8px #000c;
-}
 
 /* three gems set in a triangle, each with its own glow */
-.wt-crest-gem {
-  position: absolute;
-  width: 18px;
-  height: 22px;
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  background: radial-gradient(circle at 35% 30%, #fff8 0 12%, var(--c) 45%, color-mix(in srgb, var(--c) 45%, #000) 100%);
-  filter: drop-shadow(0 0 6px var(--c));
-  animation: wt-gem-pulse 3.2s ease-in-out infinite;
-}
-.wt-crest-gem.str { --c: #ef4444; left: 21px; top: 8px; }
-.wt-crest-gem.dex { --c: #10b981; left: 9px; top: 31px; animation-delay: -1s; }
-.wt-crest-gem.int { --c: #3b82f6; left: 33px; top: 31px; animation-delay: -2s; }
 
 @keyframes wt-gem-pulse {
   0%, 100% { filter: drop-shadow(0 0 4px var(--c)); }
   50% { filter: drop-shadow(0 0 9px var(--c)); }
 }
-
-.wt-hero-text { grid-area: title; min-width: 0; }
-.wt-hero-text h1 {
-  margin: 0;
-  color: var(--wt-ink);
-  font-size: 1.7rem;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  text-shadow: 0 2px 8px #000;
-}
-.wt-hero-text h1 small {
-  display: block;
-  margin-top: 2px;
-  color: var(--wt-brass-hi);
-  font-size: .72rem;
-  letter-spacing: .28em;
-}
-.wt-hero-text p {
-  max-width: 46ch;
-  margin: 8px 0 0;
-  color: var(--accent-2);
-  font-size: var(--fs-sm);
-  text-shadow: 0 1px 4px #000;
-}
-
-.wt-hero-dock { grid-area: dock; min-width: 0; }
 
 /* loadout tray: a dark slate box framed in brass */
 .wt-tray {
@@ -162,10 +87,6 @@
 .wt-tray-save .input { flex: 1; min-width: 0; }
 
 /* ---------- skill bar ---------- */
-.wt-bar-card .card-title { gap: 8px; }
-.wt-rules-note { margin: -4px 0 10px; }
-
-.war-table-page .wt-bar { gap: 10px; }
 .rotation-layout { display:grid; grid-template-columns:2fr 1fr; gap:18px; }
 .rotation-layout section { min-width:0 }
 .rotation-layout h3 { color:var(--wt-brass-hi); margin:8px 0; }
@@ -179,79 +100,8 @@
 @media(max-width:1000px) { .rotation-layout { grid-template-columns:1fr } }
 @media(max-width:650px) { .app .rotation-layout .skill-bar { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 
-.war-table-page .skill-btn.wt-pedestal {
-  --wt-attr: #6b6f7a;
-  justify-content: flex-start;
-  gap: 4px;
-  min-height: 210px;
-  padding: 26px 8px 9px;
-  border: 1px solid #2c3038;
-  border-top: 3px solid var(--wt-attr);
-  border-radius: 6px 6px 8px 8px;
-  background:
-    radial-gradient(70% 45% at 50% 22%, color-mix(in srgb, var(--wt-attr) 24%, transparent), transparent 70%),
-    repeating-linear-gradient(135deg, #ffffff04 0 2px, transparent 2px 6px),
-    linear-gradient(180deg, var(--wt-slate-2), #101216);
-  box-shadow:
-    inset 0 0 0 1px #00000080,
-    inset 0 -10px 18px #0007,
-    0 4px 10px #0008;
-}
-.war-table-page .skill-btn.wt-pedestal.filled:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--wt-attr) 55%, #2c3038);
-  border-top-color: var(--wt-attr);
-  box-shadow:
-    inset 0 0 0 1px #00000080,
-    inset 0 -10px 18px #0007,
-    0 0 14px color-mix(in srgb, var(--wt-attr) 35%, transparent);
-}
-.war-table-page .skill-btn.wt-pedestal.empty {
-  justify-content: center;
-  border-style: dashed;
-  border-top-width: 1px;
-  border-color: #3a3e47;
-  background: repeating-linear-gradient(135deg, #ffffff05 0 2px, transparent 2px 7px), #121418;
-}
-.war-table-page .skill-btn.wt-pedestal.target {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent), 0 0 14px #d1ad7240;
-}
-
-.wt-empty-well {
-  width: 46px;
-  height: 46px;
-  margin-bottom: 4px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, #0a0b0d, #1b1e24 75%);
-  box-shadow: inset 0 3px 8px #000, 0 0 0 2px #2b2f37;
-}
-
 /* gold corner crest with the cast-order rank */
-.wt-crest {
-  position: absolute;
-  top: -1px;
-  right: 6px;
-  padding: 3px 6px 6px;
-  clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
-  background: linear-gradient(180deg, var(--wt-brass-hi), var(--wt-brass) 55%, var(--wt-brass-lo));
-  color: #2a1c0b;
-  font-size: var(--fs-2xs);
-  font-weight: 800;
-  line-height: 1;
-}
-
-.wt-gem-well {
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  border: 2px solid color-mix(in srgb, var(--wt-attr) 70%, var(--line));
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--wt-attr) 22%, #15171b), #08090b 78%);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--wt-attr) 40%, transparent), inset 0 2px 8px #000c;
-}
-.war-table-page .wt-pedestal .skill-name { color: var(--wt-ink); font-weight: 700; text-align: center; }
-.war-table-page .wt-pedestal .gem-icon, .wt-inspector .gem-icon, .wt-tile .gem-icon { image-rendering: pixelated; }
+.wt-inspector .gem-icon, .wt-tile .gem-icon { image-rendering: pixelated; }
 
 /* linked support sockets */
 .wt-links {
@@ -263,7 +113,6 @@
 }
 .wt-links.none { font-size: var(--fs-2xs); }
 .wt-link-cell { display: flex; align-items: center; }
-.wt-pedestal .wt-links { flex-wrap: wrap; row-gap: 4px; max-width: 100%; }
 .wt-link-bar {
   width: 8px;
   height: 5px;
@@ -293,75 +142,11 @@
 }
 
 /* trigger rule pill */
-.wt-rule-pill {
-  display: block;
-  max-width: 100%;
-  margin-top: auto;
-  padding: 3px 9px;
-  overflow: hidden;
-  border-radius: 99px;
-  background: #0c0d10;
-  box-shadow: inset 0 1px 3px #000, 0 1px 0 #ffffff0d;
-  color: #b9c0cc;
-  font-size: var(--fs-2xs);
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wt-rule-pill.locked { color: var(--life-2); }
-.app .wt-pedestal .wt-rule-pill { white-space:normal; line-height:1.2; padding:3px 5px; border-radius:8px; }
-.app .wt-pedestal .skill-meta { white-space:normal; }
-.app .wt-pedestal .skill-name { white-space:normal; line-height:1.15 }
-.app .wt-pedestal-wrap:has(.wt-pedestal.filled) { cursor:grab }
-.app .war-table-page .rotation-layout .wt-pedestal { min-height:218px; }
 .app .skill-detail .r2-gem-text small { display:block; overflow:visible; text-overflow:clip; }
-.wt-inspector .wt-rule-pill { margin-top: 0; text-align: left; white-space: normal; }
 
 /* cast-order timeline */
-.wt-timeline {
-  margin-top: 12px;
-  padding: 7px 12px;
-  border: 1px solid #2a2d34;
-  border-radius: 6px;
-  background: linear-gradient(90deg, #0f1013, #15171c 50%, #0f1013);
-  gap: 4px 6px;
-}
-.wt-timeline-label {
-  margin-right: 6px;
-  color: var(--wt-brass-hi);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.wt-timeline-step { display: inline-flex; align-items: center; gap: 6px; }
-.wt-timeline-arrow { color: var(--wt-brass); }
-.wt-timeline-node {
-  padding: 2px 9px 2px 3px;
-  border: 1px solid color-mix(in srgb, var(--wt-attr) 45%, #2a2d34);
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--wt-attr) 10%, #121317);
-  color: var(--text);
-}
-.wt-timeline-node b {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  margin-right: 3px;
-  border-radius: 50%;
-  background: var(--wt-attr);
-  color: var(--text);
-  font-size: var(--fs-2xs);
-}
 
 /* ---------- workbench: gem bag + inspector ---------- */
-.wt-workbench {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 12px;
-  align-items: start;
-}
 /* four across at full width, fewer when the side panels squeeze the page */
 .app .war-table-page .wt-tile-grid { grid-template-columns: repeat(auto-fill, minmax(max(200px, calc((100% - 21px) / 4)), 1fr)); gap: 7px; }
 .war-table-page .wt-tile .r2-fit-keys {
@@ -424,70 +209,25 @@
   background: none;
   box-shadow: none;
 }
-.wt-insp-actions { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
-.wt-insp-actions .wt-links { justify-content: flex-start; }
-.wt-insp-label {
-  color: var(--wt-brass-hi);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.wt-insp-empty { padding: 8px 0; }
-.wt-key-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
-.wt-key-btn {
-  position: relative;
-  padding: 7px 0;
-  border: 1px solid #3a3e47;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #23262d, #16181c);
-  color: var(--text);
-  font-weight: 700;
-  cursor: pointer;
-}
-.wt-key-btn:hover:not(:disabled) { border-color: var(--wt-brass); color: var(--wt-brass-hi); }
-.wt-key-btn:disabled { opacity: .45; cursor: not-allowed; }
-.wt-key-dot {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--wt-brass);
-}
-.wt-link-targets { display: flex; flex-wrap: wrap; gap: 5px; }
 
 /* ---------- narrow screens ---------- */
 @media (max-width: 1100px) {
-  .wt-workbench { grid-template-columns: minmax(0, 1fr); }
   .wt-inspector { position: static; }
-  .war-table-page .wt-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
-  .page.war-table-page .wt-hero.station-hero {
-    --station-shade: linear-gradient(90deg, #0d0a08f0, #120d0ad0 60%, #120d0ab8);
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "emblem title" "dock dock";
-  }
   .wt-tray { width: 100%; }
 }
 @media (max-width: 600px) {
   .app .war-table-page .wt-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .war-table-page .wt-tile .r2-gem-text { padding-right: 0; }
-  .war-table-page .wt-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .skill-heading,.order-wrap,.order-button {display:flex;align-items:center;gap:12px}
 .skill-heading {justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line-2);padding-bottom:14px}
 .skill-heading h1 {font:700 var(--fs-xl) var(--font-display);color:var(--accent-2);margin:0}
 .skill-heading p {margin:4px 0 0;color:#b1b6bf;font-size:14px}
 .skill-workspace {display:grid;grid-template-columns:minmax(295px,37%) minmax(0,1fr);gap:24px;align-items:start}
-.order-list,.order-rows {display:grid;gap:7px;min-width:0}
-.order-list section+section {margin-top:14px}
-.order-list h3 {font:700 var(--fs-lg) var(--font-display);color:var(--accent-2);margin:0}
-.order-list section+section h3 {color:#94dbce}
-.order-list p {margin:4px 0 12px;color:#9facbb}
-.order-line,.order-list section {min-width:0}
+.order-rows {display:grid;gap:7px;min-width:0}
+.order-line {min-width:0}
 .order-wrap {position:relative}
 .app .order-button {width:100%;text-align:left;padding:10px 14px;border:1px solid var(--line-2);border-radius:6px;background:linear-gradient(105deg,#2c2e38,#191c24);color:var(--text);cursor:pointer;min-height:62px}
 .order-button kbd {font:600 12px var(--font);border:1px solid #575562;padding:4px 6px;border-radius:4px;background:#101218;color:var(--muted)}

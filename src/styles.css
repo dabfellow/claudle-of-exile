@@ -1124,8 +1124,7 @@ h3 {
 }
 
 /* tabs: one style everywhere (.stash-tabs/.stash-tab are aliases) */
-.tabs,
-.stash-tabs {
+.tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
@@ -1142,8 +1141,7 @@ h3 {
   align-self: flex-start;
 }
 
-.tab,
-.stash-tab {
+.tab {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1161,20 +1159,17 @@ h3 {
   transition: color var(--dur-fast), background var(--dur-fast), border-color var(--dur-fast);
 }
 
-.tab:hover:not(:disabled),
-.stash-tab:hover:not(:disabled) {
+.tab:hover:not(:disabled) {
   color: var(--text);
   background: var(--panel-2);
 }
 
-.tab.active,
-.stash-tab.active {
+.tab.active {
   color: var(--text);
   border-bottom-color: var(--accent);
 }
 
-.tab:disabled,
-.stash-tab:disabled {
+.tab:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -1904,19 +1899,6 @@ h3 {
     opacity: 0.25;
     transform: scale(0.85);
   }
-}
-
-.ware-row {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto auto auto auto;
-  gap: var(--s-2);
-  align-items: center;
-  padding: 3px 0;
-  border-top: 1px solid var(--line);
-}
-
-.ware-name {
-  min-width: 0;
 }
 
 .logbook-finds {
@@ -2811,12 +2793,6 @@ h3 {
 }
 
 /* ============ hideout ============ */
-.hideout-scene {
-  position: relative;
-  overflow: hidden;
-  padding: var(--s-5);
-  background: radial-gradient(600px 260px at 50% 0%, var(--accent-soft), transparent 70%), var(--panel);
-}
 
 .embers {
   position: absolute;
@@ -2846,13 +2822,6 @@ h3 {
 }
 
 /* the character banner sits in the hero's sky, above the title */
-.hideout-head .char-banner {
-  width: min(100%, 680px);
-  margin-bottom: var(--s-4);
-  text-shadow: none;
-  background: radial-gradient(420px 160px at 0% 50%, color-mix(in srgb, var(--class) 18%, transparent), transparent 70%), color-mix(in srgb, var(--panel) 82%, transparent);
-  backdrop-filter: blur(4px);
-}
 
 /* "where to get it" flies out beside the panel, level with its row; the padding
    is a hover bridge so the pointer can cross the gap without closing it */
@@ -5067,76 +5036,6 @@ input[type='checkbox'] {
 }
 
 /* Greenhouse Conservatory */
-.greenhouse-conservatory {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.greenhouse-plot-card {
-  background: linear-gradient(180deg, #131a15 0%, #0d120f 100%);
-  border: 1px solid #273e2d;
-  border-radius: var(--r);
-  padding: 14px 16px;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
-}
-
-.greenhouse-plot-empty {
-  border-style: dashed;
-  border-color: var(--line-2);
-  background: var(--bg-2);
-}
-
-.greenhouse-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px;
-}
-
-.greenhouse-crop-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px;
-  background: var(--panel);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r);
-  transition: all 0.15s ease;
-}
-
-.greenhouse-crop-card:hover {
-  border-color: var(--line);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-.greenhouse-crop-card.active {
-  border-color: #558b6e;
-  background: linear-gradient(180deg, #17241b 0%, #111b14 100%);
-  box-shadow: 0 0 10px rgba(85, 139, 110, 0.25);
-}
-
-.greenhouse-crop-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.greenhouse-crop-body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: var(--fs-xs);
-}
-
-.greenhouse-crop-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: auto;
-}
 
 .gem-bag {
   display: grid;
@@ -6439,19 +6338,6 @@ img.art.mat-art {
   background-size: 100% var(--zone-art-height), max(100%, calc(var(--zone-art-height) * 16 / 9)) var(--zone-art-height);
   background-position: top center;
 }
-.hideout-scene[style*='--scene-art'] {
-  /* full-width hero at the top, fading into the stations below */
-  background-color: var(--panel);
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--bg) 20%, transparent) 0, color-mix(in srgb, var(--bg) 55%, transparent) 40%, var(--panel) min(62vw, 720px)), var(--scene-art);
-  background-size: 100% 100%, 100% auto;
-  background-position: top center;
-  background-repeat: no-repeat;
-}
-.hideout-scene[style*='--scene-art'] .page-head {
-  min-height: clamp(140px, 22vw, 300px);
-  align-items: flex-end;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
-}
 .screen[style*='--scene-art'] {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--bg) 35%, transparent), color-mix(in srgb, var(--bg) 90%, transparent)), var(--scene-art);
   background-size: cover;
@@ -6549,13 +6435,6 @@ img.art.mat-art {
 .big-stat.wide b {
   font-size: 28px;
   font-family: var(--font);
-}
-
-.doll-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
 }
 
 /* helmet over body armour, a hand either side, belt with two rings each side, gloves and boots underneath */
@@ -6780,45 +6659,6 @@ img.art.mat-art {
 
 /* item grid: one checkered cell per inventory slot */
 /* stash gear pages */
-.stash-pages {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.stash-page-tab {
-  min-width: 34px;
-  padding: 4px 10px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: var(--bg-2);
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-
-.stash-page-tab.active {
-  color: var(--text);
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.stash-page-tab.buy {
-  border-style: dashed;
-}
-
-.stash-page-tab:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.stash-page-tab .aff-dot {
-  font-size: var(--fs-2xs);
-  color: var(--accent-2);
-  margin-left: 2px;
-}
 
 .nav-switch-mobile {
   display: none;
@@ -7265,27 +7105,8 @@ img.art.mat-art {
 }
 
 /* ============ stash ============ */
-.stash-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
 
 /* all Stash tabs share one grid cell: the body keeps the tallest tab's height */
-.stash-views {
-  display: grid;
-}
-
-.stash-view {
-  grid-area: 1 / 1;
-  min-width: 0;
-  display: grid;
-}
-
-.stash-view.off {
-  visibility: hidden;
-  pointer-events: none;
-}
 
 .currency-row {
   display: flex;
@@ -7402,58 +7223,6 @@ img.art.mat-art {
 }
 
 /* ============ NPC panel (Trader's Stall) ============ */
-.npc-panel {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--s-4) var(--s-5);
-  align-items: center;
-  padding: var(--s-4) var(--s-5) var(--s-4) var(--s-4);
-  overflow: hidden;
-  background: radial-gradient(420px 220px at 0% 50%, var(--accent-soft), transparent 70%), var(--panel);
-}
-
-.npc-portrait {
-  width: 136px;
-  height: 136px;
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--accent-line);
-  background: radial-gradient(circle at 50% 30%, var(--panel-2), var(--bg-2));
-}
-
-.npc-portrait .portrait-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 22%;
-}
-
-.npc-text h1 {
-  font-size: var(--fs-xl);
-}
-
-.npc-quote {
-  margin: 8px 0 0;
-  padding-left: var(--s-3);
-  border-left: 2px solid var(--accent-line);
-  font-style: italic;
-  color: var(--muted);
-  max-width: 60ch;
-}
-
-.npc-aside {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-}
-
-.npc-aside .label {
-  font-size: var(--fs-xs);
-  color: var(--dim);
-}
 
 .gold-amount {
   display: inline-flex;
@@ -7465,19 +7234,7 @@ img.art.mat-art {
   font-variant-numeric: tabular-nums;
 }
 
-.shop-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-2) var(--s-3);
-}
-
 /* ============ the stall: striped awning, stock on wooden shelves, hanging price tags ============ */
-.npc-panel.shopfront {
-  position: relative;
-  padding-top: calc(var(--s-4) + 34px);
-  border-bottom: 3px solid var(--wood-dark);
-}
 
 /* a scalloped canvas awning along the top of the stall */
 .awning {
@@ -7658,10 +7415,6 @@ img.art.mat-art {
   .equip-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  .equip-layout .doll-card {
-    grid-column: 1 / -1;
-    order: -1;
-  }
 }
 
 @container (max-width: 600px) {
@@ -7686,20 +7439,6 @@ img.art.mat-art {
   }
   .doll-flasks {
     width: calc(6 * 46px + 5 * 6px);
-  }
-  .npc-panel {
-    grid-template-columns: 80px minmax(0, 1fr);
-    padding: var(--s-4);
-  }
-  .npc-portrait {
-    width: 80px;
-    height: 80px;
-  }
-  .npc-aside {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
   }
 }
 
@@ -7978,8 +7717,7 @@ img.art.mat-art {
     gap: var(--s-4);
   }
   .page-head h1,
-  .skill-hero h1,
-  .npc-text h1 {
+  .skill-hero h1 {
     font-size: 24px;
   }
   .arena {
@@ -8006,9 +7744,6 @@ img.art.mat-art {
   .nav-switch-mobile {
     display: grid;
   }
-  .hideout-scene {
-    padding: var(--s-4);
-  }
   .xp-label {
     font-size: var(--fs-2xs);
   }
@@ -8022,8 +7757,7 @@ img.art.mat-art {
     width: 48px;
     height: 48px;
   }
-  .tab,
-  .stash-tab {
+  .tab {
     padding: 6px 10px;
   }
 }
@@ -9080,29 +8814,6 @@ button.star {
 }
 
 /* stash: what you're wearing beside the bag */
-.stash-top {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--s-4);
-  align-items: start;
-}
-
-@container (max-width: 900px) {
-  .stash-top {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.hx-a,
-.hx-b,
-.hx-c {
-  display: grid;
-  gap: var(--s-5);
-}
-
-.hx-top .char-banner {
-  flex: 1;
-}
 
 /* have / need material chips */
 .hx-haveneed {
@@ -9128,342 +8839,16 @@ button.star {
 }
 
 /* stations: what you have up top, then every tier as a ladder */
-.hx-stations-wrap {
-  display: grid;
-  gap: 8px;
-}
-
-.hx-stations {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: var(--s-3);
-}
-
-.hx-station {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.hx-station.ready {
-  box-shadow: inset 3px 0 0 var(--success);
-}
-
-.hx-station.locked .hx-station-head,
-.hx-station.locked .hx-tiers {
-  opacity: 0.7;
-}
-
-.hx-station-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.hx-station-icon {
-  width: 34px;
-  height: 34px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: var(--r-sm);
-  border: 1px solid color-mix(in srgb, var(--station) 40%, var(--line));
-  background: radial-gradient(circle, color-mix(in srgb, var(--station) 20%, transparent), transparent 70%), var(--bg-2);
-}
-
-.hx-station-title {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.hx-station-level {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 8px;
-}
-
-.hx-station-level .pip {
-  width: 12px;
-}
-
-.hx-have {
-  display: grid;
-  gap: 4px;
-  padding: 8px 10px;
-  border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--station) 7%, var(--bg-2));
-}
-
-.hx-perks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 14px;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-
-.hx-tiers {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--fs-sm);
-}
-
-.hx-tier {
-  position: relative;
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  gap: 8px;
-  padding-bottom: 8px;
-}
-
-.hx-tier:last-child {
-  padding-bottom: 0;
-}
 
 /* the rail joining one tier to the next */
-.hx-tier:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  top: 20px;
-  bottom: 0;
-  left: 9px;
-  width: 2px;
-  background: var(--line);
-}
-
-.hx-tier.done:not(:last-child)::before {
-  background: var(--station);
-}
-
-.hx-tier-mark {
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid var(--line-2);
-  background: var(--bg-2);
-  color: var(--dim);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-}
-
-.hx-tier.done .hx-tier-mark {
-  border-color: var(--station);
-  background: var(--station);
-  color: var(--bg);
-}
-
-.hx-tier.next .hx-tier-mark {
-  border-color: var(--station);
-  color: var(--text);
-}
-
-.hx-tier-body {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  line-height: 20px;
-}
-
-.hx-tier.done .hx-tier-body {
-  color: var(--muted);
-}
-
-.hx-tier.next .hx-tier-body {
-  font-weight: 600;
-}
-
-.hx-tier.later .hx-tier-body {
-  color: var(--dim);
-}
-
-.hx-tier-buy {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-  font-weight: 400;
-}
 
 /* B: skill dials */
-.hx-dials-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-4) var(--s-6);
-}
-
-.hx-dial-group {
-  display: grid;
-  gap: 8px;
-}
-
-.hx-dials {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.hx-dial {
-  position: relative;
-  width: 112px;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: 8px 4px;
-  border-radius: var(--r);
-  border: 1px solid transparent;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.hx-dial:hover {
-  border-color: var(--line-2);
-  background: var(--bg-2);
-}
-
-.hx-dial.running {
-  border-color: var(--success);
-}
-
-.hx-dial-ring {
-  width: 64px;
-  height: 64px;
-}
-
-.hx-dial-track {
-  fill: var(--bg-2);
-  stroke: var(--line);
-  stroke-width: 5;
-}
-
-.hx-dial-fill {
-  fill: none;
-  stroke: var(--skill);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-.hx-dial-center {
-  position: absolute;
-  top: 8px;
-  width: 64px;
-  height: 64px;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  line-height: 1;
-}
-
-.hx-dial-center b {
-  font-family: var(--font);
-  font-size: var(--fs-md);
-}
-
-.hx-dial-name {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-
-.hx-dial-next {
-  font-size: var(--fs-2xs);
-  text-align: center;
-  line-height: 1.2;
-}
 
 /* ============ Hideout (home) ============ */
-.hideout-hero {
-  display: grid;
-  justify-items: center;
-  padding: var(--s-5) var(--s-5) var(--s-4);
-}
-
-.hideout-hero.hideout-scene[style*="--scene-art"] {
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--bg) 25%, transparent), color-mix(in srgb, var(--bg) 70%, transparent)), var(--scene-art);
-  background-size: cover;
-  background-position: center 35%;
-  min-height: 190px;
-  align-content: end;
-}
-
-.hideout-hero .char-banner {
-  position: relative;
-  width: min(100%, 760px);
-  background: radial-gradient(420px 160px at 0% 50%, color-mix(in srgb, var(--class) 18%, transparent), transparent 70%), color-mix(in srgb, var(--panel) 84%, transparent);
-  backdrop-filter: blur(4px);
-}
 
 /* Character and equipment have independent heights, with life skills beneath them. */
-.home-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: var(--s-4);
-  align-items: start;
-}
-
-.home-stats {
-  display: grid;
-  gap: 2px;
-}
-
-.home-stat {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 5px 2px;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
-  font-size: var(--fs-sm);
-}
-
-.home-stat:last-child {
-  border-bottom: 0;
-}
-
-.home-res {
-  display: inline-flex;
-  gap: 4px;
-  align-items: baseline;
-}
 
 /* quick buttons to every page you use from home */
-.home-nav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.home-nav-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--r);
-  border: 1px solid var(--line);
-  background: linear-gradient(180deg, var(--panel-2), var(--bg-2));
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--dur-fast), transform var(--dur-fast);
-}
-
-.home-nav-btn:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
-}
-
-.home-nav-btn .nav-badge {
-  margin-left: auto;
-}
 
 button.hx-mat {
   padding: 1px 4px;
@@ -9478,27 +8863,6 @@ button.hx-mat {
 button.hx-mat:hover {
   border-color: var(--line-2);
   background: var(--bg-2);
-}
-
-@container (max-width: 1100px) {
-  .home-nav-card {
-    grid-column: 1 / -1;
-  }
-  .home-nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@container (max-width: 560px) {
-  .home-top {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@container (max-width: 640px) {
-  .home-nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* Player Market */

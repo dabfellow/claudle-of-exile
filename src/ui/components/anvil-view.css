@@ -1,12 +1,3 @@
-.forge-anvil {
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-}
-
-.anvil-workspace,
-.anvil-book,
-.anvil-patterns,
 .anvil-rack {
   background: var(--bg-2);
   border: 1px solid var(--line-2);
@@ -14,9 +5,7 @@
   padding: clamp(.7rem, 2vw, 1.1rem);
 }
 
-.anvil-heading,
-.anvil-actions,
-.forge-main-nav {
+.anvil-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -33,209 +22,13 @@
   margin: 0;
 }
 
-.forge-navigation {
-  display: grid;
-  gap: .45rem;
-}
-
-.forge-main-nav {
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line-2);
-}
-
-.forge-main-nav .tabs { border-bottom: 0; }
-
-.forge-scene {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, .95fr);
-  border: 1px solid #5d4735;
-  border-radius: .6rem;
-  overflow: hidden;
-}
-
-.forge-scene-art {
-  position: relative;
-  min-width: 0;
-  display: grid;
-  overflow: hidden;
-  background: #0c0806;
-  /* the shop keeps its 480:340 shape at least, and grows a taller back wall
-     when the panel beside it is taller */
-  container-type: inline-size;
-}
-
-.forge-scene-art .smithy { min-height: 70.8cqw; }
-
-.forge-scene-panel {
-  display: grid;
-  align-content: center;
-  gap: .8rem;
-  min-width: 0;
-  padding: clamp(.85rem, 2.5vw, 1.55rem);
-  background: linear-gradient(145deg, #211b17, #161515);
-  border-left: 1px solid #594331;
-}
-
-.forge-selection h2 {
-  margin: 0;
-  color: var(--text);
-  font-family: var(--font);
-  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
-  line-height: 1.15;
-}
-
-.forge-scene-panel p,
-.anvil-plan p,
-.anvil-stage-head h4 { margin: 0; }
-
-.forge-materials,
-.forge-scene-status {
-  display: grid;
-  gap: .4rem;
-  padding-block: .65rem;
-  border-block: 1px solid #4b3b2d;
-}
-
-.forge-materials-heading,
-.forge-result {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .55rem;
-}
-
-.forge-result { justify-content: flex-start; }
-.forge-start { min-height: 2.65rem; }
-
-.forge-options {
-  display: grid;
-  gap: .45rem;
-  margin-top: .75rem;
-}
-
-.forge-option {
-  border: 1px solid var(--line-2);
-  border-radius: .35rem;
-  background: var(--bg-2);
-}
-
-.forge-option > summary,
-.forge-picker > summary {
-  color: var(--accent-2);
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.forge-option > summary { padding: .65rem .8rem; }
-.forge-picker > summary { font-size: .875rem; }
-.forge-picker[open] > summary { margin-bottom: .5rem; }
-.forge-option[open] > summary { border-bottom: 1px solid var(--line-2); }
-.forge-option .anvil-plan { padding: .8rem; }
-.forge-option .anvil-actions { align-items: end; }
-.anvil-workspace > .anvil-hammer { margin-top: .75rem; }
-
-.anvil-plan {
-  display: grid;
-  align-content: start;
-  gap: .7rem;
-  min-width: 0;
-}
-
-.anvil-stage-track {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(4.35rem, 100%), 1fr));
-  gap: .25rem;
-}
-
-.anvil-stage-track button,
-.anvil-choice {
-  color: var(--text, #e0d8ca);
-  background: #211e1b;
-  border: 1px solid #493a2d;
-  border-radius: .3rem;
-  min-height: 2.75rem;
-  padding: .4rem .55rem;
-}
-
-.anvil-stage-track button small,
-.anvil-choice span,
-.anvil-choice small {
-  display: block;
-  color: var(--muted, #b5a793);
-}
-
-.anvil-stage-track button.active,
-.anvil-choice.active {
-  border-color: #cb9564;
-  box-shadow: inset 0 -2px #a3724d;
-}
-
-.anvil-select {
-  display: grid;
-  gap: .2rem;
-  max-width: 100%;
-  min-width: 0;
-  font-size: .8rem;
-  color: var(--muted, #b5a793);
-}
-
-.anvil-select select,
-.anvil-select input {
-  min-width: 0;
-  max-width: 100%;
-  width: 100%;
-  padding: .35rem;
-  color: var(--text, #e0d8ca);
-  background: var(--bg-2);
-  border: 1px solid var(--line-2);
-  border-radius: .25rem;
-}
-
-.anvil-choices,
-.anvil-book-grid,
 .anvil-rack-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   gap: .45rem;
 }
 
-.anvil-choice {
-  display: grid;
-  gap: .2rem;
-  align-content: start;
-  text-align: left;
-}
-
-.anvil-choice small,
-.anvil-choice span,
-.anvil-cost {
-  font-size: .78rem;
-}
-
-.anvil-cost {
-  display: grid;
-  gap: .35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: .85rem;
-}
-
-.anvil-cost li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: .45rem;
-}
-
-.anvil-guarantee {
-  margin: 0;
-  color: var(--accent-2);
-}
-
 .anvil-hammer,
-.anvil-active,
-.anvil-book-card,
 .anvil-rack-item {
   display: grid;
   gap: .45rem;
@@ -322,19 +115,6 @@
   box-shadow: 0 0 .8rem #de924877;
 }
 
-.anvil-pattern {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .5rem;
-  padding: .55rem 0;
-  border-top: 1px solid var(--line-2);
-}
-
-.anvil-pattern > :first-child {
-  flex: 1 1 10rem;
-}
-
 .anvil-rack-item .row {
   gap: .4rem;
 }
@@ -347,29 +127,6 @@
 .anvil-song-choices {
   display: grid;
   gap: .3rem;
-}
-
-.anvil-stage-head {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
-}
-
-.anvil-blank-picker {
-  display: grid;
-  gap: .5rem;
-  padding: .65rem;
-  border: 1px solid var(--line-2);
-  border-radius: .4rem;
-  background: var(--bg-2);
-}
-
-.anvil-blank-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .45rem .8rem;
 }
 
 /* ============ The High Crucible (Master forms) ============ */
@@ -390,143 +147,6 @@
   letter-spacing: 0.02em;
 }
 
-.crucible-showcase {
-  display: grid;
-  gap: .55rem;
-  padding: .75rem;
-  border: 1px solid rgba(196, 152, 74, 0.45);
-  border-radius: .45rem;
-  background: linear-gradient(180deg, rgba(16, 20, 32, 0.88), rgba(11, 12, 18, 0.94));
-  box-shadow: inset 0 0 18px rgba(64, 102, 178, 0.12);
-}
-
-.crucible-showcase-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: .4rem .8rem;
-}
-
-.crucible-showcase-head b {
-  color: #e8c77f;
-  font-size: .88rem;
-}
-
-.crucible-alloy-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
-  gap: .5rem;
-}
-
-.crucible-alloy-card {
-  display: grid;
-  gap: .35rem;
-  align-content: start;
-  padding: .6rem .7rem;
-  text-align: left;
-  color: var(--text, #e5dcce);
-  background: linear-gradient(150deg, #151926 0%, #0f1119 100%);
-  border: 1px solid #36415c;
-  border-radius: .4rem;
-  cursor: pointer;
-  transition: border-color 0.14s ease, box-shadow 0.14s ease;
-}
-
-.crucible-alloy-card:hover {
-  border-color: #7c97cf;
-}
-
-.crucible-alloy-card.active {
-  border-color: #e2b45e;
-  background: linear-gradient(150deg, #1b2032 0%, #17130d 100%);
-  box-shadow:
-    0 0 0 1px rgba(226, 180, 94, 0.4),
-    0 0 16px rgba(212, 162, 76, 0.18);
-}
-
-.crucible-alloy-card.living {
-  border-color: #7a5ca8;
-}
-
-.crucible-alloy-card.living.active {
-  border-color: #f0c975;
-  box-shadow:
-    0 0 0 1px rgba(240, 201, 117, 0.5),
-    0 0 18px rgba(176, 106, 208, 0.25);
-}
-
-.crucible-alloy-card.empty {
-  opacity: .78;
-}
-
-.crucible-alloy-top {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
-}
-
-.crucible-alloy-swatch {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  flex: 0 0 auto;
-}
-
-.crucible-alloy-stock {
-  font-size: .76rem;
-  color: var(--muted, #9aa3b2);
-}
-
-.crucible-alloy-stock.has {
-  color: #a9d6b3;
-  font-weight: 600;
-}
-
-.crucible-alloy-sig {
-  margin: 0;
-  font-size: .78rem;
-  line-height: 1.35;
-  color: #d6c59d;
-}
-
-.master-crucible .anvil-stage-track button,
-.master-crucible .anvil-choice,
-.master-crucible .anvil-blank-picker {
-  background: #131722;
-  border-color: #36425e;
-}
-
-.master-crucible .anvil-stage-track button.active,
-.master-crucible .anvil-choice.active {
-  border-color: #e2b45e;
-  box-shadow: inset 0 -2px #c8963e;
-  background: #1d1b18;
-}
-
-.master-crucible .forge-scene {
-  border-color: #8a6c3a;
-}
-
 /* The High Crucible burns blue: same shop, cold-blue coals and light. */
-.master-crucible .forge-scene-art { background: #06080e; }
-.master-crucible .smithy-coals,
-.master-crucible .smithy-uplight,
-.master-crucible .smithy-sparks { filter: hue-rotate(190deg) saturate(1.3); }
-.master-crucible .smithy-anvil img {
-  filter: drop-shadow(0 1.2cqw 1.4cqw #000d) hue-rotate(190deg) saturate(1.6) brightness(1.1);
-}
-
-.master-crucible .forge-scene-panel {
-  background: #0d1018e6;
-  border-color: #6f5a38;
-}
-
-@media (max-width: 660px) {
-  .forge-scene { grid-template-columns: minmax(0, 1fr); }
-  .forge-scene-panel { border-left: 0; border-top: 1px solid #594331; }
-  .forge-main-nav { gap: .25rem; }
-}
 
 .forge-odds { display: block; margin-top: 2px; }

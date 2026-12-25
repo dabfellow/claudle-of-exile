@@ -167,13 +167,11 @@ html .profession-station .minigame { margin: 16px 0 0; padding: 14px; background
 .motif-compass > i:nth-child(2) { border-radius: 0; transform: rotate(45deg); }
 /* Archaeology: paper site index, framed strata and dark restoration trays. */
 .profession-archaeology .profession-station-rail { background: #564230; border-color: #8a6b4c; }
-.profession-archaeology .expedition-fieldbook { display: grid; grid-template-columns: minmax(200px, .6fr) minmax(0, 1.4fr); gap: 18px; align-items: start; }
 .profession-site-index { padding: 16px; border: 1px solid var(--accent-line); border-radius: 3px; background: #c4b18d; color: #382f23; }
 .profession-site-index h3 { color: #453523; margin: 0 0 14px; font: 17px var(--font); }
 .profession-site-index button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; color: #463b29; background: none; border: 0; border-bottom: 1px solid var(--line-2); padding: 12px 5px; font-size: 12px; cursor: pointer; }
 .profession-site-index button.selected { color: #221a11; background: #e9d6af60; box-shadow: inset 3px 0 #806443; }
 .profession-site-index small { font-size: 10px; white-space: nowrap; }
-.profession-archaeology .excavation-tray > .action-card { border-top: 4px solid var(--line-2); }
 .motif-find > i { inset: 7px; transform: rotate(-8deg); border-style: dashed; }
 .motif-find > i:nth-child(2) { inset: 19px; transform: rotate(8deg); border-style: solid; }
 .motif-find > i:nth-child(3) { display: none; }
@@ -194,7 +192,7 @@ html .profession-station .minigame { margin: 16px 0 0; padding: 14px; background
   .profession-header .xp { flex: 1 1 220px; }
 }
 @container (max-width: 700px) {
-  .profession-workspace, .profession-cooking .profession-workspace, .profession-alchemy .profession-workspace, .profession-archaeology .expedition-fieldbook { grid-template-columns: minmax(0, 1fr); }
+  .profession-workspace, .profession-cooking .profession-workspace, .profession-alchemy .profession-workspace { grid-template-columns: minmax(0, 1fr); }
   .profession-smelting .profession-station-body { display: block; }
   .profession-smelting .profession-station .minigame { margin-top: 16px; }
   .profession-smelting .profession-groups, .profession-cartography .profession-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }

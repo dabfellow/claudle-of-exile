@@ -20,6 +20,11 @@ function findTarget(at: string[]): Element | null {
   for (const selector of at) {
     for (const el of document.querySelectorAll(selector)) if (el.getClientRects().length > 0) return el;
   }
+  // on a phone a recipe's details are folded into its bar
+  for (const selector of at) {
+    const bar = document.querySelector(selector)?.closest('.bench-card')?.querySelector(':scope > header');
+    if (bar?.getClientRects().length) return bar;
+  }
   // on a phone the page list is behind the Menu button
   return at.some((selector) => selector.includes('nav-')) ? document.querySelector('.phone-bar [data-tut="nav-menu"]') : null;
 }
@@ -41,7 +46,8 @@ function visibleRect(el: Element): DOMRect | null {
   top = Math.max(top, 0);
   right = Math.min(right, window.innerWidth);
   // on a phone the XP bar lies over the end of the page
-  bottom = Math.min(bottom, document.querySelector('.xpbar')?.getBoundingClientRect().top ?? window.innerHeight, window.innerHeight);
+  if (!el.closest('.phone-bar')) bottom = Math.min(bottom, document.querySelector('.xpbar')?.getBoundingClientRect().top ?? window.innerHeight);
+  bottom = Math.min(bottom, window.innerHeight);
   return right - left > 1 && bottom - top > 1 ? new DOMRect(left, top, right - left, bottom - top) : null;
 }
 
@@ -52,6 +58,7 @@ function usePointer(step: TutorialStep, key: string) {
   useEffect(() => {
     let frame = 0;
     let scrolledTo: Element | null = null;
+    let shutFor: Element | null = null;
     const started = performance.now();
     const place = () => {
       frame = requestAnimationFrame(place);
@@ -59,6 +66,11 @@ function usePointer(step: TutorialStep, key: string) {
       const r = ring.current;
       if (!c || !r) return;
       const target = findTarget(step.at);
+      // a slide-up panel left open would cover the next thing to look at
+      if (target && !target.closest('.bench-card') && target !== shutFor) {
+        shutFor = target;
+        document.querySelector<HTMLElement>('.bench-shade')?.click();
+      }
       // an open window goes first: the tutorial waits under it, unless it's pointing at something inside
       const modal = document.querySelector('.modal-backdrop');
       if (modal && !(target && modal.contains(target))) {

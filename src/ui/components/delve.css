@@ -2,49 +2,10 @@
  * The Delve: Mining's shaft, active vein, crawler console and mine upgrades.
  * Iron rims and copper glow; the banner art lives in mining-station.css.
  */
-.delve-view {
-  --delve-iron: #7f858c;
-  --delve-iron-dark: #3d4045;
-  --delve-copper: #d97736;
-  --delve-ink: #f6e6cf;
-  --delve-stone: #15110e;
-  --delve-art: url('../../assets/zones/delve-mine.webp');
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-}
-
-.delve-view > .tabs {
-  margin: 0;
-  padding: 5px 8px 0;
-  border: 1px solid var(--delve-iron-dark);
-  border-radius: 6px;
-  background: var(--panel);
-  box-shadow: inset 0 1px 0 #ffffff0d;
-}
-.delve-view > .tabs .tab.active { color: var(--text); border-color: var(--delve-copper); }
-
-.delve-layout {
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  grid-template-areas: "map work";
-  align-items: start;
-  gap: 14px;
-}
 
 /* Iron-rimmed panels shared by the shaft, worksite and upgrade cards. */
-.delve-map, .delve-worksite {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--delve-iron);
-  border-radius: 8px;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 2px #0b0908, inset 0 0 0 3px #ffffff0a, 0 5px 16px #0806054d;
-}
 
-.delve-resource, .delve-upgrade-heading,
-.delve-upgrade-row, .delve-brace-heading, .delve-replay-heading, .delve-focus-hint,
-.delve-elevator, .delve-elevator form {
+.delve-replay-heading {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -52,39 +13,6 @@
 }
 
 /* ---------- The Delve (left column) ---------- */
-.delve-map { grid-area: map; }
-.delve-map-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 6px 12px;
-  flex-wrap: wrap;
-  padding: 13px 14px 10px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
-}
-.delve-map-heading h2 { margin: 0; color: var(--delve-ink); font: 500 1.3rem/1.1 var(--font); text-shadow: 0 2px 4px #000; }
-.delve-map-heading small { color: var(--muted); }
-.delve-filter {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 9px 14px;
-  color: var(--muted);
-  font-size: .86em;
-  background: var(--bg-2);
-}
-.delve-filter select {
-  flex: 1 1 120px;
-  min-width: 0;
-  padding: 6px 8px;
-  border: 1px solid var(--line-2);
-  border-radius: 3px;
-  background: var(--bg-2);
-  color: var(--text);
-  font: inherit;
-}
 
 /* One continuous shaft: rock strata rows over the mine picture, a copper rail down the left. */
 .delve-shaft {
@@ -100,8 +28,6 @@
     var(--delve-art, url('../../assets/zones/delve-mine.webp')) center 60% / cover,
     #1a1410;
 }
-.delve-map .delve-shaft { min-height: 280px; }
-.delve-map .delve-shaft.filtered { min-height: 0; max-height: 345px; overflow-y: auto; scrollbar-color: #7a5a40 #15110e; }
 .delve-filter-empty { margin: 0; padding: 12px 12px 12px 32px; color: var(--text); background: var(--bg-2); }
 .delve-shaft::before {
   position: absolute;
@@ -192,184 +118,17 @@
 .delve-mark svg { width: 14px; height: 14px; }
 .delve-lantern-dot { width: 8px; height: 8px; margin-inline: 4px; border-radius: 50%; background: #f9d186; box-shadow: 0 0 9px #f7b763; }
 
-.delve-elevator { padding: 10px 12px; background: var(--bg-2); }
-.delve-elevator form { flex: 1 0 116px; }
-.delve-elevator input {
-  width: 0;
-  min-width: 0;
-  flex: 1 1 55px;
-  padding: 7px 8px;
-  border: 1px solid var(--line-2);
-  border-radius: 3px;
-  background: var(--bg-2);
-  color: var(--text);
-  font: inherit;
-}
-
 /* ---------- Active vein and crawler console (right column) ---------- */
-.delve-worksite { grid-area: work; }
-.delve-vein {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 14px;
-  min-height: 138px;
-  padding: 18px 22px;
-  border-bottom: 1px solid color-mix(in srgb, var(--stratum), #000 45%);
-  background:
-    linear-gradient(90deg, #120c09eb 12%, #1a131066 60%, #120c09b0),
-    radial-gradient(ellipse at 86% 70%, color-mix(in srgb, var(--stratum) 50%, transparent), transparent 55%),
-    var(--delve-art, url('../../assets/zones/delve-mine.webp')) center 34% / cover,
-    #281d17;
-}
-.delve-vein h2 { margin: 2px 0 0; color: #fff0dd; font: 600 clamp(1.9rem, 4vw, 3rem)/1 var(--font); text-shadow: 0 2px 8px #000; }
-.delve-vein-depth { color: #f4d3b0; font-weight: 650; text-shadow: 0 1px 3px #000; }
 
 /* The ore sits in a riveted iron socket. */
-.delve-ore-socket {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 88px;
-  height: 88px;
-  border: 2px solid var(--delve-iron, #7f858c);
-  border-radius: 10px;
-  background:
-    radial-gradient(circle at 9px 9px, #c3c8cd 0 2px, #2a2b2d 2.5px, transparent 3.5px),
-    radial-gradient(circle at calc(100% - 9px) 9px, #c3c8cd 0 2px, #2a2b2d 2.5px, transparent 3.5px),
-    radial-gradient(circle at 9px calc(100% - 9px), #c3c8cd 0 2px, #2a2b2d 2.5px, transparent 3.5px),
-    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), #c3c8cd 0 2px, #2a2b2d 2.5px, transparent 3.5px),
-    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--stratum) 34%, #241d18), #0a0807 72%);
-  box-shadow: inset 0 3px 12px #000e, 0 0 0 3px #15110e, 0 0 0 4px var(--delve-iron-dark, #3d4045), 0 0 24px color-mix(in srgb, var(--stratum) 45%, transparent);
-}
-.delve-ore-socket .mat-art { width: 60px; height: 60px; object-fit: contain; filter: drop-shadow(0 4px 5px #000) drop-shadow(0 0 10px var(--stratum)); }
 
-.delve-operations, .delve-activity, .delve-mastery, .delve-upgrades, .delve-upgrade,
-.delve-next-pick, .delve-replay { display: grid; min-width: 0; gap: 8px; }
-.delve-operations { padding: 14px; gap: 12px; }
-.delve-operations p, .delve-upgrade p, .delve-replay :is(h3, p) { margin: 0; }
-.delve-choices, .delve-brace-buttons { display: grid; gap: 8px; }
-.delve-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.delve-choice { display: grid; gap: 5px; align-content: start; }
-.delve-choice .btn {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  justify-content: start;
-  min-height: 48px;
-  padding: 10px 12px;
-  border-radius: 5px;
-  white-space: normal;
-  text-align: start;
-  font-weight: 650;
-}
-.delve-choice :is(.btn, small), .delve-brace-heading strong, .delve-mastery strong,
-.delve-brace-buttons .btn { display: flex; align-items: center; gap: 6px; }
-.delve-choice :is(.btn, small) > :first-child, .delve-brace-buttons .btn > :first-child { flex-shrink: 0; }
-.delve-choice small { color: var(--muted); }
-.delve-choice .delve-work-button {
-  border-color: var(--line-2);
-  background: var(--panel-2);
-  box-shadow: inset 0 1px 0 #ffffff1a, inset 0 0 0 1px #1d0f07;
-  color: var(--text);
-}
-.delve-choice .delve-push-button {
-  border-color: var(--line-2);
-  background: var(--panel-2);
-  box-shadow: inset 0 1px 0 #ffffff14, inset 0 0 0 1px #08120f;
-  color: #d1f5eb;
-}
-.delve-choice .delve-push-button > span[aria-hidden] { font-size: 1.3em; }
-.delve-choice .btn:hover:not(:disabled) { filter: brightness(1.18); }
-.delve-choice .btn:disabled { opacity: .62; }
-.delve-choice .btn:disabled:has(.delve-button-fill) { opacity: 1; cursor: default; }
+.delve-replay { display: grid; min-width: 0; gap: 8px; }
+.delve-replay :is(h3, p) { margin: 0; }
 /* The running swing or descent fills its own button. */
-.delve-button-fill {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  transform-origin: left center;
-  background: linear-gradient(90deg, #d9773640, #f0a0608a);
-  box-shadow: inset 0 -2px 0 #f4ab66;
-  pointer-events: none;
-}
-.delve-push-button .delve-button-fill { background: linear-gradient(90deg, #4fb1a33a, #6fd3c47a); box-shadow: inset 0 -2px 0 #85dccc; }
 
 /* Progress and Focus share one console so the eye stays in one place. */
-.delve-console {
-  display: grid;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--line-2);
-  border-radius: 6px;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 2px #0b0908, inset 0 1px 0 #ffffff12;
-}
-.delve-console .delve-activity { padding: 10px 12px 4px; }
-.delve-console .delve-activity strong { color: var(--delve-ink); }
-.delve-console .delve-brace { border: 0; border-top: 1px solid var(--line-2); border-radius: 0; background: var(--bg-2); }
-.delve-console .delve-brace[data-tone] {
-  background: color-mix(in srgb, var(--delve-tone) 9%, #16120f);
-  box-shadow: inset 3px 0 0 var(--delve-tone);
-}
-.delve-gas-status { display: flex; align-items: center; gap: 6px; color: #c9e0a3; }
-.delve-upgrade-heading > strong { display: inline-flex; align-items: center; gap: 6px; }
 
 /* Layer Mastery: one milestone track. */
-.delve-mastery { padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg-2); color: #b6d5a6; }
-.delve-mastery > small, .delve-focus-hint { color: var(--muted); font-size: .83em; }
-.delve-mastery-track {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 2px 0;
-  padding: 10px 3px 8px;
-  border: 1px solid var(--line-2);
-  border-radius: 5px;
-  background: var(--bg-2);
-  list-style: none;
-}
-.delve-mastery-track li { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 0 3px; text-align: center; }
-.delve-mastery-track li + li::before { position: absolute; top: 16px; left: -50%; width: 100%; height: 2px; background: #5a4a3c; content: ''; }
-.delve-mastery-track li[data-reached="true"] + li[data-reached="true"]::before { background: #a5c992; box-shadow: 0 0 6px #a5c99266; }
-.delve-mastery-level {
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--line-2);
-  border-radius: 50%;
-  background: var(--panel-2);
-  box-shadow: inset 0 0 0 2px #120e0b;
-  color: var(--muted);
-  font-size: .8rem;
-}
-.delve-mastery-track li[data-reached="true"] .delve-mastery-level {
-  border-color: #a5c992;
-  background: var(--success-soft);
-  box-shadow: inset 0 0 0 2px #17231a, 0 0 10px #a5c99255;
-  color: #e6ffd9;
-  font-weight: 700;
-}
-.delve-mastery-track li > span { color: var(--muted); font-size: .74rem; line-height: 1.2; overflow-wrap: anywhere; }
-.delve-mastery-track li[data-reached="true"] > span { color: #c4e3b4; }
-.delve-mastery-track small { display: block; margin-top: 2px; color: var(--muted); font-size: .92em; }
-
-.delve-yield { min-height: 27px; }
-.delve-yield-popup { display: flex; flex-wrap: wrap; gap: 4px 6px; animation: delve-yield-in .18s ease-out both; }
-.delve-yield-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 7px;
-  border: 1px solid var(--line-2);
-  border-radius: 4px;
-  background: var(--panel-2);
-  color: var(--text);
-  font-size: .85em;
-}
-.delve-yield-item > span { display: inline-flex; align-items: center; }
-.delve-yield-item strong { color: var(--accent-2); }
 @keyframes delve-yield-in {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
@@ -383,136 +142,12 @@
 :is(.mine, .delve-replay) [data-tone="fossil"] { --delve-tone: #dbbe9c; }
 
 /* Focus strip */
-.delve-brace {
-  display: grid;
-  gap: 7px;
-  padding: 10px 12px;
-  border: 1px solid var(--delve-tone, var(--line-2));
-  border-radius: 6px;
-  background: var(--panel);
-}
-.delve-brace-heading strong { flex: 1; }
-.delve-brace-heading strong span { color: var(--muted); font-size: .9em; }
-.delve-speed, .delve-brace-result.double, .delve-brace-result.hit { color: var(--accent-2); }
-.delve-brace-result.weak, .delve-brace-result.miss, .delve-choice .delve-short, .delve-short { color: var(--accent-2); }
-.delve-focus-hint, .delve-upgrade-heading, .delve-upgrade-row { justify-content: space-between; }
-.delve-warning { display: grid; gap: 7px; min-height: 77px; padding-top: 7px; border-top: 1px solid var(--line-2); color: var(--delve-tone, #d7c4af); }
-.delve-warning-timer { min-height: 8px; }
-.delve-brace-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.delve-brace-buttons .btn {
-  justify-content: center;
-  min-height: 42px;
-  padding-inline: 4px;
-  border-color: color-mix(in srgb, var(--delve-tone) 45%, var(--line));
-  border-radius: 4px;
-  color: var(--delve-tone);
-  background: var(--panel-2);
-}
-.delve-brace-buttons .btn[data-match="true"] {
-  border-color: var(--delve-tone);
-  background: color-mix(in srgb, var(--delve-tone) 22%, #211a15);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--delve-tone) 35%, transparent);
-}
-
-.delve-traits, .delve-costs, .delve-pick-list, .delve-pick-pips { padding: 0; margin: 0; list-style: none; }
-.delve-traits, .delve-costs, .delve-pick-list { display: grid; gap: 5px; }
-.delve-traits li, .delve-costs li { display: flex; align-items: center; gap: 7px; font-size: .88em; }
 
 /* ---------- Mine Upgrades ---------- */
-.delve-upgrades { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.delve-upgrades > :is(.delve-pick-forge, .card-title) { grid-column: 1 / -1; }
-.delve-installations-heading { margin: 4px 0 0; }
-.delve-upgrade, .delve-pick-item {
-  padding: 12px;
-  border: 1px solid var(--line-2);
-  border-radius: 6px;
-  background: var(--bg-2);
-  box-shadow: inset 0 0 0 2px #0b0908, inset 0 1px 0 #ffffff0f;
-}
-.delve-pick-item { padding: 8px 10px; }
-.delve-upgrade.locked, .delve-pick-item.locked { border-style: dashed; border-color: var(--line-2); }
-.delve-next-pick { padding-top: 8px; border-top: 1px solid var(--line-2); }
-.delve-pick-toggle { justify-self: start; }
 
 /* Prospector's Pick on an anvil pedestal by the forge. */
-.delve-pick-forge {
-  grid-template-columns: 168px minmax(0, 1fr);
-  align-items: stretch;
-  gap: 16px;
-  padding: 0;
-  overflow: hidden;
-  border-color: var(--delve-iron, var(--accent-line));
-}
-.delve-pick-pedestal {
-  position: relative;
-  display: grid;
-  place-items: end center;
-  min-height: 170px;
-  padding-bottom: 34px;
-  border-right: 1px solid #3a302a;
-  background:
-    linear-gradient(180deg, transparent 72%, #2a2520 72%, #1a1613 82%, #0f0c0a),
-    radial-gradient(ellipse at 50% 70%, #ff8a3a55, #c2501a26 38%, transparent 66%),
-    linear-gradient(#17110d, #0d0a08);
-}
-.delve-pick-pedestal::after {
-  position: absolute;
-  bottom: 18%;
-  left: 24%;
-  right: 24%;
-  height: 2px;
-  background: #e8803a;
-  box-shadow: 0 0 10px #ff9a4a;
-  content: '';
-  opacity: .55;
-}
-.delve-pick-pedestal img { display: block; width: 96px; height: 96px; filter: drop-shadow(0 6px 4px #000c) drop-shadow(0 0 12px #f08a4140); }
-.delve-pick-body { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 12px 14px 12px 0; }
-.delve-pick-body > .delve-upgrade-heading strong { color: var(--delve-ink); font-size: 1.05rem; }
-.delve-pick-pips { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
-.delve-pick-pips li {
-  height: 9px;
-  border: 1px solid #4c4640;
-  border-radius: 2px;
-  background: #0f0c0a;
-  box-shadow: inset 0 1px 2px #000;
-}
-.delve-pick-pips li[data-state="owned"] { border-color: #a9874f; background: linear-gradient(#e7bf72, #a77a38); }
-.delve-pick-pips li[data-state="current"] { border-color: #ffe0a0; background: linear-gradient(#ffd58a, #e39a45); box-shadow: 0 0 8px #f5b45e; }
 
 /* Installations: a big iron emblem per hazard and socketed costs. */
-.delve-installation-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 11px; }
-.delve-installation-head > strong { color: var(--delve-ink); font-size: 1rem; }
-.delve-installation-head > :last-child:not(strong) { grid-column: 2; justify-self: start; max-width: 100%; min-width: 0; white-space: normal; height: auto; line-height: 1.3; }
-.delve-installation-emblem {
-  display: grid;
-  grid-row: span 2;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 2px solid var(--delve-iron, #7f858c);
-  border-radius: 8px;
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--delve-tone) 26%, #201a15), #0b0908 74%);
-  box-shadow: inset 0 2px 8px #000d, 0 0 0 2px #15110e, 0 0 14px color-mix(in srgb, var(--delve-tone) 22%, transparent);
-  color: var(--delve-tone);
-}
-.delve-installation.locked .delve-installation-emblem { filter: grayscale(.6) brightness(.8); }
-.delve-installation > p { min-height: 2.6em; }
-.delve-upgrade-row { align-items: end; }
-.delve-cost-socket {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border: 1px solid #6c7076;
-  border-radius: 50%;
-  background: radial-gradient(circle, #251d17, #0b0908 75%);
-  box-shadow: inset 0 2px 5px #000c;
-}
-.delve-cost-socket .mat-art { width: 22px; height: 22px; object-fit: contain; }
-.delve-costs li.delve-short .delve-cost-socket { border-color: #8a4a3e; }
-.delve-cost-text { min-width: 0; line-height: 1.25; }
 
 /* ---------- Activity feed, replay and landmark (shown outside the page too) ---------- */
 .delve-feed strong { color: var(--accent-2); }
@@ -529,7 +164,7 @@
   from { opacity: .75; transform: translateY(9px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@media (prefers-reduced-motion: reduce) { .delve-replay-frame, .delve-yield-popup { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .delve-replay-frame { animation: none; } }
 .delve-landmark {
   text-align: center;
   padding: 38px 24px;
@@ -538,23 +173,3 @@
 }
 
 /* ---------- Narrow screens: shaft first, capped, then the controls ---------- */
-@media (max-width: 900px) {
-  .delve-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "work"; }
-  .delve-map .delve-shaft, .delve-map .delve-shaft.filtered { min-height: 0; max-height: 280px; overflow-y: auto; }
-  .delve-upgrades { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 560px) {
-  .delve-operations { padding: 10px; }
-  .delve-vein { min-height: 112px; padding: 14px; }
-  .delve-ore-socket { width: 70px; height: 70px; }
-  .delve-ore-socket .mat-art { width: 46px; height: 46px; }
-  .delve-choices { gap: 6px; }
-  .delve-choice .btn { padding: 9px; }
-  .delve-elevator .btn { min-height: 40px; }
-  .delve-mastery-track li > span { font-size: .66rem; }
-  .delve-mastery-track li + li::before { top: 14px; }
-  .delve-mastery-level { width: 30px; height: 30px; }
-  .delve-pick-forge { grid-template-columns: 104px minmax(0, 1fr); gap: 10px; }
-  .delve-pick-pedestal { min-height: 130px; padding-bottom: 26px; }
-  .delve-pick-pedestal img { width: 64px; height: 64px; }
-}

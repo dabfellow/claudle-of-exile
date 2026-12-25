@@ -10,38 +10,6 @@
   margin-inline: auto;
 }
 
-.profession-gemcutting .profession-header.lapidary-hero {
-  --lapidary-hero-shade: linear-gradient(90deg, #0d090bef 5%, #130d11bb 29%, transparent 54%, #160e14ba 79%, #110d14f2);
-  display: grid;
-  grid-template-columns: auto minmax(0, 268px) 1fr auto;
-  grid-template-areas: "emblem title . materials" "emblem experience . materials";
-  align-content: center;
-  align-items: center;
-  gap: 10px 16px;
-  min-height: 180px;
-  padding: 18px 23px;
-  border: 1px solid #8d6643;
-  background:
-    var(--lapidary-hero-shade),
-    url('../../../public/assets/gemcutting/lapidary-bench-bg.webp') center 55% / cover;
-  box-shadow: inset 0 0 0 3px #1d1214c9, inset 0 0 0 4px #99714b63, 0 6px 22px #08060950;
-}
-
-.lapidary-hero .profession-header-icon {
-  grid-area: emblem;
-  width: 54px;
-  color: #90d3b7;
-  border-color: #997349;
-  background: radial-gradient(circle, #22463a, #151118 77%);
-  box-shadow: 0 0 16px #263b326e, inset 0 0 0 2px #211712;
-}
-
-.lapidary-hero .profession-header-text { grid-area: title; }
-.lapidary-hero .profession-header-text h1 { color: var(--lapidary-paper); text-shadow: 0 2px 7px #000; }
-.lapidary-hero .profession-header-text p { color: var(--lapidary-brass); }
-.lapidary-hero .xp { grid-area: experience; min-width: 0; }
-.lapidary-hero .xp-meta { color: #d6c4b4; }
-
 .lapidary-material-dock {
   grid-area: materials;
   display: grid;
@@ -114,12 +82,6 @@
 }
 
 .lapidary .tabs .tab.active { color: var(--text); border-color: var(--lapidary-brass); }
-
-.lapidary-work,
-.lapidary-recipes { display: grid; align-items: start; gap: 12px; }
-.lapidary-work { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-.lapidary-recipes { grid-template-columns: minmax(235px, 340px) minmax(0, 1fr); }
-.lapidary-side,
 .lapidary .lapidary-card { display: grid; align-content: start; gap: 12px; min-width: 0; }
 
 .lapidary .lapidary-card {
@@ -129,11 +91,6 @@
   border-radius: 8px;
   background: linear-gradient(145deg, #211928f2, #14111df7), var(--lapidary-fabric) center / 290px;
   box-shadow: inset 0 0 0 2px #130e17b0, 0 4px 13px #09070b3d;
-}
-
-.lapidary .lapidary-wheel,
-.lapidary .lapidary-index {
-  background: linear-gradient(145deg, #291b1ae8, #18111bec), var(--lapidary-wood) center / 510px;
 }
 
 .lapidary-card :is(h2, h3, p), .lapidary-tray p { margin: 0; }
@@ -146,49 +103,11 @@
 .lapidary-panel-head > div > p { margin-top: 4px; }
 .lapidary-tool { display: grid; place-items: center; flex: none; }
 
-.lapidary-stone {
-  display: grid;
-  justify-items: center;
-  align-content: end;
-  gap: 8px;
-  min-height: 238px;
-  padding: 22px 10px 14px;
-  border: 1px solid var(--line-2);
-  border-radius: 6px;
-  background:
-    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--stone) 42%, transparent), transparent 52%),
-    linear-gradient(transparent 24%, #0e0a11dc 78%, #100b12 100%),
-    url('../../../public/assets/gemcutting/faceting-wheel.webp') center 47% / cover;
-  box-shadow: inset 0 0 16px #050408f5, inset 0 0 0 2px #211713;
-}
-
-.lapidary-mounted-gem { margin-block: 7px 3px; }
-.lapidary-mounted-gem .lapidary-art {
-  filter: drop-shadow(0 7px 7px #080508d9) drop-shadow(0 0 13px color-mix(in srgb, var(--stone) 67%, transparent));
-}
-.lapidary-stone > b { color: var(--lapidary-paper); font: 600 1.25rem var(--font); text-shadow: 0 2px 3px #09050b; }
-
-.lapidary-faces, .lapidary-costs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.lapidary-faces { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .lapidary-face { border: 1px solid var(--line-2); border-radius: 4px; padding: 4px 8px; color: var(--muted); background: var(--bg-2); font-size: .72rem; }
 .lapidary-face.filled { color: #b7e8ce; border-color: var(--line-2); background: var(--success-soft); cursor: pointer; }
 .lapidary-face.pill { cursor: default; }
-.lapidary-costs { justify-content: flex-start; gap: 6px 10px; }
-.lapidary-costs > span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 4px; background: var(--bg-2); font-size: .78rem; }
 .lapidary-label { color: var(--lapidary-brass); font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
-
-.lapidary-facet-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.lapidary .lapidary-choice {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  min-width: 0;
-  padding: 7px 9px;
-  border-color: var(--line-2);
-  background: var(--panel);
-  text-align: left;
-  white-space: normal;
-}
-.lapidary .lapidary-choice:hover:enabled { border-color: var(--line-2); background: var(--panel-3); }
 .lapidary .minigame { min-width: 0; margin: 0; border-color: var(--lapidary-line); background: var(--bg-2); }
 .lapidary-dop {
   position: relative;
@@ -217,67 +136,11 @@
   box-shadow: inset 0 0 8px #110c18, 0 3px 5px #100b11;
 }
 .lapidary-rotor span { display: block; width: 2px; height: 37px; margin: auto; background: #fff0dd; box-shadow: 0 0 4px #201129; }
-
-.lapidary-categories { display: flex; flex-wrap: wrap; gap: 5px; }
 .lapidary :is(.lapidary-categories, .lapidary-crusher) .gem-chip.active {
   border-color: var(--accent-line);
   color: var(--text);
   background: var(--accent-soft);
 }
-.lapidary-card .lapidary-show-locked { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.lapidary-index-list { display: grid; gap: 4px; max-height: 476px; overflow-y: auto; scrollbar-color: #785d52 #211522; }
-.lapidary-index-row {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 5px 7px;
-  border: 1px solid var(--line-2);
-  border-inline-start: 2px solid var(--stone);
-  border-radius: 4px;
-  background: var(--bg-2);
-  color: var(--lapidary-paper);
-  text-align: left;
-  cursor: pointer;
-}
-.lapidary-index-row:hover { background: var(--panel-3); }
-.lapidary-index-row[aria-pressed="true"] { border-color: var(--accent-line); border-inline-start-color: var(--stone); background: var(--accent-soft); box-shadow: inset 2px 0 var(--stone); }
-.lapidary-index-row > :last-child { white-space: nowrap; }
-
-.lapidary-cushion {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 18px;
-  min-height: 172px;
-  padding: 17px 22px;
-  border: 1px solid var(--line-2);
-  border-radius: 8px;
-  background:
-    radial-gradient(ellipse at 85px 50%, color-mix(in srgb, var(--stone) 27%, transparent), transparent 54%),
-    linear-gradient(#17101dd6, #14111dec), var(--lapidary-fabric) center / 325px var(--lapidary-velvet);
-  box-shadow: inset 0 0 0 3px #15101a, inset 0 0 22px #0b0811;
-}
-.lapidary-cushion > .lapidary-art { filter: drop-shadow(0 6px 8px #030205d9); }
-.lapidary-cushion h3 { margin-bottom: 6px; font: 500 clamp(1.2rem, 2.6vw, 1.8rem)/1.1 var(--font); }
-.lapidary-reagents ul { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 0; padding: 0; list-style: none; }
-.lapidary-reagents li {
-  display: flex;
-  align-items: center;
-  flex: 1 1 125px;
-  gap: 8px;
-  min-width: 0;
-  padding: 6px 8px;
-  border: 1px solid var(--line-2);
-  border-radius: 5px;
-  background: var(--bg-2);
-  color: var(--lapidary-paper);
-  font-size: .78rem;
-}
-.lapidary-reagents li b { display: block; margin-top: 2px; font-size: .71rem; }
-.lapidary-reagents .lapidary-panel-head > span { text-align: right; }
-.lapidary .lapidary-load { width: 100%; min-height: 40px; }
 .lapidary .btn.primary:enabled { border-color: var(--accent-line); background: linear-gradient(#d5a669, #a57649); color: #201310; }
 .lapidary .btn.primary:hover:enabled { background: #ecc48b; }
 .lapidary :is(button, a, select, [tabindex]):focus-visible { outline: 2px solid #f1c582; outline-offset: 1px; }
@@ -357,37 +220,19 @@
 .lapidary-tray { display: grid; gap: 8px; }
 .lapidary-tray-piece { display: flex; gap: 8px; align-items: center; }
 .lapidary-tray-piece.star { color: var(--accent-2); }
-.lapidary-notice { margin: 0; color: var(--accent-2); }
 .lapidary-credits { justify-self: end; color: var(--muted); font-size: .7rem; }
 
 @container lapidary (max-width: 735px) {
   .lapidary-display, .lapidary-recycle-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .lapidary-recipes { grid-template-columns: minmax(210px, .85fr) minmax(0, 1fr); }
 }
 @container lapidary (max-width: 560px) {
-  .lapidary-work, .lapidary-recipes { grid-template-columns: minmax(0, 1fr); }
   .lapidary-display, .lapidary-recycle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lapidary-index-list { max-height: 200px; }
-  .lapidary-recipe-tray { scroll-margin-top: 12px; }
-  .lapidary-cushion { min-height: 114px; gap: 10px; padding: 9px; }
-  .lapidary-cushion .lapidary-art { width: 78px; height: 78px; }
   .lapidary .lapidary-card { padding: 11px; }
-  .lapidary-stone { min-height: 191px; }
   .lapidary-milestones li > span { font-size: .66rem; }
   .lapidary-milestones li + li::before { top: 14px; }
   .lapidary-milestones b { width: 30px; height: 30px; }
 }
 @media (max-width: 760px) {
-  .profession-gemcutting .profession-header.lapidary-hero {
-    --lapidary-hero-shade: linear-gradient(90deg, rgba(13, 16, 21, .92), rgba(13, 16, 21, .55) 70%, transparent);
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "emblem title" "emblem experience" "materials materials";
-    justify-content: start;
-    gap: 9px;
-    padding: 15px;
-    background-position: center 48%;
-  }
-  .lapidary-hero .profession-header-icon { width: 44px; }
   .lapidary-material-dock li { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 4px; padding: 4px; }
   .lapidary-material-dock .lapidary-socket { grid-row: span 2; padding: 2px; }
   .lapidary-material-dock .lapidary-art { width: 23px; height: 23px; }

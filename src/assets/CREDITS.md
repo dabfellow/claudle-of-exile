@@ -86,27 +86,6 @@ The `zones/terrain-*.webp` images are existing illustrations, paintings and prin
 
 - **scenes/scholars-desk.webp**: Rembrandt van Rijn, [Faust](https://www.clevelandart.org/art/1961.317) (etching, c. 1652), Cleveland Museum of Art, CC0. The print-size scan, cropped to the scholar and the glowing disc, toned warm and resized to 1600px for Archaeology's Scholar's Desk banner.
 
-## Woodcutting Giant Trees
-
-The `trees/*.png` pixel tree sprites are sourced from OpenGameArt packs under CC0:
-
-| Tree sprite(s) | Author & Pack | License | Notes |
-|---|---|---|---|
-| `ash.png`, `oak.png`, `ancient.png`, `worldwood.png` | Croomfolk, [Pixelled Trees](https://opengameart.org/content/pixelled-trees) | CC0 | `worldwood.png` recoloured emerald-jade |
-| `yew.png` | stealthyshiroean, [Pixel Pine Tree Assets 10-pack](https://opengameart.org/content/pixel-pine-tree-assets-10-pack) | CC0 | — |
-| `ironwood.png` | cemkalyoncu, [Haunted Forest Trees](https://opengameart.org/content/haunted-forest-trees) | CC0 | Tinted cool iron-slate |
-| `spirit.png` | Snabisch, [Some Pixel Trees](https://opengameart.org/content/some-pixel-trees) | CC0 | Background removed, tinted moonlight blue |
-
-- **woodcutting/split-log.png**: "Wood log" by EyAxeMan ([OpenGameArt](https://opengameart.org/content/wood-log)), CC0. The high-res version, turned to lie flat, cropped and resized to 640px for Woodcutting's chopping block.
-- **smelting/stone-wall.webp**: `ruin_wall_01.png` from [handpainted brick texture pack](https://opengameart.org/content/handpainted-brick-texture-pack) by rubberduck, CC0. Resized to 512px webp; darkened and warmed in CSS for the Smelting furnace wall.
-- **smelting/flame-sheet.png**: `fire5_64_0.png` from [Animated Fire](https://opengameart.org/content/animated-fire) by BenHickling, CC0. 60-frame 64px flame loop for the Smelting furnace mouth.
-- **smelting/forge-hearth.webp**, **smelting/forge-hearth-still.webp**: 26-frame campfire from [Free CC0 Animated Fantasy Props](https://spritecanvas.itch.io/free-cc0-animated-props) by SpriteCanvas, CC0 1.0. Converted to WebP and set into the Forging hearth, with a still for idle and reduced motion.
-- **smelting/anvil.png**: `anvil-64x64-gray.png` from [Anvil](https://opengameart.org/node/83720) by AntumDeluge, based on an anvil image by nightowl and Momentmal, CC0. Shown at 3× with pixelated scaling on the Forging anvil.
-- **music/\*.ogg**: 10 Medieval Tracks by AlkaKrab (itch.io), free pack, the looping versions of Silverbrook, Emberlight, Elven Dawn and Throne of Storms, re-encoded to 96 kbps Opus. Assumed free for public use while the game isn't sold. The pack's licence PDF goes further: royalty-free, commercial use allowed, credit appreciated, edits for timing, volume or EQ allowed. The files may not be redistributed as-is, and open-source games need the author's permission (alkakrab04@gmail.com), so ask before making this repo public.
-
-Current game-id mappings are in `src/ui/assets.ts`; custom overrides are in `src/assets/art`. Historical recolour recipes are retained below; they are provenance, not a current art coverage report.
-
-
 ## Recorded recolour provenance
 
 Consolidated from the retired asset mapping report. Confirm current usage against `src/ui/assets.ts`. Original columns include historical confidence/destination notes. These source and transformation records are retained for attribution and reproducibility.
