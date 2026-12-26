@@ -144,7 +144,9 @@ button.tw-mat { cursor: pointer; }
   html:not(#t) .main > .page.town-page { flex: 1; width: 100%; min-height: 540px; margin: 0; padding: 0; }
   .tw-stage { flex: 1; min-height: 0; container-type: size; }
   /* the picture always covers the room, with the keeper standing about a fifth of the way across */
-  .tw-stage::before { --wide: max(155cqw, calc(100cqh * 2.196)); content: ''; position: absolute; inset: 0; background: var(--scene) max(calc(100cqw - var(--wide)), min(0px, calc(19cqw - var(--wide) * 0.5))) 32% / var(--wide) auto no-repeat; }
+  .tw-stage::before { --wide: max(155cqw, calc(100cqh * 2.196)); content: ''; position: absolute; inset: 0; background: var(--scene) max(calc(100cqw - var(--wide)), min(0px, calc(var(--keeper, 19cqw) - var(--wide) * 0.5))) 32% / var(--wide) auto no-repeat; }
+  .at-gems .tw-stage { --keeper: 13cqw; }
+  .at-gems .tw-stage::before { --wide: max(174cqw, calc(100cqh * 2.196)); }
   .tw-stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8, 7, 9, 0.85), transparent 38%); pointer-events: none; }
   .tw-stage > * { position: absolute; z-index: 1; }
   .tw-keeper { left: 24px; bottom: 26px; width: calc(38cqw - 48px); }

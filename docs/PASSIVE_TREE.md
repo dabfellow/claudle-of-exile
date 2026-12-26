@@ -120,5 +120,5 @@ Existing "more" Doomed stats, one per wheel: Warrior moreMelee 45, moreWarcry 35
 | `src/data/tree/<class>.ts` | What each region's pockets and keystones hold |
 | `src/data/passiveTree.ts` | Assembles the nodes; masteries, Forbidden, Doomed, Gateways |
 | `src/data/passiveTreeShapes.ts` | The pictures pockets are drawn as, and which pocket gets which |
-| `src/data/passiveTreeLayout.ts` | Where everything sits, baked by `scripts/tree-layout.ts` |
+| `src/data/passiveTreeLayout.ts` | Where everything sits. `scripts/tree-layout.ts` moves things about in it (straight mirrored roads, evenly spread pockets) and never changes a node or a link, so nobody is refunded |
 | `src/engine/treeRules/` | How the added stats work: `stacking.ts`, `hits.ts`, `events.ts` |

@@ -685,7 +685,7 @@ def shop(back, sky, floor_='6b452a', seed=7, key='ffd2a0', win=None):
 
 @scene
 def town_magic():
-    shop(lambda: mat('3a2a4e', .9, 0, .3, 1.5), '3a2a5a', '4a3228', 4, 'e8c0ff'); counter(top=wood('5a3a52', .45), m=wood('402a40')); group(keepers.ilsa, (0, 2.4, .56), scale=2.75)
+    shop(lambda: mat('3a2a4e', .9, 0, .3, 1.5), '3a2a5a', '4a3228', 4, 'e8c0ff'); counter(top=wood('5a3a52', .45), m=wood('402a40')); group(keepers.ilsa, (0, 2.4, 1.07), scale=1.0)
     for z in (1.55, 2.4, 3.25):
         for a in (-1, 1): shelf(*((-4.7, -1.5) if a < 0 else (1.5, 4.7)), 5.0, z)
     for x0 in (-4.6, 1.6): books(x0, x0 + 1.5, 5, 1.58, .5); books(x0 + 1.4, x0 + 3, 5, 3.28, .5)
@@ -697,7 +697,7 @@ def town_magic():
 
 @scene
 def town_armour():
-    shop(lambda: STONE('4e4744'), '5a3a2a', '5a3d28', 6, 'ffe6cc'); counter(); group(keepers.varro, (0, 2.4, .56), scale=2.75)
+    shop(lambda: STONE('4e4744'), '5a3a2a', '5a3d28', 6, 'ffe6cc'); counter(); group(keepers.varro, (0, 2.4, 1.07), scale=1.0)
     box((5.4, .1, 1.9), (0, 5.2, 3.15), wood('5e4029')); [sword((x, 5.05, 2.25), (0, 0, 0), .95) for x in (-2.3, -1.85)]; [axe((x, 5.05, 2.3), (0, 0, 0), 1.0) for x in (-1.08, 1.08)]; [sword((x, 5.05, 2.25), (0, 0, 0), .95) for x in (1.85, 2.3)]
     shield((-3.6, 5.1, 3.1), '8a2a2a', s=.95); shield((3.6, 5.1, 3.1), '2a4a7a', s=.95); armour_stand((-3.7, 3.6, 0), mat('8d949c', .3, .9, .3, 5), s=1.15, cloth='7a2020'); armour_stand((3.7, 3.6, 0), mat('b88a45', .32, .95, .3, 5), IRON(), 1.15, cloth='22405a')
     helm((-2.5, 1.5, 1.365), mat('8d949c', .3, .9, .3, 5)); helm((2.45, 1.5, 1.365), mat('5a5f68', .35, .9, .3, 5)); shield((3.4, 1.35, 1.5), '7a4a2a', (-.35, 0, 0), .7, True); sword((2.0, 1.22, 1.135), (math.pi / 2, 0, 1.42), .7)
@@ -710,7 +710,7 @@ def town_gems():
     shop(lambda: mat('24443c', .9, 0, .25, 1.5), '2a4a4a', '4a3a2a', 9, 'ffe2b0'); counter(top=mat('2a1a30', .5, 0, .2))
     cs = ['ff3a4a', '3a8aff', '35e07a', 'ffc23a', 'b05aff', '3af0f0']
     def cut(loc, c, r, e=.42): return group(lambda: (cyl(r, r * .5, (0, 0, r * .25), mat(c, emit=e), r2=r * .62, n=8, bevel=0, smooth=False), cyl(r * .02, r * .95, (0, 0, -r * .47), mat(c, emit=e * .7), r2=r, n=8, bevel=0, smooth=False), lathe([(0, -.98), (.5, -.98), (.5, -.9), (.2, -.84), (.24, -.7), (.4, -.52), (.36, -.52), (.18, -.72), (0, -.74)], (0, 0, 0), GOLD(), scale=r)), loc)
-    group(keepers.gemwright, (0, 2.4, .56), scale=2.75)
+    group(keepers.gemwright, (0, 2.4, 1.07), scale=1.0)
     for z in (1.5, 2.2, 2.9, 3.6):
         for a in (-1, 1):
             shelf(*((-4.8, -1.4) if a < 0 else (1.4, 4.8)), 5.0, z, .5); box((3.4, .42, .05), (3.1 * a, 4.98, z + .05), mat('3a1430', .95, sheen=.6))
@@ -722,7 +722,7 @@ def town_gems():
 
 @scene
 def town_pawn():
-    shop(lambda: mat('5a3426', .9, 0, .25, 1.5), '4a3a3a', '5a3d28', 12); counter(top=mat('2f5a3c', .9, sheen=.5)); group(keepers.pawnbroker, (0, 2.4, .56), scale=2.75)
+    shop(lambda: mat('5a3426', .9, 0, .25, 1.5), '4a3a3a', '5a3d28', 12); counter(top=mat('2f5a3c', .9, sheen=.5)); group(keepers.pawnbroker, (0, 2.4, 1.07), scale=1.0)
     coins((-2.3, 1.6, 1.1), .4, 130, .5); coins((3.4, 1.6, 1.1), .38, 110, .5); coins((-3.8, 1.5, 1.1), .3, 60, .5)
     b = BRASS(); cyl(.24, .06, (2, 1.4, 1.13), b); cyl(.035, 1.15, (2, 1.4, 1.7), b); box((1.3, .05, .05), (2, 1.4, 2.24), b, (0, .12, 0)); ball(.06, (2, 1.4, 2.32), b)
     for a in (-1, 1): z = 2.24 - .08 * a; [rope([(2 + .62 * a, 1.4, z), (2 + .62 * a + .2 * math.cos(q), 1.4 + .2 * math.sin(q), z - .55)], .008, b) for q in (0, 2.1, 4.2)]; lathe([(0, 0), (.16, .02), (.25, .1)], (2 + .62 * a, 1.4, z - .66), b); [cyl(.06, .02, (2 + .62 * a + R.uniform(-.1, .1), 1.4 + R.uniform(-.1, .1), z - .6 + .02 * k), GOLD(), n=12) for k in range(5)]

@@ -392,8 +392,8 @@ button.tree-regret { cursor: pointer; } button.tree-regret:hover { border-color:
   .tree-page .tree-head, .tree-page .tree-purse { gap: 8px 12px; } html:not(#t) .page .tree-head h1 { font-size: 26px; }
   .tree-page .tree-head .pic-tabs { flex: 1 1 100%; } .tree-page .tree-head .pic-tabs button { grid-template: auto / 30px auto; align-items: center; justify-content: center; } .tree-page .tree-head .pic-tabs small { display: none; }
   .tree-page .tree-head .pic-tab-art { width: 30px; height: 30px; }
-  .tree-page .tree-purse { flex-wrap: nowrap; justify-content: space-between; } .tree-page .tree-purse small { display: none; } .tree-page .tree-purse > * { font-size: 13px; line-height: 1.2; gap: 7px; }
-  .tree-page :is(.tree-points, .tree-regret) { min-height: 44px; gap: 7px; padding: 4px 9px 4px 6px; font-size: 13px; } .tree-points img { width: 26px; height: 26px; } .tree-points > b { min-width: 0; font-size: 19px; } .tree-page .tree-regret img { width: 26px; height: 26px; }
+  .tree-page .tree-purse { flex-wrap: nowrap; justify-content: space-between; } .tree-page .tree-purse small { display: none; } .tree-page .tree-purse > * { font-size: 13px; line-height: 1.2; gap: 7px; } .tree-page .tree-purse { gap: 6px; } .tree-page .tree-purse > :is(.tree-points, .tree-regret) { gap: 5px; padding: 3px 7px 3px 5px; font-size: 12px; }
+  .tree-page :is(.tree-points, .tree-regret) { min-height: 44px; gap: 7px; padding: 4px 9px 4px 6px; font-size: 13px; } .tree-points img { width: 26px; height: 26px; } .tree-points > b { flex: none; min-width: 0; font-size: 18px; } .tree-points > span { line-height: 1.15; } .tree-page .tree-regret img { width: 26px; height: 26px; }
   .tree-page > :is(.tree-wrap) { order: 1; } .tree-page > :is(.tree-profile-row, .tree-key, .tree-sum, .asc-card, .card), .tree-page .tree-top-bar > .tree-profile-row { order: 2; }
   .tree-page .tree-wrap { height: max(420px, calc(100dvh - 330px)); }
   .tree-begin { font-size: 13.5px; top: 62px; }

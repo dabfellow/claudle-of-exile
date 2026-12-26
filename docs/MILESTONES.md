@@ -1,6 +1,6 @@
 # Roadmap and decisions
 
-Last updated 2026-12-25. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
+Last updated 2026-12-26. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
 
 ## Next steps
 
@@ -187,6 +187,8 @@ Ashen Codex world-map illustration and general campaign route integrated 2026-11
 
 ## Decisions
 
+- 2026-12-26 — The passive tree's roads are straight and mirrored; the pockets hanging off them stay organic. A layout change may move nodes on screen but never change ids, links, stats or costs, because players must not be refunded again.
+- 2026-12-26 — Shopkeepers are made from the same models as the player classes.
 - 2026-12-25 — Every page is a place. It opens on its own painted scene with its own character (a mine shaft, a hall of plinths, a fireside, a portal), and the thing in the scene is what you click. Pictures, icons and short labels come first; details sit on hover, tap or in a fold. What stays shared, in [theme.css](../src/ui/theme.css) and [places/](../src/ui/places/): fonts, buttons, tooltips, picture tabs, and one gold for the main action and what's selected. This replaces the same day's earlier rule of one dark panel look on every page.
 - 2026-12-25 — No start bars. The page's main object (the ore, the tree, the anvil, the recipe on the bench) starts the work in one click, says what it is doing, and shows what's missing right there with a link to where it comes from. It picks the best action you can afford, or the easiest one.
 - 2026-12-25 — Fewer pages and tabs. Greenhouse, Seeds and Herbarium are part of Foraging; Astrology has two tabs, the sky and your constellation. Nothing was removed from the game.
@@ -892,6 +894,12 @@ The consolidated batch specification is retained below as a proposal. Its initia
 - [x] One consistent theme across every page, with before and after screenshots (not released) — done 2026-12-25
 - [x] Every skill opens on a screen where one click starts it (not released) — done 2026-12-25
 - [x] Second interface pass from the owner's review: start bars gone, every page rebuilt around its own scene, new Town, Inventory, Stash, Guild Stash and title, fewer pages, seasonal sidebar (not released) — done 2026-12-25
+- [x] Owner's third review (not released) — done 2026-12-26
+  - Shop tabs, no scrolling in shops, Uniques by slot, the gem shop and selling redone
+  - New art: every currency, maps, skill gems, picks, point icons, seven woods of logs, Skills and Fishing scenes; simpler Hideout; Greenhouse beds on glass
+  - Archaeology's brushing game says when you're doing it right
+  - Passive tree: roads straight and mirrored, pockets spread out; compared node by node with 0.8.0, only places changed
+  - Shopkeepers rebuilt from the player characters' own models
 - [x] Crafting previews for every currency, material, bench and skilling craft, on gear, flasks, gems, Sextants and Creep-Mist, tested against real results (not released) — done 2026-12-25
 
 - [ ] Ko-fi supporters (Torchbearers): cosmetic perks for players who support the game ([setup](ops/SETUP.md#supporters-ko-fi-torchbearers)).
