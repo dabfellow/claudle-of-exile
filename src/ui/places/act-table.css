@@ -28,8 +28,10 @@ html:not(#t) .page .zone-view h3 { margin: 0; color: #fff; font: 700 25px/1.08 v
 .zone-facts .good { color: #8fe3a4; } .zone-facts .warn { color: #ffc266; } .zone-facts .bad { color: #ff8576; }
 .zone-spoils { display: grid; grid-template-columns: auto auto; gap: 12px 18px; justify-content: start; }
 html:not(#t) .page .zone-spoils h4 { margin: 0 0 6px; color: #cbbda4; font: 600 13px var(--font); letter-spacing: 0; text-transform: none; }
-.zone-spoils ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.zone-spoils li { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid #4e4231; border-radius: 9px; background: #241d15; } .zone-spoils li.sure { border-color: #d3a550; box-shadow: inset 0 0 12px #d3a55044; }
+.zone-spoils ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 9px 6px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.zone-spoils li { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; text-align: center; }
+.zone-spoils li > span { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid #4e4231; border-radius: 9px; background: #241d15; } .zone-spoils li.sure > span { border-color: #d3a550; box-shadow: inset 0 0 12px #d3a55044; }
+.zone-spoils li small { color: #e2d6c0; font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; }
 .zone-spoils li b { position: absolute; right: 3px; bottom: 0; color: #fff; font-size: 13px; text-shadow: 0 0 4px #000, 0 0 3px #000; }
 .zone-spoils > div { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; } .zone-spoils { grid-template-columns: 1fr; }
 .zone-spoils .unique-name { margin-top: 5px; font-weight: 600; }

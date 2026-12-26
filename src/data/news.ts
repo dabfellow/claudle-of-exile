@@ -11,6 +11,7 @@ export interface NewsEntry {
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
 export const UPCOMING: string[] = [
+  'On the World Map, every boss spoil and rare find in a zone now has its name under its picture.',
   'You can now support Path of Idle on Ko-fi from Settings → Account. Torchbearers get a torch by their name, a gold name and glowing portrait frame while supporting monthly, and a spot on the thanks list. Perks are cosmetic only.',
 ];
 

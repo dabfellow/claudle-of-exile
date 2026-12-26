@@ -50,12 +50,12 @@ function DropPreview({ z, beaten }: { z: ZoneDef; beaten: boolean }) {
         <ul>
           {boss.guaranteed.map((g) => (
             <li key={g.id} className="sure" title={`${g.qty}× ${materialDef(g.id).name}: certain on the first kill, then ${repeat}% per kill`}>
-              <MatIcon id={g.id} size={34} />
-              <b className="num">{g.qty}</b>
+              <span><MatIcon id={g.id} size={34} /><b className="num">{g.qty}</b></span>
+              <small>{materialDef(g.id).name}</small>
             </li>
           ))}
           {bossGatherMats(z.boss.level).map((id) => (
-            <li key={id} title={`${materialDef(id).name}: the boss can also drop this`}><MatIcon id={id} size={34} /></li>
+            <li key={id} title={`${materialDef(id).name}: the boss can also drop this`}><span><MatIcon id={id} size={34} /></span><small>{materialDef(id).name}</small></li>
           ))}
         </ul>
       </div>
@@ -63,7 +63,7 @@ function DropPreview({ z, beaten }: { z: ZoneDef; beaten: boolean }) {
         <h4>Rare finds here</h4>
         <ul>
           {orbs.map((id) => (
-            <li key={id} title={materialDef(id).name}><MatIcon id={id} size={34} /></li>
+            <li key={id}><span><MatIcon id={id} size={34} /></span><small>{materialDef(id).name}</small></li>
           ))}
         </ul>
         {z.uniques.map((id) => (
