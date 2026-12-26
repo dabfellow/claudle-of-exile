@@ -26,10 +26,12 @@ import {
 } from '../../engine/minigame';
 import type { SkillId } from '../../engine/types';
 import { SplitGame } from './SplitLog';
+import { CULTURES, cultureDef, siteOfAction } from '../../data/expedition';
 import { brushCrackCut } from '../../engine/deciphering';
 import { useGame } from '../../game';
 import { levelOf } from '../../engine/xp';
-import { Art, GameIcon } from './common';
+import { Art, GameIcon, MatIcon } from './common';
+import { Icon } from './Icon';
 import './star-chart.css';
 import '../archaeology.css';
 import './giants.css';
@@ -1001,34 +1003,50 @@ function LiftGame({ markLevel, portrait, targetName, onSwing }: { markLevel: num
   );
 }
 
+/** How the find is coming out, best first: no cracks brushed, one, two, more. */
+const BRUSH_GRADES = [{ name: 'Perfect', pays: 'Double' }, { name: 'Good', pays: 'Hit' }, { name: 'Chipped', pays: 'Weak' }, { name: 'Broken', pays: 'Nothing' }];
+
 /** Tap soil squares to brush them away and free the find. Brushing a fragile crack chips it: clean is a double. */
 function ArchaeologyGame({ onSwing }: { onSwing: OnSwing }) {
   const s = useGame();
   const cut = brushCrackCut(s.archaeology);
+  const site = s.action?.kind === 'skill' ? siteOfAction(s.action.actionId) : undefined;
   const newPatch = () => {
     const patch = brushPatch({ next: Math.random }, cut);
     // the find shows through as a faint silhouette over 75% of its squares
     const shown = new Set([...patch.find].sort(() => Math.random() - 0.5).slice(0, Math.ceil(patch.find.length * 0.75)));
-    return { id: Math.random(), patch, shown };
+    return { id: Math.random(), patch, shown, culture: site && !site.relic ? cultureDef(site.culture) : CULTURES[Math.floor(Math.random() * CULTURES.length)] };
   };
   const [round, setRound] = useState(newPatch);
   const [brushed, setBrushed] = useState<Set<number>>(new Set());
   const [finished, setFinished] = useState(false);
+  const [said, setSaid] = useState<{ id: number; kind: 'good' | 'bad' | 'dirt' | 'done'; text: string }>({ id: 0, kind: 'dirt', text: 'Tap the glowing soil' });
+  const [won, setWon] = useState<{ id: number; grade: number; art: string } | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => {
     if (resetTimer.current) clearTimeout(resetTimer.current);
   }, []);
 
+  const { find, cracks } = round.patch;
   const brush = (n: number) => {
     if (finished || brushed.has(n)) return;
     const next = new Set(brushed).add(n);
     setBrushed(next);
-    if (!brushDone(round.patch, next)) return;
+    const id = Math.random();
+    if (!brushDone(round.patch, next)) {
+      const left = find.filter((t) => !next.has(t)).length;
+      setSaid(find.includes(n) ? { id, kind: 'good', text: `Found a piece! ${left} to go` } : cracks.includes(n) ? { id, kind: 'bad', text: 'You hit a crack' } : { id, kind: 'dirt', text: 'Only dirt here. No harm done' });
+      return;
+    }
     setFinished(true);
-    const res = brushResult(brushChips(round.patch, next));
+    const chips = brushChips(round.patch, next);
+    const res = brushResult(chips);
     if (res === 'double' || res === 'hit') onSwing('hit');
     onSwing(res);
+    const grade = Math.min(chips, 3);
+    setSaid({ id, kind: grade < 2 ? 'done' : 'bad', text: ['Perfect! Not a scratch', 'Got it, with one chip', 'Got it, but badly chipped', 'It broke'][grade] });
+    setWon({ id, grade, art: round.culture.artifact });
     resetTimer.current = setTimeout(() => {
       resetTimer.current = null;
       setRound(newPatch());
@@ -1037,29 +1055,35 @@ function ArchaeologyGame({ onSwing }: { onSwing: OnSwing }) {
     }, 280);
   };
 
-  const chips = brushChips(round.patch, brushed);
+  const chips = Math.min(3, brushChips(round.patch, brushed));
+  const got = find.filter((n) => brushed.has(n)).length;
   return (
     <div className="mini-brush-wrap">
-      <div className="mini-brush" style={{ gridTemplateColumns: `repeat(${BRUSH_COLS}, minmax(0, 1fr))` }} role="group" aria-label="Soil over a find">
-        {[...Array(BRUSH_COLS * BRUSH_ROWS).keys()].map((n) => {
-          const isFind = round.patch.find.includes(n);
-          const isCrack = round.patch.cracks.includes(n);
-          const open = brushed.has(n);
-          const cls = ['mini-brush-tile', open ? 'open' : 'soil', open && isFind ? 'find' : '', !open && isFind && round.shown.has(n) ? 'ghost' : '', isCrack ? 'crack' : '', open && isCrack ? 'chipped' : ''].filter(Boolean).join(' ');
-          return (
-            <button key={n} type="button" className={cls} onClick={() => brush(n)} aria-label={open ? (isFind ? 'Brushed find' : isCrack ? 'Chipped crack' : 'Bare earth') : 'Soil'}>
-              {open && isFind && <span aria-hidden>◆</span>}
-              {open && isCrack && <span aria-hidden>✕</span>}
-              {!open && isFind && round.shown.has(n) && <span aria-hidden>◇</span>}
-              {!open && isCrack && <span aria-hidden>╱</span>}
-            </button>
-          );
-        })}
+      <div className="brush-pieces" aria-label={`${got} of ${find.length} pieces found`}>
+        {find.map((n, i) => <span key={n} className={i < got ? 'got' : ''}><MatIcon id={round.culture.artifact} size={30} />{i < got && <Icon name="check" size={13} />}</span>)}
       </div>
-      <div className="mini-brush-chips" aria-label={`${chips} chips`}>
-        <span>{chips ? `${chips} chipped` : 'No chips yet'}</span>
-        {[0, 1, 2].map((i) => <span key={i} className={`mini-brush-pip ${i < chips ? 'used' : ''}`} />)}
+      <div className="mini-brush-stage">
+        <div className="mini-brush" style={{ gridTemplateColumns: `repeat(${BRUSH_COLS}, minmax(0, 1fr))` }} role="group" aria-label="Soil over a find">
+          {[...Array(BRUSH_COLS * BRUSH_ROWS).keys()].map((n) => {
+            const isFind = find.includes(n);
+            const isCrack = cracks.includes(n);
+            const open = brushed.has(n);
+            const cls = ['mini-brush-tile', open ? 'open' : 'soil', open && isFind ? 'find' : '', !open && isFind && round.shown.has(n) ? 'ghost' : '', isCrack ? 'crack' : '', open && isCrack ? 'chipped' : ''].filter(Boolean).join(' ');
+            return (
+              <button key={`${round.id}-${n}`} type="button" className={cls} onClick={() => brush(n)} aria-label={open ? (isFind ? 'Brushed find' : isCrack ? 'Chipped crack' : 'Bare earth') : isCrack ? 'Cracked soil' : isFind && round.shown.has(n) ? 'Glowing soil' : 'Soil'}>
+                {isFind && (open || round.shown.has(n)) && <MatIcon id={round.culture.artifact} size={44} />}
+                {open && isFind && <b aria-hidden><Icon name="check" size={16} /></b>}
+                {open && isCrack && <b aria-hidden><Icon name="close" size={30} /></b>}
+              </button>
+            );
+          })}
+        </div>
+        {won && <div key={won.id} className={`brush-won g${won.grade}`} aria-hidden="true"><MatIcon id={won.art} size={72} /><b>{BRUSH_GRADES[won.grade].name}</b></div>}
       </div>
+      <p key={said.id} className={`brush-said ${said.kind}`} aria-live="polite">{said.text}</p>
+      <ol className="brush-grades" aria-label="How the find is coming out">
+        {BRUSH_GRADES.map((g, i) => <li key={g.name} className={i === chips ? `now g${i}` : i < chips ? 'lost' : ''} aria-current={i === chips || undefined}><b>{g.name}</b><small>{g.pays}</small></li>)}
+      </ol>
     </div>
   );
 }

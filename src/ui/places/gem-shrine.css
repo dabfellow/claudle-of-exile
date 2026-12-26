@@ -48,6 +48,7 @@ html:not(#t) .gem-floor .r2-fit-keys { position: absolute; left: 5px; top: 5px; 
 
 @media (max-width: 1080px) { .gem-floor { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
+  .gem-picking { position: fixed; top: auto; bottom: 132px; width: max-content; max-width: calc(100vw - 24px); z-index: 30; }
   .gem-shrine { min-height: 690px; background-size: auto 62%; background-position: center top; background-color: #0b0c16; }
   .gem-shrine::before { background: linear-gradient(180deg, rgba(6, 6, 12, 0.4), transparent 20%), linear-gradient(transparent 26%, rgba(7, 8, 16, 0.94) 60%); }
   .gem-altars { inset: auto 10px 12px; grid-template-columns: minmax(0, 1fr); gap: 12px; }

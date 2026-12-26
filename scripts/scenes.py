@@ -1007,13 +1007,59 @@ def water(size, loc, col='1a4a5a'):
     m = mat(col, .08, 0, 0, 0); n = m.node_tree.nodes; l = m.node_tree.links; t = n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 1.6; t.inputs['Detail'].default_value = 5; g = n.new('ShaderNodeNewGeometry'); b = n.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .22; l.new(g.outputs['Position'], t.inputs['Vector']); l.new(t.outputs[0], b.inputs['Height']); l.new(b.outputs[0], n['Principled BSDF'].inputs['Normal'])
     return box((*size, .02), loc, m, bevel=0)
 
+def boat(col='7a3a2a'):
+    n, k = 25, 9; vs, fs = [], []
+    for i in range(n):
+        u = i / (n - 1) * 2 - 1; w = .62 * max(0, 1 - abs(u) ** 2.6) ** .7; lift = .34 * u * u
+        for j in range(k): a = math.pi * j / (k - 1); vs.append((u * 1.7 * (1 + .06 * abs(math.cos(a))), -w * math.cos(a), .52 + lift - (.5 + lift * .75) * math.sin(a) ** .7))
+    for i in range(n - 1):
+        for j in range(k - 1): a = i * k + j; fs.append((a, a + 1, a + k + 1, a + k))
+    mesh(vs, fs, (0, 0, 0), wood(col, .6), solid=.05)
+    for s in (0, k - 1): rope([vs[i * k + s] for i in range(0, n, 2)], .035, wood('c08a4c'))
+    [box((.24, 1.0 - .3 * abs(x), .05), (x, 0, .42), wood('b07a44'), bevel=.01) for x in (-.7, .25)]
+    for a in (-1, 1): cyl(.025, 1.9, (.1, a * .42, .66), wood(PALE), (0, math.pi / 2 - .1, a * .16)); box((.4, .16, .03), (1.1, a * .56, .76), wood(PALE), (0, -.1, a * .16))
+
+def fish(col='f0a050', belly='ffe0b0'):
+    m = mat(col, .3, .25, .3, 8); ball(.5, (0, 0, 0), m, (1.15, .32, .46), sub=4); ball(.45, (.04, 0, -.05), mat(belly, .35, .1), (1.08, .31, .38), sub=4)
+    for a in (-1, 1): flat([(0, 0), (-.42, .34 * a), (-.28, 0)], (-.5, 0, 0), m, thick=.03); ball(.05, (.42, a * .1, .06), mat('16120f', .2))
+    flat([(-.25, 0), (.2, 0), (-.12, .24)], (0, 0, .2), m, thick=.03); flat([(-.12, 0), (.1, 0), (-.16, -.18)], (.05, 0, -.2), m, thick=.03)
+
 @scene
 def fishing():
-    stage(.55, 'ffb88a', .7, 5, ((0, -8, 2.4), (0, 6, 1.7)), 30, top=[(.08, 'e08a8a'), (.4, '4a5a9a')]); light('SUN', (6, 60, 9), 4, 'ffb070', .03, (0, 0, 0)).visible_glossy = False; light('SUN', (-10, -20, 20), 1.2, 'a8b8ff', .3, (0, 3, 1)); water((160, 160), (0, 70, 0), '1c4a5c'); ball(4.6, (-9, 118, 21), mat('ffe2b4', emit=2.2)); mountain((-34, 95, -3), 44, 26, mat('5a5078', .95), None, 120, 3); mountain((34, 100, -3), 46, 30, mat('5a5078', .95), None, 120, 8)
-    w = wood('7a5636', .85); [box((2.2, .3, .09), (0, -4 + i * .33, .62), w, (0, R.uniform(-.02, .02), R.uniform(-.03, .03)), .02) for i in range(26)]; [cyl(.12, 1.7, (a * 1.05, -3 + i * 2.2, .35), wood(DARKWOOD)) for a in (-1, 1) for i in range(4)]
-    rope([(.5, 1.6, .68), (1.5, 2.4, 1.75), (2.7, 3.3, 2.75), (3.5, 3.9, 3.05)], .042, wood('c08a4c')); cyl(.075, .55, (.72, 1.78, .92), wood('5a3018'), (0, .75, 0)); cyl(.13, .1, (.95, 1.9, 1.06), BRASS(), (1.2, .2, 0)); rope([(3.5, 3.9, 3.05), (3.75, 4.6, 1.5), (3.85, 5.2, .1)], .009, mat('e8eef8', .6)); ball(.15, (3.85, 5.2, .1), mat('e0342a', .4)); [lathe([(.3 + k * .35, 0), (.33 + k * .35, .02), (.36 + k * .35, 0)], (3.85, 5.2, .015), mat('bfe0f0', .3)) for k in range(3)]
-    barrel((-.6, 1.9, .66), .5); [group(lambda: (ball(.2, (0, 0, 0), mat('9ab8c8', .3, .5), (.5, .4, 1.5)), flat([(-.16, 0), (.16, 0), (0, .22)], (0, 0, -.42), mat('7a98a8', .3, .5), (math.pi, 0, 0), .02)), (-.6 + .1 * k, 1.9, 1.2), (0, .3 * k, 0), .7) for k in (-1, 0, 1)]; lantern((-1.05, 3.6, 2.1), 34, .9, chain=0); cyl(.05, 1.6, (-1.05, 3.6, 1.2), wood(DARKWOOD)); cottage((-9, 9, .5), 1.5, .5, 0, '7a5a44')
-    ball(5, (-10, 10, -1.6), mat('4a5a34', .95, 0, .5), (1.6, 1, .45), .12, sub=5); ball(5, (11, 8, -1.7), mat('4a5a34', .95, 0, .5), (1.5, 1, .45), .12, sub=5); [pine((x, y, .2), h, 0, '2f5038') for x, y, h in ((-12, 13, 6), (-14, 11, 7), (10, 10, 6.5), (12.5, 9, 7.5), (14, 11, 6), (8.4, 12, 5))]; grass(900, -16, -4.6, 3, 8, ['5a7a44', '7a8a44'], 1.1); grass(900, 5, 16, 2, 7, ['5a7a44', '7a8a44'], 1.1); cloud((0, 60, 4), 130, 14, 'ffc8b0', .4, 4, 2.2, .8, .45); render('fishing')
+    """a still lake at sundown: the pier with everything laid out for an evening's fishing, a boat, lilies and a fish leaping"""
+    stage(.5, 'ffb070', .75, 5, ((0, -8.4, 2.9), (0, 6, 1.75)), 29, top=[(.05, 'ff9a62'), (.16, 'e8728a'), (.42, '4a4a9a'), (.8, '20245e')]); light('SUN', (3, 60, 10), 3.4, 'ffa860', .03, (0, 0, 0)).visible_glossy = False; light('SUN', (-10, -20, 20), 1.5, 'b8b8ff', .3, (0, 3, 1)); light('AREA', (0, -7, 6), 210, 'ffd8b0', 5, (0, 3, .5))
+    water((260, 260), (0, 120, 0), '17405a'); ball(8, (1.5, 150, 11.5), mat('ffe0a0', emit=5)); [cloud((x, 132, z), w, h, c, a, s, 2.4, .9, .5) for x, z, w, h, c, a, s in ((-40, 34, 90, 9, 'ffb0a0', .8, 3), (46, 42, 100, 10, 'f090a8', .75, 8), (-10, 52, 130, 9, 'c080b8', .6, 12), (30, 23, 80, 5, 'ffd090', .8, 17))]
+    snow = ('7a6a98', 'eebfc4'); mountain((-46, 118, -4), 48, 40, None, snow, 170, 3); mountain((50, 122, -4), 52, 44, None, snow, 170, 8); mountain((-84, 110, -4), 40, 28, None, snow, 130, 14); mountain((88, 108, -4), 40, 27, None, snow, 130, 21)
+    # the far shore: rows of pines going back into the haze
+    for y, c, h, n, gap in ((74, '4a4a6e', 6.5, 60, 9), (58, '2f4256', 6, 46, 17)):
+        for i in range(n): x = (i / n - .5) * y * 1.9; pine((x + R.uniform(-.6, .6), y + R.uniform(-2, 2), -.2), h * R.uniform(.6, 1.15) * (.35 if abs(x) < gap else 1), 0, c)
+    [cloud((0, y, 1.6), 150, 6, 'ffc0a0', a, y, 2.2, .9, .4) for y, a in ((90, .55), (66, .4), (48, .25))]
+    # the banks
+    for x, y, r in ((-12, 9.5, 6), (12.5, 9, 6), (-10, 3.6, 3), (10.6, 3.4, 3)): ball(r, (x, y, -.36 * r), mat('4a5a30', .95, 0, .5), (1.35, .8, .45), .12, sub=5)
+    gr = ['5e7a3a', '86903c', '3f6238']; grass(1300, -17, -5.6, 4.5, 9, gr, 1.0); grass(1300, 6, 17, 4.2, 9, gr, 1.0); grass(500, -10, -6.4, 1.6, 4, gr, .9); grass(500, 7, 10.5, 1.4, 4, gr, .9)
+    [(rope([(x, y, 0), (x + d * .4, y, h * .6), (x + d, y, h)], .018, mat('6a7a3a', .9)), cyl(.05, .3, (x + d, y, h), mat('6a3a1c', .95))) for x, y, h, d in ((q * (6.2 + R.random() * 2.6), 2.4 + R.random() * 2.6, R.uniform(1.2, 2.1), R.uniform(-.15, .15)) for q in (-1, 1) for _ in range(11))]
+    [pine((x, y, .4), h, 0, c) for x, y, h, c in ((9.4, 9.4, 6.6, '2f5a44'), (11.6, 8, 8, '27503e'), (13.8, 10.5, 9, '2f5a44'), (-14.6, 9, 8.4, '27503e'), (-13, 12, 7.4, '2f5a44'), (7.8, 11.5, 4.6, '356048'))]
+    cottage((-8.9, 9.4, .85), 1.45, .32, 0, '8a5a3a', 'ffb850'); light('POINT', (-8.2, 6.4, 1.6), 160, 'ffa850', .4); [cloud((-7.9 + k * .35, 9.6, 6.2 + k * .9), 1.1 + k * .5, 1.0, 'd8b0c0', .5 - .1 * k, k, 2, .8, .6) for k in range(4)]
+    # the pier
+    w = wood('8a5f3a', .85); [box((2.5, .32, .1), (0, -4.4 + i * .35, .62), w, (0, R.uniform(-.015, .015), R.uniform(-.025, .025)), .02) for i in range(25)]
+    for a in (-1, 1):
+        for i, y in enumerate((-3.2, -1.1, 1.0, 3.1)): cyl(.13, 1.75, (a * 1.2, y, .4), wood(DARKWOOD)); [cyl(.145, .035, (a * 1.2, y, 1.02 + k * .05), mat('d8c090', .95)) for k in range(3)]
+        rope([(a * 1.2, y, 1.12 - .28 * (1 - (2 * ((y + 3.2) % 2.1) / 2.1 - 1) ** 2)) for y in [-3.2 + k * .21 for k in range(31)]], .022, mat('d8c090', .95))
+    cyl(.05, 2.2, (-1.2, 3.1, 1.7), wood(DARKWOOD)); box((.7, .06, .06), (-.95, 3.1, 2.7), wood(DARKWOOD)); lantern((-.72, 3.1, 2.25), 120, 1.05, chain=.2)
+    # the rod in its rest, its line out to the float, and the fish that is after something else
+    rope([(.78, 2.2, .72), (1.5, 2.8, 1.7), (2.5, 3.5, 2.75), (3.5, 4.1, 3.3), (4.3, 4.6, 3.35)], .035, wood('d09a54')); cyl(.07, .75, (.98, 2.36, 1.0), wood('5a2a18'), (0, .72, .6)); cyl(.15, .1, (1.26, 2.5, 1.32), BRASS(), (1.2, .2, 0)); [box((.05, .05, .7), (1.05 + a * .12, 2.5, .85), wood(DARKWOOD), (0, a * .3, 0)) for a in (-1, 1)]
+    rope([(4.3, 4.6, 3.35), (4.42, 4.9, 1.6), (4.45, 5.1, .16)], .008, mat('ffffff', .5, emit=.5)); ball(.13, (4.45, 5.1, .08), mat('f03a28', .3)); ball(.115, (4.45, 5.1, .17), mat('ffffff', .3)); rip = mat('ffd8c0', .25, emit=.25)
+    ring = lambda x, y, rs: [lathe([(r, 0), (r + .035, .015), (r + .07, 0)], (x, y, .015), rip, n=48) for r in rs]
+    ring(4.45, 5.1, (.32, .68, 1.1)); ring(-3.5, 7.2, (.4, .85)); group(lambda: fish(), (-3.0, 7.2, 1.35), (0, -.75, .25), 1.0); [ball(R.uniform(.025, .07), (-3.5 + R.gauss(0, .32), 7.2 + R.gauss(0, .2), R.uniform(.1, 1.2)), mat('fff0e8', .1, emit=.6), sub=2) for _ in range(38)]
+    group(boat, (-3.4, 2.3, .02), (0, 0, .38), 1.2); rope([(-2.1, 2.8, .72), (-1.6, 2.6, .45), (-1.2, 2.3, .85)], .02, mat('d8c090', .95))
+    # bucket of the day's catch, tackle box and a net
+    lathe([(.24, 0), (.32, .5), (.3, .5), (.24, .4), (0, .4)], (-.62, 1.5, .67), mat('8a98a4', .35, .85, .2)); [group(lambda: fish(c), (-.62 + d, 1.5, 1.2), (0, 1.35 + d, .4), .5) for d, c in ((-.1, '7ab0c8'), (.1, 'f0a050'))]
+    box((.62, .4, .28), (.55, .5, .82), mat('a8402c', .6), (0, 0, .2), .03); box((.64, .42, .04), (.55, .5, .97), BRASS(), (0, 0, .2), .01)
+    # lilies
+    for x, y, r in ((2.6, .6, .42), (3.3, 1.2, .5), (3.0, 2.0, .34), (4.2, .7, .4), (4.9, 1.9, .46), (-3.0, -.1, .4), (-4.0, .4, .5), (-4.8, -.2, .38), (5.7, 2.8, .4), (2.1, -.5, .34)):
+        q0 = R.random() * 6.28; mesh([(0, 0, .02)] + [(r * math.cos(q0 + .25 + k / 20 * 5.8), r * math.sin(q0 + .25 + k / 20 * 5.8), .02) for k in range(21)], [(0, k, k + 1) for k in range(1, 21)], (x, y, 0), mat('4a8a4a', .5, 0, .3, 4), solid=.02)
+        if r > .41: [flat([(-.07, 0), (0, .3), (.07, 0)], (x + .05 * math.cos(q), y + .05 * math.sin(q), .05), mat('ff9ac8' if x > 0 else 'fff0f4', .5, emit=.15), (-t * math.sin(q) * 0 - t, 0, q), .01) for t in (.35, .85) for q in [k * math.tau / 7 + t for k in range(7)]]
+    [ball(R.uniform(.015, .028), (R.choice((-1, 1)) * R.uniform(3.4, 9), R.uniform(1, 7), R.uniform(.4, 2.6)), mat('ffe88a', emit=18), sub=1) for _ in range(46)]; render('fishing')
 
 @scene
 def greenhouse():
@@ -1026,19 +1072,17 @@ def greenhouse():
     # the garden outside: lawn, borders in flower, and trees going back into haze
     ground((70, 60), mat('6a9a44', .95), .4, .2, 90, (0, 32, -.3)); grass(6000, -16, 16, 9.2, 24, ['6a9a3c', '8ab04a', '4f7a30'], .4)
     for k, (x, y, q, s_) in enumerate(((-9, 17, 'oak', 1.0), (9.4, 18, 'oak', 1.1), (-4.2, 22, 'ash', 1.1), (4.6, 23, 'ash', 1.15), (0, 28, 'oak', 1.3), (-13, 24, 'oak', 1.5), (13, 25, 'oak', 1.5))): group(globals()[f'{q}_tree'], (x, y, -.2), (0, 0, k * 1.3 * (q != 'ash')), s_)
-    for i in range(26): x = -11 + i * .88; r = R.uniform(.7, 1.15); y = R.uniform(10.2, 12); leaves([((x + R.uniform(-.5, .5), y, r * .5), r * .7) for _ in range(4)], .2, [R.choice(['4f8a3a', '6a9a3c', '3f7a3a']), '7aaa48'], 900); [flower((x + R.uniform(-.7, .7), y - .8, .1), R.choice(['ffd23a', 'ff7aa0', 'f4f0ff', 'c06aff']), .7, .2, 6, .9) for _ in range(3)]
-    [cloud((0, y, 3), 60, 9, 'e4f2ea', a, y, 2, .9, .45) for y, a in ((14, .25), (20, .35), (26, .4))]
+    for i in range(26): x = -11 + i * .88; r = R.uniform(.7, 1.15); y = R.uniform(10.2, 12); leaves([((x + R.uniform(-.5, .5), y, r * .5), r * .7) for _ in range(4)], .2, [R.choice(['4f8a3a', '6a9a3c', '3f7a3a']), '7aaa48'], 900); 0
+    [cloud((0, y, 3), 60, 9, 'e4f2ea', a, y, 2, .9, .45) for y, a in ((9.4, .35), (14, .45), (20, .5), (26, .5))]
     # climbers on the frame, ferns along the walls and baskets hung from the ribs
-    for y in (.6, 2.2, 3.8, 5.4, 7.0):
-        for a in (-1, 1): g = [((a * (W - .06), y + R.uniform(-.7, .7), z), .2) for z in np_range(.2, 2.7, .22)] + [((a * (W - (z - 2.7) * .9), y + R.uniform(-.5, .5), z), .2) for z in np_range(2.7, 4.2, .25)]; leaves(g, .16, ['4f8a3a', '6aa040', '3a7034'], 900); [flower((q[0][0] - a * .15, q[0][1], q[0][2]), R.choice(['ff9ac0', 'ffffff', 'b88aff']), .5, .2, 5, .1) for q in R.sample(g, 5)]
+    for y in (.6, 3.8, 7.0):
+        for a in (-1, 1): g = [((a * (W - .06), y + R.uniform(-.7, .7), z), .2) for z in np_range(.2, 2.7, .22)] + [((a * (W - (z - 2.7) * .9), y + R.uniform(-.5, .5), z), .2) for z in np_range(2.7, 4.2, .25)]; leaves(g, .16, ['4f8a3a', '6aa040', '3a7034'], 900); 0
     def basket(col): lathe([(0, -.3), (.2, -.24), (.32, 0), (.34, .03), (.28, .03)], (0, 0, 0), mat('8a6238', .95, 0, .4, 8)); [rope([(.32 * math.cos(q), .32 * math.sin(q), .02), (0, 0, .95)], .012, BRASS()) for q in (0, 2.1, 4.2)]; leaves([((0, 0, .1), .4)] + [((.34 * math.cos(q), .34 * math.sin(q), -.12 * k), .1) for q in (.4, 1.6, 2.9, 4.1, 5.3) for k in range(7)], .13, ['5a9a3c', '7ab04a'], 700); [flower((R.uniform(-.3, .3), R.uniform(-.3, .1), .1), col, .55, .25, 6, .35) for _ in range(9)]
-    for x, y, z, c in ((-2.7, 2.6, 3.35, 'ff7aa0'), (2.7, 2.6, 3.35, 'ffd23a'), (-1.7, 5.8, 3.7, 'c06aff'), (1.7, 5.8, 3.7, 'ff8a3a'), (0, 7.4, 3.9, 'f4f0ff')): group(lambda: basket(c), (x, y, z)); rope([(x, y, z + .95), (x, y, 5)], .012, BRASS())
-    def palm(loc, s): [mesh([(x * .16 * w, 0, 0) for x in (0,)] + [q for t in range(1, 10) for q in ((t * .24, -.13 * math.sin(t / 9 * math.pi) - .001, .5 * t * .24 - .029 * t * t + .03), (t * .24, .13 * math.sin(t / 9 * math.pi) + .001, .5 * t * .24 - .029 * t * t + .03))], [(0, 1, 2)] + [(2 * t - 1, 2 * t + 1, 2 * t + 2, 2 * t) for t in range(1, 9)], (0, 0, 0), ls, (0, 0, a * .7 + R.random() * .3), True) for a in range(9) for w in (1,)]
-    for x, y, s_ in ((-4.3, 2.2, 1.6), (4.3, 2.6, 1.7), (-4.2, 6, 1.9), (4.2, 6.4, 2), (-2.2, 7.8, 1.5), (2.4, 8, 1.5), (0, 8.2, 1.7)): lathe([(.24, 0), (.36, .5), (.4, .5), (.4, .58), (.32, .58)], (x, y, 0), mat('b0623c', .85, 0, .25)); group(lambda: palm((0, 0, 0), 1), (x, y, .6), (0, 0, R.random()), s_)
+    for x, y, z, c in ((-3.3, 2.6, 3.2, 'ff7aa0'), (3.3, 2.6, 3.2, 'ffd23a')): group(lambda: basket(c), (x, y, z)); rope([(x, y, z + .95), (x, y, 5)], .012, BRASS())
     def bed(x, y, w=2.3):
         for a in (-1, 1): box((w, .1, .5), (x, y + a * .62, .3), wood('8a5c38')); box((.1, 1.3, .5), (x + a * w / 2, y, .3), wood('8a5c38'))
         box((w - .1, 1.2, .1), (x, y, .48), mat('3a2618', .98, 0, .5, 7)); 
-    for x, y, c, s_ in ((0, 2.2, 'ffd23a', 1.35), (-2.75, 2.9, 'ff7aa0', 1.0), (2.75, 2.9, '7ad0ff', 1.0), (-2.75, 5.2, 'c06aff', .9), (2.75, 5.2, 'ff8a3a', .9), (0, 5, 'f4f0ff', 1)): bed(x, y); [flower((x - .8 + i * .4, y + (-.25 if i % 2 else .22), .52), c, s_ * R.uniform(.85, 1.1), .3, 6, .6) for i in range(5)]
+    for x, y in ((0, 5.2), (-2.75, 5.2), (2.75, 5.2)): bed(x, y); leaves([((x - .8 + i * .4, y, .72), .2) for i in range(5)], .16, ['5a9a44', '7ab052'], 700)
     def can(): lathe([(.2, 0), (.22, .4), (.16, .44)], (0, 0, 0), mat('5a8a9a', .35, .7)); cyl(.035, .5, (.34, 0, .3), mat('5a8a9a', .35, .7), (0, .8, 0)); cyl(.09, .05, (.52, 0, .48), mat('5a8a9a', .35, .7), (0, .8, 0)); rope([(-.18, 0, .06), (-.42, 0, .3), (-.14, 0, .44)], .025, mat('5a8a9a', .35, .7))
     group(can, (1.6, .9, 0), (0, 0, .5), 1.2); lathe([(.12, 0), (.18, .26), (.2, .28), (.16, .28)], (-1.5, .8, 0), mat('b0623c', .85)); lathe([(.12, 0), (.18, .26), (.2, .28), (.16, .28)], (-1.85, 1.0, 0), mat('b0623c', .85)); render('greenhouse')
 
@@ -1053,11 +1097,13 @@ def mastery():
 
 @scene
 def hideout():
-    stage(.6, '2a3050', .3, 5, ((0, -8, 2.8), (0, 3, 1.5)), 31); room(12.5, 6.4, 5, wood('5a3d28', .9), wood('6e4a2e', .85)); brickwall(-1.7, 1.7, 5.9, 0, 4.9, '6a5a54', (0, .85, .8), .8); box((2, 1, .3), (0, 5.7, .15), STONE('5a4e4c')); fire((-.25, 5.4, .3), 1.05, 330); fire((.3, 5.5, .3), .9, 160); [log((x, 5.4, .38), 1, .11, wood('4a3020'), (math.pi / 2, 0, z)) for x, z in ((-.25, .5), (.25, -.5))]; box((3.6, .55, .16), (0, 5.4, 2.75), wood('4a2e1c')); shield((0, 5.35, 3.7), '2a5a4a', s=.85); sword((.75, 5.42, 3.05), (0, .6, 0), .9); sword((-.75, 5.42, 3.05), (0, -.6, 0), .9); [candle((x, 5.3, 2.83), .22, 10) for x in (-1.4, 1.4)]
-    mesh([(-2.6, .4, .012), (2.6, .4, .012), (2.6, 4.4, .012), (-2.6, 4.4, .012)], [(0, 1, 2, 3)], (0, 0, 0), mat('7a2430', .95, 0, .35, 5)); mesh([(-2.2, .8, .02), (2.2, .8, .02), (2.2, 4, .02), (-2.2, 4, .02)], [(0, 1, 2, 3)], (0, 0, 0), mat('2a4a5a', .95, 0, .4, 6))
-    def chair(c): m = mat(c, .85, 0, .25, 4, sheen=.6); box((1.1, 1.0, .5), (0, 0, .4), m, bevel=.12); box((1.1, .3, 1.5), (0, .45, .95), m, (.1, 0, 0), .14); [box((.26, 1.0, .75), (a * .55, 0, .55), m, bevel=.11) for a in (-1, 1)]
-    group(lambda: chair('8a3030'), (-2.1, 3.4, 0), (0, 0, 2.3 - math.pi), 1.1); group(lambda: chair('3a5a3a'), (2.1, 3.4, 0), (0, 0, math.pi - 2.3), 1.1); table(-.6, .6, 2.5, .5, .8); lathe([(0, 0), (.14, 0), (.16, .2), (.14, .2)], (.2, 2.4, .5), wood('8a5c34')); books(-.45, -.1, 2.5, .5, .2)
-    group(lambda: chest(False), (-4.7, 4.6, 0), (0, 0, .3), 1.25); [(shelf(3, 5.8, 6.05, z), books(3.1, 5.7, 6, z + .03, .5)) for z in (1.4, 2.2, 3.0)]; armour_stand((4.9, 4.4, 0), mat('8d949c', .3, .9, .3, 5), s=1.1, cloth='2a5a4a'); window(-3.9, 6.26, 2.8, 1.8, 1.8, '7a98ff', 1.4, 160); barrel((-5.6, 2.4, 0), 1.05); crate((5.4, 2, 0), .9, .2); lantern((-2.4, 2.6, 4.0), 90); lantern((2.4, 2.6, 4.0), 90); light('AREA', (0, -3.5, 5), 170, 'ffe0c0', 3, (0, 3, 1)); render('hideout')
+    """a quiet room: a fire, a chair, a chest and a window, with the middle left clear for the character"""
+    stage(.55, '2a3050', .3, 5, ((0, -8, 2.8), (0, 3, 1.5)), 31); wl = mat('5c4030', .95, 0, .18, 1.2, bump=.15); room(12.5, 6.4, 5, wl, wood('5e4129', .85), beams=False); box((12.5, .24, .3), (0, 6.28, 4.6), wood(DARKWOOD)); box((12.5, .1, .9), (0, 6.36, .45), wood('4a3022'))
+    st = STONE('6e605a'); box((3.7, .9, 5), (0, 6.1, 2.5), st, bevel=.03); box((2.1, 1.1, 1.75), (0, 5.95, .9), mat('140d0b', 1), bevel=.35); [box((.42, .5, 2.0), (a * 1.3, 5.6, 1.0), STONE('8a7a70'), bevel=.05) for a in (-1, 1)]; box((3.1, .5, .42), (0, 5.6, 2.1), STONE('8a7a70'), bevel=.05); box((3.7, .7, .16), (0, 5.5, 2.45), wood('5a3a24'), bevel=.03); box((3.4, 1.3, .16), (0, 5.4, .08), STONE('5a4e4c'), bevel=.03)
+    fire((-.2, 5.2, .26), .95, 300); fire((.3, 5.3, .26), .8, 150); [log((x, 5.2, .32), 1, .11, wood('4a3020'), (math.pi / 2, 0, z)) for x, z in ((-.25, .5), (.25, -.5))]; [candle((x, 5.4, 2.53), h, 10) for x, h in ((-1.4, .34), (-1.15, .22), (1.35, .28))]
+    vs = [(2.7 * math.cos(q), 2.0 + 1.75 * math.sin(q), .012) for q in [k / 60 * math.tau for k in range(60)]]; mesh(vs, [tuple(range(60))], (0, 0, 0), mat('6a2a30', .95, 0, .2, 5)); mesh([(x * .86, 2 + (y - 2) * .86, .02) for x, y, _ in vs], [tuple(range(60))], (0, 0, 0), mat('8a4038', .95, 0, .2, 6))
+    def chair(c): m = mat(c, .85, 0, .2, 4, sheen=.6); box((1.1, 1.0, .5), (0, 0, .4), m, bevel=.12); box((1.1, .3, 1.5), (0, .45, .95), m, (.1, 0, 0), .14); [box((.26, 1.0, .75), (a * .55, 0, .55), m, bevel=.11) for a in (-1, 1)]
+    group(lambda: chair('3a5a4a'), (3.5, 3.9, 0), (0, 0, math.pi - 2.5), 1.2); group(lambda: chest(False), (-4.3, 4.7, 0), (0, 0, .25), 1.25); window(-3.9, 6.26, 2.9, 1.7, 1.7, '7a98ff', 1.4, 190); lantern((4.3, 4.6, 3.3), 110, 1.1, chain=1.6); light('AREA', (0, -3.5, 5), 190, 'ffe0c0', 3, (0, 3, 1)); render('hideout')
 def chest(open_=True, w='7a4e2a', gems=True):
     b = BRASS(); box((1.3, .8, .6), (0, 0, .3), wood(w)); [box((.1, .84, .64), (x, 0, .31), b) for x in (-.5, .5)]; box((1.34, .84, .07), (0, 0, .6), b); box((.22, .06, .26), (0, -.42, .5), GOLD())
     def lid():
@@ -1116,14 +1162,33 @@ def portal():
     for a in (-1, 1): crystal((a * 3.9, 3.6, 0), '7a5aff', 2.1, .5, 7); light('POINT', (a * 3.6, 2.6, 1), 120, '8a6aff', .3); cyl(.5, .4, (a * 5.6, 5, .2), st, n=8); cyl(.4, (4.6, 2.9)[a > 0], (a * 5.6, 5, (4.6, 2.9)[a > 0] / 2), st, n=12, smooth=False); [ball(R.uniform(.18, .4), (a * R.uniform(3, 7), R.uniform(3, 9), R.uniform(3.4, 6.5)), st, rough=.35, sub=2) for _ in range(9)]; candle((a * 1.75, 1.8, 0), .3, 20); candle((a * 2.05, 1.65, 0), .18, 12)
     [ball(.03, (R.gauss(0, 1.3), 3.4 + R.gauss(0, .5), 2.7 + R.gauss(0, 1.2)), mat('9ae0ff', emit=16), sub=1) for _ in range(70)]; group(lambda: (box((1.1, .7, .7), (0, 0, .35), st), mesh([(-.4, -.25, .72), (.4, -.25, .72), (.4, .25, .72), (-.4, .25, .72)], [(0, 1, 2, 3)], (0, 0, 0), mat('dcc89c', .95, 0, .3, 5), solid=.02)), (0, 1.2, 0), (0, 0, 0), .9); render('portal')
 
+def tallgem(loc, c, s=1):
+    """a cut stone standing on its point, the same shape as the skill gems"""
+    n = 6; rows = [(0, .02), (.5, .46), (1.25, .46), (1.62, .24)]; m = mat(c, .1, 0, 0, 1, bump=0, glass=.35); vs = [(r * math.cos(math.tau * k / n), r * math.sin(math.tau * k / n), z) for z, r in rows for k in range(n)]
+    fs = [(a * n + k, a * n + (k + 1) % n, (a + 1) * n + (k + 1) % n, (a + 1) * n + k) for a in range(3) for k in range(n)] + [tuple(range(18, 24))]
+    group(lambda: (mesh(vs, fs, (0, 0, 0), m), mesh([(x * .55, y * .55, .25 + z * .7) for x, y, z in vs], fs, (0, 0, 0), mat(c, emit=.9))), loc, (0, 0, .26), s); light('POINT', (loc[0], loc[1] - .9, loc[2] + .8 * s), 70, c, .4)
+
 @scene
 def shrine():
-    stage(.55, '1c2446', .35, 5, ((0, -7.6, 2.4), (0, 4, 1.9)), 31); cave('3e4258'); st = STONE('5a5e78')
-    for k, (r, z) in enumerate(((2.0, .14), (1.5, .4))): cyl(r, .28, (0, 3.6, z), st, n=9, smooth=False, bevel=.03)
-    cyl(.6, .9, (0, 3.6, .95), st, n=8, r2=.42, smooth=False); cs = ['ff3a4a', 'ff9a2a', 'ffe04a', '35e07a', '2ab8ff', 'a04aff', 'ff5ac0']; bigcut((0, 3.6, 2.25), '4ab8ff', .55, .8); light('POINT', (0, 2.8, 2.4), 240, '6ac0ff', .4)
-    for i, c in enumerate(cs): q = math.pi * (.12 + .76 * i / 6); x, z = 2.6 * math.cos(q), 1.3 + 2.0 * math.sin(q); bigcut((x, 3.4, z), c, .24, .6); light('POINT', (x, 2.9, z), 26, c, .15); rope([(0, 3.6, 2.35), (x * .5, 3.5, (2.35 + z) / 2 + .25), (x, 3.4, z)], .012, mat('aee0ff', emit=5))
-    for a in (-1, 1): crystal((a * 4, 4, 0), ('ff5a4a', '35e07a')[a > 0], 2, .4, 7); light('POINT', (a * 3.7, 3, 1), 90, ('ff5a4a', '35e07a')[a > 0], .3); [candle((a * (1.7 + .28 * i), 2.0 + .1 * i, 0), .16 + .1 * i, 14) for i in range(4)]
-    light('AREA', (0, -3, 4.6), 120, 'a8b8ff', 3, (0, 3, 1)); render('shrine')
+    """an old chapel wall with a niche for each kind of gem"""
+    stage(.55, '20243a', .35, 5, ((0, -7.4, 2.5), (0, 4, 1.75)), 31); wall = '5a5c70'; st = STONE('7a7a8c'); [box((.98, .98, .1), (-8 + i, -5 + j, -.05 + R.uniform(-.01, .01)), STONE('4a4a5c'), bevel=.03) for i in range(17) for j in range(12)]
+    box((18, .3, 8), (0, 6.6, 4), mat('2a2a3a', .95), bevel=0)
+    m = STONE(wall); z = 0; k = 0
+    niches = ((0, .95, 2.75), (-3.3, .8, 2.3), (3.3, .8, 2.3))
+    while z < 6.4:
+        x = -8.4 - (.5 if k % 2 else 0)
+        while x < 8.4:
+            cx, cz = x + .5, z + .22
+            if not any(abs(cx - nx) < r + .28 and .6 < cz < h + math.sqrt(max(0, (r + .28) ** 2 - (cx - nx) ** 2)) for nx, r, h in niches): box((.97, .6 + R.uniform(-.06, .06), .42), (cx, 5.6, cz), m, bevel=.04)
+            x += 1
+        z += .44; k += 1
+    for (nx, r, h), c, s in zip(niches, ('ff3040', '30d060', '3a80ff'), (1.15, .95, .95)):
+        cyl(r + .3, .1, (nx, 6.42, h), mat('2a2a3a', .95), (math.pi / 2, 0, 0)); box((2 * r + .5, .7, .24), (nx, 5.35, .72), st, bevel=.04); box((.62 * r, .5, .34), (nx, 5.4, 1.0), st, bevel=.05); tallgem((nx, 5.3, 1.16), c, s)
+        [box((.26, .5, .4), (nx + a * (r + .14), 5.3, .84 + .2 + q * .42), st, bevel=.04) for a in (-1, 1) for q in range(int((h - .84) / .42))]; [box((.3, .5, .36), (nx + (r + .16) * math.cos(q), 5.3, h + (r + .16) * math.sin(q)), st, (0, -q, 0), .04) for q in [math.pi * u / 10 for u in range(11)]]
+    for x in (-1.72, 1.72, -5.2, 5.2): cyl(.27, 5, (x, 4.9, 2.6), st, n=10, smooth=False); [cyl(.38, .26, (x, 4.9, z), st, n=10, smooth=False, bevel=.03) for z in (.14, 5.0)]
+    box((14, 1.5, .2), (0, 4.6, .06), st, bevel=.04); box((13, 1.2, .2), (0, 4.8, .24), st, bevel=.04)
+    [candle((x + d, 4.35 + R.uniform(-.2, .2), .34), h, 13, .07) for x in (-1.75, 1.75, -4.9, 4.9) for d, h in ((-.3, .3), (0, .5), (.28, .22))]; leaves([((x + R.uniform(-.3, .3), 5.2, z), .22) for x, z0 in ((-6.1, 5.6), (6.2, 5.4), (-.1, 5.8)) for z in np_range(z0 - 1.5, z0, .16)], .13, ['4a6a48', '5f7f52', '38563e'], 900)
+    light('SPOT', (0, -1, 7), 520, 'ffe0b8', .5, (0, 5.4, 1.6), 1.1, .8); light('AREA', (0, -4, 5), 150, 'a8b8ff', 4, (0, 4, 1)); render('shrine')
 
 @scene
 def observatory():
@@ -1330,6 +1395,29 @@ def _relic(c, trim, glow, k):
         if k > 2: [rope([(a * .75, 0, 1.0), (a * 1.25, 0, 1.6), (a * 1.15, 0, 2.1)], .06, t) for a in (-1, 1)]; [flat([(0, 0), (.5, .35), (.42, .7), (.1, .4)] if a > 0 else [(0, 0), (-.5, .35), (-.42, .7), (-.1, .4)], (a * .8, .1, 1.1), t, thick=.05) for a in (-1, 1)]
     return f
 for _id, _a in (('chapel_reliquary', ('7a5230', 'a8a8b0', 'ffd080', 0)), ('martyrs_reliquary', ('7a2024', 'c08a40', 'ff7a50', 1)), ('saints_reliquary', ('e8e0d0', 'e0a83a', '6ac8ff', 2)), ('empyrean_reliquary', ('2a3a7a', 'ffd060', 'fff0a0', 3))): thing(_id, _relic(*_a), ((-2, -6.4, 2.8), (0, 0, 1.05)), 72)
+
+# ---- the logs on Woodcutting's chopping block: five shapes in every wood, seen side on ----
+def _logs(id, bark, inner, spots=None, glow=0, moss=False):
+    def shape(k):
+        mid = lambda u: {3: .5 * math.sin(u * math.pi) ** 1.3}.get(k, 0)
+        rad = [lambda u: .56 - .16 * u, lambda u: .47 + .2 * max(0, 1 - u * 2.4) ** 1.5, lambda u: .45 + .17 * math.exp(-((u - .7) / .13) ** 2), lambda u: .42 + .04 * math.sin(u * 9), lambda u: .5 - .08 * u][k]; L = 3.3; n, q = 240, 200; vs, fs = [], []
+        for i in range(n + 1):
+            u = i / n; r0 = rad(u); x = (u - .5) * L
+            for j in range(q): a = math.tau * j / q; r = r0 * (1.03 + .08 * noise.noise(V((math.cos(a) * 3, math.sin(a) * 3, x * .8 + k * 7))) - .13 * max(0, .5 - abs(noise.noise(V((math.cos(a) * 7, math.sin(a) * 7, x * 1.3 + k * 3)))) * 3.2) - .05 * max(0, .5 - abs(noise.noise(V((math.cos(a) * 15, math.sin(a) * 15, x * 3)))) * 3)); z = r * math.sin(a); vs.append((x, r * math.cos(a), max(-r0 * .96, z) + r0 + mid(u)))
+        for i in range(n):
+            for j in range(q): fs.append((i * q + j, i * q + (j + 1) % q, (i + 1) * q + (j + 1) % q, (i + 1) * q + j))
+        fs += [tuple(range(q)), tuple(range(n * q, n * q + q))[::-1]]; m = mat(bark, .95, 0, .7, 3.4, 0, (.6, 5, 5), 1) if not glow else mat(bark, .6, 0, .35, 2.4, 0, (.7, 4, 4), .7); mesh(vs, fs, (0, 0, 0), m, smooth=True)
+        def stub(u, a, l, r, tilt): p = V(((u - .5) * L, 0, rad(u) + mid(u))); d = V((math.sin(tilt), -math.sin(a), math.cos(a) * math.cos(tilt))).normalized(); rot = d.to_track_quat('Z', 'Y').to_euler(); b = rad(u) * .7; cyl(r, l, p + d * (b + l / 2), m, rot, r2=r * .8, n=20); cyl(r * .72, .03, p + d * (b + l), mat(inner, .8), rot, n=20); cyl(r * .3, .04, p + d * (b + l), mat('8a5a30', .8), rot, n=16)
+        for s in [[(.3, .35, .5, .17, -.35)], [(.72, .2, .36, .13, .3)], [(.24, -.3, .34, .12, -.2)], [(.2, .3, .42, .15, -.4), (.78, .5, .34, .12, .4)], [(.6, .15, .62, .2, .5), (.36, 1.2, .1, .13, 0)]][k]: stub(*s)
+        on = lambda u, a, h=1.0: V(((u - .5) * L, -rad(u) * math.sin(a) * h, rad(u) * (1 + math.cos(a) * h) + mid(u)))
+        if spots:
+            for _ in range(46): u, a = R.uniform(.03, .97), R.uniform(.1, 1.7); box((R.uniform(.025, .05), .03, R.uniform(.05, .24)), on(u, a, 1.0), mat(spots, .9), (a - math.pi / 2, 0, R.uniform(-.1, .1)), .008)
+        if glow: [rope([on(min(.98, u + d * .035), a0 + .13 * math.sin(d * 1.3 + u * 30), 1.0) for d in range(7)], .012, mat(inner, emit=1.6)) for u, a0 in ((R.uniform(.05, .85), R.uniform(.2, 1.1)) for _ in range(9))]
+        if moss: leaves([(on(R.uniform(.05, .95), R.uniform(-.2, .5), 1.0), .1) for _ in range(40)], .11, ['6a8a3a', '86a048', '4f7030'], 2600)
+    def f():
+        for k in range(5): reset(960, 480, .55, 72, transparent=True, paint=3, seed=11 + k); world('d8dce8', .6); light('SUN', (-5, -7, 9), 4.4, 'ffe8c4', .1, (0, 0, .5)); light('SUN', (7, -3, 3), 1.2, 'a8c0ff', .3, (0, 0, .5)); camera((0, -30, 3.2), (0, 0, .76), 300); shape(k); render(f'log_{id}_{k}')
+    SCENES[f'logs_{id}'] = f
+for _id, _a in (('ash', ('cfc6b4', 'e8d2a4', '4a4038')), ('oak', ('5c4029', 'd8a868')), ('yew', ('7c3e2c', 'e8965a')), ('ironwood', ('474d59', '9aa4b0')), ('ancient', ('453a26', 'b8a878', None, 0, True)), ('spirit', ('3f6a90', '9ae0ff', None, 1)), ('worldwood', ('6e4a1a', 'ffd860', None, 1))): _logs(_id, *_a)
 
 if __name__ == '__main__':
     for a in ARGS[1:]: SCENES[a]()

@@ -25,18 +25,10 @@ import './mine-shaft.css';
 const BRACE_LABEL: Record<SwingResult, string> = { double: 'Perfect!', hit: 'Fixed', weak: 'A bit late', miss: 'Missed' };
 const HAZARD_NAME: Record<DelveHazard, string> = { 'cave-in': 'The roof is creaking', flood: 'Water is coming in', gas: 'Gas is leaking' };
 const MACHINE_DOES: Record<DelveHazard, string> = { flood: 'No more floods', gas: 'No more gas', 'cave-in': 'No more cave-ins' };
-const PICK_COLOR = ['#c8743f', '#a9b0b8', '#7fb8e6', '#5fbf8a', '#ffe08a', '#9c6fe0', '#6fd0a0', '#ff7f92'];
+const PICK_ART = import.meta.glob<string>('../../assets/items/picks/*.png', { eager: true, import: 'default', query: '?url&no-inline' });
 
 function Pick({ tier, size = 76 }: { tier: number; size?: number }) {
-  return (
-    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-      <path d="M30 18 L36 18 L35 60 L31 60 Z" fill="#7c5330" stroke="#3d2614" strokeWidth="1.5" />
-      <path d="M31 20 L33 20 L32.6 58 L31.6 58 Z" fill="#b5814d" />
-      <path d="M3 27 Q14 8 33 8 Q52 8 61 27 Q48 17 33 17 Q18 17 3 27 Z" fill={PICK_COLOR[tier]} stroke="#15161a" strokeWidth="1.6" />
-      <path d="M8 21 Q18 10 33 10 Q46 10 55 19 Q45 13 33 13 Q19 13 8 21 Z" fill="#fff" opacity="0.4" />
-      <rect x="28" y="7" width="10" height="13" rx="2" fill="#54483c" stroke="#15161a" strokeWidth="1.5" />
-    </svg>
-  );
+  return <img className="pick-art" src={PICK_ART[`../../assets/items/picks/pick-${tier}.png`]} alt="" width={size} height={size} draggable={false} />;
 }
 
 /** The mine cut open: every depth is a band of its own rock, and the lamp hangs where you're working. */

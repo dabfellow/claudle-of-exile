@@ -260,30 +260,6 @@
   letter-spacing: 0.02em;
 }
 
-/* ==================== 2. ARCHAEOLOGY BRUSHING ==================== */
-
-.mini-brush-wrap .mini-brush {
-  max-width: 232px;
-  gap: 4px;
-}
-
-.mini-brush-tile {
-  transition: filter 90ms ease, transform 90ms ease;
-}
-
-.mini-brush-tile:not(.open):hover {
-  filter: brightness(1.14);
-}
-
-.mini-brush-tile.open.find {
-  animation: brush-find-pop 180ms ease-out;
-}
-
-@keyframes brush-find-pop {
-  from { transform: scale(0.86); }
-  to { transform: scale(1); }
-}
-
 /* ==================== 3. ASTROLOGY TELESCOPE ==================== */
 
 .mini-patch.mini-sky.mini-telescope {

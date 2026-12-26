@@ -1811,8 +1811,8 @@ function CharacterTree({ s }: { s: GameState }) {
         </div>
 
         <div className="tree-purse">
-          <PointOrb tone="gold" left={s.passivePoints} total={totalPassive} label="Passive points" tip="Used for every node except masteries. Most nodes cost 1." />
-          <PointOrb tone="purple" left={s.masteryPoints} total={totalMastery} label="Mastery points" tip="Used for cluster mastery sockets" />
+          <Points kind="passive" left={s.passivePoints} total={totalPassive} label="Passive points" tip="Used for every node except masteries. Most nodes cost 1." />
+          <Points kind="mastery" left={s.masteryPoints} total={totalMastery} label="Mastery points" tip="Used for cluster mastery sockets" />
           <button
             className={`tree-regret ${refundMode ? 'active' : ''}`}
             aria-pressed={refundMode}
@@ -1998,7 +1998,7 @@ function SkillingTree({ s }: { s: GameState }) {
   return (
     <>
       <div className="tree-purse">
-        <PointOrb tone="green" left={skillPointsLeft(s)} total={skillTreePoints(s)} label="Skilling points" tip="1 point per 10 total levels across all your life skills. The whole tree can't be filled, so specialise." />
+        <Points kind="skilling" left={skillPointsLeft(s)} total={skillTreePoints(s)} label="Skilling points" tip="1 point per 10 total levels across all your life skills. The whole tree can't be filled, so specialise." />
         <span className="tree-regret" title="Refunding a node costs one"><MatIcon id="regret" size={34} /><span><b className="num">{s.storage.bank.regret ?? 0}</b><small>Orbs of Regret</small></span></span>
         <small className="tree-earn">+1 point for every 10 skill levels</small>
       </div>
@@ -2182,7 +2182,7 @@ function AscendancyTree({ s, a }: { s: GameState; a: AscendancyDef }) {
   return (
     <>
       <div className="tree-purse">
-        <PointOrb tone="gold" left={ascendancyPointsLeft(s)} total={s.ascendancy.points} label="Ascendancy points" tip="Trials are the only way to earn these" />
+        <Points kind="ascendancy" left={ascendancyPointsLeft(s)} total={s.ascendancy.points} label="Ascendancy points" tip="Trials are the only way to earn these" />
         <span className="tree-regret"><MatIcon id="regret" size={34} /><span><b className="num">{s.storage.bank.regret ?? 0}</b><small>Orbs of Regret</small></span></span>
         <span className="tree-regret"><MatIcon id="divine" size={34} /><span><b className="num">{s.storage.bank.divine ?? 0}</b><small>Divine Orbs</small></span></span>
         <span className="spacer" />
@@ -2246,9 +2246,18 @@ function AscendancyPane({ s }: { s: GameState }) {
 }
 
 /** Points left to spend, as one big coin. It glows while there are some. */
-function PointOrb({ tone, left, total, label, tip }: { tone: 'gold' | 'purple' | 'green'; left: number; total: number; label: string; tip: string }) {
+const POINT_ART = {
+  passive: new URL('../../assets/items/points/passive.png', import.meta.url).href,
+  mastery: new URL('../../assets/items/points/mastery.png', import.meta.url).href,
+  skilling: new URL('../../assets/items/points/skilling.png', import.meta.url).href,
+  ascendancy: new URL('../../assets/items/points/ascendancy.png', import.meta.url).href,
+};
+
+/** A kind of point: its picture, how many you have left, and how many you've earned. */
+function Points({ kind, left, total, label, tip }: { kind: keyof typeof POINT_ART; left: number; total: number; label: string; tip: string }) {
   return (
-    <span className={`point-orb ${tone} ${left > 0 ? 'lit' : ''}`} title={tip}>
+    <span className={`tree-points ${kind} ${left > 0 ? 'lit' : ''}`} title={tip}>
+      <img src={POINT_ART[kind]} alt="" width={36} height={36} draggable={false} />
       <b className="num">{left}</b>
       <span>{label}<small className="num">{left > 0 ? `of ${total} to spend` : `all ${total} spent`}</small></span>
     </span>

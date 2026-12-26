@@ -1,24 +1,29 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { columnProfile, logWindow, massShare, splitResult, type SwingResult } from '../../engine/minigame';
 import { useGame } from '../../game';
-import logArt from '../../assets/woodcutting/split-log.png';
 import axeArt from '../../assets/ui/decorations/axe.png';
+import type { GameState } from '../../engine/types';
 
 /*
- * Woodcutting's chopping block (docs/WOODCUTTING_GIANTS.md). A log lies on the block, drawn from real art
- * ("Wood log" by EyAxeMan, CC0) and mirrored, flipped and trimmed so each one balances somewhere new. The axe is the
- * game's own axe icon. The split is judged on the picture itself: each pixel column of the log weighs what is solid
+ * Woodcutting's chopping block (docs/WOODCUTTING_GIANTS.md). A log from the tree you're felling lies on the block: five
+ * shapes in every wood, drawn by scripts/scenes.py, mirrored and trimmed so each one balances somewhere new. The axe is
+ * the game's own axe icon. The split is judged on the picture itself: each pixel column of the log weighs what is solid
  * in it, so the branch and the bumps count toward their side.
  */
+
+const LOGS = import.meta.glob<string>('../../assets/woodcutting/logs/*.webp', { eager: true, import: 'default', query: '?url&no-inline' });
+const SHAPES = 5;
+/** the fresh-cut face of each wood: its colour, its rings and its bark */
+const FACE: Record<string, [string, string, string]> = {
+  ash: ['#ecd9b2', '#c9a873', '#8f877a'], oak: ['#dfb277', '#a8713c', '#4a321f'], yew: ['#eda06a', '#bd6238', '#5e2c1e'], ironwood: ['#a9b2bf', '#6f7988', '#343a45'],
+  ancient: ['#c4b486', '#8d7a4a', '#352c1c'], spirit: ['#bfeaff', '#6ab4e0', '#2c5474'], worldwood: ['#ffe28a', '#d9992c', '#5c3d12'],
+};
+const woodOf = (s: GameState) => { const id = s.giant.current?.region ?? 'oak'; return id in FACE ? id : 'oak'; };
 
 const VB_W = 360;
 const VB_H = 250;
 const BLOCK_TOP = 200;
 const IMG_W = 300;
-const ART_W = 640;
-const ART_H = 291;
-/** The branch takes up about the top 38% of the picture; flipped upside down, the log rests on its body, not the branch. */
-const BRANCH_DEPTH = 0.38;
 const STRIKE_MS = 120;
 const NEXT_MS = 750;
 
@@ -28,14 +33,14 @@ const AXE_SCALE = 3.6;
 const STRIKE_ANGLE = 58;
 const READY_ANGLE = 30;
 
-interface LogShape { cols: number[]; top: number[]; bottom: number[] }
-let shape: LogShape | null = null;
-let loading: Promise<LogShape> | null = null;
+/** `body` is the top edge without the branches, for drawing the cut faces */
+interface LogShape { ratio: number; cols: number[]; top: number[]; bottom: number[]; body: number[] }
+const shapes: Record<string, LogShape> = {};
+const loading: Record<string, Promise<void>> = {};
 
-/** Reads the log picture once: how solid each column is, and where its top and bottom edges are. */
-function loadShape(): Promise<LogShape> {
-  if (shape) return Promise.resolve(shape);
-  loading ??= new Promise((resolve, reject) => {
+/** Reads a log picture once: how solid each column is, and where its top and bottom edges are. */
+function loadShape(src: string): Promise<void> {
+  loading[src] ??= new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
       const c = document.createElement('canvas');
@@ -55,68 +60,87 @@ function loadShape(): Promise<LogShape> {
           }
         }
       }
-      shape = { cols: columnProfile(data, width, height), top, bottom };
-      resolve(shape);
+      const near = (a: number[], x: number, pick: (...n: number[]) => number) => pick(...a.slice(Math.max(0, x - 55), x + 56));
+      const low = top.map((_, x) => near(top, x, Math.max));
+      shapes[src] = { ratio: height / width, cols: columnProfile(data, width, height), top, bottom, body: low.map((_, x) => near(low, x, Math.min)) };
+      resolve();
     };
     img.onerror = reject;
-    img.src = logArt;
+    img.src = src;
   });
-  return loading;
+  return loading[src];
 }
 
-interface Variant { flip: boolean; upside: boolean; trimL: number; trimR: number; squash: number }
+interface Variant { wood: string; src: string; flip: boolean; trimL: number; trimR: number; squash: number }
 
-function newVariant(twisted: boolean): Variant {
+function newVariant(wood: string, twisted: boolean, last?: string): Variant {
   const trim = twisted ? 0.34 : 0.22;
-  return {
-    flip: Math.random() < 0.5,
-    upside: Math.random() < 0.35,
-    trimL: Math.random() * trim,
-    trimR: Math.random() * trim,
-    squash: 0.85 + Math.random() * 0.25,
-  };
+  const all = Array.from({ length: SHAPES }, (_, k) => LOGS[`../../assets/woodcutting/logs/${wood}_${k}.webp`]).filter((x) => x !== last);
+  return { wood, src: all[Math.floor(Math.random() * all.length)], flip: Math.random() < 0.5, trimL: Math.random() * trim, trimR: Math.random() * trim, squash: 0.88 + Math.random() * 0.2 };
+}
+
+/** Loads the picture for a log and says when it is ready to draw. */
+function useShape(src: string): LogShape | undefined {
+  const [, ready] = useState('');
+  useEffect(() => {
+    let here = true;
+    void loadShape(src).then(() => { if (here) ready(src); });
+    return () => { here = false; };
+  }, [src]);
+  return shapes[src];
 }
 
 /** Where a variant sits on the block, in view units. */
 function layout(v: Variant) {
-  const imgH = (IMG_W * ART_H / ART_W) * v.squash;
+  const imgH = IMG_W * (shapes[v.src]?.ratio ?? 0.4) * v.squash;
   const visW = IMG_W * (1 - v.trimL - v.trimR);
   const visX0 = (VB_W - visW) / 2;
-  const imgX = visX0 - v.trimL * IMG_W;
-  const imgY = v.upside ? BLOCK_TOP - imgH * (1 - BRANCH_DEPTH) : BLOCK_TOP - imgH;
-  return { imgH, visW, visX0, imgX, imgY };
+  return { imgH, visW, visX0, imgX: visX0 - v.trimL * IMG_W, imgY: BLOCK_TOP + 3 - imgH };
 }
 
-/** The log's top edge, in view units, `at` (0 to 1) across what you see. */
-function topAt(v: Variant, at: number): number {
+/** One of the log's edges, in view units, `at` (0 to 1) across what you see. */
+function edgeAt(v: Variant, at: number, edge: 'top' | 'bottom' | 'body'): number {
   const { imgH, imgY } = layout(v);
-  if (!shape) return imgY + imgH * 0.35;
+  const line = shapes[v.src]?.[edge];
+  if (!line) return imgY + imgH * 0.35;
   const shown = v.trimL + Math.min(1, Math.max(0, at)) * (1 - v.trimL - v.trimR);
-  const col = Math.min(ART_W - 1, Math.max(0, Math.round((v.flip ? 1 - shown : shown) * (ART_W - 1))));
-  const frac = v.upside ? 1 - shape.bottom[col] : shape.top[col];
-  return imgY + frac * imgH;
+  return imgY + line[Math.min(line.length - 1, Math.max(0, Math.round((v.flip ? 1 - shown : shown) * (line.length - 1))))] * imgH;
 }
 
+/** A piece of the log: rounded where it was sawn on the left, and showing its rings on the right. */
 function LogPicture({ v, from, to, id }: { v: Variant; from: number; to: number; id: string }) {
+  if (!shapes[v.src]) return null;
   const { imgH, visW, visX0, imgX, imgY } = layout(v);
+  const x0 = visX0 + from * visW, x1 = visX0 + to * visW;
+  const end = (at: number) => { const a = edgeAt(v, at, 'body'), b = edgeAt(v, at, 'bottom'); return { a, b, y: (a + b) / 2, ry: Math.max(1, (b - a) / 2) }; };
+  const l = end(from), r = end(to), lx = Math.min(l.ry * 0.3, (x1 - x0) / 2), rx = r.ry * 0.3;
+  const [wood, ring, bark] = FACE[v.wood];
   return (
     <>
-      <clipPath id={id}><rect x={visX0 + from * visW} y="0" width={(to - from) * visW} height={VB_H} /></clipPath>
+      <clipPath id={id}><path d={`M${x0 + lx} 0 H${x1} V${VB_H} H${x0 + lx} V${l.b} A${lx} ${l.ry} 0 0 1 ${x0 + lx} ${l.a} Z`} /></clipPath>
       <g clipPath={`url(#${id})`}>
-        <g transform={`translate(${imgX + IMG_W / 2} ${imgY + imgH / 2}) scale(${v.flip ? -1 : 1} ${v.upside ? -1 : 1}) translate(${-IMG_W / 2} ${-imgH / 2})`}>
-          <image href={logArt} width={IMG_W} height={imgH} preserveAspectRatio="none" />
-        </g>
+        <image href={v.src} width={IMG_W} height={imgH} preserveAspectRatio="none" transform={`translate(${imgX + (v.flip ? IMG_W : 0)} ${imgY}) scale(${v.flip ? -1 : 1} 1)`} />
+      </g>
+      <g transform={`translate(${x1} ${r.y})`} fill="none" strokeWidth="1.6">
+        <ellipse rx={rx} ry={r.ry} fill={wood} stroke={bark} strokeWidth="3.5" />
+        {[0.72, 0.48, 0.24].map((k) => <ellipse key={k} rx={rx * k} ry={r.ry * k} stroke={ring} />)}
+        <path d={`M0 0 L${rx * 0.5} ${-r.ry * 0.62}`} stroke={ring} />
       </g>
     </>
   );
 }
 
+/** An old stump, cut flat, with the marks of every log before this one. */
 function Block() {
+  const y = BLOCK_TOP + 4;
   return (
     <g aria-hidden="true">
-      <ellipse className="split-shadow" cx={VB_W / 2} cy={BLOCK_TOP + 2} rx="150" ry="8" />
-      <rect className="split-block" x="20" y={BLOCK_TOP} width={VB_W - 40} height={VB_H - BLOCK_TOP - 8} rx="4" />
-      <path className="split-block-grain" d={`M34 ${BLOCK_TOP + 14} H${VB_W - 40} M50 ${BLOCK_TOP + 28} H${VB_W - 70}`} />
+      <path className="split-stump" d={`M14 ${y} Q22 ${y + 26} 8 ${VB_H} H352 Q338 ${y + 26} 346 ${y} Z`} />
+      <path className="split-stump-bark" d={`M44 ${y + 16} Q50 ${y + 32} 42 ${VB_H} M96 ${y + 20} Q92 ${y + 34} 98 ${VB_H} M150 ${y + 22} V${VB_H} M212 ${y + 22} Q216 ${y + 36} 210 ${VB_H} M268 ${y + 20} Q264 ${y + 34} 270 ${VB_H} M318 ${y + 15} Q312 ${y + 32} 320 ${VB_H}`} />
+      <ellipse className="split-stump-top" cx={VB_W / 2} cy={y} rx="166" ry="15" />
+      <ellipse className="split-stump-ring" cx={VB_W / 2} cy={y} rx="122" ry="10.5" />
+      <ellipse className="split-stump-ring" cx={VB_W / 2} cy={y} rx="74" ry="6" />
+      <ellipse className="split-shadow" cx={VB_W / 2} cy={y} rx="146" ry="7" />
     </g>
   );
 }
@@ -135,22 +159,22 @@ function Axe({ x, y, angle, moving }: { x: number; y: number; angle: number; mov
 export function SplitGame({ onSwing }: { onSwing: (r: SwingResult) => void }) {
   const s = useGame();
   const twisted = !!s.giant.current?.quirks.includes('twisted');
-  const [ready, setReady] = useState(!!shape);
-  const [v, setV] = useState(() => newVariant(twisted));
+  const wood = woodOf(s);
+  const [v, setV] = useState(() => newVariant(wood, twisted));
+  const shape = useShape(v.src);
   const [phase, setPhase] = useState<'ready' | 'strike' | 'split'>('ready');
   const [cut, setCut] = useState<{ at: number; left: number; n: number } | null>(null);
   const [aim, setAim] = useState(0.5);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  useEffect(() => { void loadShape().then(() => setReady(true)); }, []);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const profile = ready && shape ? logWindow(shape.cols, v.flip, v.trimL, v.trimR) : [1];
+  const profile = shape ? logWindow(shape.cols, v.flip, v.trimL, v.trimR) : [1];
   const { visW, visX0 } = layout(v);
   const xAt = (at: number) => visX0 + at * visW;
 
   const chop = (at: number) => {
-    if (phase !== 'ready' || !ready) return;
+    if (phase !== 'ready' || !shape) return;
     const left = massShare(profile, at);
     setCut({ at, left, n: Math.random() });
     setPhase('strike');
@@ -161,7 +185,7 @@ export function SplitGame({ onSwing }: { onSwing: (r: SwingResult) => void }) {
     timers.current.push(setTimeout(() => {
       setCut(null);
       setPhase('ready');
-      setV(newVariant(twisted));
+      setV(newVariant(wood, twisted, v.src));
     }, STRIKE_MS + NEXT_MS));
   };
   const across = (e: ReactPointerEvent<SVGSVGElement>) => {
@@ -171,8 +195,8 @@ export function SplitGame({ onSwing }: { onSwing: (r: SwingResult) => void }) {
 
   const at = cut?.at ?? aim;
   let peak = BLOCK_TOP;
-  for (let i = 0; i <= 20; i++) peak = Math.min(peak, topAt(v, i / 20));
-  const landY = topAt(v, at);
+  for (let i = 0; i <= 20; i++) peak = Math.min(peak, edgeAt(v, i / 20, 'top'));
+  const landY = edgeAt(v, at, 'top');
   const off = cut ? Math.abs(cut.left - 50) : 0;
   const grade = cut ? splitResult(cut.left) : '';
   const axeY = phase === 'ready' ? Math.max(30, peak - 26) : phase === 'strike' ? landY : landY + 6;
@@ -213,13 +237,13 @@ export function SplitGame({ onSwing }: { onSwing: (r: SwingResult) => void }) {
                 style={{ ['--dx' as string]: `${(i % 2 ? 1 : -1) * (12 + i * 8)}px`, ['--dy' as string]: `${-16 - (i * 9) % 26}px` }}
               />
             ))}
-            <text className={`mini-split-pct ${grade}`} x={Math.max(26, visX0 - 6)} y={BLOCK_TOP + 30} textAnchor="middle">{Math.round(cut.left)}%</text>
-            <text className={`mini-split-pct ${grade}`} x={Math.min(VB_W - 26, visX0 + visW + 6)} y={BLOCK_TOP + 30} textAnchor="middle">{Math.round(100 - cut.left)}%</text>
+            <text className={`mini-split-pct ${grade}`} x={Math.max(26, visX0 - 6)} y={BLOCK_TOP + 40} textAnchor="middle">{Math.round(cut.left)}%</text>
+            <text className={`mini-split-pct ${grade}`} x={Math.min(VB_W - 26, visX0 + visW + 6)} y={BLOCK_TOP + 40} textAnchor="middle">{Math.round(100 - cut.left)}%</text>
           </>
         ) : (
           <>
             <LogPicture v={v} from={0} to={1} id="split-whole" />
-            {phase === 'ready' && <line className="mini-split-aim" x1={xAt(aim)} x2={xAt(aim)} y1={axeY + 6} y2={BLOCK_TOP} />}
+            {phase === 'ready' && <line className="mini-split-aim" x1={xAt(aim)} x2={xAt(aim)} y1={axeY + 6} y2={BLOCK_TOP + 2} />}
           </>
         )}
         <Axe x={xAt(at)} y={axeY} angle={phase === 'ready' ? READY_ANGLE : STRIKE_ANGLE} moving={phase === 'strike'} />
@@ -237,7 +261,9 @@ export function SplitGame({ onSwing }: { onSwing: (r: SwingResult) => void }) {
 
 /** The chopping block while you are not felling: a log waiting, and the axe resting on the block. */
 export function SplitIdle() {
-  const v: Variant = { flip: false, upside: false, trimL: 0.05, trimR: 0.05, squash: 1 };
+  const wood = woodOf(useGame());
+  const v: Variant = { wood, src: LOGS[`../../assets/woodcutting/logs/${wood}_0.webp`], flip: false, trimL: 0.05, trimR: 0.05, squash: 1 };
+  useShape(v.src);
   return (
     <svg className="mini-split-log idle" viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden="true">
       <Block />

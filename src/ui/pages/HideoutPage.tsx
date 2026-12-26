@@ -19,9 +19,7 @@ import { game, useGame } from '../../game';
 import { Cost, fmt, fmtTime, GameIcon, MatIcon, Tooltip } from '../components/common';
 import { EventsCard } from '../components/EventCalendar';
 import { Icon } from '../components/Icon';
-import { openItemMenu } from '../components/ItemMenu';
 import { materialSources } from '../components/materialSources';
-import { PaperDoll } from '../components/PaperDoll';
 import type { Page } from '../Layout';
 import { placeArt, thumbArt, type Place } from '../places/art';
 import { heroArt } from '../places/heroes';
@@ -44,7 +42,7 @@ const RETIRED = new Set<SkillId>(['agility', 'runecarving', 'cooking']);
 export function Embers() {
   const embers = useMemo(
     () =>
-      Array.from({ length: 18 }, (_, i) => ({
+      Array.from({ length: 7 }, (_, i) => ({
         left: `${(i * 53) % 100}%`,
         delay: `${(i * 0.7) % 6}s`,
         dur: `${5 + ((i * 1.3) % 5)}s`,
@@ -85,16 +83,13 @@ function lifeSkills(s: GameState, group: 'gathering' | 'production'): SkillId[] 
   return SKILL_IDS.filter((id) => id !== 'combat' && SKILLS[id].group === group && (id !== 'cartography' || cartographyOpen(s)));
 }
 
-/** Home: you by the fire, what you're doing, your skills as places to go, and the stations you can build up. */
+/** Home: you by the fire (click yourself for your gear and every stat), what you're doing, your skills as places to go, and the stations you can build up. */
 export function HideoutPage({ go }: { go: (p: Page) => void }) {
   const s = useGame();
   return (
     <div className="page hideout">
       <Fireside go={go} />
-      <div className="home-floor">
-        <section className="home-worn" aria-label="What you're wearing"><h2>Worn</h2><PaperDoll s={s} onItem={(_, it) => openItemMenu(it.uid)} onEmpty={() => go('equipment')} onFlask={() => go('equipment')} /></section>
-        {!isClassic(s) && <SkillDoors go={go} />}
-      </div>
+      {!isClassic(s) && <SkillDoors go={go} />}
       <StationLedger go={go} />
       <EventsCard />
     </div>
@@ -113,7 +108,7 @@ function Fireside({ go }: { go: (p: Page) => void }) {
   const best = Math.max(d.dps, ...s.skillBar.map((g) => (g ? skillSummary(d, g).perSecond : 0)));
   const figures: [string, string, string, string?][] = [
     ['heart', 'Life', fmt(d.maxLife), 'life'], ...(d.maxEs > 0 ? [['offhand', 'Energy Shield', fmt(d.maxEs), 'es'] as [string, string, string, string]] : []), ['drop', 'Mana', fmt(d.maxMana), 'mana'],
-    ['combat', 'Best damage a second', fmt(Math.round(best))], ['target', 'Critical chance', `${d.critChance.toFixed(1)}%`], ['body', 'Armour', fmt(d.armour)], ['wind', 'Evasion', fmt(d.evasion)],
+    ['combat', 'Damage a second', fmt(Math.round(best))],
   ];
   return (
     <section className="stage fireside" style={{ '--skill': c.color, backgroundImage: `url(${placeArt('hideout')})` } as CSSProperties} aria-label="Your hideout">
@@ -129,7 +124,6 @@ function Fireside({ go }: { go: (p: Page) => void }) {
       <ul className="fireside-figures">
         {figures.map(([icon, label, value, tone]) => <li key={label} className={tone} title={label}><Icon name={icon} size={19} /><b className="num">{value}</b><small>{label}</small></li>)}
         <li className="res" title="Fire, Cold and Lightning resistance. 75% is the cap.">{(['fire', 'cold', 'light'] as const).map((r) => <b key={r} className={`num ${r} ${d.res[r] < 0 ? 'under' : ''}`}>{d.res[r]}%</b>)}<small>Resistances</small></li>
-        <li className="res" title="Strength, Dexterity and Intelligence"><b className="num str">{d.attributes.str}</b><b className="num dex">{d.attributes.dex}</b><b className="num int">{d.attributes.int}</b><small>Attributes</small></li>
       </ul>
     </section>
   );

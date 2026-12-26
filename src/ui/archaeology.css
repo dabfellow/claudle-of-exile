@@ -593,40 +593,6 @@ button.glyph-tile:hover { border-color: var(--script); }
 .secret-chapter { margin-top: 10px; padding: 8px; border: 1px dashed var(--script); border-radius: 6px; }
 
 /* the brushing patch */
-.mini-brush-wrap { display: flex; flex-direction: column; gap: 6px; align-items: center; width: 100%; }
-.mini-brush {
-  display: grid;
-  gap: 3px;
-  width: 100%;
-  max-width: 320px;
-  padding: 6px;
-  background: var(--bg-2);
-  border: 1px solid var(--line-2);
-  border-radius: 6px;
-  touch-action: manipulation;
-}
-.mini-brush-tile {
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 3px;
-  font-size: 14px;
-  padding: 0;
-  cursor: pointer;
-  background: #5a4632;
-  color: rgba(255, 255, 255, 0.55);
-}
-.mini-brush-tile.ghost { background: #6a5238; color: rgba(255, 235, 200, 0.55); }
-.mini-brush-tile.crack:not(.open) { background: repeating-linear-gradient(55deg, #5a4632 0 7px, #4a3a28 7px 8px); color: rgba(20, 14, 8, 0.6); }
-.mini-brush-tile.open { background: var(--panel); cursor: default; }
-.mini-brush-tile.open.find { background: #7a6a3a; color: var(--accent-2); }
-.mini-brush-tile.open.chipped { background: var(--panel-2); color: var(--bad); }
-.mini-brush-chips { display: flex; gap: 6px; align-items: center; font-size: 12px; }
-.mini-brush-pip { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--line-2); }
-.mini-brush-pip.used { background: var(--bad); border-color: var(--bad); }
-
 /* ---------- Desk active dig status ---------- */
 
 /* ---------- Relic form base & implicit details ---------- */

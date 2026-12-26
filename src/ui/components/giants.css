@@ -28,8 +28,8 @@
   outline-offset: 2px;
 }
 .split-shadow { fill: rgba(0, 0, 0, 0.45); }
-.split-block { fill: #2c2118; stroke: #18110b; stroke-width: 1.5; }
-.split-block-grain { fill: none; stroke: rgba(255, 220, 170, 0.07); stroke-width: 2; stroke-linecap: round; }
+.split-stump { fill: #4a3322; } .split-stump-bark { fill: none; stroke: #2c1d12; stroke-width: 5; stroke-linecap: round; }
+.split-stump-top { fill: #b98d5c; stroke: #3a2616; stroke-width: 3; } .split-stump-ring { fill: none; stroke: #946a3e; stroke-width: 1.6; }
 .split-axe-art { image-rendering: pixelated; }
 .mini-split-aim {
   stroke: var(--accent-2);

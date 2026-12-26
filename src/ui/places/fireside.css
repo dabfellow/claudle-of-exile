@@ -9,7 +9,7 @@
 .fireside-now:hover { background: linear-gradient(180deg, #59401f, #2a1d10); }
 .fireside-now.going { border-color: #7fd99a; padding-bottom: 14px; }
 .fireside-now.going .stage-words b { color: #a5f0b9; }
-.fireside-figures { position: absolute; inset: auto 0 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 26px; margin: 0; padding: 10px 14px 13px; background: rgba(9, 7, 8, 0.72); list-style: none; }
+.fireside-figures { position: absolute; inset: auto 0 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 46px; margin: 0; padding: 11px 14px 14px; background: rgba(9, 7, 8, 0.72); list-style: none; }
 .fireside-figures li { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 8px; }
 .fireside-figures b { color: #fff; font-size: 18px; line-height: 1.15; }
 .fireside-figures small { grid-column: 1 / -1; color: #d6cdbf; font-size: 11.5px; }
@@ -19,17 +19,9 @@
 .fireside-figures .mana svg { color: var(--mana-2); }
 .fireside-figures .res { grid-template-columns: repeat(3, auto); }
 .fireside-figures .fire { color: #ff9a6b; } .fireside-figures .cold { color: #8fd0ff; } .fireside-figures .light { color: #ffe27a; }
-.fireside-figures .str { color: var(--str); } .fireside-figures .dex { color: var(--dex); } .fireside-figures .int { color: var(--int); }
 
-.home-floor { display: grid; grid-template-columns: minmax(290px, 0.72fr) minmax(0, 2fr); gap: 26px; margin-top: 20px; }
-.home-floor > :only-child { grid-column: 1 / -1; }
 html:not(#t) .page.hideout h2 { margin: 0 0 10px; font: 700 20px/1.2 var(--font-display); color: #ffe2a3; }
 html:not(#t) .page.hideout h2 small { margin-left: 8px; color: var(--muted); font: 400 var(--fs-sm) var(--font); }
-
-html:not(#t) .home-worn .doll { grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: 380px; }
-html:not(#t) .home-worn .doll-slot { width: 100%; min-width: 0; }
-html:not(#t) .home-worn .doll-slot .cell { width: 100%; }
-.home-worn .ilvl { display: none; }
 
 .event-calendar { margin-bottom: 20px; }
 .event-calendar ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -43,14 +35,15 @@ html:not(#t) .home-worn .doll-slot .cell { width: 100%; }
 .event-words b { color: #fff; font: 700 17px/1.2 var(--font-display); }
 .event-page.on .event-words span { color: #a5f0b9; }
 
-.skill-doors { display: grid; align-content: start; gap: 18px; }
+.skill-doors { display: grid; align-content: start; gap: 22px; margin-top: 24px; }
 html:not(#t) .skill-doors .hl-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.skill-door, .station { position: relative; display: flex; align-items: flex-end; min-width: 0; height: 104px; padding: 0 10px 14px; border: 1px solid #4a4038; border-radius: 12px; overflow: hidden; background: #1a1614 center / cover; color: #fff; font: inherit; text-align: left; cursor: pointer; isolation: isolate; transition: transform 0.12s, border-color 0.12s; }
-.skill-door::before, .station::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 25%, rgba(8, 6, 8, 0.9) 82%); }
+.skill-door, .station { position: relative; display: flex; align-items: flex-end; min-width: 0; height: 84px; padding: 0 11px 15px; border: 1px solid #332d2e; border-radius: 12px; overflow: hidden; background: #1a1614 center / cover; color: #fff; font: inherit; text-align: left; cursor: pointer; isolation: isolate; transition: transform 0.12s, border-color 0.12s; }
+.skill-door::before, .station::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(17, 15, 20, 0.6), rgba(17, 15, 20, 0.88)); transition: opacity 0.15s; }
+.skill-door:hover::before, .station:hover::before, .skill-door.going::before, .station[aria-pressed='true']::before { opacity: 0.55; }
 .skill-door:hover, .station:hover { transform: translateY(-3px); border-color: #f0c876; }
 .skill-door b { font: 700 16px/1.15 var(--font-display); text-shadow: 0 1px 4px #000, 0 0 8px #000; }
-.skill-door i { position: absolute; right: 7px; top: 7px; display: grid; place-items: center; min-width: 32px; height: 27px; padding: 0 7px; border-radius: 9px; background: rgba(8, 6, 8, 0.84); color: #fff; font-style: normal; font-weight: 700; }
-.skill-door u, .station u { position: absolute; inset: auto 0 0; height: 5px; background: rgba(0, 0, 0, 0.6); }
+.skill-door i { position: absolute; right: 7px; top: 7px; display: grid; place-items: center; min-width: 32px; height: 27px; padding: 0 7px; border-radius: 9px; background: none; color: #ffe2a3; font-style: normal; font-weight: 700; }
+.skill-door u, .station u { position: absolute; inset: auto 0 0; height: 3px; background: rgba(0, 0, 0, 0.5); }
 .skill-door s, .station s { display: block; height: 100%; background: color-mix(in srgb, var(--skill, var(--station)) 78%, #fff); }
 .skill-door.going { border: 2px solid #7fd99a; box-shadow: 0 0 16px rgba(127, 217, 154, 0.4); }
 .skill-door.shut, .station.shut { filter: grayscale(0.85) brightness(0.72); }
@@ -60,7 +53,7 @@ html:not(#t) .skill-doors .hl-skills { display: grid; grid-template-columns: rep
 .stations { margin: 28px 0 22px; }
 .station-floor { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
 .station-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.station { flex-direction: column; align-items: flex-start; justify-content: flex-end; height: 118px; }
+.station { flex-direction: column; align-items: flex-start; justify-content: flex-end; height: 96px; }
 .station b { font: 700 15px/1.15 var(--font-display); text-shadow: 0 1px 4px #000, 0 0 8px #000; }
 .station span { color: #e5dccb; font-size: 12px; }
 .station em { position: absolute; right: 7px; top: 7px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #2f8f4e; color: #fff; font-style: normal; font-size: 13px; box-shadow: 0 0 12px #57d983; }
@@ -89,13 +82,12 @@ html:not(#t) .station-next .hx-mat.ok { color: #a5f0b9; }
 .station-ladder li.done::before { content: '✓'; background: #2f6f45; color: #fff; }
 .station-ladder li.next { color: #ffe2a3; }
 
-@media (max-width: 1080px) { .station-floor, .home-floor { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 860px) { .home-worn { display: none; } }
+@media (max-width: 1080px) { .station-floor { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .fireside { min-height: 580px; background-size: auto 100%; background-position: center; }
   .fireside-now { left: 12px; right: 12px; top: 116px; }
   .fireside-hero { height: 240px; bottom: 156px; }
-  .fireside-figures { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 12px; justify-content: space-around; }
+  .fireside-figures { display: grid; grid-template-columns: repeat(2, auto); gap: 6px 12px; justify-content: space-around; }
   .fireside-figures b { font-size: 15.5px; }
   html:not(#t) .skill-doors .hl-skills, .station-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .skill-door { height: 88px; padding: 0 5px 11px; } .skill-door b, .station b { font-size: 12.5px; letter-spacing: -0.02em; }

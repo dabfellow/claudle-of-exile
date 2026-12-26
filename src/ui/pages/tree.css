@@ -360,12 +360,11 @@
 html:not(#t) .page .tree-head h1 { margin: 0; color: #fff; font: 700 36px/1 var(--font-display); }
 .tree-head .pic-tab-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .tree-purse { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; }
-.point-orb, .tree-regret { display: inline-flex; align-items: center; gap: 11px; font: 600 15px var(--font); text-align: left; }
-.point-orb small, .tree-regret small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 400; }
-.point-orb > b { --orb: #c99a45; display: grid; place-items: center; min-width: 58px; height: 58px; padding: 0 8px; border: 3px solid color-mix(in srgb, var(--orb) 60%, #000); border-radius: 50px; background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--orb) 45%, #333), #15131a 75%); color: #aaa; font-size: 22px; }
-.point-orb.purple > b { --orb: #a35df0; } .point-orb.green > b { --orb: #58b567; }
-.point-orb.lit > b { border-color: var(--orb); background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--orb) 75%, #fff), color-mix(in srgb, var(--orb) 65%, #000) 75%); box-shadow: 0 0 18px color-mix(in srgb, var(--orb) 65%, transparent); color: #fff; text-shadow: 0 1px 4px #000, 0 0 3px #000; }
-.tree-regret { padding: 7px 14px 7px 9px; border: 1px solid var(--line-2); border-radius: 13px; background: var(--bg-2); color: var(--text); }
+.tree-points, .tree-regret { display: inline-flex; align-items: center; gap: 11px; min-height: 54px; padding: 7px 16px 7px 11px; border: 1px solid var(--line-2); border-radius: 13px; background: var(--bg-2); color: var(--text); font: 600 15px var(--font); text-align: left; }
+.tree-points small, .tree-regret small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+.tree-points img { image-rendering: pixelated; } .tree-points > b { min-width: 22px; color: var(--muted); font-size: 25px; text-align: center; }
+.tree-points:not(.lit) img { filter: grayscale(0.7) brightness(0.7); }
+.tree-points { --pt: #f0c876; } .tree-points.lit { border-color: color-mix(in srgb, var(--pt) 55%, transparent); } .tree-points.lit > b { color: var(--pt); } .tree-points.mastery { --pt: #cfa3ff; } .tree-points.skilling { --pt: #9be08c; }
 button.tree-regret { cursor: pointer; } button.tree-regret:hover { border-color: var(--accent); } .tree-regret.active { border-color: #ff7868; background: #4b1d1a; }
 .tree-earn { color: var(--muted); font-size: 13px; }
 .tree-page.at-skilling .tree-class-name, .tree-page.at-skilling .zoom-mid .tree-class-name { opacity: 0.95; }
@@ -383,7 +382,7 @@ button.tree-regret { cursor: pointer; } button.tree-regret:hover { border-color:
 .asc-card p { margin: 0; } html:not(#t) .page .asc-card h2 { margin: 0; color: color-mix(in srgb, var(--asc) 50%, #fff); font: 700 28px/1 var(--font-display); }
 .asc-quote { color: #cfc6d8; font: italic 400 15px/1.4 Georgia, serif; } .asc-rule { display: flex; gap: 9px; padding: 9px 12px; border-radius: 9px; background: color-mix(in srgb, var(--asc) 20%, #17161e); } .asc-rule > :first-child { flex: none; }
 .asc-card details { font-size: 14px; } .asc-card summary { cursor: pointer; color: #dad2e4; } .asc-card details p { margin: 6px 0 0 14px; } .asc-card > .btn { margin-top: auto; }
-@media (max-width: 700px) { .asc-card { padding: 210px 16px 18px; } .asc-face { left: 50%; top: 8px; width: 200px; height: 250px; transform: translateX(-50%); } .asc-card > :not(.asc-face) { position: relative; } .trial-road { grid-template-columns: repeat(2, 1fr); gap: 14px 0; } .trial-road li:nth-child(3)::before { display: none; } .tree-purse { gap: 10px 14px; } .point-orb > b { min-width: 48px; height: 48px; font-size: 18px; } }
+@media (max-width: 700px) { .asc-card { padding: 210px 16px 18px; } .asc-face { left: 50%; top: 8px; width: 200px; height: 250px; transform: translateX(-50%); } .asc-card > :not(.asc-face) { position: relative; } .trial-road { grid-template-columns: repeat(2, 1fr); gap: 14px 0; } .trial-road li:nth-child(3)::before { display: none; } .tree-purse { gap: 10px 14px; } }
 .tree-page.at-skilling .tree-backdrop { opacity: 0.32; }
 @media (max-width: 700px) { .asc-card { padding-top: 158px; } .asc-face { height: 190px; } }
 .tree-page.at-skilling .tree-link:not(.on):not(.can):not(.pending) { stroke: #7f879d; }
@@ -394,7 +393,7 @@ button.tree-regret { cursor: pointer; } button.tree-regret:hover { border-color:
   .tree-page .tree-head .pic-tabs { flex: 1 1 100%; } .tree-page .tree-head .pic-tabs button { grid-template: auto / 30px auto; align-items: center; justify-content: center; } .tree-page .tree-head .pic-tabs small { display: none; }
   .tree-page .tree-head .pic-tab-art { width: 30px; height: 30px; }
   .tree-page .tree-purse { flex-wrap: nowrap; justify-content: space-between; } .tree-page .tree-purse small { display: none; } .tree-page .tree-purse > * { font-size: 13px; line-height: 1.2; gap: 7px; }
-  .tree-page .point-orb > b { min-width: 42px; height: 42px; font-size: 15px; } .tree-page .tree-regret { padding: 4px 9px 4px 5px; } .tree-page .tree-regret img { width: 26px; height: 26px; }
+  .tree-page :is(.tree-points, .tree-regret) { min-height: 44px; gap: 7px; padding: 4px 9px 4px 6px; font-size: 13px; } .tree-points img { width: 26px; height: 26px; } .tree-points > b { font-size: 19px; } .tree-page .tree-regret img { width: 26px; height: 26px; }
   .tree-page > :is(.tree-wrap) { order: 1; } .tree-page > :is(.tree-profile-row, .tree-key, .tree-sum, .asc-card, .card), .tree-page .tree-top-bar > .tree-profile-row { order: 2; }
   .tree-page .tree-wrap { height: max(420px, calc(100dvh - 330px)); }
   .tree-begin { font-size: 13.5px; top: 62px; }
