@@ -91,6 +91,7 @@ function LodgeUpgradeDetails({ s, def }: { s: GameState; def: LodgeDef }) {
   const tier = lodgeTierOf(s, def.id);
   const next = nextLodgeTier(s, def.id);
   const blocker = lodgeBlocker(s, def.id);
+  const short = Object.entries(next?.cost ?? {}).map(([id, n]) => [id, n - (s.storage.bank[id] ?? 0)] as const).find(([, n]) => n > 0);
   const legendLocked = def.id === 'trophyWall' && !!next && !s.giant.legends.length;
   return (
     <>
@@ -105,16 +106,14 @@ function LodgeUpgradeDetails({ s, def }: { s: GameState; def: LodgeDef }) {
       {next ? (
         <div className="lodge-upgrade-action">
           <div className="lodge-effects">
-            <span className="small">{next.effect}</span>
             {!legendLocked && <CostChips s={s} inputs={next.cost} />}
-            {blocker && <span className="muted small">{blocker}</span>}
           </div>
           <button
-            className="btn sm primary"
+            className="btn primary"
             disabled={!!blocker}
             onClick={() => game.act((st, ctx) => buildLodge(st, ctx, def.id))}
           >
-            {def.id === 'trophyWall' ? 'Build Trophy Wall' : `Build level ${next.tier}`}
+            {blocker === 'Missing materials' && short ? `Need ${fmt(short[1])} more ${materialDef(short[0]).name}` : blocker ?? (def.id === 'trophyWall' ? 'Build Trophy Wall' : `Build level ${next.tier}`)}
           </button>
         </div>
       ) : <Badge tone="success">Fully built</Badge>}

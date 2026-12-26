@@ -207,7 +207,7 @@ function TreeCanvas<N extends CanvasNode>({
   const touched = useRef(false);
   /** Nodes are small on a phone, so a tap that lands beside one counts as a tap on the nearest. */
   const tapNearest = (e: ReactMouseEvent) => {
-    if (drag.current?.moved || (e.target as HTMLElement).closest('.tree-controls, .tree-selection-panel, .tree-overlay')) return;
+    if (drag.current?.moved || (e.target as HTMLElement).closest('.tree-controls, .tree-selection-panel, .tree-overlay, .tree-badge, foreignObject')) return;
     const r = wrap.current?.getBoundingClientRect();
     if (!r) return;
     const u = size / Math.min(r.width, r.height);

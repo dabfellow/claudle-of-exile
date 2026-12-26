@@ -939,7 +939,7 @@ function AtlasPanel() {
       viewport.scrollTop = at[1] * 0.56 - viewport.clientHeight / 2;
       return;
     }
-    const measure = () => setFit(Math.max(0.5, Math.min(1, (Math.min(viewport.clientWidth, viewport.clientHeight) - 4) / 1280)));
+    const measure = () => setFit(Math.max(0.42, Math.min(1, (Math.min(viewport.clientWidth, viewport.clientHeight) - 4) / 1280)));
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);

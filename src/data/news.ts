@@ -33,6 +33,7 @@ export const UPCOMING: string[] = [
   'Clicking an item shows every orb with how many you own, and dims the ones that will not work on it along with the reason.',
   'The hands-on mini-games are redrawn: a flask you fill, cloth you stitch, a map you take bearings on. They sit beside your work, not on top of it.',
   'Selling to the pawnbroker is sorted by kind, with a search box.',
+  'Achievements open on the ones you are closest to, and the Collection and your Guild Stash materials are sorted by kind.',
   'Tutorials point at the new pages, and the ones for mini-games and the Loot tray point at the right place.',
   "On phones, tapping outside an item's menu no longer presses the button behind it, such as Salvage all.",
   'On phones, the end of a long page no longer hides behind the XP bar.',

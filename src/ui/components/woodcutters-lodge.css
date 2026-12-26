@@ -219,3 +219,4 @@
 .lodge-station[aria-expanded='true'] { background: rgba(240, 200, 118, 0.13); box-shadow: inset 0 0 0 2px #c99a55; border-radius: 12px; }
 .station-trophyWall .lodge-station-name { height: 66px; padding-top: 8px; }
 @media (max-width: 760px) { .lodge-heading { width: 50%; } .lodge-heading .bar { max-width: 100%; } }
+.lodge-upgrade-action { justify-content: flex-start; }

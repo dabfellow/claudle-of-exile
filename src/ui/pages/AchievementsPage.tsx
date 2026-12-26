@@ -126,7 +126,7 @@ export function AchievementsPage() {
   const inPlay = ACHIEVEMENTS.filter((a) => (!a.hidden || s.achievements.includes(a.id)) && (a.category !== 'skilling' || !isClassic(s)));
   const done = inPlay.filter((a) => s.achievements.includes(a.id)).length;
   // Cooking and Rune-carving have no pages any more, so they can't be the next thing to chase
-  const reach = inPlay.filter((a) => !s.achievements.includes(a.id) && !/cooking|runecarving/.test(a.id)).map((a) => ({ a, p: achievementProgress(s, a.id) })).sort((x, y) => y.p.value / y.p.target - x.p.value / x.p.target || x.p.target - y.p.target).slice(0, 12).map((x) => x.a);
+  const reach = inPlay.filter((a) => !s.achievements.includes(a.id) && !/cooking|runecarving/.test(a.id)).map((a) => ({ a, p: achievementProgress(s, a.id) })).sort((x, y) => y.p.value / y.p.target - x.p.value / x.p.target || x.p.target - y.p.target).filter(({ a, p }) => p.value / p.target >= 0.4 || (p.target <= 10 && a.category !== 'bosses' && a.category !== 'challenge')).slice(0, 12).map((x) => x.a);
   const cats = CATEGORIES.filter((c) => c !== 'skilling' || !isClassic(s));
   const [kind, setKind] = useState<string>('reach');
   const wanted = (a: AchievementDef) => show === 'all' || (show === 'done') === s.achievements.includes(a.id);

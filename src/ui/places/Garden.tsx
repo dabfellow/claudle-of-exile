@@ -271,7 +271,7 @@ function Book({ s, bar }: { s: GameState; bar: React.ReactNode }) {
               const rec = s.foraging.strains[k];
               return (
                 <li key={k} className={`rar-${strainRarity(k)}`}>
-                  <b>{strainLabel(k)}</b>
+                  <b>{mutations.length ? strainLabel(k) : `Pressed: plain ${page.name}`}</b>
                   {(s.foraging.strainHerbs[k] ?? 0) > 0 && <small className="num">{fmt(s.foraging.strainHerbs[k])} herbs to brew with</small>}
                   {rec.stable ? <small>★ Stable</small> : rec.generation > 0 ? <small className="num" title="Cross it with itself to make it stable">{rec.generation}/{mutations.includes('deep_rooted') ? 3 : 5} to stable</small> : null}
                   {mutations.length > 0 && <MutationTags mutations={mutations} />}
