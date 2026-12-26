@@ -147,7 +147,7 @@ function Shelf({ s, goods, look, setLook, roomy }: { s: GameState; goods: Vendor
   if (!goods.length) return null;
   return (
     <div className="tw-shelf">
-      <div className={`tw-goods ${roomy ? 'roomy' : ''}`}>
+      <div className={`tw-goods ${roomy ? 'roomy' : ''} ${roomy && goods.length <= 6 ? 'few' : ''}`}>
         {goods.map((o) => <Good key={o.id} s={s} o={o} looking={look === String(o.id)} onLook={() => setLook(look === String(o.id) ? null : String(o.id))} />)}
       </div>
     </div>

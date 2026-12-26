@@ -24,16 +24,16 @@ const FAMILY: Record<StarFamily, string> = { skill: 'Profession', combat: 'Comba
 
 /** The old star-atlas drawing for each region on a 200×170 plate, and where its stars sit on it. */
 const FIGURES: Record<string, { at: [number, number]; draw: string; stars: [number, number][]; lines: [number, number][] }> = {
-  lantern: { at: [150, 215], draw: 'M72 42Q100 -4 128 42M62 42H138L126 58H74ZM76 58 66 128H134L124 58M58 128H142V142H58ZM100 72Q122 98 100 120Q78 98 100 72', stars: [[100, 18], [66, 130], [134, 130], [100, 92]], lines: [[0, 3], [1, 3], [3, 2], [1, 2]] },
-  sower: { at: [385, 300], draw: 'M58 82Q34 152 100 160Q166 152 142 82Q120 66 100 67Q80 66 58 82ZM68 74Q100 50 132 74M78 62 64 28M122 62 138 28M64 28Q82 44 100 26Q118 44 138 28M88 108A13 13 0 1 0 113 108A13 13 0 1 0 88 108', stars: [[64, 28], [138, 28], [54, 134], [146, 134]], lines: [[0, 1], [0, 2], [2, 3], [1, 3]] },
-  buried_king: { at: [600, 165], draw: 'M42 128 30 54 70 92 100 34 130 92 170 54 158 128ZM40 142H160M100 104A9 9 0 1 0 101 104', stars: [[30, 54], [100, 34], [170, 54], [100, 128]], lines: [[0, 1], [1, 2], [0, 3], [3, 2]] },
-  anvil: { at: [860, 270], draw: 'M30 58H168Q162 86 126 90L121 118H146V140H54V118H79L74 90Q42 86 30 58ZM84 22 118 40M76 34 92 12M101 31 60 58', stars: [[30, 58], [168, 58], [146, 140], [54, 140]], lines: [[0, 1], [1, 2], [2, 3], [3, 0]] },
-  alembic: { at: [1115, 160], draw: 'M84 28H116M90 28V74L48 144Q46 160 62 160H138Q154 160 152 144L110 74V28M66 116H134M84 132A6 6 0 1 0 85 132M112 142A8 8 0 1 0 113 142', stars: [[100, 28], [50, 148], [150, 148], [100, 114]], lines: [[0, 3], [3, 1], [3, 2], [1, 2]] },
-  scribe: { at: [1350, 245], draw: 'M152 22Q88 48 68 110L52 156M152 22Q158 82 78 116M68 110Q100 66 136 44M40 158Q96 146 150 158', stars: [[152, 22], [122, 74], [70, 110], [52, 156]], lines: [[0, 1], [1, 2], [2, 3]] },
-  wanderer: { at: [165, 450], draw: 'M22 90Q100 18 178 90Q100 162 22 90ZM100 62A28 28 0 1 0 101 62M100 80A10 10 0 1 0 101 80M100 34V16M58 44 48 28M142 44 152 28', stars: [[22, 90], [100, 55], [178, 90], [100, 125]], lines: [[0, 1], [1, 2], [2, 3], [3, 0]] },
-  deep_nova: { at: [1100, 425], draw: 'M100 20V60M100 120V160M30 90H70M130 90H170M52 42 78 68M122 112 148 138M148 42 122 68M78 112 52 138', stars: [[100, 90]], lines: [] },
-  deep_binary: { at: [1340, 452], draw: 'M78 52A38 38 0 1 0 79 52M122 52A38 38 0 1 0 123 52', stars: [[100, 90]], lines: [] },
-  deep_black: { at: [600, 420], draw: 'M100 40A50 50 0 1 0 101 40M100 58A32 32 0 1 0 101 58M22 104Q100 128 178 76', stars: [[100, 90]], lines: [] },
+  lantern: { at: [135, 150], draw: 'M72 42Q100 -4 128 42M62 42H138L126 58H74ZM76 58 66 128H134L124 58M58 128H142V142H58ZM100 72Q122 98 100 120Q78 98 100 72', stars: [[100, 18], [66, 130], [134, 130], [100, 92]], lines: [[0, 3], [1, 3], [3, 2], [1, 2]] },
+  sower: { at: [400, 142], draw: 'M58 82Q34 152 100 160Q166 152 142 82Q120 66 100 67Q80 66 58 82ZM68 74Q100 50 132 74M78 62 64 28M122 62 138 28M64 28Q82 44 100 26Q118 44 138 28M88 108A13 13 0 1 0 113 108A13 13 0 1 0 88 108', stars: [[64, 28], [138, 28], [54, 134], [146, 134]], lines: [[0, 1], [0, 2], [2, 3], [1, 3]] },
+  buried_king: { at: [665, 142], draw: 'M42 128 30 54 70 92 100 34 130 92 170 54 158 128ZM40 142H160M100 104A9 9 0 1 0 101 104', stars: [[30, 54], [100, 34], [170, 54], [100, 128]], lines: [[0, 1], [1, 2], [0, 3], [3, 2]] },
+  anvil: { at: [930, 142], draw: 'M30 58H168Q162 86 126 90L121 118H146V140H54V118H79L74 90Q42 86 30 58ZM84 22 118 40M76 34 92 12M101 31 60 58', stars: [[30, 58], [168, 58], [146, 140], [54, 140]], lines: [[0, 1], [1, 2], [2, 3], [3, 0]] },
+  alembic: { at: [1195, 142], draw: 'M84 28H116M90 28V74L48 144Q46 160 62 160H138Q154 160 152 144L110 74V28M66 116H134M84 132A6 6 0 1 0 85 132M112 142A8 8 0 1 0 113 142', stars: [[100, 28], [50, 148], [150, 148], [100, 114]], lines: [[0, 3], [3, 1], [3, 2], [1, 2]] },
+  scribe: { at: [1460, 142], draw: 'M152 22Q88 48 68 110L52 156M152 22Q158 82 78 116M68 110Q100 66 136 44M40 158Q96 146 150 158', stars: [[152, 22], [122, 74], [70, 110], [52, 156]], lines: [[0, 1], [1, 2], [2, 3]] },
+  wanderer: { at: [165, 392], draw: 'M22 90Q100 18 178 90Q100 162 22 90ZM100 62A28 28 0 1 0 101 62M100 80A10 10 0 1 0 101 80M100 34V16M58 44 48 28M142 44 152 28', stars: [[22, 90], [100, 55], [178, 90], [100, 125]], lines: [[0, 1], [1, 2], [2, 3], [3, 0]] },
+  deep_nova: { at: [1140, 392], draw: 'M100 20V60M100 120V160M30 90H70M130 90H170M52 42 78 68M122 112 148 138M148 42 122 68M78 112 52 138', stars: [[100, 90]], lines: [] },
+  deep_binary: { at: [1435, 392], draw: 'M78 52A38 38 0 1 0 79 52M122 52A38 38 0 1 0 123 52', stars: [[100, 90]], lines: [] },
+  deep_black: { at: [455, 392], draw: 'M100 40A50 50 0 1 0 101 40M100 58A32 32 0 1 0 101 58M22 104Q100 128 178 76', stars: [[100, 90]], lines: [] },
 };
 
 function StarGlyph({ className }: { className?: string }) {
@@ -79,6 +79,12 @@ function costText(cost: Record<string, number>): string {
 
 // ---------- the sky ----------
 
+/** A constellation's name in one or two short lines, so it stays clear of its neighbours. */
+function nameLines(name: string): string[] {
+  const [a, b] = name.replace(/^The /, '').split(/ and the /);
+  return b ? [`${a} and`, `the ${b}`] : [a];
+}
+
 /** The whole sky at once: every constellation drawn where it hangs, lit as you find its stars. */
 function Sky({ s, target, onTarget }: { s: GameState; target: string; onTarget: (actionId: string) => void }) {
   const level = astrologyLevel(s);
@@ -93,7 +99,7 @@ function Sky({ s, target, onTarget }: { s: GameState; target: string; onTarget: 
   return (
     <>
     <div className="sky-scroll" ref={centre}>
-      <svg className="sky" viewBox="0 0 1600 640" role="group" aria-label="The night sky">
+      <svg className="sky" viewBox="0 0 1600 600" role="group" aria-label="The night sky">
         {REGIONS.map((r) => {
           const f = FIGURES[r.id];
           const locked = level < r.level;
@@ -101,14 +107,20 @@ function Sky({ s, target, onTarget }: { s: GameState; target: string; onTarget: 
           const picked = target === `research_${r.id}` || r.stars.some((x) => target === `watch_${x}`);
           const live = looking === `research_${r.id}` || r.stars.some((x) => looking === `watch_${x}`);
           return (
-            <g key={r.id} transform={`translate(${f.at[0] - 118} ${f.at[1] - 100}) scale(1.18)`} style={{ color: r.color }} className={`sky-figure ${locked ? 'locked' : ''} ${picked ? 'picked' : ''} ${live ? 'live' : ''}`}>
+            <g key={r.id} transform={`translate(${f.at[0] - 100} ${f.at[1] - 90})`} style={{ color: r.color }} className={`sky-figure ${locked ? 'locked' : ''} ${picked ? 'picked' : ''} ${live ? 'live' : ''}`}>
               <g role="button" tabIndex={0} aria-label={locked ? `${r.name}, opens at level ${r.level}` : `${r.name}, ${found.filter(Boolean).length} of ${r.stars.length} stars found`} onClick={() => onTarget(`research_${r.id}`)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTarget(`research_${r.id}`); } }}>
                 <ellipse className="sky-hit" cx="100" cy="92" rx="112" ry="98" />
                 <path className="sky-drawing" d={f.draw} />
                 {f.lines.map(([a, b]) => <line key={`${a}${b}`} className={found[a] && found[b] ? 'lit' : ''} x1={f.stars[a][0]} y1={f.stars[a][1]} x2={f.stars[b][0]} y2={f.stars[b][1]} />)}
-                <text x="100" y="190">{r.name.replace(/^The /, '')}</text>
-                {locked && <text className="sky-lock" x="100" y="211">Level {r.level}</text>}
+                {nameLines(r.name).map((line, i) => <text key={line} x="100" y={184 + i * 21}>{line}</text>)}
+                {locked && (
+                  <g className="sky-lock" transform={`translate(100 ${184 + nameLines(r.name).length * 21})`}>
+                    <rect x="-44" y="-13" width="88" height="24" rx="12" />
+                    <path d="M-33 -3v-2.5a4.5 4.5 0 0 1 9 0V-3h1.5v8h-12v-8zm2 0h5v-2.5a2.5 2.5 0 0 0-5 0z" />
+                    <text x="11" y="5">Level {r.level}</text>
+                  </g>
+                )}
               </g>
               {r.stars.map((x, i) => (
                 <g key={x} transform={`translate(${f.stars[i][0]} ${f.stars[i][1]})`} className={`sky-star ${found[i] ? 'found' : ''} ${target === `watch_${x}` ? 'aimed' : ''}`}

@@ -42,3 +42,5 @@ html:not(#t) .page :is(.cart, .rings) h3 { margin: 0 0 12px; color: #ffe0a5; fon
 @media (max-width: 760px) { .at-woodcutting { min-height: 720px; } .part-tag:is(.crown, .limbs) { bottom: 266px; } .part-tag:is(.trunk, .heart) { bottom: 186px; } .giant-tree { bottom: 326px; height: 258px; } .big-tree.fallen .giant-tree { height: 200px; } .big-tree .giant-core { bottom: 350px; } }
 @media (max-width: 760px) { .giant-about { padding: 5px 9px; gap: 1px; font-size: 12px; } .giant-about b { font-size: 15px !important; } }
 @media (max-width: 760px) { .giant-about > span { display: grid; justify-items: end; gap: 4px; } }
+/* on a phone the clearing's grass meets the foot of the giant, and runs on dark under the tags */
+@media (max-width: 760px) { .stage.at-woodcutting { background-size: auto 545px; background-position: 50% 0; background-color: #1a2210; } .stage.at-woodcutting::before { background: linear-gradient(180deg, rgba(6, 6, 9, 0.62), transparent 30%), linear-gradient(transparent 76%, var(--bg) 99%), linear-gradient(transparent 390px, #1a2210 535px); } }

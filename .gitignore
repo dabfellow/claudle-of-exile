@@ -19,3 +19,5 @@ tmp/
 
 # generated wiki pages (npm run wiki)
 public/path-of-idle/wiki/
+
+__pycache__/

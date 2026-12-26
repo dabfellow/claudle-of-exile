@@ -813,6 +813,27 @@ function SkillCard({
 }
 
 /** The Skills banner: Kivshenko's council of war, the crest, the title and whatever docks on the right. */
+/** A barbell for Strength, a feather for Dexterity, an open book for Intelligence. */
+const ATTR_SIGN: Record<GemAttr, string> = {
+  str: 'M4 7h3v10H4zM8 5h3v14H8zM13 5h3v14h-3zM17 7h3v10h-3zM1 11h3v2H1zM11 11h2v2h-2zM20 11h3v2h-3z',
+  dex: 'M21 2C11 3 5 8 5 15l-3 6 2 1 3-5c8 0 13-5 14-15zM8 14c2-4 5-6 9-8-3 3-6 5-8 9z',
+  int: 'M11 6C8 4 5 4 2 4.500v13.500c3-.5 6-.5 9 1.500zM13 6c3-2 6-2 9-1.500v13.500c-3-.5-6-.5-9 1.500z',
+};
+
+/** What a locked gem is waiting for, as a sign and a number: the full sentence is on hover and in the gem's card. */
+function GemLock({ reason, attr }: { reason: string; attr: GemAttr }) {
+  const need = reason.match(/\d+/)?.[0];
+  if (!need) return <span className="dim small">{reason}</span>;
+  const byLevel = /level/.test(reason);
+  return (
+    <span className={`gem-lock ${byLevel ? 'level' : attr}`} aria-label={reason}>
+      <Icon name="lock" size={11} />
+      {byLevel ? <i>Lv</i> : <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={ATTR_SIGN[attr]} /></svg>}
+      <b className="num">{need}</b>
+    </span>
+  );
+}
+
 export function SkillGemsPage({ go }: { go: (p: Page) => void }) {
   const s = useGame();
   const [pickedGem, setPickedGem] = useState<number | null>(null);
@@ -962,7 +983,7 @@ export function SkillGemsPage({ go }: { go: (p: Page) => void }) {
                             </span>
                             <span className="r2-gem-text">
                               <b>{def.name}</b>
-                              <span className="dim small">{reason ?? (pickedGem === g.uid ? 'Now pick a slot' : null)}</span>
+                              {reason ? <GemLock reason={reason} attr={def.attr} /> : <span className="dim small">{pickedGem === g.uid ? 'Now pick a slot' : null}</span>}
                             </span>
                             <span className="wt-lv num">Lv {g.level}</span>
                           </button>

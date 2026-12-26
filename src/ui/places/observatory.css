@@ -5,20 +5,21 @@
 .stage.at-astrology .stage-title, .stage.at-astrology .stage-stores { z-index: 2; }
 .stage.at-astrology .stage-thing { height: auto; }
 .stage.at-astrology .stage-glow { display: none; }
+@media (min-width: 761px) { .stage.at-astrology { background-size: auto 126%; background-position: 50% 0; } }
 .sky-scroll { overflow-x: auto; overflow-y: hidden; padding: 78px 0 62px; scrollbar-width: none; }
 .sky { display: block; width: 100%; min-width: 900px; }
 .sky-hit { fill: transparent; }
 .sky-figure { cursor: pointer; outline: none; }
 .sky-figure [role='button'] { outline: none; cursor: pointer; }
-.sky-drawing { fill: color-mix(in srgb, currentColor 7%, transparent); stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.42; transition: opacity 0.2s; }
+.sky-drawing { fill: color-mix(in srgb, currentColor 7%, transparent); stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.68; transition: opacity 0.2s; }
 .sky-figure line { stroke: #cfd8ff; stroke-width: 1.3; stroke-dasharray: 3 6; opacity: 0.5; }
 .sky-figure line.lit { stroke: currentColor; stroke-width: 2.6; stroke-dasharray: none; opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
-.sky-figure text { fill: #e9ebff; font: 600 17px var(--font); text-anchor: middle; paint-order: stroke; stroke: rgba(5, 6, 20, 0.85); stroke-width: 5px; }
-.sky-figure .sky-lock { fill: #aab0d0; font-size: 15px; }
+.sky-figure text { fill: #e9ebff; font: 600 18.5px var(--font); text-anchor: middle; paint-order: stroke; stroke: rgba(5, 6, 20, 0.85); stroke-width: 5px; }
+.sky-figure .sky-lock rect { fill: rgba(8, 9, 28, 0.88); stroke: #6d76ad; } .sky-figure .sky-lock path { fill: #ffd98f; } .sky-figure .sky-lock text { fill: #fff; font-size: 14.5px; stroke: none; }
 .sky-figure:hover .sky-drawing, .sky-figure [role='button']:focus-visible .sky-drawing { opacity: 0.9; }
 .sky-figure.picked .sky-drawing { opacity: 1; stroke-width: 2.4; fill: color-mix(in srgb, currentColor 17%, transparent); filter: drop-shadow(0 0 9px currentColor); }
 .sky-figure.picked text { fill: #ffe6ae; }
-.sky-figure.locked { opacity: 0.72; }
+.sky-figure.locked .sky-drawing { opacity: 0.5; stroke: #aab3e6; } .sky-figure.locked text { fill: #d5daf8; }
 .sky-figure.live .sky-drawing { animation: sky-pulse 2.4s ease-in-out infinite; }
 @keyframes sky-pulse { 50% { opacity: 0.45; } }
 .sky-dormant { fill: #20264d; stroke: #d5dcff; stroke-width: 1.6; }

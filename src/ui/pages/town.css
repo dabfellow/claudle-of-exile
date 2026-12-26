@@ -39,6 +39,18 @@ html:not(#t) .town-page h3 { margin: 0 0 4px; color: var(--accent-2); font: 700 
 .verdict-line { display: inline-flex; gap: 10px; font-size: 12.5px; font-weight: 700; }
 .verdict-line > span { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); }
 .verdict-line .up { color: #7fe39a; } .verdict-line .down { color: #ff9583; } .verdict-line.bad { color: #ffab9b; font-weight: 600; }
+/* a gear shop fills the window: the shop grows, and a short shelf shows its goods large */
+@media (min-width: 761px) {
+  .page.town-page:is(.at-magic, .at-armour) { display: grid; grid-template-rows: minmax(430px, 1fr) auto; min-height: calc(100dvh - 72px); }
+  .town-page:is(.at-magic, .at-armour) .tw-scene { min-height: 0; }
+  html:not(#t) .tw-goods.few { grid-template-columns: repeat(auto-fit, minmax(190px, 270px)); }
+  .few .tw-ware { min-height: 236px; padding-top: 22px; }
+  .few .tw-ware-art { height: 138px; }
+  .few .tw-ware-art > * { transform: scale(2.05); }
+  .few .tw-ware > b { max-width: 210px; font-size: 16px; }
+  .few .verdict-line { font-size: 14px; }
+  .few .tw-tag { min-width: 116px; min-height: 40px; font-size: 17px; }
+}
 .tw-goods > :last-child::before { right: -3000px !important; }
 .tw-good { --glow: #a9b0bd; position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; }
 .tw-good.rar-magic { --glow: var(--magic); }

@@ -384,7 +384,7 @@ button.tree-regret { cursor: pointer; } button.tree-regret:hover { border-color:
 .asc-quote { color: #cfc6d8; font: italic 400 15px/1.4 Georgia, serif; } .asc-rule { display: flex; gap: 9px; padding: 9px 12px; border-radius: 9px; background: color-mix(in srgb, var(--asc) 20%, #17161e); } .asc-rule > :first-child { flex: none; }
 .asc-card details { font-size: 14px; } .asc-card summary { cursor: pointer; color: #dad2e4; } .asc-card details p { margin: 6px 0 0 14px; } .asc-card > .btn { margin-top: auto; }
 @media (max-width: 700px) { .asc-card { padding: 210px 16px 18px; } .asc-face { left: 50%; top: 8px; width: 200px; height: 250px; transform: translateX(-50%); } .asc-card > :not(.asc-face) { position: relative; } .trial-road { grid-template-columns: repeat(2, 1fr); gap: 14px 0; } .trial-road li:nth-child(3)::before { display: none; } .tree-purse { gap: 10px 14px; } .point-orb > b { min-width: 48px; height: 48px; font-size: 18px; } }
-.tree-page.at-skilling .tree-backdrop { opacity: 0.55; }
+.tree-page.at-skilling .tree-backdrop { opacity: 0.32; }
 @media (max-width: 700px) { .asc-card { padding-top: 158px; } .asc-face { height: 190px; } }
 .tree-page.at-skilling .tree-link:not(.on):not(.can):not(.pending) { stroke: #7f879d; }
 @media (max-width: 860px) {

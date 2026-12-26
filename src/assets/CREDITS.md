@@ -4,6 +4,8 @@
 
 - **attacks/*-run.webp** — Full-body locomotion sheets using the existing Blender class models in `scripts/class_attacks.py --motion --run-only`; Duelist from the existing moving battlefield prototype.
 
+- **places/town_*.webp** — The four shopkeepers are built by `scripts/keepers.py` on `scripts/character-body.json.gz`, which is adapted from the same MakeHuman CC0 base mesh (`3dobjs/base.obj`) as the class models below. Faces, clothes, hair and props are the project's own.
+- **items/pixel/s-i-ore-*.png** — Recoloured by `scripts/ore-art.py` from the pack's own rock and crystal sprites.
 - **attacks/*.webp** — Class models and animation sheets rendered with Blender from `scripts/class_attacks.py` and packed with `scripts/pack_attacks.mjs`. The head and limb geometry in `scripts/character-head.json` and `scripts/character-limbs.json` is adapted from [MakeHuman's CC0 core assets](https://static.makehumancommunity.org/about/license.html), [MPFB revision 23232145](https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data). Source files include `3dobjs/base.obj`, `rigs/standard/weights.mixamo.json` and the `caucasian-male-young` and `universal-male-young-maxmuscle-averageweight` morphs in `targets/macrodetails`. The limbs are stored in local joint coordinates.
 
 - **places/\*.webp, places/thumb/\*.webp** — The title, page and holiday scenes. Original models rendered with Blender from `scripts/scenes.py`.
