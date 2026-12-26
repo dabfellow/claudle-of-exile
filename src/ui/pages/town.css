@@ -27,6 +27,8 @@ html:not(#t) .page .tw-keeper h1 { margin: 0; font: 700 34px/1.1 var(--font-disp
 
 .tw-counter { display: grid; padding: 10px 16px 24px; border: 1px solid var(--line-2); border-top: 0; border-radius: 0 0 var(--r-lg) var(--r-lg); background: linear-gradient(180deg, var(--wall), color-mix(in srgb, var(--wall) 60%, #0b0c10)); }
 .tw-counter-main { grid-area: 1 / 1; display: grid; gap: 20px; align-content: start; min-width: 0; }
+/* on a wide screen the closer look stands beside the shelf, so every price tag stays in reach */
+@media (min-width: 1001px) { .tw-counter:has(.tw-look) .tw-counter-main { padding-right: 390px; } }
 html:not(#t) .town-page h3 { margin: 0 0 4px; color: var(--accent-2); font: 700 var(--fs-md)/1.3 var(--font-display); }
 
 /* goods stand on a plank that runs the width of the shelf; the price tag hangs off its edge */
@@ -44,6 +46,7 @@ html:not(#t) .town-page h3 { margin: 0 0 4px; color: var(--accent-2); font: 700 
   .page.town-page:is(.at-magic, .at-armour) { display: grid; grid-template-rows: minmax(430px, 1fr) auto; min-height: calc(100dvh - 72px); }
   .town-page:is(.at-magic, .at-armour) .tw-scene { min-height: 0; }
   html:not(#t) .tw-goods.few { grid-template-columns: repeat(auto-fit, minmax(190px, 270px)); }
+  .town-page:is(.at-magic, .at-armour) .tw-counter:not(:has(.tw-look)) .tw-counter-main { align-content: center; }
   .few .tw-ware { min-height: 236px; padding-top: 22px; }
   .few .tw-ware-art { height: 138px; }
   .few .tw-ware-art > * { transform: scale(2.05); }
@@ -51,7 +54,6 @@ html:not(#t) .town-page h3 { margin: 0 0 4px; color: var(--accent-2); font: 700 
   .few .verdict-line { font-size: 14px; }
   .few .tw-tag { min-width: 116px; min-height: 40px; font-size: 17px; }
 }
-.tw-goods > :last-child::before { right: -3000px !important; }
 .tw-good { --glow: #a9b0bd; position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; }
 .tw-good.rar-magic { --glow: var(--magic); }
 .tw-good.rar-rare { --glow: var(--rare); }
@@ -64,8 +66,8 @@ html:not(#t) .town-page h3 { margin: 0 0 4px; color: var(--accent-2); font: 700 
 .tw-ware-art { display: grid; place-items: center; height: 74px; filter: drop-shadow(0 9px 5px rgba(0, 0, 0, 0.65)); transition: transform 0.14s; }
 .tw-ware:hover .tw-ware-art, .tw-good.looking .tw-ware-art { transform: translateY(-6px) scale(1.08); }
 .tw-ware > b { max-width: 122px; font-size: 12.5px; line-height: 1.25; text-align: center; text-shadow: 0 1px 3px #000; }
-.tw-good::before { content: ''; position: absolute; left: 0; right: 0; bottom: 26px; height: 13px; background: linear-gradient(180deg, var(--wood-hi), var(--wood) 45%, color-mix(in srgb, var(--wood) 45%, #000)); box-shadow: 0 9px 12px rgba(0, 0, 0, 0.5); }
-.tw-good.looking::before { background: linear-gradient(180deg, #ffe2a0, var(--accent) 60%, #7d5a21); }
+.tw-good::before { content: ''; position: absolute; left: 0; right: -3000px; bottom: 26px; height: 13px; pointer-events: none; background: linear-gradient(180deg, var(--wood-hi), var(--wood) 45%, color-mix(in srgb, var(--wood) 45%, #000)); box-shadow: 0 9px 12px rgba(0, 0, 0, 0.14); }
+.tw-good.looking::before { right: 0; z-index: 1; background: linear-gradient(180deg, #ffe2a0, var(--accent) 60%, #7d5a21); }
 .tw-tag { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 5px; min-width: 78px; min-height: 34px; justify-content: center; padding: 4px 13px; border: 1px solid #8d6d38; border-radius: 5px 5px 14px 14px; background: linear-gradient(180deg, #fff1ca, #e6c989); color: #2e2110; font-size: 14px; cursor: pointer; box-shadow: 0 4px 9px rgba(0, 0, 0, 0.5); }
 .tw-tag:hover:not(:disabled) { background: linear-gradient(180deg, #fffbe9, #ffd981); transform: translateY(2px); }
 .tw-tag:disabled { background: #4b4438; border-color: #5b5142; color: #b9ad97; cursor: not-allowed; }
@@ -148,4 +150,11 @@ button.tw-mat[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 
 }
 @media (min-width: 861px) { .tw-goods, .tw-goods.roomy { grid-template-columns: repeat(auto-fit, minmax(150px, 215px)); justify-content: center; } .tw-goods > :first-child::before { left: -3000px; } }
 .tw-find { width: min(100%, 230px); }
+@media (min-width: 1001px) { html:not(#t) .tw-counter:has(.tw-look) .tw-goods.few { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } }
+/* a narrower window: smaller signs, and the keeper stands clear of them */
+@media (min-width: 761px) and (max-width: 1320px) {
+  .tw-scene { background-position: 0 30%; }
+  .tw-signs { gap: 6px; } .tw-signs button, .tw-signs button[aria-selected='true'] { width: 76px; height: 74px; padding: 5px 3px 6px; } .tw-signs button[aria-selected='true'] { height: 82px; }
+  .tw-signs img { max-height: 36px; } .tw-signs b { font-size: 12px; line-height: 1.1; }
+}
 @media (min-width: 1001px) { .tw-mats { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } }

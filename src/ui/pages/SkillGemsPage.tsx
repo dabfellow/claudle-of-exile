@@ -873,6 +873,9 @@ export function SkillGemsPage({ go }: { go: (p: Page) => void }) {
     })
     .sort((a, b) => supportGemDef(a.supportId).name.localeCompare(supportGemDef(b.supportId).name));
 
+  const pickedBagGem = s.storage.gems.find((g) => g.uid === pickedGem);
+  const pickedLocked = pickedBagGem ? gemUseReason(d.combatLevel, d.attributes, pickedBagGem) : null;
+
   return (
     <div className="page war-table-page">
       <section className="stage gem-shrine" style={{ '--skill': '#7fb8ff', backgroundImage: `url(${placeArt('shrine')})` } as CSSProperties}>
@@ -881,7 +884,7 @@ export function SkillGemsPage({ go }: { go: (p: Page) => void }) {
           <SkillLoadoutTray s={s} managing={managing} onManage={() => setManaging(!managing)} /> :
           <button className="btn sm" onClick={() => setManaging(true)}>Loadouts</button>}</div>
         {(pickedGem !== null || pickedSupport !== null) && <div className="gem-picking">
-          <b>{pickedSupport !== null ? 'Pick the skill this support goes in' : 'Pick a slot for this skill'}</b>
+          <b>{pickedSupport !== null ? 'Pick the skill this support goes in' : pickedLocked ?? 'Pick a slot for this skill'}</b>
           <button className="btn sm" onClick={clear}>Cancel</button>
         </div>}
         <div className="gem-altars">
