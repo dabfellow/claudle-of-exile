@@ -934,15 +934,16 @@ function AtlasPanel() {
     const viewport = treeViewport.current;
     if (!viewport) return;
     if (phone) {
-      viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
-      viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2;
+      const at = { sustain: [300, 640], bounty: [980, 640], surveying: [640, 300], peril: [640, 980] }[selected.wing];
+      viewport.scrollLeft = at[0] * 0.56 - viewport.clientWidth / 2;
+      viewport.scrollTop = at[1] * 0.56 - viewport.clientHeight / 2;
       return;
     }
     const measure = () => setFit(Math.max(0.5, Math.min(1, (Math.min(viewport.clientWidth, viewport.clientHeight) - 4) / 1280)));
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [phone]);
+  }, [phone]); // eslint-disable-line react-hooks/exhaustive-deps -- only where it opens
   const lookAt = (wing: AtlasWing) => {
     const at = { sustain: [300, 640], bounty: [980, 640], surveying: [640, 300], peril: [640, 980] }[wing];
     const v = treeViewport.current;

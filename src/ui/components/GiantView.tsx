@@ -65,7 +65,8 @@ function LodgeStationArt({ id, tier }: { id: LodgeStationId; tier: number }) {
   }
 }
 
-function LodgeStation({ id, name, tier, selected, available, onSelect }: {
+function LodgeStation({ id, name, tier, note, selected, available, onSelect }: {
+  note: string;
   id: LodgeStationId;
   name: string;
   tier: number;
@@ -80,6 +81,7 @@ function LodgeStation({ id, name, tier, selected, available, onSelect }: {
         <span className="lodge-station-art" aria-hidden="true"><LodgeStationArt id={id} tier={tier} /></span>
       )}
       <span className="lodge-station-name">{name}</span>
+      <small className={`lodge-station-note ${available ? 'go' : ''}`}>{note}</small>
       {available && <span className="lodge-up-arrow" title="Upgrade available"><span aria-hidden="true">↑</span><span className="lodge-sr-only">Upgrade available</span></span>}
     </button>
   );
@@ -151,31 +153,33 @@ function WorldTreeDetails({ s }: { s: GameState }) {
 }
 
 export function LodgeTab({ s }: { s: GameState }) {
-  const [selected, select] = useState<LodgeStationId | null>(null);
+  const [selected, select] = useState<LodgeStationId | null>(() => LODGE_UPGRADES.find((d) => !lodgeBlocker(s, d.id))?.id ?? LODGE_UPGRADES.find((d) => nextLodgeTier(s, d.id))?.id ?? null);
+  const touched = useRef(false);
   const detailsRef = useRef<HTMLDivElement>(null);
   const selectedUpgrade = LODGE_UPGRADES.find((def) => def.id === selected);
   const wall = lodgeTierOf(s, TROPHY_WALL.id) > 0;
   const built = LODGE_UPGRADES.reduce((n, def) => n + lodgeTierOf(s, def.id), 0);
   const total = LODGE_UPGRADES.reduce((n, def) => n + def.tiers.length, 0);
   useEffect(() => {
-    if (selected) detailsRef.current?.scrollIntoView({ block: 'nearest' });
+    if (selected && touched.current) detailsRef.current?.scrollIntoView({ block: 'nearest' });
   }, [selected]);
-  const choose = (id: LodgeStationId) => select((current) => current === id ? null : id);
+  const choose = (id: LodgeStationId) => { touched.current = true; select((current) => current === id ? null : id); };
+  const noteOf = (def: LodgeDef) => { const next = nextLodgeTier(s, def.id); return !next ? 'Fully built' : !lodgeBlocker(s, def.id) ? 'Ready to build' : next.effect; };
   return (
     <section className="woodcutters-lodge" aria-labelledby="lodge-title">
       <header className="lodge-header">
         <div className="lodge-window" aria-hidden="true" />
         <div className="lodge-heading">
           <h2 id="lodge-title">Woodcutter&apos;s Lodge</h2>
-          <ProgressBar value={built / total} color="#d5a665" label={`${built} / ${total} upgrade levels built`} />
+          <ProgressBar value={built / total} color="#d5a665" label={`${built} / ${total} built`} />
         </div>
       </header>
       <div className="lodge-workshop" role="group" aria-label="Lodge stations">
         {LODGE_UPGRADES.map((def) => (
-          <LodgeStation key={def.id} id={def.id} name={def.name} tier={lodgeTierOf(s, def.id)}
+          <LodgeStation key={def.id} id={def.id} name={def.name} tier={lodgeTierOf(s, def.id)} note={noteOf(def)}
             selected={selected === def.id} available={!lodgeBlocker(s, def.id)} onSelect={() => choose(def.id)} />
         ))}
-        <LodgeStation id="worldTree" name="World Tree" tier={worldTreeReady(s, Date.now()) ? 2 : Number(!!s.giant.worldTree)}
+        <LodgeStation id="worldTree" name="World Tree" tier={worldTreeReady(s, Date.now()) ? 2 : Number(!!s.giant.worldTree)} note={worldTreeReady(s, Date.now()) ? 'Fully grown' : s.giant.worldTree ? 'Growing' : 'Plant a rare seed'}
           selected={selected === 'worldTree'} onSelect={() => choose('worldTree')} />
       </div>
       <div id="lodge-station-details" className="lodge-station-details" ref={detailsRef} hidden={!selected}>

@@ -312,7 +312,7 @@ function SellTab({ s }: { s: GameState }) {
           </>
         )}
         <div className="tw-sell-head"><h3>Materials</h3><span className="grow" /><input className="input tw-find" type="search" placeholder="Find a material" aria-label="Find a material" value={find} onChange={(e) => { setFind(e.target.value); setKind(''); }} /></div>
-        {kinds.length > 1 && !find.trim() && <div className="shelf-kinds" role="group" aria-label="Kind">{kinds.map((g) => <button key={g.label} type="button" aria-pressed={shownKind === g} onClick={() => setKind(g.label)}><MatIcon id={g.list[0].id} size={30} />{g.label} <small className="num">{g.list.length}</small></button>)}</div>}
+        {kinds.length > 1 && !find.trim() && <div className="shelf-kinds icon-kinds" role="group" aria-label="Kind">{kinds.map((g) => <button key={g.label} type="button" aria-pressed={shownKind === g} onClick={() => setKind(g.label)}><MatIcon id={g.list[0].id} size={30} />{g.label} <small className="num">{g.list.length}</small></button>)}</div>}
         {mats.length === 0 && <p className="dim small">Gather or loot materials to sell them here.</p>}
         <div className="tw-mats">
           {(shownKind?.list ?? wanted).map((m) => {

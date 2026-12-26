@@ -1,3 +1,4 @@
+import { KindPicker } from '../components/KindPicker';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { ACHIEVEMENTS, CATEGORY_NAMES, perkTotals, type AchievementCategory, type AchievementDef } from '../../data/achievements';
 import { baseDef, uniqueDef } from '../../data/bases';
@@ -124,11 +125,21 @@ export function AchievementsPage() {
   const [show, setShow] = useState<Show>('all');
   const inPlay = ACHIEVEMENTS.filter((a) => (!a.hidden || s.achievements.includes(a.id)) && (a.category !== 'skilling' || !isClassic(s)));
   const done = inPlay.filter((a) => s.achievements.includes(a.id)).length;
+  // Cooking and Rune-carving have no pages any more, so they can't be the next thing to chase
+  const reach = inPlay.filter((a) => !s.achievements.includes(a.id) && !/cooking|runecarving/.test(a.id)).map((a) => ({ a, p: achievementProgress(s, a.id) })).sort((x, y) => y.p.value / y.p.target - x.p.value / x.p.target || x.p.target - y.p.target).slice(0, 12).map((x) => x.a);
+  const cats = CATEGORIES.filter((c) => c !== 'skilling' || !isClassic(s));
+  const [kind, setKind] = useState<string>('reach');
   const wanted = (a: AchievementDef) => show === 'all' || (show === 'done') === s.achievements.includes(a.id);
   return (
     <section className="deeds" aria-label="Achievements">
       <EarnedBonuses s={s} />
-      <Tabs<Show>
+      <KindPicker label="Kind of achievement" value={kind} onChange={setKind} kinds={[
+        { id: 'reach', label: 'Within reach', art: <Icon name="target" size={26} />, note: reach.length },
+        ...cats.map((c) => { const all = inPlay.filter((a) => a.category === c); return { id: c as string, label: CATEGORY_NAMES[c], art: <Icon name={CATEGORY_ICON[c]} size={26} />, note: `${all.filter((a) => s.achievements.includes(a.id)).length}/${all.length}` }; }),
+        { id: 'all', label: 'Everything', art: <Icon name="trophy" size={26} />, note: `${done}/${inPlay.length}` },
+      ]} />
+      {kind === 'reach' && <ul className="deed-wall">{reach.map((a) => <Deed key={a.id} s={s} a={a} />)}</ul>}
+      {kind !== 'reach' && <Tabs<Show>
         compact
         value={show}
         onChange={setShow}
@@ -136,9 +147,9 @@ export function AchievementsPage() {
           { id: 'all', label: 'All', count: inPlay.length },
           { id: 'todo', label: 'To do', count: inPlay.length - done },
           { id: 'done', label: 'Done', count: done },
-        ]}
-      />
-      {CATEGORIES.filter((c) => c !== 'skilling' || !isClassic(s)).map((c) => {
+        ].map((t) => (kind === 'all' ? t : { ...t, count: undefined })) as { id: Show; label: string; count?: number }[]}
+      />}
+      {cats.filter((c) => kind === 'all' || kind === c).map((c) => {
         const all = inPlay.filter((a) => a.category === c);
         const list = all.filter(wanted);
         if (!list.length) return null;

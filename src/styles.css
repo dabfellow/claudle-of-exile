@@ -9109,3 +9109,4 @@ html:not(#t) .page .atlas-title { margin: 0 0 12px; font: 700 38px/1.1 var(--fon
 .atlas-wings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .atlas-wings button { display: grid; justify-items: center; gap: 3px; padding: 8px 2px; border: 1px solid var(--line-2); border-radius: 11px; background: #15132b; color: #d8d3f2; font: 600 12px var(--font); }
 .atlas-wings button[aria-pressed='true'] { border-color: #a59be8; background: #2f2a58; color: #fff; }
 @media (max-width: 900px) { .atlas-sky .atlas-wing-label b { font-size: 27px; } .atlas-sky .atlas-wing-label span { display: none; } }
+@media (max-width: 900px) { .atlas-sky .atlas-tree-viewport { height: min(46dvh, 400px); min-height: 300px; } }

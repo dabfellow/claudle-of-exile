@@ -245,8 +245,11 @@ function Book({ s, bar }: { s: GameState; bar: React.ReactNode }) {
   const page = pages.find((p) => p.id === open) ?? pages[0];
   const list = all.filter((k) => parseStrain(k).species === page.id).sort(byRarity);
   const hints = discoveredHybridHints(s);
+  const traits = ALL_MUTATIONS.filter((m) => !m.hybridOnly || m.hybridOnly === page.id);
+  const grown = new Set(list.flatMap((k) => parseStrain(k).mutations));
   return (
     <div className="bench garden">
+      <p className="atlas-title">Foraging</p>
       {bar}
       <section className="herb-book" aria-label="Herbarium">
         <nav aria-label="Plants">
@@ -276,6 +279,10 @@ function Book({ s, bar }: { s: GameState; bar: React.ReactNode }) {
               );
             })}
           </ul>
+          <h2>Traits to find <small className="num">{grown.size}/{traits.length}</small></h2>
+          <div className="trait-slots">
+            {traits.map((m) => <span key={m.id} className={`${m.tier} ${grown.has(m.id) ? 'on' : ''}`} title={`${m.name}: ${m.effect}`} tabIndex={0}><SpeciesIcon speciesId={page.id} size={34} /><b>{m.name}</b></span>)}
+          </div>
         </div>
       </section>
       <div className="perk-stems">

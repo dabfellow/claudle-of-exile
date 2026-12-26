@@ -1,5 +1,6 @@
+import { KindPicker } from '../components/KindPicker';
 import { useState, type CSSProperties } from 'react';
-import { UNIQUES } from '../../data/bases';
+import { baseDef, UNIQUES } from '../../data/bases';
 import { BESTIARY_FAMILIES, BESTIARY_TIERS, COLLECTION_TIERS, MAX_PINNED_BESTIARY, REALM_BESTIARY_BONUS, REALM_BESTIARY_MILESTONE } from '../../data/codex';
 import { MONSTER_PROFILES, type MonsterArchetype } from '../../data/monsterProfiles';
 import { RELIC_FORMS } from '../../data/relics';
@@ -74,12 +75,19 @@ function Trophies({ s }: { s: GameState }) {
   );
 }
 
+const SLOT_ORDER = ['weapon', 'offhand', 'helmet', 'body', 'gloves', 'boots', 'belt', 'amulet', 'ring'];
+const SLOT_WORD: Record<string, string> = { weapon: 'Weapons', offhand: 'Off hand', helmet: 'Helmets', body: 'Body armour', gloves: 'Gloves', boots: 'Boots', belt: 'Belts', amulet: 'Amulets', ring: 'Rings' };
+
 /** Every unique and relic in the game, each in its spot: dark until you find it. */
 function Museum({ s }: { s: GameState }) {
   const col = collectionProgress(s);
   const seen = new Set(s.account.uniquesSeen ?? []);
   const relics = new Set(s.account.relicsSeen ?? []);
-  const sections = uniqueSections().filter(([, list]) => list.length);
+  const every = uniqueSections();
+  const slotOf = (u: { baseId: string }) => baseDef(u.baseId).slot;
+  const slots = [...new Set(every.flatMap(([, list]) => list.map(slotOf)))].sort((a, b) => SLOT_ORDER.indexOf(a) - SLOT_ORDER.indexOf(b));
+  const [slot, setSlot] = useState<string>(slots[0]);
+  const sections = every.map(([title, list]) => [title, list.filter((u) => slotOf(u) === slot)] as const).filter(([, list]) => list.length);
   return (
     <div className="museum">
       <div className="museum-road" role="progressbar" aria-label="Collection" aria-valuenow={col.pct}>
@@ -88,6 +96,7 @@ function Museum({ s }: { s: GameState }) {
       </div>
       <h2>Restored relics <small className="num">{col.relicsFound} of {col.relicsTotal}</small></h2>
       <ul className="museum-relics">{RELIC_FORMS.map((r) => <li key={r.id} className={relics.has(r.id) ? 'on' : ''} title={relics.has(r.id) ? r.lore : 'Restore this in Archaeology'}><ItemIcon item={{ baseId: r.baseId } as Item} size={62} /><b>{r.name}</b></li>)}</ul>
+      <KindPicker label="Kind of item" value={slot} onChange={setSlot} kinds={slots.map((x) => { const all = every.flatMap(([, list]) => list.filter((u) => slotOf(u) === x)); return { id: x, label: SLOT_WORD[x] ?? x, art: <Icon name={x} size={26} />, note: `${all.filter((u) => seen.has(u.id)).length}/${all.length}` }; })} />
       {sections.map(([title, list]) => (
         <section key={title}>
           <h2>{SECTION_LABEL[title] ?? title} <small className="num">{list.filter((u) => seen.has(u.id)).length} of {list.length}</small></h2>

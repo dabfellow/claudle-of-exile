@@ -164,3 +164,7 @@ html:not(#t) .bench-card .bench-start { display: none; }
 @media (max-width: 1080px) { .bench-body { row-gap: 16px; } .bench-body > * { grid-column: 1 !important; grid-row: auto !important; } .bench-body > :is(.play, .anvil-hammer, .furnace-bellows-card) { margin: 0; } }
 .lean-dial input { appearance: none; background: linear-gradient(90deg, #35322f min(50%, var(--at)), var(--accent) min(50%, var(--at)) max(50%, var(--at)), #35322f max(50%, var(--at))) center / 100% 8px no-repeat; }
 .lean-dial input::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border: 3px solid #2b1d10; border-radius: 50%; background: #f0c876; } .lean-dial input::-moz-range-thumb { width: 18px; height: 18px; border: 3px solid #2b1d10; border-radius: 50%; background: #f0c876; }
+.icon-kinds { margin: 4px 0 14px; }
+@media (max-width: 760px) { .shelf-kinds.icon-kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .shelf-kinds.icon-kinds button { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 74px; padding: 8px 3px 5px; font-size: 11px; text-align: center; overflow-wrap: anywhere; hyphens: auto; }
+  .shelf-kinds.icon-kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); } .shelf-kinds.icon-kinds small { position: absolute; right: 5px; top: 3px; color: #ffe2a3; } }
+@media (max-width: 760px) { html:not(#t) .page .shelf h3 { flex-wrap: wrap; } }

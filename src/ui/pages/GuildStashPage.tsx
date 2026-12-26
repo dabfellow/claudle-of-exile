@@ -1,3 +1,5 @@
+import { KindPicker } from '../components/KindPicker';
+import { MATERIAL_GROUPS } from '../components/StashPanel';
 import { useState, type ReactNode } from 'react';
 import { flaskDef } from '../../data/flasks';
 import { activeGemDef, supportGemDef } from '../../data/gems';
@@ -125,6 +127,11 @@ export function GuildStashPage({ go, initialCategory }: { go: (page: Page) => vo
   const shown = find('guild');
   const mine = find('mine');
   const keyOf = (side: Side, entry: Entry) => `${side}:${entryKey(entry)}`;
+  // your own materials run into the hundreds, so they come one kind at a time
+  const [kind, setKind] = useState('');
+  const kindOf = (entry: Entry) => MATERIAL_GROUPS.find((g) => 'count' in entry && isMaterial(entry.id) && g.kinds.includes(materialDef(entry.id).kind))?.label ?? 'Orbs, keys and the rest';
+  const kinds = category === 'bank' && !query && mine.length > 24 ? [...MATERIAL_GROUPS.map((g) => g.label), 'Orbs, keys and the rest'].map((label) => ({ label, list: mine.filter((x) => kindOf(x) === label) })).filter((g) => g.list.length) : [];
+  const openKind = kinds.find((g) => g.label === kind) ?? kinds[0];
   const theirs = shown.find((entry) => keyOf('guild', entry) === selected);
   const picked = theirs ?? mine.find((entry) => keyOf('mine', entry) === selected);
   const toggle = (key: string) => setSelected(selected === key ? null : key);
@@ -162,7 +169,8 @@ export function GuildStashPage({ go, initialCategory }: { go: (page: Page) => vo
         </section>
         <section className="gv-mine" aria-label="Yours">
           <h2>{s.character.name}'s {CATEGORIES.find((c) => c.id === category)!.label.toLowerCase()} <span className="num">{fmt(mine.length)}</span></h2>
-          <div className="gv-mine-goods"><Chest s={s} entries={mine} category={category} side="mine" selected={selected} onPick={toggle} /></div>
+          <KindPicker label="Kind" value={openKind?.label ?? ''} onChange={setKind} kinds={kinds.map((g) => ({ id: g.label, label: g.label, note: g.list.length, art: <MatIcon id={String((g.list[0] as { id?: string }).id)} size={30} /> }))} />
+          <div className="gv-mine-goods"><Chest s={s} entries={openKind?.list ?? mine} category={category} side="mine" selected={selected} onPick={toggle} /></div>
         </section>
         {picked && (
           <aside className="card gv-inspector" aria-label="Item details">

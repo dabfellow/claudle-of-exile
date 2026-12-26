@@ -185,7 +185,7 @@ export function DigSite({ go }: { go?: (page: Page) => void }) {
               <RecipeShelf s={s} label="Sift for Artifacts" recipes={bench.filter((x) => x.id.startsWith('sift_'))} picked={picked} onPick={(x) => pick(x.id)} name={(x) => x.name.replace('Sift ', '')} />
               <RecipeShelf s={s} label="Mend what you found" recipes={bench.filter((x) => x.id.startsWith('restore_'))} picked={picked} onPick={(x) => pick(x.id)} name={(x) => x.name.replace(/^Restore (the )?/, '')} />
               <section className="shelf">
-                <h3><MatIcon id={SEALED_RELIC} size={24} /> Break open a Sealed Relic <small className="shelf-hint">{sealed} held</small></h3>
+                <h3><MatIcon id={SEALED_RELIC} size={24} /> Break open a Sealed Relic <small className="shelf-hint">{sealed} held</small>{!RELIC_FORMS.some((f) => relicFormUnlocked(s, f.id)) && <button type="button" className="btn sm primary" onClick={() => setRoom('desk')}>Read inscriptions to open these</button>}</h3>
                 <div className="shelf-row">
                   {RELIC_FORMS.map((f) => {
                     const open = relicFormUnlocked(s, f.id);
@@ -194,7 +194,7 @@ export function DigSite({ go }: { go?: (page: Page) => void }) {
                       <button key={f.id} type="button" aria-pressed={picked === f.id} className={`shelf-item ${!open ? 'locked' : sealed ? 'ready' : 'short'} ${ch && s.archaeology.secret[ch.script] ? 'glow' : ''}`} title={f.lore} onClick={() => pick(f.id)}>
                         <span className="shelf-art"><Art src={`items/${f.baseId}`} alt="" size={58} fallback={<Icon name={baseDef(f.baseId).slot} size={40} />} /></span>
                         <b>{f.name}</b>
-                        <span className="shelf-state">{open ? slotLabel(baseDef(f.baseId)) : <><Icon name="lock" size={11} /> Story</>}</span>
+                        <span className="shelf-state">{open ? slotLabel(baseDef(f.baseId)) : <><Icon name="lock" size={11} /> {ch ? `${scriptDef(ch.script).name} ${ch.n}` : 'Story'}</>}</span>
                       </button>
                     );
                   })}

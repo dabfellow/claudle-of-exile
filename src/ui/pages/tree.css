@@ -410,3 +410,4 @@ button.tree-regret { cursor: pointer; } button.tree-regret:hover { border-color:
 @media (max-width: 700px) { .tree-badge b { display: none; } }
 .skill-tree .tree-begin { left: 16px; top: 16px; transform: none; } @media (max-width: 700px) { .skill-tree .tree-begin { left: 50%; top: auto; bottom: 26px; transform: translateX(-50%); } }
 .tree-badge.up b { top: auto; bottom: calc(100% + 5px); }
+.skill-tree .tree-legend { max-width: 235px; white-space: normal; }

@@ -122,3 +122,8 @@ html:not(#t) .glasshouse .gh-bed-canopy { align-content: end; height: auto; min-
 .glasshouse .gh-soil-mound { width: 86%; height: 18px; margin-bottom: -3px; border: 0; }
 .glasshouse .gh-plant-svg { transform-origin: 50% 100%; }
 .glasshouse .stage-seed .gh-plant-svg { width: 130px; height: 78px; }
+html:not(#t) .page .herb-page h2 { margin: 16px 0 9px; color: #35260f; font: 700 19px var(--font-display); text-shadow: none; } .herb-page h2 small { font: 600 13px var(--font); }
+.trait-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; } .trait-slots > span { display: grid; justify-items: center; gap: 2px; padding: 8px 3px 6px; border: 1px dashed #a88d5e; border-radius: 5px; font-size: 11.5px; text-align: center; }
+.trait-slots > span:not(.on) > :first-child { filter: brightness(0) opacity(0.22); } .trait-slots > .on { border: 2px solid #7b9a45; background: #fbf5e2; } .trait-slots b { font-weight: 600; }
+.trait-slots .rare b { color: #7c6200; } .trait-slots .legendary b { color: #a1470b; } .trait-slots .unique b { color: #8a3a16; } .trait-slots .magic b { color: #3b4a9c; }
+.garden .atlas-title { margin: 0; }

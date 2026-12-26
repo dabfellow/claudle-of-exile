@@ -828,7 +828,7 @@ export const MATERIAL_ART: Record<string, string> = {
   forgers_seal: new URL('../assets/items/pixel/s-ac-medal01-crimson.png', import.meta.url).href,
   locksmiths_wax: new URL('../assets/items/pixel/s-i-solidshell-bone.png', import.meta.url).href,
   giant_tally: new URL('../assets/items/pixel/s-i-bone.png', import.meta.url).href,
-  survey_brass: new URL('../assets/items/pixel/s-i-clock.png', import.meta.url).href,
+  survey_brass: new URL('../assets/ui/decorations/compass-gold.png', import.meta.url).href,
   rime_idol: new URL('../assets/items/pixel/s-i-jade-frost.png', import.meta.url).href,
   ancient_whetstone: new URL('../assets/items/pixel/s-i-rock01-azure.png', import.meta.url).href,
 };
