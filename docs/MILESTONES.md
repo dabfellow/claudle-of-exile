@@ -4,7 +4,7 @@ Last updated 2026-12-26. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
-**Built, waiting for the owner's look and go-ahead to ship** (branch `claude/zen-roentgen-c76127`, based on 0.8.0): every screen rebuilt around its own painted place, a grand title screen, a seasonal sidebar, and crafting previews. Before, middle and after screenshots at desktop and phone size are in that checkout's `tmp/ui-pass-2/`; open `compare.html` there. Player lines are in `UPCOMING`.
+**0.8.1 - A Place of Its Own** went live 2026-12-26 (Cloudflare version abbaa8aa-88ca-4852-a45a-f22aec211ced; all 2,357 tests passed). Every screen rebuilt around its own painted place, a new title screen, a seasonal sidebar, crafting previews, new shopkeepers, new item, map and gem art, and a straightened passive tree with no refunds. The Ko-fi news line stays in `UPCOMING` until the Support card opens to players.
 
 **0.8.0 - Giants** went live 2026-12-24 (Cloudflare version 4d93efcf-5f88-4f65-9b34-7331568cb509; all 2,313 tests passed). All 370 enemies have their own model, the hard and uber bosses are giants, and each has a super attack with its special. The Ko-fi news line is still held in `UPCOMING`.
 
@@ -890,17 +890,17 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Other open items
 
-- [x] Tutorials replayed at desktop and phone size after the start bar: guided tour, page tips and combat hints, with wrong targets fixed (not released) — done 2026-12-25
-- [x] One consistent theme across every page, with before and after screenshots (not released) — done 2026-12-25
-- [x] Every skill opens on a screen where one click starts it (not released) — done 2026-12-25
-- [x] Second interface pass from the owner's review: start bars gone, every page rebuilt around its own scene, new Town, Inventory, Stash, Guild Stash and title, fewer pages, seasonal sidebar (not released) — done 2026-12-25
-- [x] Owner's third review (not released) — done 2026-12-26
+- [x] Tutorials replayed at desktop and phone size after the start bar: guided tour, page tips and combat hints, with wrong targets fixed (0.8.1) — done 2026-12-25
+- [x] One consistent theme across every page, with before and after screenshots (0.8.1) — done 2026-12-25
+- [x] Every skill opens on a screen where one click starts it (0.8.1) — done 2026-12-25
+- [x] Second interface pass from the owner's review: start bars gone, every page rebuilt around its own scene, new Town, Inventory, Stash, Guild Stash and title, fewer pages, seasonal sidebar (0.8.1) — done 2026-12-25
+- [x] Owner's third review (0.8.1) — done 2026-12-26
   - Shop tabs, no scrolling in shops, Uniques by slot, the gem shop and selling redone
   - New art: every currency, maps, skill gems, picks, point icons, seven woods of logs, Skills and Fishing scenes; simpler Hideout; Greenhouse beds on glass
   - Archaeology's brushing game says when you're doing it right
   - Passive tree: roads straight and mirrored, pockets spread out; compared node by node with 0.8.0, only places changed
   - Shopkeepers rebuilt from the player characters' own models
-- [x] Crafting previews for every currency, material, bench and skilling craft, on gear, flasks, gems, Sextants and Creep-Mist, tested against real results (not released) — done 2026-12-25
+- [x] Crafting previews for every currency, material, bench and skilling craft, on gear, flasks, gems, Sextants and Creep-Mist, tested against real results (0.8.1) — done 2026-12-25
 
 - [ ] Ko-fi supporters (Torchbearers): cosmetic perks for players who support the game ([setup](ops/SETUP.md#supporters-ko-fi-torchbearers)).
   - 2026-12-23. Client, SQL and webhook written on branch `supporters-kofi`. 2026-12-24: SQL applied and webhook deployed in Supabase; `KOFI_URL` set to the Ko-fi page. Token secret is in place, but no test payment has arrived yet, so 0.7.9 shipped with `KOFI_URL` empty (card hidden). To open it: send a Ko-fi test payment, check Admin → Supporters, set `KOFI_URL` back to `https://ko-fi.com/thedabfellows`, then release; its news line is waiting in `UPCOMING`. A monthly feature vote for members is planned but not built.
@@ -1330,9 +1330,9 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Done
 
-- [x] Every screen rebuilt around its own painted place, start bars and top banners removed, seasonal sidebar (built, not released) — done 2026-12-25
+- [x] Every screen rebuilt around its own painted place, start bars and top banners removed, seasonal sidebar (0.8.1) — done 2026-12-25
 
-- [x] One theme on every page, a start bar on every skill, and crafting previews (built, not released) — done 2026-12-25
+- [x] One theme on every page, a start bar on every skill, and crafting previews (0.8.1) — done 2026-12-25
 
 - [x] Make the hard and uber bosses giants and give each its own super attack (0.8.0) — done 2026-12-24
 
