@@ -304,7 +304,7 @@ export interface KeystoneSpec {
 }
 
 /** Roughly where the rim road runs. */
-export const RIM_RADIUS = 2840;
+export const RIM_RADIUS = 3050;
 export const EXILE_START = 'class_exile';
 
 export const CROSSING: [string, StatMap][] = [
