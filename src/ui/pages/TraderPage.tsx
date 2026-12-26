@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ACTIVE_GEMS, activeGemDef, gemReqLevel, supportGemDef, type GemAttr } from '../../data/gems';
 import { supportReason } from '../../engine/gems';
-import { GemFilters, GemKindChips, kindMatches, nameHas, type GemKind } from '../components/GemFilters';
+import { GemKindChips, kindMatches, nameHas, type GemKind } from '../components/GemFilters';
 import { currencyDef, MATERIALS } from '../../data/materials';
 import { characterLevel } from '../../engine/character';
 import { flaskName, flaskValue, sellFlasks } from '../../engine/flasks';
@@ -18,7 +18,7 @@ import { game, useGame } from '../../game';
 import { fmt, fmtTime, GameIcon, MatIcon, Tabs, Tooltip } from '../components/common';
 import { FlaskIcon, FlaskTip } from '../components/FlaskView';
 import { GemIcon, GemTip, SupportTip } from '../components/GemView';
-import { ItemTiles } from '../components/Inventory';
+import { ItemTile } from '../components/Inventory';
 import { gearVerdict } from '../../engine/gearVerdict';
 import { VerdictLine, VerdictMark, VerdictStrip } from '../components/GearVerdict';
 import { Icon } from '../components/Icon';
@@ -28,13 +28,80 @@ import { ItemIcon, ItemTip } from '../components/ItemView';
 
 type Stall = ShopId | 'sell';
 
-/** The four stalls: who stands behind each, the place they stand in, and what they say. */
-const STALLS: { id: Stall; name: string; keeper: string; line: string; place: Place; sign: ReactNode }[] = [
-  { id: 'magic', name: 'Magic', keeper: 'Ilsa', line: 'Everything glows. Most of it is meant to.', place: 'town_magic', sign: <ItemIcon item={{ baseId: 'driftwood_wand' } as Item} size={26} /> },
-  { id: 'armour', name: 'Armoury', keeper: 'Varro', line: 'If it dents, bring it back. If you dent, don\u2019t.', place: 'town_armour', sign: <ItemIcon item={{ baseId: 'plate_vest' } as Item} size={26} /> },
-  { id: 'gems', name: 'Gems', keeper: 'The Gemwright', line: 'Every cut I know, and I never run out.', place: 'town_gems', sign: <GemIcon def={ACTIVE_GEMS[0]} size={34} /> },
-  { id: 'sell', name: 'Sell', keeper: 'The Pawnbroker', line: 'Put it on the scale. I pay in gold.', place: 'town_pawn', sign: <MatIcon id="gold" size={34} /> },
+/** The four stalls: what they sell, who stands behind each, the place they stand in, and what they say. */
+const STALLS: { id: Stall; name: string; sells: string; keeper: string; line: string; place: Place; sign: ReactNode }[] = [
+  { id: 'magic', name: 'Magic', sells: 'Wands, rings, flasks, orbs', keeper: 'Ilsa', line: 'Everything glows. Most of it is meant to.', place: 'town_magic', sign: <ItemIcon item={{ baseId: 'driftwood_wand' } as Item} size={26} /> },
+  { id: 'armour', name: 'Armoury', sells: 'Weapons and armour', keeper: 'Varro', line: 'If it dents, bring it back. If you dent, don\u2019t.', place: 'town_armour', sign: <ItemIcon item={{ baseId: 'plate_vest' } as Item} size={26} /> },
+  { id: 'gems', name: 'Gems', sells: 'Skills and supports', keeper: 'The Gemwright', line: 'Every cut I know, and I never run out.', place: 'town_gems', sign: <GemIcon def={ACTIVE_GEMS[0]} size={34} /> },
+  { id: 'sell', name: 'Sell', sells: 'Turn your things into gold', keeper: 'The Pawnbroker', line: 'Put it on the scale. I pay in gold.', place: 'town_pawn', sign: <MatIcon id="gold" size={34} /> },
 ];
+
+const PHONE = '(max-width: 860px)';
+/** On a phone the shop is as tall as it needs to be; anywhere bigger it fills the window exactly. */
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(() => window.matchMedia?.(PHONE).matches ?? false);
+  useEffect(() => {
+    const m = window.matchMedia?.(PHONE);
+    if (!m) return;
+    const on = () => setPhone(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return phone;
+}
+
+/** The room an element has, kept up to date as the window changes. */
+function useRoom() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setRoom((r) => (r.w === el.clientWidth && r.h === el.clientHeight ? r : { w: el.clientWidth, h: el.clientHeight }));
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, room] as const;
+}
+
+/** As many things as fit the room at a time, with arrows (or the mouse wheel) to turn to the rest. Nothing scrolls. */
+function Paged<T>({ items, cell, onPhone, of, className = '', empty }: { items: T[]; cell: [w: number, h: number]; onPhone: [across: number, count: number]; of: (item: T) => ReactNode; className?: string; empty?: ReactNode }) {
+  const phone = usePhone();
+  const [ref, room] = useRoom();
+  const [page, setPage] = useState(0);
+  const turned = useRef(0);
+  const across = phone ? onPhone[0] : Math.max(1, Math.floor(room.w / cell[0]));
+  const down = Math.max(1, Math.floor(room.h / cell[1]));
+  const per = phone ? onPhone[1] : across * down;
+  const pages = Math.max(1, Math.ceil(items.length / per));
+  const at = Math.min(page, pages - 1);
+  const turn = (by: number) => setPage(Math.max(0, Math.min(pages - 1, at + by)));
+  return (
+    <div className={`tw-paged ${className}`}>
+      <div ref={ref} className="tw-room" onWheel={(e) => {
+        if (phone || pages < 2 || Math.abs(e.deltaY) < 4 || e.timeStamp - turned.current < 260) return;
+        turned.current = e.timeStamp;
+        turn(e.deltaY > 0 ? 1 : -1);
+      }}>
+        {items.length === 0 ? empty : (
+          <div className="tw-cells" style={{ gridTemplateColumns: `repeat(${across}, minmax(0, 1fr))`, ...(phone ? {} : { gridTemplateRows: `repeat(${down}, minmax(0, ${Math.round(cell[1] * 1.3)}px))` }) }}>
+            {items.slice(at * per, (at + 1) * per).map(of)}
+          </div>
+        )}
+      </div>
+      {pages > 1 && (
+        <div className="tw-turn">
+          <button type="button" aria-label="Previous page" disabled={at === 0} onClick={() => turn(-1)}>‹</button>
+          <span className="num">{at + 1} / {pages}</span>
+          <button type="button" aria-label="Next page" disabled={at === pages - 1} onClick={() => turn(1)}>›</button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** Gear stands in the order you'd look for it: weapons first, then what you wear, then flasks and orbs. */
 const ORDER = ['weapon', 'offhand', 'helmet', 'body', 'gloves', 'boots', 'belt', 'amulet', 'ring'];
@@ -143,11 +210,21 @@ function Good({ s, o, looking, onLook }: { s: GameState; o: VendorOffer; looking
   );
 }
 
-function Shelf({ s, goods, look, setLook, roomy }: { s: GameState; goods: VendorOffer[]; look: string | null; setLook: (id: string | null) => void; roomy?: boolean }) {
-  if (!goods.length) return null;
+/** A gear shop's goods, all on show at once: as few and as large as the room allows. */
+function Shelf({ s, goods, look, setLook }: { s: GameState; goods: VendorOffer[]; look: string | null; setLook: (id: string | null) => void }) {
+  const phone = usePhone();
+  const [ref, room] = useRoom();
+  let best = { across: 2, size: 160 };
+  if (!phone && room.w) {
+    best = { across: 1, size: 0 };
+    for (let across = 1; across <= goods.length; across++) {
+      const size = Math.min(room.w / across, room.h / Math.ceil(goods.length / across) / 1.24, 250);
+      if (size > best.size) best = { across, size };
+    }
+  }
   return (
-    <div className="tw-shelf">
-      <div className={`tw-goods ${roomy ? 'roomy' : ''} ${roomy && goods.length <= 6 ? 'few' : ''}`}>
+    <div ref={ref} className="tw-room">
+      <div className="tw-goods" style={{ gridTemplateColumns: `repeat(${best.across}, minmax(0, 1fr))`, ['--k' as string]: best.size / 168 } as CSSProperties}>
         {goods.map((o) => <Good key={o.id} s={s} o={o} looking={look === String(o.id)} onLook={() => setLook(look === String(o.id) ? null : String(o.id))} />)}
       </div>
     </div>
@@ -161,11 +238,13 @@ function CloserLook({ s, o, onClose }: { s: GameState; o: VendorOffer; onClose: 
   return (
     <aside className="tw-look" aria-label={offerName(o)}>
       <button type="button" className="btn sm ghost tw-look-close" aria-label="Close" onClick={onClose}><Icon name="close" size={12} /></button>
+      <div className="tw-look-in">
       <span className={`tw-look-art ${rarityClass(o)} ${offerAttr(o) ?? ''}`}><OfferIcon o={o} /></span>
       {why && <p className="bad small">{why}</p>}
       {o.item && <VerdictStrip s={s} item={o.item} />}
       {offerTip(s, o)}
       {o.supportId && <p className="small">{fits.length ? `Fits ${fits.join(', ')}` : 'Fits nothing on your skill bar'}</p>}
+      </div>
       <PriceTag s={s} o={o} big />
     </aside>
   );
@@ -179,26 +258,26 @@ function shopWares(s: GameState, shop: ShopId): VendorOffer[] {
 function GearStall({ s, shop, look, setLook }: { s: GameState; shop: 'magic' | 'armour'; look: string | null; setLook: (id: string | null) => void }) {
   const wares = shopWares(s, shop);
   if (!wares.length) return <div className="tw-bare"><b>Sold out</b><span>New stock in {fmtTime(Math.max(0, s.vendor.refreshAt - s.clock))}</span></div>;
-  return <Shelf s={s} goods={[...wares].sort((x, y) => rank(x) - rank(y))} look={look} setLook={setLook} roomy />;
+  return <Shelf s={s} goods={[...wares].sort((x, y) => rank(x) - rank(y))} look={look} setLook={setLook} />;
 }
 
-/** The Gem shop's wares: a tab each for skill and support gems, with the same filters as the Skills page. */
+const CASES: { id: GemAttr; name: string }[] = [{ id: 'str', name: 'Strength' }, { id: 'dex', name: 'Dexterity' }, { id: 'int', name: 'Intelligence' }];
+
+/** The Gem shop: a glass case for each attribute, side by side. Click a case's name to open just that one wide. */
 function GemStall({ s, look, setLook }: { s: GameState; look: string | null; setLook: (id: string | null) => void }) {
+  const phone = usePhone();
   const wares = shopWares(s, 'gems');
   const [tab, setTab] = useState<'gem' | 'support'>('gem');
   const [search, setSearch] = useState('');
-  const [attr, setAttr] = useState<GemAttr | null>(null);
+  const [picked, setAttr] = useState<GemAttr | null>(null);
   const [kind, setKind] = useState<GemKind>('all');
   const [fits, setFits] = useState(false);
+  const attr = picked ?? (phone ? 'str' : null);
   const fitsBar = (supportId: string) => s.skillBar.some((b) => b && !supportReason(b, supportId));
-  const shelf = wares.filter((o) => o.kind === tab);
-  const goods = shelf.filter((o) => {
-    if (o.gemId) {
-      const def = activeGemDef(o.gemId);
-      return kindMatches(def, kind) && (!attr || def.attr === attr) && nameHas(def.name, search);
-    }
-    const def = supportGemDef(o.supportId!);
-    return (!attr || def.attr === attr) && (!fits || fitsBar(o.supportId!)) && nameHas(def.name, search);
+  const goods = wares.filter((o) => {
+    if (o.kind !== tab) return false;
+    if (o.gemId) return kindMatches(activeGemDef(o.gemId), kind) && nameHas(activeGemDef(o.gemId).name, search);
+    return (!fits || fitsBar(o.supportId!)) && nameHas(supportGemDef(o.supportId!).name, search);
   });
   const next = nextGemShopArea(s);
   return (
@@ -212,19 +291,26 @@ function GemStall({ s, look, setLook }: { s: GameState; look: string | null; set
             { id: 'support', label: 'Supports', count: wares.filter((o) => o.kind === 'support').length },
           ]}
         />
-        <GemFilters search={search} setSearch={setSearch} attr={attr} setAttr={setAttr}>
-          {tab === 'gem' ? (
-            <GemKindChips kind={kind} setKind={setKind} />
-          ) : (
-            <div className="gem-chips">
-              <button className={`gem-chip ${fits ? 'active' : ''}`} onClick={() => setFits(!fits)} title="Only supports that fit a skill on your bar">
-                Fits my skills
-              </button>
-            </div>
-          )}
-        </GemFilters>
+        {tab === 'gem' ? <GemKindChips kind={kind} setKind={setKind} /> : (
+          <div className="gem-chips"><button className={`gem-chip ${fits ? 'active' : ''}`} aria-pressed={fits} onClick={() => setFits(!fits)} title="Only supports that fit a skill on your bar">Fits my skills</button></div>
+        )}
+        <input className="input" type="search" placeholder="Search by name" aria-label="Search by name" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
-      {goods.length ? <Shelf s={s} goods={goods} look={look} setLook={setLook} /> : <div className="tw-bare"><b>{shelf.length ? 'No gems match these filters' : 'None in stock right now'}</b></div>}
+      <div className="tw-cases">
+        {CASES.map((c) => {
+          const inside = goods.filter((o) => offerAttr(o) === c.id);
+          const open = !attr || attr === c.id;
+          return (
+            <section key={c.id} className={`tw-case ${c.id} ${open ? '' : 'shut'}`}>
+              <button type="button" className="tw-case-name" aria-pressed={attr === c.id} title={attr === c.id && !phone ? 'Show all three cases' : `Only ${c.name} gems`} onClick={() => setAttr(attr === c.id && !phone ? null : c.id)}>
+                <b>{c.name}</b><small className="num">{inside.length}</small>
+              </button>
+              {open && <Paged key={`${tab}${kind}${fits}${search}`} items={inside} cell={[88, 116]} onPhone={[3, 12]} empty={<p className="tw-none">None</p>}
+                of={(o) => <Good key={o.id} s={s} o={o} looking={look === String(o.id)} onLook={() => setLook(look === String(o.id) ? null : String(o.id))} />} />}
+            </section>
+          );
+        })}
+      </div>
       {next && <p className="tw-arrivals"><b className="num">{next.count}</b> more gem{next.count === 1 ? '' : 's'} when {next.zone.name} opens</p>}
     </>
   );
@@ -251,14 +337,16 @@ function SellTab({ s }: { s: GameState }) {
   const mats = MATERIALS.filter((m) => m.kind !== 'gold' && held(m.id) > 0).sort((a, b) => b.value * held(b.id) - a.value * held(a.id));
   const [junk, setJunk] = useState(false);
   const [find, setFind] = useState('');
-  const [kind, setKind] = useState('');
+  const [kind, setKind] = useState('gear');
   const wanted = mats.filter((m) => (junk || m.value > 0) && m.name.toLowerCase().includes(find.trim().toLowerCase()));
   const grouped = new Set(MATERIAL_GROUPS.flatMap((g) => g.kinds));
   const kinds = [
     ...MATERIAL_GROUPS.map((g) => ({ label: g.label, list: wanted.filter((m) => g.kinds.includes(m.kind)) })),
     { label: 'Orbs, keys and the rest', list: wanted.filter((m) => !grouped.has(m.kind)) },
   ].filter((g) => g.list.length);
-  const shownKind = kinds.find((g) => g.label === kind) ?? (find.trim() ? undefined : kinds[0]);
+  const spare = s.storage.flaskStash;
+  const finding = find.trim() !== '';
+  const showing = finding ? '' : kinds.some((g) => g.label === kind) || (kind === 'flasks' && spare.length) ? kind : 'gear';
   const worthless = mats.filter((m) => !(m.value > 0)).length;
   const pickedMats = mats.filter((m) => piles[m.id] > 0).map((m) => ({ m, n: Math.min(piles[m.id], held(m.id)) }));
   const matGold = pickedMats.reduce((a, { m, n }) => a + n * m.value, 0);
@@ -277,75 +365,80 @@ function SellTab({ s }: { s: GameState }) {
     setFlasks(new Set());
   };
 
-  return (
-    <div className="tw-sell">
-      <div className="tw-sell-main">
-        <div className="tw-sell-head">
-          <h3>Your bag</h3>
-          <label className="check"><input type="checkbox" checked={withStash} onChange={(e) => (setWithStash(e.target.checked), setPicked(new Set()))} /> Show stash too</label>
-          <span className="grow" />
-          {(['normal', 'magic', 'rare'] as Rarity[]).map((r) => {
-            const list = byRarity(r);
-            return (
-              <button key={r} className={`btn sm rar-${r}`} disabled={!list.length} onClick={() => setPicked(new Set(list.map((i) => i.uid)))}>
-                Select all {r} ({list.length})
-              </button>
-            );
-          })}
-        </div>
-        <ItemTiles s={s} items={[...pool].reverse()} compact verdicts figure={(i) => fmt(sellValue(i))} selected={(i) => picked.has(i.uid)} onClick={(i) => toggle(picked, i.uid, setPicked)}
-          empty={withStash ? 'Your bag and stash have no gear.' : 'Your bag is empty. Tick "Show stash too" to sell stashed gear.'} />
-        {s.storage.flaskStash.length > 0 && (
-          <>
-            <h3>Spare flasks</h3>
-            <div className="tw-mats">
-              {s.storage.flaskStash.map((f) => (
-                <Tooltip key={f.uid} content={<FlaskTip f={f} />}>
-                  <button type="button" className="tw-mat" aria-pressed={flasks.has(f.uid)} onClick={() => toggle(flasks, f.uid, setFlasks)}>
-                    <FlaskIcon f={f} size={46} />
-                    <span className={f.rarity === 'magic' ? 'magic-text' : ''}>{flaskName(f)}</span>
-                    <small><MatIcon id="gold" size={12} /> {fmt(flaskValue(f))}</small>
-                  </button>
-                </Tooltip>
-              ))}
-            </div>
-          </>
-        )}
-        <div className="tw-sell-head"><h3>Materials</h3><span className="grow" /><input className="input tw-find" type="search" placeholder="Find a material" aria-label="Find a material" value={find} onChange={(e) => { setFind(e.target.value); setKind(''); }} /></div>
-        {kinds.length > 1 && !find.trim() && <div className="shelf-kinds icon-kinds" role="group" aria-label="Kind">{kinds.map((g) => <button key={g.label} type="button" aria-pressed={shownKind === g} onClick={() => setKind(g.label)}><MatIcon id={g.list[0].id} size={30} />{g.label} <small className="num">{g.list.length}</small></button>)}</div>}
-        {mats.length === 0 && <p className="dim small">Gather or loot materials to sell them here.</p>}
-        <div className="tw-mats">
-          {(shownKind?.list ?? wanted).map((m) => {
-            const n = Math.min(piles[m.id] ?? 0, held(m.id));
-            return (
-              <div key={m.id} className={`tw-mat ${n ? 'on' : ''}`}>
-                <button type="button" title={`${m.name}: ${fmt(m.value)} gold each. Click to put 10 on the scale.`} onClick={() => pile(m.id, n + 10)}>
-                  <MatIcon id={m.id} size={40} />
-                  <span>{m.name}</span>
-                  <i className="num">{n ? `${fmt(n)} / ${fmt(held(m.id))}` : fmt(held(m.id))}</i>
-                  <small title={`${fmt(m.value)} gold each`}><MatIcon id="gold" size={14} /> {m.value > 0 ? <>{fmt(m.value)} each</> : 'Worth nothing'}</small>
-                </button>
-                {n > 0 && <div><button type="button" onClick={() => pile(m.id, 0)}>None</button><button type="button" disabled={n >= held(m.id)} onClick={() => pile(m.id, held(m.id))}>All</button></div>}
-              </div>
-            );
-          })}
-        </div>
-        {mats.length > 0 && !wanted.length && <p className="dim small">Nothing like that to sell.</p>}
-        {worthless > 0 && <button type="button" className="btn sm ghost" aria-expanded={junk} onClick={() => setJunk(!junk)}>{junk ? 'Hide what nobody buys' : `Show ${worthless} more that sell for nothing`}</button>}
+  const pileTile = (m: (typeof mats)[number]) => {
+    const n = Math.min(piles[m.id] ?? 0, held(m.id));
+    return (
+      <div key={m.id} className={`tw-mat ${n ? 'on' : ''}`}>
+        <button type="button" title={`${m.name}: ${fmt(m.value)} gold each. Click to put 10 on the scale.`} onClick={() => pile(m.id, n + 10)}>
+          <MatIcon id={m.id} size={44} />
+          <span>{m.name}</span>
+          <i className="num">{n ? `${fmt(n)} / ${fmt(held(m.id))}` : fmt(held(m.id))}</i>
+          {n === 0 && <small title={`${fmt(m.value)} gold each`}><MatIcon id="gold" size={14} /> {m.value > 0 ? <>{fmt(m.value)} each</> : 'Worth nothing'}</small>}
+        </button>
+        {n > 0 && <div><button type="button" onClick={() => pile(m.id, 0)}>None</button><button type="button" disabled={n >= held(m.id)} onClick={() => pile(m.id, held(m.id))}>All</button></div>}
       </div>
+    );
+  };
+  const shelf = (id: string, name: string, art: ReactNode, n: number) => (
+    <button key={id} type="button" aria-pressed={showing === id} title={name} onClick={() => { setKind(id); setFind(''); }}>{art}<span>{name}</span><small className="num">{fmt(n)}</small></button>
+  );
+
+  return (
+    <>
       <aside className="tw-scale" aria-label="On the scale">
-        <h3>On the scale</h3>
         <div className="tw-pan">
-          {count === 0 && <p>Click things to put them here</p>}
+          {count === 0 && <p>Click things to put them on the scale</p>}
           {pickedItems.map((i) => <Tooltip key={i.uid} content={<ItemTip item={i} state={s} />}><button type="button" className={`rar-${i.rarity}`} aria-label={`Take ${itemName(i)} off the scale`} onClick={() => toggle(picked, i.uid, setPicked)}><ItemIcon item={i} size={28} /></button></Tooltip>)}
           {pickedFlasks.map((f) => <button key={f.uid} type="button" aria-label={`Take ${flaskName(f)} off the scale`} title={flaskName(f)} onClick={() => toggle(flasks, f.uid, setFlasks)}><FlaskIcon f={f} size={38} /></button>)}
           {pickedMats.map(({ m, n }) => <button key={m.id} type="button" aria-label={`Take ${m.name} off the scale`} title={m.name} onClick={() => pile(m.id, 0)}><MatIcon id={m.id} size={30} /><i className="num">{fmt(n)}</i></button>)}
         </div>
-        <div className="tw-total"><MatIcon id="gold" size={34} /><b className="num">{fmt(pickedGold + flaskGold + matGold)}</b></div>
-        <button className="btn primary tw-sell-go" disabled={!count} onClick={sell}>{count ? `Sell ${count} thing${count === 1 ? '' : 's'}` : 'Sell'}</button>
-        {count > 0 && <button className="btn sm ghost" onClick={() => (setPicked(new Set()), setFlasks(new Set()), setPiles({}))}>Clear</button>}
+        <div className="tw-scale-go">
+          <div className="tw-total"><MatIcon id="gold" size={30} /><b className="num">{fmt(pickedGold + flaskGold + matGold)}</b></div>
+          <button className="btn primary tw-sell-go" disabled={!count} onClick={sell}>{count ? `Sell ${count} thing${count === 1 ? '' : 's'}` : 'Sell'}</button>
+          {count > 0 && <button className="btn sm ghost" onClick={() => (setPicked(new Set()), setFlasks(new Set()), setPiles({}))}>Clear</button>}
+        </div>
       </aside>
-    </div>
+      <div className="tw-counter tw-sell">
+        <nav className="tw-kinds" aria-label="What to sell">
+          {shelf('gear', 'Gear', <ItemIcon item={{ baseId: 'plate_vest' } as Item} size={22} />, pool.length)}
+          {spare.length > 0 && shelf('flasks', 'Flasks', <FlaskIcon f={spare[0]} size={30} />, spare.length)}
+          {kinds.map((g) => shelf(g.label, g.label, <MatIcon id={g.list[0].id} size={28} />, g.list.length))}
+        </nav>
+        <div className="tw-sell-main">
+          <div className="tw-sell-head">
+            <h3>{finding ? 'Found' : showing === 'gear' ? (withStash ? 'Bag and stash' : 'Your bag') : showing === 'flasks' ? 'Spare flasks' : showing}</h3>
+            {showing === 'gear' && <label className="check"><input type="checkbox" checked={withStash} onChange={(e) => (setWithStash(e.target.checked), setPicked(new Set()))} /> Show stash too</label>}
+            <span className="grow" />
+            {showing === 'gear' ? (['normal', 'magic', 'rare'] as Rarity[]).map((r) => {
+              const list = byRarity(r);
+              return <button key={r} className={`btn sm rar-${r}`} disabled={!list.length} onClick={() => setPicked(new Set(list.map((i) => i.uid)))}>All {r} ({list.length})</button>;
+            }) : showing !== 'flasks' && (
+              <>
+                {worthless > 0 && <button type="button" className="btn sm ghost" aria-pressed={junk} onClick={() => setJunk(!junk)}>{junk ? 'Hide worthless' : `Show ${worthless} worthless`}</button>}
+                <input className="input tw-find" type="search" placeholder="Find a material" aria-label="Find a material" value={find} onChange={(e) => setFind(e.target.value)} />
+              </>
+            )}
+          </div>
+          {showing === 'gear' ? (
+            <Paged key={`gear${withStash}`} className="item-paged" items={[...pool].reverse()} cell={[88, 88]} onPhone={[5, 25]}
+              empty={<p className="tw-none">{withStash ? 'Your bag and stash have no gear.' : 'Your bag is empty. Tick "Show stash too" to sell stashed gear.'}</p>}
+              of={(i) => <ItemTile key={i.uid} item={i} s={s} compact verdict selected={picked.has(i.uid)} figure={fmt(sellValue(i))} onClick={() => toggle(picked, i.uid, setPicked)} />} />
+          ) : showing === 'flasks' ? (
+            <Paged key="flasks" items={spare} cell={[122, 126]} onPhone={[3, 12]} of={(f) => (
+              <Tooltip key={f.uid} content={<FlaskTip f={f} />}>
+                <button type="button" className="tw-mat" aria-pressed={flasks.has(f.uid)} onClick={() => toggle(flasks, f.uid, setFlasks)}>
+                  <FlaskIcon f={f} size={46} />
+                  <span className={f.rarity === 'magic' ? 'magic-text' : ''}>{flaskName(f)}</span>
+                  <small><MatIcon id="gold" size={12} /> {fmt(flaskValue(f))}</small>
+                </button>
+              </Tooltip>
+            )} />
+          ) : (
+            <Paged key={`${showing}${find}`} items={finding ? wanted : kinds.find((g) => g.label === showing)!.list} cell={[122, 126]} onPhone={[3, 12]} of={pileTile} empty={<p className="tw-none">Nothing like that to sell.</p>} />
+          )}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -364,34 +457,36 @@ export function TraderPage() {
   };
   return (
     <div className={`page town-page at-${tab}`}>
-      <header className="tw-scene" style={{ backgroundImage: `url(${placeArt(stall.place)})` }}>
-        <div className="tw-signs" role="tablist" aria-label="Shops">
+      <div className="tw-doors">
+        <div role="tablist" aria-label="Shops">
           {STALLS.map((x) => (
             <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => walk(x.id)}>
               {x.sign}
-              <b>{x.name}</b>
+              <span><b>{x.name}</b><small>{x.sells}</small></span>
             </button>
           ))}
         </div>
-        <div className="tw-keeper">
-          <h1>{stall.keeper}</h1>
-          <p>{stall.line}</p>
-        </div>
-        <div className="tw-purse">
-          <span className="tw-gold" title="Your gold"><MatIcon id="gold" size={26} /><b className="num">{fmt(gold)}</b></span>
-          {(tab === 'magic' || tab === 'armour') && (
-            <button type="button" className="btn" disabled={gold < cost} title={`New goods in both gear shops now.${(s.vendor.rerolls ?? 0) > 0 ? ' The price doubles each time until the next free restock.' : ''} Upgrade the Town Market in your Hideout for more stock and faster restocks.`} onClick={() => game.act((st, ctx) => rerollVendor(st, ctx))}>
-              Restock <MatIcon id="gold" size={14} /> {fmt(cost)}
-              <small><GameIcon name="clock" size={11} /> free in {fmtTime(Math.max(0, s.vendor.refreshAt - s.clock))}</small>
-            </button>
-          )}
-        </div>
-      </header>
-      <div className="tw-counter">
-        <div className="tw-counter-main">
-          {tab === 'sell' ? <SellTab s={s} /> : tab === 'gems' ? <GemStall s={s} look={look} setLook={setLook} /> : <GearStall key={tab} s={s} shop={tab} look={look} setLook={setLook} />}
-        </div>
+        <span className="tw-gold" title="Your gold"><MatIcon id="gold" size={26} /><b className="num">{fmt(gold)}</b></span>
+      </div>
+      <div className="tw-stage" style={{ ['--scene' as string]: `url(${placeArt(stall.place)})` } as CSSProperties}>
+        {!looking && (
+          <div className="tw-keeper">
+            <h1>{stall.keeper}</h1>
+            <p>{stall.line}</p>
+            {(tab === 'magic' || tab === 'armour') && (
+              <button type="button" className="btn tw-restock" disabled={gold < cost} title={`New goods in both gear shops now.${(s.vendor.rerolls ?? 0) > 0 ? ' The price doubles each time until the next free restock.' : ''} Upgrade the Town Market in your Hideout for more stock and faster restocks.`} onClick={() => game.act((st, ctx) => rerollVendor(st, ctx))}>
+                Restock <MatIcon id="gold" size={14} /> {fmt(cost)}
+                <small><GameIcon name="clock" size={11} /> free in {fmtTime(Math.max(0, s.vendor.refreshAt - s.clock))}</small>
+              </button>
+            )}
+          </div>
+        )}
         {looking && <CloserLook key={look} s={s} o={looking} onClose={() => setLook(null)} />}
+        {tab === 'sell' ? <SellTab s={s} /> : (
+          <div className="tw-counter">
+            {tab === 'gems' ? <GemStall s={s} look={look} setLook={setLook} /> : <GearStall key={tab} s={s} shop={tab} look={look} setLook={setLook} />}
+          </div>
+        )}
       </div>
     </div>
   );
