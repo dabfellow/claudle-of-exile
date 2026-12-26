@@ -268,6 +268,19 @@ html:not(#t) .page .vault-scene h2 { margin: 0; font-size: var(--fs-xl); color: 
 .vault .unique-shelf .unique-spot .item-tile { border-color: var(--unique); background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--unique) 40%, transparent), transparent 70%), #17120f; }
 .vault .unique-shelf .unique-spot .item-tile-meta { display: none; }
 .vault .unique-shelf .unique-spot-missing { opacity: 1; filter: none; background: radial-gradient(circle at 50% 35%, #33261b, #121115 70%); border: 1px dashed #4b3a2a; }
-.vault .unique-spot-missing .item-tile-icon { filter: brightness(0) invert(0.42) sepia(0.5); }
+.vault .unique-spot-missing .item-tile-icon { filter: grayscale(0.8) brightness(0.72); }
+.vault .unique-shelf .item-tile { display: grid; grid-template-rows: 62px auto; align-content: center; justify-items: center; min-height: 116px; } .vault .unique-shelf .item-tile-icon { display: grid; place-items: center; width: 100%; height: 62px; }
+/* uniques, by where they're worn */
+.slot-row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+.slot-row button { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 8px 2px 7px; border: 1px solid var(--line-2); border-radius: 10px; background: rgba(0, 0, 0, 0.35); color: var(--text); cursor: pointer; }
+.slot-row button:hover { background: rgba(120, 70, 30, 0.35); }
+.slot-row button[aria-pressed='true'] { border-color: var(--unique); background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--unique) 45%, transparent), rgba(40, 22, 12, 0.9)); }
+.slot-row b { font-size: 12.5px; line-height: 1.15; text-align: center; }
+.slot-row small { color: var(--muted); font-size: 11.5px; } .slot-row [aria-pressed='true'] small { color: #ffd9b8; }
+.slot-row i { position: absolute; top: 4px; right: 5px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--unique); color: #1a0d05; font-size: 11px; font-style: normal; font-weight: 800; text-align: center; }
+.slot-total { margin: 10px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+.slot-group { margin-bottom: 14px; }
+html:not(#t) .slot-group h3 { margin: 0 0 6px; color: #ffcfa4; font: 700 15px var(--font-display); } .slot-group h3 small { color: var(--muted); font: 500 12px var(--font); }
+@media (max-width: 760px) { .slot-row { grid-template-columns: repeat(5, minmax(0, 1fr)); } .slot-row b { font-size: 11px; } }
 .vault .unique-spot-missing .item-tile-name { color: #a08d78; font-weight: 500; }
 .rooms:not(.narrow) .room-main { display: grid; gap: var(--s-3); }

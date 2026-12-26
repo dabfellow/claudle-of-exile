@@ -11,7 +11,6 @@ import { actionIntervalMs, startSkillAction, stopAction } from '../../engine/ski
 import { deriveStats } from '../../engine/stats';
 import type { GameState } from '../../engine/types';
 import { game, useGame } from '../../game';
-import { GEM_GLYPHS } from '../assets';
 import { Badge, EmptyState, fmt, GameIcon, MatIcon, ProgressBar } from './common';
 import { GemIcon } from './GemView';
 import { HelpTip } from './SkillHelp';
@@ -33,7 +32,6 @@ export function StationIcon({ name, size }: { name: string; size: number }) {
 function ReagentIcon({ id, size = 24 }: { id: string; size?: number }) {
   if (id === STAR_ROUGH) return <StationIcon name="amber" size={size} />;
   if (roughType(id)) return <StationIcon name="rough-gem" size={size} />;
-  if (id === 'arcane_dust' || id === 'emberroot') return <StationIcon name={id.replace('_', '-')} size={size} />;
   return <MatIcon id={id} size={size} />;
 }
 
@@ -50,14 +48,7 @@ export function LapidaryMaterials({ s }: { s: GameState }) {
 }
 
 export function PaintedGem({ def, support, size }: { def: { id: string; name: string; attr: keyof typeof polished; signatureFor?: string }; support: boolean; size: number }) {
-  const glyph = GEM_GLYPHS[def.signatureFor ?? def.id] ?? GEM_GLYPHS[def.id];
-  const initials = def.name.split(/\s+/).map((word) => word[0]).join('').slice(0, 2);
-  return <span className="lapidary-painted-gem" aria-hidden="true">
-    <StationIcon name={def.signatureFor ? 'amber' : `${polished[def.attr]}${support ? '-support' : ''}`} size={size} />
-    {size >= 40 && <span className="lapidary-sigil">
-      {glyph ? <span style={{ '--lapidary-glyph': `url(${glyph})` } as CSSProperties} /> : initials}
-    </span>}
-  </span>;
+  return <span className="lapidary-painted-gem" aria-hidden="true"><GemIcon def={def} support={support} size={size} /></span>;
 }
 
 export function RecipeArt({ recipe, size }: { recipe: SkillAction; size: number }) {

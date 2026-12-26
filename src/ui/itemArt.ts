@@ -835,20 +835,21 @@ export const MATERIAL_ART: Record<string, string> = {
 
 /** Currency. */
 export const CURRENCY_ART: Record<string, string> = {
-  transmute: new URL('../assets/items/pixel/s-s-water07-c3ca0ff.png', import.meta.url).href,
-  augment: new URL('../assets/items/pixel/s-s-water07-c2850e6.png', import.meta.url).href,
-  alteration: new URL('../assets/items/pixel/s-s-water07-c50dce6.png', import.meta.url).href,
-  regal: new URL('../assets/items/pixel/s-s-water07-ce6be28.png', import.meta.url).href,
-  alchemy: new URL('../assets/items/pixel/s-s-water07-cff961e.png', import.meta.url).href,
-  scour: new URL('../assets/items/pixel/s-s-water07-cd2d2dc.png', import.meta.url).href,
-  chaos: new URL('../assets/items/pixel/s-s-water07-cd23c1e.png', import.meta.url).href,
-  annul: new URL('../assets/items/pixel/s-s-water07-c50506e.png', import.meta.url).href,
-  exalted: new URL('../assets/items/pixel/s-s-water07-cfadc5a-glow.png', import.meta.url).href,
-  divine: new URL('../assets/items/pixel/s-s-water07-cffe6aa-glow.png', import.meta.url).href,
-  fractured: new URL('../assets/items/pixel/s-s-water07-c966e28.png', import.meta.url).href,
-  regret: new URL('../assets/items/pixel/s-s-water07-c3cbe5a.png', import.meta.url).href,
-  expansion: new URL('../assets/items/pixel/s-s-water07-caa50ff.png', import.meta.url).href,
-  instill: new URL('../assets/items/pixel/s-s-water07-cff6e3c.png', import.meta.url).href,
+  transmute: new URL('../assets/items/currency/transmute.png', import.meta.url).href,
+  augment: new URL('../assets/items/currency/augment.png', import.meta.url).href,
+  alteration: new URL('../assets/items/currency/alteration.png', import.meta.url).href,
+  regal: new URL('../assets/items/currency/regal.png', import.meta.url).href,
+  alchemy: new URL('../assets/items/currency/alchemy.png', import.meta.url).href,
+  scour: new URL('../assets/items/currency/scour.png', import.meta.url).href,
+  chaos: new URL('../assets/items/currency/chaos.png', import.meta.url).href,
+  annul: new URL('../assets/items/currency/annul.png', import.meta.url).href,
+  exalted: new URL('../assets/items/currency/exalted.png', import.meta.url).href,
+  divine: new URL('../assets/items/currency/divine.png', import.meta.url).href,
+  fractured: new URL('../assets/items/currency/fractured.png', import.meta.url).href,
+  valor: new URL('../assets/items/currency/valor.png', import.meta.url).href,
+  regret: new URL('../assets/items/currency/regret.png', import.meta.url).href,
+  expansion: new URL('../assets/items/currency/expansion.png', import.meta.url).href,
+  instill: new URL('../assets/items/currency/instill.png', import.meta.url).href,
 };
 
 /** Flasks. FlaskIcon overlays the live charge meter on these. */

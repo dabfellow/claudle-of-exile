@@ -1,4 +1,5 @@
 import { useCallback, useState, type CSSProperties, type ReactNode } from 'react';
+import { mapIcon } from '../components/mapIcon';
 import { infusionDef } from '../../data/alchemy';
 import { baseDef } from '../../data/bases';
 import { isMaterial, materialDef } from '../../data/materials';
@@ -156,7 +157,7 @@ function Missing({ list, skill, go, make }: { list: MissingMaterial[]; skill: Sk
         const here = make?.(m.id);
         const away = source && go && source.skill !== skill && source.skill !== 'combat';
         const act = here ?? (away ? () => go(source.skill) : undefined);
-        const body = <>{map ? <GameIcon name="map" size={22} /> : <MatIcon id={m.id} size={26} />}<span>{name}<b className="num">{fmt(m.have)} / {fmt(m.need)}</b></span>{here ? <em>Make it ›</em> : away && <em>Go to {SKILLS[source.skill].name} ›</em>}</>;
+        const body = <>{map ? <img src={mapIcon(m.id)} alt="" width={26} height={26} /> : <MatIcon id={m.id} size={26} />}<span>{name}<b className="num">{fmt(m.have)} / {fmt(m.need)}</b></span>{here ? <em>Make it ›</em> : away && <em>Go to {SKILLS[source.skill].name} ›</em>}</>;
         return act
           ? <button type="button" key={m.id} onClick={act}>{body}</button>
           : <span key={m.id}>{body}</span>;

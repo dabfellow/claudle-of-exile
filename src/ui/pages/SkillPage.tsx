@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { mapIcon } from '../components/mapIcon';
 import type { Page } from '../Layout';
 import { baseDef } from '../../data/bases';
 import { FOSSILS, fossilDef, RESINS } from '../../data/craftMats';
@@ -149,7 +150,7 @@ function OutputRows({ s, a }: { s: GameState; a: SkillAction }) {
       )}
       {a.chart && (
         <li>
-          <GameIcon name="map" size={13} color={a.color} />
+          <img src={mapIcon(`map_t${a.chart.tier}`)} alt="" width={18} height={18} />
           <span className="ing-name">Map Tier {a.chart.tier}</span>
           <span className="ing-qty num">×{a.chart.qty}</span>
         </li>
@@ -173,7 +174,7 @@ function ActionArt({ a, locked, running }: { a: SkillAction; locked: boolean; ru
   if (locked) return <GameIcon name="lock" size={16} color="var(--dim)" />;
   if (a.baseId) return <Art src={`items/${a.baseId}`} alt={baseDef(a.baseId).name} size={32} fallback={<Icon name={baseDef(a.baseId).slot} size={20} color={a.color} />} />;
   if (a.gem) return <GameIcon name="gemcutting" size={20} color={a.color} />;
-  if (a.chart) return <GameIcon name="map" size={20} color={a.color} />;
+  if (a.chart) return <img src={mapIcon(`map_t${a.chart.tier}`)} alt="" width={28} height={28} />;
   if (a.skill === 'cooking' || a.skill === 'cartography') return <MatIcon id={Object.keys(a.outputs ?? a.protectedOutputs ?? {})[0]} size={22} />;
   if (a.flaskId || a.skill === 'alchemy') return <Orb color={a.color} size={18} glow={running} />;
   return <Swatch color={a.color} size={16} />;

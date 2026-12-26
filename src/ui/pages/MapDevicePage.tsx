@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { MapArt } from '../places/Vault';
 import { uniqueDef } from '../../data/bases';
 import { MAP_DEVICE_ATLAS_LEVEL } from '../../data/hideout';
 import {
@@ -1096,8 +1097,8 @@ function MapDeviceContent({ go, openGuildMaps }: { go: (p: Page) => void; openGu
   };
   const atlasUnlocked = stationLevel(s, 'map_device') >= MAP_DEVICE_ATLAS_LEVEL;
   const tabs: PictureTab<DeviceTab>[] = [
-    { id: 'maps', label: 'Maps', art: <GameIcon name="map" size={34} color="#cfc9ff" />, note: `${fmt(totalHeld)} held` },
-    { id: 'doomed', label: 'Doomed Maps', art: <GameIcon name="map" size={34} color="#ff7468" />, note: `${fmt(totalDoomed)} held` },
+    { id: 'maps', label: 'Maps', art: <MapArt size={38} />, note: `${fmt(totalHeld)} held` },
+    { id: 'doomed', label: 'Doomed Maps', art: <MapArt id="doomed" size={38} />, note: `${fmt(totalDoomed)} held` },
     { id: 'bosses', label: 'Bosses', art: <EnemyIcon id="boss_crownless" />, note: `${fmt(totalKeys)} key${totalKeys === 1 ? '' : 's'}` },
     { id: 'atlas', label: 'Atlas', art: <Icon name="astrology" size={32} />, note: atlasUnlocked ? (left > 0 ? `${left} to spend` : `${earned} of ${ATLAS_POINT_CAP}`) : 'Map Device 2', alert: atlasUnlocked && left > 0 },
   ];

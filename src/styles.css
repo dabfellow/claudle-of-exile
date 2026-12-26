@@ -4539,49 +4539,13 @@ input[type='checkbox'] {
 }
 
 /* ============ gems & skills ============ */
+/* the symbol over its cut stone, both drawn by scripts/gem-art.py */
 .gem-icon {
-  --shape: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
   position: relative;
   display: inline-block;
   flex: none;
-  clip-path: var(--shape);
-  /* the rim */
-  background: color-mix(in srgb, var(--gem) 50%, #efe4c8);
+  background: center / contain no-repeat;
   transition: filter 0.2s;
-}
-
-/* twelve-sided support gems */
-.gem-icon.support {
-  --shape: polygon(98.3% 37.1%, 98.3% 62.9%, 85.4% 85.4%, 62.9% 98.3%, 37.1% 98.3%, 14.6% 85.4%, 1.7% 62.9%, 1.7% 37.1%, 14.6% 14.6%, 37.1% 1.7%, 62.9% 1.7%, 85.4% 14.6%);
-}
-
-.gem-face {
-  position: absolute;
-  inset: var(--rim, 3px);
-  display: grid;
-  place-items: center;
-  clip-path: var(--shape);
-  background: color-mix(in srgb, var(--gem) 80%, #15110c);
-}
-
-.gem-glyph {
-  width: 64%;
-  height: 64%;
-  background: rgba(255, 250, 240, 0.94);
-  -webkit-mask: var(--icon) center / contain no-repeat;
-  mask: var(--icon) center / contain no-repeat;
-}
-
-.gem-icon.support .gem-glyph {
-  width: 60%;
-  height: 60%;
-}
-
-.gem-initials {
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
 .gem-icon.dim {

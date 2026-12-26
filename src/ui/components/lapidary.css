@@ -38,22 +38,6 @@
 .lapidary-material-dock b { color: var(--lapidary-paper); font-size: 1rem; }
 .lapidary-art { display: block; flex: none; object-fit: contain; filter: drop-shadow(0 3px 4px #07050ac2); }
 .lapidary-painted-gem { position: relative; display: block; width: fit-content; }
-.lapidary-sigil {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  place-items: center;
-  width: clamp(15px, 37%, 27px);
-  aspect-ratio: 1;
-  border: 1px solid var(--accent-line);
-  border-radius: 50%;
-  background: var(--panel-2);
-  color: var(--text);
-  font-size: .58rem;
-  font-weight: 700;
-}
-.lapidary-sigil span { width: 70%; aspect-ratio: 1; background: currentColor; mask: var(--lapidary-glyph) center / contain no-repeat; }
 .lapidary-socket {
   display: grid;
   flex: none;

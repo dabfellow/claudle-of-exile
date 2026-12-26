@@ -1,6 +1,6 @@
 # Gemcutting artwork
 
-- Painted gemstones by [GOBI Studio](https://gobistudio.itch.io/free-shiny-gems-icon-pack), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Selected sprites were cropped and resized.
+- Gemstones are the project's own, drawn by `scripts/gem-art.py`.
 - [Magnifying Glass](https://game-icons.net/1x1/lorc/magnifying-glass.html), [Powder](https://game-icons.net/1x1/lorc/powder.html) and [Root Tip](https://game-icons.net/1x1/lorc/root-tip.html) by Lorc. [Pestle & Mortar](https://game-icons.net/1x1/skoll/pestle-mortar.html) by Skoll. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The icons were recolored and rasterized.
 - [Dark Wood](https://polyhaven.com/a/dark_wood) by Dario Barresi, Dimitrios Savva and Rico Cilliers. [Velour Velvet](https://polyhaven.com/a/velour_velvet) by colormass and Rico Cilliers. Both textures are [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The diffuse maps were resized for the game.
 - The lapidary workbench illustration was generated for Path of Idle with the built-in image generation tool. The cutting wheel close-up is a crop of that illustration.

@@ -52,7 +52,8 @@ import { MAX_SKILL_TREE_POINTS } from '../src/engine/skillTree';
 import { MASTERY_CAP, MASTERY_CONSERVE_MAX, MASTERY_SPEED_MAX, MASTERY_YIELD_MAX } from '../src/engine/skillingMastery';
 import type { GameState, Item } from '../src/engine/types';
 import { xpToReach } from '../src/engine/xp';
-import { CURRENCY_ART, GEM_GLYPHS, ITEM_ART, MONSTER_ART, UNIQUE_ART, ZONE_ART } from '../src/ui/assets';
+import { CURRENCY_ART, ITEM_ART, MONSTER_ART, UNIQUE_ART, ZONE_ART } from '../src/ui/assets';
+import { gemSymbol } from '../src/ui/gemSymbols';
 import { MEGA_CRIT_MULTI } from '../src/engine/mechanics';
 import { armourReduction, evadeChance, ES_RECHARGE_DELAY_MS, ES_RECHARGE_PCT, ATTRIBUTE_EFFECTS, RES_CAP } from '../src/engine/stats';
 
@@ -82,8 +83,8 @@ const SECTIONS: Section[] = [
   { slug: 'damage', name: 'Damage and ailments', blurb: 'Damage types, how a hit is worked out, and every ailment formula.', group: CHARACTERS, icon: '✹', art: 'items/pixel/a-20.png' },
   { slug: 'items', name: 'Item bases', blurb: 'Every weapon and armour base by slot.', group: EQUIPMENT, icon: '⛨', art: 'items/pixel/a-175.png' },
   { slug: 'uniques', name: 'Unique items', blurb: 'Unique items, their mods and where they drop.', group: EQUIPMENT, icon: '♛', art: 'items/pixel/a-1-crimson.png' },
-  { slug: 'modifiers', name: 'Modifiers', blurb: 'Every rollable modifier and its tiers.', group: EQUIPMENT, icon: '⚒', art: 'items/pixel/s-s-water07-cfadc5a-glow.png' },
-  { slug: 'currency', name: 'Currency and materials', blurb: 'Orbs, crafting materials and gathered goods.', group: EQUIPMENT, icon: '◈', art: 'items/pixel/s-s-water07-cd23c1e.png' },
+  { slug: 'modifiers', name: 'Modifiers', blurb: 'Every rollable modifier and its tiers.', group: EQUIPMENT, icon: '⚒', art: 'items/currency/exalted.png' },
+  { slug: 'currency', name: 'Currency and materials', blurb: 'Orbs, crafting materials and gathered goods.', group: EQUIPMENT, icon: '◈', art: 'items/currency/chaos.png' },
   { slug: 'acts', name: 'Acts and areas', blurb: 'Every act, area, monster and boss.', group: WORLD, icon: '⚔', art: 'items/pixel/a-4.png' },
   { slug: 'monsters', name: 'Monsters and bosses', blurb: 'Every monster and boss, with level, life and damage.', group: WORLD, icon: '☠', art: 'portraits/craftpix-con6.png' },
 ];
@@ -259,8 +260,8 @@ const baseStats = (b: BaseDef) =>
 const uniqueMods = (u: UniqueDef) => u.mods.map(describeUniqueModDef);
 
 function registerEntities() {
-  for (const g of ACTIVE_GEMS) ENTITIES.set(U.skill(g.id), { name: g.name, kind: 'Skill gem', art: packArt(GEM_GLYPHS[g.id]), text: g.desc });
-  for (const g of SUPPORT_GEMS) ENTITIES.set(U.support(g.id), { name: g.name, kind: g.signatureFor ? 'Signature support' : 'Support gem', art: packArt(GEM_GLYPHS[g.id]), text: g.desc });
+  for (const g of ACTIVE_GEMS) ENTITIES.set(U.skill(g.id), { name: g.name, kind: 'Skill gem', art: packArt(gemSymbol(g.id)), text: g.desc });
+  for (const g of SUPPORT_GEMS) ENTITIES.set(U.support(g.id), { name: g.name, kind: g.signatureFor ? 'Signature support' : 'Support gem', art: packArt(gemSymbol(g.id)), text: g.desc });
   for (const b of BASES) ENTITIES.set(U.item(b.id), { name: b.name, kind: `${title(b.slot)}, level ${b.reqLevel}`, art: packArt(ITEM_ART[b.id]), text: baseStats(b) });
   for (const u of UNIQUES) {
     ENTITIES.set(U.unique(u.id), { name: u.name, kind: `Unique ${baseDef(u.baseId).name}`, art: packArt(UNIQUE_ART[u.id] ?? ITEM_ART[u.baseId]), text: uniqueMods(u).join('; ') });

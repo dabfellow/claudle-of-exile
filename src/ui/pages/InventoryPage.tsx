@@ -1,4 +1,5 @@
 import { mapStockName } from '../../data/maps';
+import { MapArt } from '../places/Vault';
 import { isCurrency, materialDef } from '../../data/materials';
 import { findFlask } from '../../engine/flasks';
 import { useEffect, useRef, useState, type RefObject } from 'react';
@@ -9,7 +10,7 @@ import { inventoryFilterAction, runFilterOnInventory } from '../../engine/lootRo
 import { stashItems } from '../../engine/storage';
 import type { GameState } from '../../engine/types';
 import { game, useGame } from '../../game';
-import { CurrencyAmount, fmt, GameIcon, MatIcon } from '../components/common';
+import { CurrencyAmount, fmt, MatIcon } from '../components/common';
 import { CraftPanel } from '../components/CraftPanel';
 import { Icon } from '../components/Icon';
 import { GemTip, SupportTip } from '../components/GemView';
@@ -67,7 +68,7 @@ function StashItemActions({ s, pick, onClear }: { s: GameState; pick: Selection;
       <div className="craft-head">
         {stack && (
           <b className="row">
-            {stack.kind === 'bank' ? <><MatIcon id={stack.id} size={22} /> {materialDef(stack.id).name}</> : <><GameIcon name="map" size={22} /> {mapStockName(stack.id)}</>}
+            {stack.kind === 'bank' ? <><MatIcon id={stack.id} size={22} /> {materialDef(stack.id).name}</> : <><MapArt id={stack.id} size={26} /> {mapStockName(stack.id)}</>}
             · {fmt(count)}
           </b>
         )}

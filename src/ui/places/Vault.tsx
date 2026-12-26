@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { ACTIVE_GEMS } from '../../data/gems';
 import { UNIQUES } from '../../data/bases';
 import type { FlaskInstance, Item } from '../../engine/types';
-import worldMap from '../../assets/icons/navigation/world-map.png';
 import { fmt, MatIcon } from '../components/common';
+import { mapIcon } from '../components/mapIcon';
 import { FlaskIcon } from '../components/FlaskView';
 import { GemIcon } from '../components/GemView';
 import { ItemIcon } from '../components/ItemView';
@@ -17,11 +17,11 @@ const DRAWER_ART: Record<string, ReactNode> = {
   materials: <MatIcon id="iron_ore" size={42} />,
   gems: <GemIcon def={ACTIVE_GEMS[0]} size={40} />,
   flasks: <FlaskIcon f={{ uid: 0, flaskId: 'life_medium', rarity: 'normal', charges: 99, prefixes: [], suffixes: [] } as unknown as FlaskInstance} size={40} />,
-  maps: <img src={worldMap} alt="" width={40} height={40} />,
+  maps: <img src={mapIcon()} alt="" width={42} height={42} />,
 };
 
-export function MapArt({ size = 44 }: { size?: number }) {
-  return <img src={worldMap} alt="" width={size} height={size} />;
+export function MapArt({ id, size = 48 }: { id?: string; size?: number }) {
+  return <img src={mapIcon(id)} alt="" width={size} height={size} />;
 }
 
 /** A treasure room with a row of drawers under it: one per kind of thing kept there. */

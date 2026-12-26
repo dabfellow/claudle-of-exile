@@ -157,7 +157,7 @@ export function StashPanel({
           <div className="material-grid">
             {maps.map(([id, count]) => (
               <button type="button" key={id} className="material-tile" onClick={() => onPickMap(id)}>
-                <MapArt />
+                <MapArt id={id} />
                 <span className="material-name">{mapStockName(id)}</span>
                 <b className="num">{fmt(count)}</b>
               </button>

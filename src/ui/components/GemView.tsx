@@ -9,7 +9,7 @@ import { skillRange } from '../../engine/combat';
 import { GEM_ATTR_NAME, gemAttrReq, gemLevelReq, gemProgress, gemWeaponReason, minionStats, skillSummary, stormStats, supportFits, supportSlots } from '../../engine/gems';
 import type { GameState, SkillGemInstance } from '../../engine/types';
 import { fmt, ProgressBar } from './common';
-import { GEM_GLYPHS } from '../assets';
+import { gemStone, gemSymbol } from '../gemSymbols';
 import { restingStats } from '../restingStats';
 
 const ATTR_COLOR = { str: '#d0574a', dex: '#5fbf6a', int: '#5f8de0' } as const;
@@ -25,8 +25,7 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 /**
- * A flat gem with a thin rim and a plain silhouette: skill gems are tall hexagons, supports twelve-sided.
- * Signature supports show their skill's glyph.
+ * A cut stone in the items' pixel style with one plain symbol on it: skill gems are tall, supports eight-sided.
  */
 export function GemIcon({
   def,
@@ -39,33 +38,12 @@ export function GemIcon({
   support?: boolean;
   dim?: boolean;
 }) {
-  const glyph = GEM_GLYPHS[def.signatureFor ?? def.id ?? ''] ?? (def.id ? GEM_GLYPHS[def.id] : undefined);
-  const initials = def.name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2);
   return (
     <span
       className={`gem-icon ${support ? 'support' : ''} ${dim ? 'dim' : ''}`}
       title={def.name}
-      style={{
-        width: support ? size : Math.round(size * 0.84),
-        height: size,
-        ['--gem' as string]: ATTR_COLOR[def.attr],
-        ['--rim' as string]: `${Math.min(6, Math.max(1.5, size * 0.055))}px`,
-      }}
-    >
-      <span className="gem-face">
-        {glyph ? (
-          <span className="gem-glyph" style={{ ['--icon' as string]: `url(${glyph})` }} />
-        ) : (
-          <span className="gem-initials" style={{ fontSize: size * 0.32 }}>
-            {initials}
-          </span>
-        )}
-      </span>
-    </span>
+      style={{ width: size, height: size, ['--gem' as string]: ATTR_COLOR[def.attr], backgroundImage: `url(${gemSymbol(def.id ?? '')}), url(${gemStone(def.attr, support)})` }}
+    />
   );
 }
 

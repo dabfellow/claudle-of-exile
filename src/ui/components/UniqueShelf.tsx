@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { baseDef, UNIQUES, type UniqueDef } from '../../data/bases';
-import { uniqueDropsIn, uniqueSections } from '../../data/uniqueList';
-import type { GameState, Item } from '../../engine/types';
+import { uniqueDropsIn } from '../../data/uniqueList';
+import type { GameState, Item, ItemSlotType } from '../../engine/types';
 import { Tooltip } from './common';
 import { ItemTile } from './Inventory';
 import { openItemMenu } from './ItemMenu';
@@ -9,9 +10,22 @@ import { ItemIcon } from './ItemView';
 /** The generator's section names, as players see them. */
 export const SECTION_LABEL: Record<string, string> = { 'Maps only': 'Maps', 'Achievement rewards': 'Achievements', 'No drop source yet': 'Other' };
 
+/** Where uniques are worn, in the order the shelves run. */
+export const UNIQUE_SLOTS: { slot: ItemSlotType; label: string; art: string }[] = [
+  { slot: 'weapon', label: 'Weapons', art: 'rusted_sword' },
+  { slot: 'offhand', label: 'Off-hands', art: 'kite_shield' },
+  { slot: 'helmet', label: 'Helmets', art: 'iron_hat' },
+  { slot: 'body', label: 'Body armour', art: 'plate_vest' },
+  { slot: 'gloves', label: 'Gloves', art: 'rawhide_gloves' },
+  { slot: 'boots', label: 'Boots', art: 'leather_boots' },
+  { slot: 'belt', label: 'Belts', art: 'heavy_belt' },
+  { slot: 'amulet', label: 'Amulets', art: 'amber_amulet' },
+  { slot: 'ring', label: 'Rings', art: 'iron_ring' },
+];
+
 /**
- * The Uniques tab: a fixed spot for every unique in the game, by the act that first drops it. A stashed unique sits in
- * its spot (with a count when there are copies); the rest show greyed out with where they drop.
+ * The Uniques tab: a fixed spot for every unique in the game, one shelf for each place you can wear one. A stashed unique
+ * sits in its spot (with a count when there are copies); the rest are dimmed, with where they drop on hover.
  */
 export function UniqueShelf({ s, onPick }: { s: GameState; onPick?: (item: Item) => void }) {
   const shelved = new Map<string, Item[]>();
@@ -20,29 +34,33 @@ export function UniqueShelf({ s, onPick }: { s: GameState; onPick?: (item: Item)
   for (const i of s.inventory) if (i.uniqueId) carried.set(i.uniqueId, 'In your inventory');
   for (const i of Object.values(s.equipment)) if (i?.uniqueId) carried.set(i.uniqueId, 'Worn by this character');
   const seen = new Set(s.account.uniquesSeen);
-  const found = UNIQUES.filter((u) => seen.has(u.id) || shelved.has(u.id) || carried.has(u.id)).length;
+  const got = (u: UniqueDef) => seen.has(u.id) || shelved.has(u.id) || carried.has(u.id);
+  const inSlot = (slot: ItemSlotType) => UNIQUES.filter((u) => baseDef(u.baseId).slot === slot);
+  // open on the first shelf that holds something
+  const [slot, setSlot] = useState<ItemSlotType>(() => UNIQUE_SLOTS.find((x) => inSlot(x.slot).some(got))?.slot ?? 'weapon');
+  const shelf = inSlot(slot).sort((a, b) => Number(shelved.has(b.id)) - Number(shelved.has(a.id)) || Number(got(b)) - Number(got(a)) || baseDef(a.baseId).reqLevel - baseDef(b.baseId).reqLevel);
   return (
     <div>
-      <div className="vault-found" title="Every unique you stash lands in its own spot here, with no limit on room.">
-        <i style={{ width: `${(found / UNIQUES.length) * 100}%` }} />
-        <b>{found} of {UNIQUES.length} found</b>
+      <div className="slot-row" role="group" aria-label="Where it is worn">
+        {UNIQUE_SLOTS.map((x) => {
+          const all = inSlot(x.slot);
+          const here = all.filter((u) => shelved.has(u.id)).length;
+          return (
+            <button key={x.slot} type="button" aria-pressed={x.slot === slot} title={`${x.label}: ${all.filter(got).length} of ${all.length} found`} onClick={() => setSlot(x.slot)}>
+              <ItemIcon item={{ baseId: x.art } as Item} size={36} />
+              <b>{x.label}</b>
+              <small className="num">{all.filter(got).length} / {all.length}</small>
+              {here > 0 && <i className="num" title={`${here} in your stash`}>{here}</i>}
+            </button>
+          );
+        })}
       </div>
-      {uniqueSections().map(([title, uniques]) => {
-        if (!uniques.length) return null;
-        const have = uniques.filter((u) => shelved.has(u.id)).length;
-        return (
-          <div key={title} className="currency-group">
-            <div className="section-label">
-              {SECTION_LABEL[title] ?? title} <span className="dim">· {have}/{uniques.length}</span>
-            </div>
-            <div className="item-tiles unique-shelf">
-              {uniques.map((u) => (
-                <UniqueSpot key={u.id} s={s} u={u} items={shelved.get(u.id) ?? []} status={carried.get(u.id) ?? (seen.has(u.id) ? 'Found before' : 'Not found yet')} onPick={onPick} />
-              ))}
-            </div>
-          </div>
-        );
-      })}
+      <div className="item-tiles unique-shelf">
+        {shelf.map((u) => (
+          <UniqueSpot key={u.id} s={s} u={u} items={shelved.get(u.id) ?? []} status={carried.get(u.id) ?? (seen.has(u.id) ? 'Found before' : 'Not found yet')} onPick={onPick} />
+        ))}
+      </div>
+      <p className="slot-total" title="Every unique you stash lands in its own spot here, with no limit on room.">{UNIQUES.filter(got).length} of {UNIQUES.length} uniques found</p>
     </div>
   );
 }

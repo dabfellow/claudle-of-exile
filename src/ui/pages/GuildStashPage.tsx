@@ -21,6 +21,8 @@ import { ItemTile } from '../components/Inventory';
 import { ItemIcon, ItemTip } from '../components/ItemView';
 import type { Page } from '../Layout';
 import { MapArt, VaultScene } from '../places/Vault';
+import { baseDef } from '../../data/bases';
+import { UNIQUE_SLOTS } from '../components/UniqueShelf';
 import '../inventory-screen.css';
 import './guild-vault.css';
 import '../places/inventory.css';
@@ -85,7 +87,7 @@ function entriesOf(s: GameState, category: GuildStashCategory, side: Side): Entr
       return Object.entries(category === 'bank' ? from.bank : (side === 'guild' ? s.account.maps : s.maps.stock) ?? {}).filter(([, count]) => count > 0).map(([id, count]) => ({
         kind: category, id, count,
         name: category === 'maps' ? mapStockName(id) : isMaterial(id) ? materialDef(id).name : id,
-        icon: category === 'maps' ? <MapArt /> : isMaterial(id) && <MatIcon id={id} size={48} />,
+        icon: category === 'maps' ? <MapArt id={id} /> : isMaterial(id) && <MatIcon id={id} size={48} />,
         max: category === 'bank' && side === 'guild' ? Math.min(count, materialRoom(s, id)) : count,
       }));
   }
@@ -97,9 +99,7 @@ const SLOTS = { gear: 48, tiles: 12 };
 function Chest({ s, entries, category, side, selected, onPick }: { s: GameState; entries: Entry[]; category: GuildStashCategory; side: Side; selected: string | null; onPick: (key: string) => void }) {
   const gear = category === 'gear' || category === 'uniques';
   const spare = Math.max(0, (gear ? SLOTS.gear : SLOTS.tiles) - entries.length);
-  return (
-    <div className={gear ? 'item-tiles compact' : 'material-grid'}>
-      {entries.map((entry) => {
+  const tile = (entry: Entry) => {
         const key = `${side}:${entryKey(entry)}`;
         const isPicked = selected === key;
         return entry.item ? (
@@ -111,7 +111,18 @@ function Chest({ s, entries, category, side, selected, onPick }: { s: GameState;
             {'count' in entry ? <b className="num">{fmt(entry.count)}</b> : entry.level !== undefined && <b className="num">Lv {entry.level}</b>}
           </button>
         );
+  };
+  if (category === 'uniques' && entries.length) return (
+    <>
+      {UNIQUE_SLOTS.map(({ slot, label }) => {
+        const worn = entries.filter((e) => e.item && baseDef(e.item.baseId).slot === slot);
+        return worn.length > 0 && <section key={slot} className="slot-group"><h3>{label} <small className="num">{worn.length}</small></h3><div className="item-tiles compact">{worn.map(tile)}</div></section>;
       })}
+    </>
+  );
+  return (
+    <div className={gear ? 'item-tiles compact' : 'material-grid'}>
+      {entries.map(tile)}
       {Array.from({ length: spare }, (_, i) => <span key={`spare-${i}`} className={gear ? 'item-tile empty compact' : 'material-tile spare'} />)}
     </div>
   );
