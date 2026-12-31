@@ -1,8 +1,10 @@
 # Roadmap and decisions
 
-Last updated 2026-12-26. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
+Last updated 2026-12-31. Current implementation: [GAME.md](GAME.md). Engineering and verification: [DEVELOPMENT.md](DEVELOPMENT.md). Historical releases: `src/data/news.ts` and git history.
 
 ## Next steps
+
+**0.8.2 - Compass in the Corner** went live 2026-12-31 (Cloudflare version e12af497-5ed6-4321-9f7e-e48d4163b92e; all 2,357 tests passed). The browser tab has the compass icon (`icons/favicon.png`), and World Map boss spoils and rare finds have names under their pictures. The Ko-fi news line stays in `UPCOMING`.
 
 **0.8.1 - A Place of Its Own** went live 2026-12-26 (Cloudflare version abbaa8aa-88ca-4852-a45a-f22aec211ced; all 2,357 tests passed). Every screen rebuilt around its own painted place, a new title screen, a seasonal sidebar, crafting previews, new shopkeepers, new item, map and gem art, and a straightened passive tree with no refunds. The Ko-fi news line stays in `UPCOMING` until the Support card opens to players.
 
