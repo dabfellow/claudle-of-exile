@@ -4,7 +4,7 @@ Last updated 2026-12-31. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
-**0.8.3 - The Final Exile** (2026-12-31): the owner asked for the new name, the new address and all finished work to go live. The game is now *The Final Exile* at `/thefinalexile/`; `public/_redirects` forwards the old `/path-of-idle/` address, and saves carry over because the site is the same. It includes the intro video (once per visitor, `?intro=1` to replay) and the redrawn battlefield: a wider view, attack effects on the ground, target and threat markers, and one hero stride. Guest save key, `POI-LF1:` filter codes, the Cloudflare Worker name, the Sentry release tag and package names keep the old name on purpose. The Fishing rebuild (branch `claude/vibrant-williams-a4ea88`), Legacy and ascendancy drafts are not in it.
+**0.8.3 - The Final Exile** went live 2026-12-31 (Cloudflare version e5c2e21e-9d46-4baa-8daa-af0c49a2b6e0; all 2,367 tests passed). The home page card and the login return address were checked for the new address. The owner asked for the new name, the new address and all finished work to go live. The game is now *The Final Exile* at `/thefinalexile/`; `public/_redirects` forwards the old `/path-of-idle/` address, and saves carry over because the site is the same. It includes the intro video (once per visitor, `?intro=1` to replay) and the redrawn battlefield: a wider view, attack effects on the ground, target and threat markers, and one hero stride. Guest save key, `POI-LF1:` filter codes, the Cloudflare Worker name, the Sentry release tag and package names keep the old name on purpose. The Fishing rebuild (branch `claude/vibrant-williams-a4ea88`), Legacy and ascendancy drafts are not in it.
 - [ ] Known in the new battlefield: damage numbers cover the target's name and health bar; big Sprinting fights get cluttered; names overlap when fighters stand close.
 - [ ] The installed Windows Balance Lab reads the old address and needs rebuilding (`npm run simulator:package`).
 
@@ -1287,6 +1287,8 @@ The consolidated batch specification is retained below as a proposal. Its initia
 - [x] Passive tree route planning: clicking a node lines up the shortest route to it (`passiveRoute` in `src/engine/passives.ts`), shown in blue with its cost and stat changes; more clicks extend it, clicking a planned node cuts it back, Confirm buys it all and Cancel drops it. Routes never pass through keystones, masteries or Doomed Gates. Masteries, refunds and owned nodes keep the single-node preview. Skilling tree unchanged. — done 2026-11-11, live in 0.4.32 on 2026-11-11
 
 ## Ideas / later
+
+- The "boss attack in 1.5s" warning can slip behind the skill bar on narrower windows (seen 2026-12-31 on 0.8.3; that code did not change in this release).
 
 - A Core Shard on a full side can remove a modifier and add nothing, when the one it rolls belongs to a group already on the item. The preview says so; the rule is unchanged. Noticed 2026-12-25.
 - An item may keep its "elevated" mark after a lifeforce reforge replaces the elevated modifier. Not confirmed. Noticed 2026-12-25.
