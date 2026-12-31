@@ -14,6 +14,7 @@ import {
   incomingApproachRate,
   encounterTravelStage, ENCOUNTER_APPROACH_MS, ENCOUNTER_CONTACT_MS,
   MONSTER_RANGE,
+  MOVEMENT, MOVEMENT_ORDER,
   neighbors,
   PLAYER_SPOT,
   RINGS,
@@ -183,6 +184,11 @@ describe('battlefield', () => {
       expect(s.combat!.monsters.every(m=>cellRing(m.cell)===RINGS)).toBe(true);
     }
     expect(sides.has(-1)&&sides.has(1)).toBe(true);
+  });
+  it('orders enemy limits from smallest to largest and retains arrival rates',()=>{
+    expect(MOVEMENT_ORDER.map(id=>[id,MOVEMENT[id].maxField,MOVEMENT[id].spawnRate])).toEqual([
+      ['flee',3,.5],['walk',Math.floor(CELLS.length/2),1],['run',CELLS.length,1.5],
+    ]);
   });
   it('sprinting approaches faster than fleeing',()=>{
     const first=(mv:Movement)=>{const {s,c}=idler(mv);let t=0;while(t<30000&&!aliveMonsters(s.combat!).length){run(s,c,50);t+=50;}return t;};

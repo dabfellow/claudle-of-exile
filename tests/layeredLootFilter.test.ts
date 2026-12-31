@@ -62,7 +62,7 @@ describe('layered loot filters', () => {
     s.settings.lootFilter!.rules = [{ id: 'one', name: 'T1 finds', enabled: true, maxModTier: 1, action: 'sound' }];
     const imported = importLootFilterCode(exportLootFilterCode(s.settings.lootFilter!));
     expect(imported).toEqual({ ok: true, rules: s.settings.lootFilter!.rules });
-    expect(importLootFilterCode('not a code')).toMatchObject({ ok: false, error: expect.stringContaining('not a Path of Idle') });
+    expect(importLootFilterCode('not a code')).toMatchObject({ ok: false, error: expect.stringContaining('loot-filter code from The Final Exile') });
 
     const hostile = btoa(JSON.stringify({ v: 1, rules: [{ id: 'x', name: 'x', enabled: true, action: '__proto__' }] }));
     expect(importLootFilterCode(`POI-LF1:${hostile}`)).toMatchObject({ ok: false, error: expect.stringContaining('unknown action') });

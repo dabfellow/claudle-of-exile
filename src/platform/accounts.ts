@@ -202,7 +202,7 @@ export class AppAccounts implements AccountProvider {
 
 const RECOVERY_PARAM = 'recovery';
 
-/** The game's own folder (/path-of-idle/ on the live site), not the site hub. */
+/** The game's own folder (/thefinalexile/ on the live site), not the site hub. */
 function returnUrl(): string {
   return window.location.origin + window.location.pathname;
 }

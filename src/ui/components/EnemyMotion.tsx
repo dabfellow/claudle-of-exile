@@ -3,6 +3,7 @@ import { EnemyIcon, enemyIcons } from './EnemyIcon';
 import type { MonsterInstance } from '../../engine/types';
 import manifest from './enemyMotion.json';
 import { facingDirection } from './fieldTravel';
+import { enemyPose } from './enemyPose';
 type Motion = {key:string;family:string;cycle:number;size:number;stride:number;gap:number;reach:number;reviewed:boolean;recolor:boolean;giant?:boolean};
 const models: Record<string,Motion> = manifest;
 /** The Hard and Uber bosses are drawn several times larger than anything else. */
@@ -40,7 +41,7 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
     const el=node.current;
     if(!el||!attack||!walk||!model)return;
     const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-    let raf=0, previous=state.current.attackTimer, previousCasting=state.current.casting, recover=-Infinity,lastFrame=-1;
+    let raf=0,lastFrame=-1;
     const unit=el.closest<HTMLElement>('.bf-unit'),arena=unit?.closest<HTMLElement>('.field-scene'),token=el.closest<HTMLElement>('.bf-token');
     let lastLunge=NaN,previousY=NaN,phase=0,lastTime=0,worldX=NaN,worldY=NaN;
     const images=[new Image(),new Image()];
@@ -59,20 +60,24 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
         }else{worldX=NaN;worldY=NaN;}
       }else if(isMoving&&lastTime)phase=(phase+Math.min(60,now-lastTime)/model.cycle)%1;
       lastTime=now;
+      const recover=Number(unit?.dataset.strikeTime??-Infinity);
+      const remain=m.casting>=0?m.casting:m.attackMs-m.attackTimer;
+      const pose=enemyPose(remain,m.casting>=0?m.castTotal:m.attackMs,Math.max(0,now-recover),isMoving,
+        !!unit?.dataset.aim&&!pending.current&&m.stunMs<=0&&m.frozenMs<=0);
+      const walking=pose.stage==='walk'&&!(model.giant&&m.casting>=0);
       if(unit){
-        const face=facingDirection(parseFloat(unit.dataset.visualX??unit.style.left),isMoving&&unit.dataset.navFacing ? parseFloat(unit.dataset.visualX??unit.style.left)+Number(unit.dataset.navFacing)*10 : Number(arena?.dataset.heroX??50),el.dataset.facing==='-1'?-1:1);
+        if(unit.dataset.pose!==pose.stage)unit.dataset.pose=pose.stage;
+        const aim=unit.dataset.aim;
+        const ally=aim&&aim!=='player'?arena?.querySelector<HTMLElement>(`[data-ally="${aim}"]`):null;
+        const face=facingDirection(parseFloat(unit.dataset.visualX??unit.style.left),walking&&unit.dataset.navFacing ? parseFloat(unit.dataset.visualX??unit.style.left)+Number(unit.dataset.navFacing)*10 : Number(ally?.dataset.visualX??arena?.dataset.heroX??50),el.dataset.facing==='-1'?-1:1);
         if(el.dataset.facing!==String(face)){el.dataset.facing=String(face);el.style.setProperty('--enemy-facing',String(face));cast.current?.style.setProperty('--enemy-facing',String(face));}
       }
-      const remain=m.casting>=0?m.casting:m.attackMs-m.attackTimer;
-      if(previous>m.attackTimer || previousCasting>=0&&m.casting<0)recover=now;
-      previous=m.attackTimer;previousCasting=m.casting;
       // A giant rears back for its whole wind-up and holds there, shaking, until the blow.
       const wind=model.giant&&m.casting>=0?1-m.casting/Math.max(1,m.castTotal):-1;
-      const frame=isMoving?Math.floor(phase*24)%24:
+      const frame=walking?Math.floor(phase*24)%24:
         wind>=0?(remain<=110?15:remain<=230?14:wind<.35?8+Math.floor(wind/.35*4):12+Math.floor(now/150)%2):
-        remain<=800?Math.min(15,8+Math.max(0,Math.floor((800-remain)/100))):
-        now-recover<760?Math.min(23,16+Math.floor((now-recover)/95)):Math.floor(now/175)%8;
-      const clip=isMoving?'walk':'attack';if(el.dataset.motion!==clip)el.dataset.motion=clip;
+        pose.stage==='idle'?Math.floor(now/175)%8:pose.frame;
+      const clip=walking?'walk':'attack';if(el.dataset.motion!==clip)el.dataset.motion=clip;
       if(token&&unit&&arena){
         let lungeX=0,lungeY=0;
         if(!navigated&&!isMoving&&!reduced.matches&&model.reach&&m.attackKind!=='spell'&&frame>=8){
@@ -87,7 +92,7 @@ export function EnemyMotion({monster,approaching=false}:{monster:MonsterInstance
           token.style.translate=lungeX+'px '+lungeY+'px';lastLunge=lungeX;previousY=lungeY;
         }
       }
-      const image=images[isMoving?1:0];
+      const image=images[walking?1:0];
       if(image.complete&&image.naturalWidth){
         const sheet=image.src;
         const shade=cast.current;

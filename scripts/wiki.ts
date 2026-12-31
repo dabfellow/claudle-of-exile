@@ -1,6 +1,6 @@
 /**
  * Player wiki, generated from the game's own data so it can't drift from the game.
- *   npm run wiki      writes static pages to public/path-of-idle/wiki/ (the build copies them into dist)
+ *   npm run wiki      writes static pages to public/thefinalexile/wiki/ (the build copies them into dist)
  *
  * Hand-written pages live in docs/wiki/*.html (an <h1> plus plain HTML); the generator wraps them in the wiki frame.
  */
@@ -58,8 +58,8 @@ import { MEGA_CRIT_MULTI } from '../src/engine/mechanics';
 import { armourReduction, evadeChance, ES_RECHARGE_DELAY_MS, ES_RECHARGE_PCT, ATTRIBUTE_EFFECTS, RES_CAP } from '../src/engine/stats';
 
 const ROOT = join(__dirname, '..');
-const OUT = join(ROOT, 'public', 'path-of-idle', 'wiki');
-const BASE_URL = '/path-of-idle/wiki/';
+const OUT = join(ROOT, 'public', 'thefinalexile', 'wiki');
+const BASE_URL = '/thefinalexile/wiki/';
 
 const esc = (s: unknown) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const title = (s: string) => s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -163,7 +163,7 @@ function frame(slug: string, pageTitle: string, body: string, parent?: { slug: s
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(pageTitle)} - Path of Idle Wiki</title>
+<title>${esc(pageTitle)} - The Final Exile Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${BASE_URL}wiki.css">
@@ -171,7 +171,7 @@ function frame(slug: string, pageTitle: string, body: string, parent?: { slug: s
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-  <a class="brand" href="${BASE_URL}"><span class="sigil">✦</span><span><b>PATH OF IDLE</b><small>THE EXILE'S CODEX</small></span></a>
+  <a class="brand" href="${BASE_URL}"><span class="sigil">✦</span><span><b>THE FINAL EXILE</b><small>THE EXILE'S CODEX</small></span></a>
   <nav>${nav}</nav>
   <div class="sidebar-foot">An archive of all things lost, forged and found.<br><br>Game data version <b>${esc(VERSION)}</b></div>
 </aside>
@@ -181,7 +181,7 @@ function frame(slug: string, pageTitle: string, body: string, parent?: { slug: s
   <div class="crumbs"><a href="${BASE_URL}">The archive</a><i>&rsaquo;</i>${parent ? `<a href="${BASE_URL}${parent.slug}/">${esc(parent.name)}</a><i>&rsaquo;</i>` : ''}${slug === 'index' ? 'Codex home' : esc(pageTitle)}</div>
   <div class="toptools">
     <input id="q" type="search" placeholder="Search the codex  ( / )" aria-label="Search the wiki" autocomplete="off">
-    <a class="play" href="/path-of-idle/">▶ PLAY GAME</a>
+    <a class="play" href="/thefinalexile/">▶ PLAY GAME</a>
     <div id="results" hidden></div>
   </div>
 </header>
@@ -190,7 +190,7 @@ ${slug === 'index' ? body : `<div class="page"><article>
 ${body}
 </article>
 <div class="side"><div class="rail" id="toc" hidden><h4>Contents</h4><ol></ol></div></div></div>`}
-<footer class="footer"><span>PATH OF IDLE · THE EXILE'S CODEX</span><span>Generated from game data, version ${esc(VERSION)}. Skill icons from game-icons.net (CC BY 3.0).</span><span><a href="${BASE_URL}report/">Report an error</a> &middot; <a href="#">Back to top ↑</a></span></footer>
+<footer class="footer"><span>THE FINAL EXILE · THE EXILE'S CODEX</span><span>Generated from game data, version ${esc(VERSION)}. Skill icons from game-icons.net (CC BY 3.0).</span><span><a href="${BASE_URL}report/">Report an error</a> &middot; <a href="#">Back to top ↑</a></span></footer>
 </main>
 </div>
 </div>
@@ -1190,7 +1190,7 @@ function htmlFiles(dir: string): string[] {
 const html = htmlFiles(OUT);
 const broken = new Set<string>();
 for (const file of html) {
-  for (const [, path] of readFileSync(file, 'utf8').matchAll(/(?:href|src)="\/path-of-idle\/wiki\/([^"#?]*)/g)) {
+  for (const [, path] of readFileSync(file, 'utf8').matchAll(/(?:href|src)="\/thefinalexile\/wiki\/([^"#?]*)/g)) {
     if (!existsSync(join(OUT, path)) || (path.endsWith('/') && !existsSync(join(OUT, path, 'index.html')))) broken.add(path);
   }
 }

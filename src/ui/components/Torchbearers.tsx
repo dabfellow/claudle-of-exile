@@ -76,7 +76,7 @@ export function SupportCard() {
         Support the game <TorchMark tier={tier} />
       </div>
       <p className="muted" style={{ marginTop: 0 }}>
-        Path of Idle is free, and nothing you can buy makes you stronger. If you'd like to help keep it running, you can chip in on Ko-fi and become a
+        The Final Exile is free, and nothing you can buy makes you stronger. If you'd like to help keep it running, you can chip in on Ko-fi and become a
         Torchbearer: a torch by your name, a gold name and an ember frame on your portrait while you support monthly, and a spot on the thanks list if you want one.
       </p>
       {tier === 'gold' && st?.monthlyUntil && <p className="small">Thank you! Your monthly perks are on until {until(st.monthlyUntil)}, and renew with each payment.</p>}
@@ -166,7 +166,7 @@ export function TorchbearersList() {
     <div className="card">
       <div className="card-title">Torchbearers</div>
       <p className="dim small" style={{ marginTop: 0 }}>
-        The players who help keep Path of Idle lit. Thank you.
+        The players who help keep The Final Exile lit. Thank you.
       </p>
       <div className="torch-list">
         {list.map((t, i) => (

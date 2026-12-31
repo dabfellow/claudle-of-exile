@@ -2,7 +2,7 @@
 
 **Design draft · 20 Nov 2026**
 
-Fishing is a complete RPG hidden inside Path of Idle. You arrive in Saltmere with a cheap rod. You can spend your first evening learning a village pond, spend a week outfitting a ship, or spend months hunting the last few entries in a 500-plus-species logbook. The port grows around what you discover. Eventually the same player who once fished from a muddy bank is provisioning a crew for several days beyond the islands.
+Fishing is a complete RPG hidden inside The Final Exile. You arrive in Saltmere with a cheap rod. You can spend your first evening learning a village pond, spend a week outfitting a ship, or spend months hunting the last few entries in a 500-plus-species logbook. The port grows around what you discover. Eventually the same player who once fished from a muddy bank is provisioning a crew for several days beyond the islands.
 
 The owner’s direction establishes shore and ocean fishing, 500-plus distinct catchable fish, genuinely rare species, equipable tackle, customizable boats and crews, AFK traps, and multi-day voyages beyond the boundary that turns early boats back. The logbook, fleet, and voyages are roughly half the game. The other half is the harbor, people, competitions, and mysteries that give players new reasons to use all of it. The counts beyond 500, example species, and timing below are design proposals.
 
@@ -94,7 +94,7 @@ You choose the seamount. The deckhand keeps a damaged fitting together through t
 
 Fish pay for better tackle, boats, bait, crew, harbor projects, and new leads. Major rewards change how fishing works. A reel could catch a broken line once per fight, a livewell could keep a rare bait alive across several legs, and a late sail might let a weather window reach one extra ground.
 
-Some trophies unlock deliberately overpowered rewards for ordinary Path of Idle. **Crownfire Feast** and **Bottomless Tide**, the self-refilling combat flask, are examples from the existing prototype. The fishing realm earns the recipes and licenses, can share the resulting prizes within that realm, and keeps them out of the Player Market. Players are likely at the far end of the main game by then. Give them toys worth using even when they have little left that needs beating.
+Some trophies unlock deliberately overpowered rewards for ordinary The Final Exile. **Crownfire Feast** and **Bottomless Tide**, the self-refilling combat flask, are examples from the existing prototype. The fishing realm earns the recipes and licenses, can share the resulting prizes within that realm, and keeps them out of the Player Market. Players are likely at the far end of the main game by then. Give them toys worth using even when they have little left that needs beating.
 
 ## Build order and acceptance
 

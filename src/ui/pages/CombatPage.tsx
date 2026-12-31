@@ -4,6 +4,7 @@ import { OrbSurface } from '../components/OrbSurface';
 import { BossSupers } from '../components/BossSuper';
 import { Landscape, Hero, Creature, position, FieldEffects } from '../components/FieldScene';
 import { attackContactMs } from '../components/HeroPose';
+import { contactMs } from '../components/Strike';
 import { useFieldTravel } from '../components/useFieldTravel';
 import { EnemyIcon } from '../components/EnemyIcon';
 import { autoChallengeUnlocked, autoFleeUnlocked, autoNextZoneUnlocked } from '../../engine/hideout';
@@ -118,7 +119,7 @@ function useCombatFx() {
           add({
             owner,
             delay: e.strike && !e.dot && !matchMedia('(prefers-reduced-motion: reduce)').matches
-              ? attackContactMs(game.state!.character.classId, !!(e.heavyHit || e.crit || e.mega), game.state!.combat?.actionTotal) : 0,
+              ? e.riposte ? contactMs('riposte',e.dmgType,false) : attackContactMs(game.state!.character.classId, !!(e.heavyHit || e.crit || e.mega), game.state!.combat?.actionTotal) : 0,
             text: e.mega ? `MEGA ${fmt(e.amount)}` : e.riposte ? `Riposte ${fmt(e.amount)}` : fmt(e.amount),
             cls: e.mega ? 'crit mega' : e.crit ? 'crit' : e.dot ? 'dot' : e.riposte ? 'riposte' : '',
             color: e.crit ? '' : e.dot ? 'var(--life-2)' : e.riposte ? '' : DMG_COLOR[e.dmgType],
@@ -542,10 +543,15 @@ function Battlefield({ s, c, fx, arrival, d }: { s: GameState; c: CombatRuntime;
       {[...incoming,...alive].map((m) => {
         const p = position(m.cell);
         const pending=pendingIds.has(m.uid);
+        const aim=pending||m.martyr||m.weakPoint||m.choir?undefined:
+          m.casting>=0?'player':minionInWay(m,army(c))?.uid??(inReach(m)?'player':undefined);
         return (
           <div
             key={m.uid}
             data-fighter={pending?undefined:m.uid}
+            data-aim={aim}
+            data-focus={m===focus||undefined}
+            data-hurt={m.life<m.maxLife||undefined}
             data-incoming={pending?m.uid:undefined}
             data-cell={m.cell}
             className={`bf-unit ${pending?'approaching':''} ${parseFloat(p.left)<23?'west':parseFloat(p.left)>77?'east':''} ${m.isBoss ? 'boss' : ''}`}
@@ -668,13 +674,12 @@ function TargetingSelector({ targeting }: { targeting: { priority: TargetPriorit
 
 function MovementBar({ s }: { s: GameState }) {
   return (
-    <div className="travel-mode" role="group" aria-label="Movement">
+    <div className="travel-mode" role="group" aria-label="Enemy limits">
       {MOVEMENT_ORDER.map(id => <button key={id} type="button"
         aria-pressed={s.settings.movement===id} title={MOVEMENT[id].desc}
         onClick={() => game.act(st => setMovement(st,id))}>
-        <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d={id==='flee' ? 'M8 3 3 8 8 13M14 3 9 8 14 13' : id==='run' ? 'M2 3 7 8 2 13M8 3 13 8 8 13' : 'M5 3 10 8 5 13'}/>
-        </svg>{MOVEMENT[id].name}
+        {MOVEMENT[id].name}
+        <small>{id==='flee'?'3 enemies':id==='walk'?'Half field':'Full field'}</small>
       </button>)}
       {s.combat?.fleeing && <span className="status bad">Emergency flee</span>}
     </div>
@@ -878,7 +883,7 @@ function CombatDock({s,d,fx,edit,travel,actions}: {travel:ReactNode;actions:Reac
       <Globe label="Life" value={s.life} max={d.maxLife} energy={{value:s.es,max:d.maxEs}} barrier={c.shield}/>
       <div className="cast-meter" title="Current action and time until it completes">
         <div>{casting && <GemIcon def={casting} size={26}/>}
-          <strong>{c.fleeing ? 'Fleeing' : casting===DEFAULT_ATTACK ? (d.weaponFamily ? d.weaponFamily[0].toUpperCase()+d.weaponFamily.slice(1)+' attack' : 'Unarmed strike') : casting?.name ?? (aliveMonsters(c).length?'Moving toward enemy':s.settings.movement==='flee'?'Fleeing (selected pace)':'Exploring')}</strong>
+          <strong>{c.fleeing ? 'Fleeing' : casting===DEFAULT_ATTACK ? (d.weaponFamily ? d.weaponFamily[0].toUpperCase()+d.weaponFamily.slice(1)+' attack' : 'Unarmed strike') : casting?.name ?? (aliveMonsters(c).length?'Moving toward enemy':'Exploring')}</strong>
         </div>
         <ProgressBar value={casting && c.actionTotal ? 1-Math.max(0,c.actionMs)/c.actionTotal : 0} color="linear-gradient(90deg,#a66d32,#ffe19e)" />
       </div>

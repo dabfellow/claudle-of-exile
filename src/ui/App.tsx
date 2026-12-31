@@ -21,6 +21,8 @@ import { MarketPage } from './pages/MarketPage';
 import { TraderPage } from './pages/TraderPage';
 import { TreePage } from './pages/TreePage';
 import { AccountModal, AccountScreen, CharacterCreate, CharacterSelect, FallenScreen, NewPasswordModal, SandboxBanner, TitleScreen } from './screens/Screens';
+import { IntroBumper } from './components/IntroBumper';
+import { safeStorage, shouldPlayIntro } from '../platform/intro';
 import { AdminMailNotice } from './components/AdminInbox';
 import { FellingCards } from './components/FellingCards';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
@@ -143,9 +145,15 @@ function GameScreen() {
 
 export function App() {
   useGame();
+  const [showIntro, setShowIntro] = useState(() => shouldPlayIntro(safeStorage(), location.search));
   return (
     <>
-      {game.screen === 'title' && <TitleScreen />}
+      {game.screen === 'title' && (
+        <>
+          <TitleScreen />
+          {showIntro && <IntroBumper onDone={() => setShowIntro(false)} />}
+        </>
+      )}
       {game.screen === 'menu' && <AccountScreen />}
       {game.screen === 'select' && <CharacterSelect />}
       {game.screen === 'create' && <CharacterCreate />}

@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 const { validateManifest, hash } = createRequire(import.meta.url)('./desktop/live-api.cjs');
 const root = resolve('.cloudflare/output/v0/workers/default/assets');
-const manifest = validateManifest(JSON.parse(await readFile(resolve(root, 'path-of-idle/api/simulator/v1/manifest.json'), 'utf8')));
+const manifest = validateManifest(JSON.parse(await readFile(resolve(root, 'thefinalexile/api/simulator/v1/manifest.json'), 'utf8')));
 if (hash(await readFile(resolve(root, '.' + manifest.game.entry))) !== manifest.game.sha256) throw new Error('API manifest does not match the built game entry');
 for (const artifact of manifest.artifacts) {
   const bytes = await readFile(resolve(root, '.' + manifest.basePath, artifact.path));

@@ -60,6 +60,7 @@ export class MusicPlayer<Id extends string = string> {
   private current: Id | null = null;
   private unlocked = false;
   private hidden = false;
+  private suspended = false;
   private fade: ReturnType<typeof setInterval> | null = null;
 
   constructor(
@@ -86,6 +87,12 @@ export class MusicPlayer<Id extends string = string> {
     this.sync();
   }
 
+  /** temporarily silences music without forgetting the chosen track (e.g. during the intro bumper) */
+  setSuspended(suspended: boolean) {
+    this.suspended = suspended;
+    this.sync();
+  }
+
   setPrefs(prefs: MusicPrefs) {
     this.prefs = prefs;
     this.applyVolumes();
@@ -93,7 +100,7 @@ export class MusicPlayer<Id extends string = string> {
   }
 
   private get audible() {
-    return this.unlocked && !this.hidden && !this.prefs.muted && this.prefs.volume > 0;
+    return this.unlocked && !this.hidden && !this.suspended && !this.prefs.muted && this.prefs.volume > 0;
   }
 
   private sync() {

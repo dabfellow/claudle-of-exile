@@ -1,6 +1,8 @@
 import { HeroPose, poseAttack, faceHero, type AttackPoseTiming } from './HeroPose';
 import { facingDirection } from './fieldTravel';
-import { contactMs, Strike, type StrikeField, type StrikeKind } from './Strike';
+import { contactMs } from './Strike';
+import { effectGems, enemyEffect, skillFamily, weaponEffect } from './skillEffects';
+import { castLayer } from './skillCanvas';
 import { memo, useLayoutEffect, useRef, useState } from 'react';
 import type { ZoneTerrain } from '../../data/zones';
 import { paintTerrain, type TerrainNav } from './fieldTerrain';
@@ -13,7 +15,7 @@ import { fieldAudio } from './fieldAudio';
 import { battlefield } from './battlefields';
 import { CELLS } from '../../engine/battlefield';
 import { itemName } from '../../engine/items';
-import type { GameState, MonsterInstance, DamageType } from '../../engine/types';
+import type { GameState, MonsterInstance } from '../../engine/types';
 import { game, useGameEvent } from '../../game';
 import { EnemyMotion } from './EnemyMotion';
 import './field-scene.css';
@@ -165,7 +167,7 @@ export function Creature({m,approaching=false}:{m?:MonsterInstance;approaching?:
   </div>;
 }
 
-type Effect = { id: number; cell: number; kind?:StrikeKind; element?:DamageType; heavy?:boolean; label?: string; rarity?: string; incoming?: boolean; source?:number[]; targetPoint?:number[]; heroPoint?:number[]; timing?:AttackPoseTiming; field?:StrikeField };
+type Effect = { id: number; cell: number; label: string; rarity: string; targetPoint?:number[] };
 /** Leave the fallen on the field just long enough for the blow to reach them. */
 function fall(unit:HTMLElement,layer:HTMLElement,away:number,delay:number){
   const ghost=unit.cloneNode(true) as HTMLElement;
@@ -181,6 +183,13 @@ function fall(unit:HTMLElement,layer:HTMLElement,away:number,delay:number){
   ],{duration:420,delay,easing:'ease-out',fill:'both'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
 }
 export function FieldEffects() {
+  const canvas=useRef<HTMLCanvasElement>(null);
+  const floor=useRef<HTMLCanvasElement>(null);
+  const layer=useRef<ReturnType<typeof castLayer>>();
+  useLayoutEffect(()=>{
+    const current=layer.current=castLayer(canvas.current!,floor.current!);
+    return ()=>current.stop();
+  },[]);
   const [effects, setEffects] = useState<Effect[]>([]);
   const last = useRef<number>();
   const lastPoint=useRef<number[]>();
@@ -193,30 +202,65 @@ export function FieldEffects() {
     const show = (effect: Omit<Effect, 'id'>) => {
       const id = ++serial.current;
       setEffects(list => [...list.slice(-23), { ...effect, id }]);
-      setTimeout(() => setEffects(list => list.filter(x => x.id !== id)), effect.label ? 2050 : 1000+(effect.timing?.contact??0));
+      setTimeout(() => setEffects(list => list.filter(x => x.id !== id)), 2050);
     };
     if (e.t === 'kill'){last.current=e.cell;const cell=anchor.current?.parentElement?.querySelector<HTMLElement>(`[data-field-cell="${e.cell}"]`);lastPoint.current=cell?.dataset.visualX?[Number(cell.dataset.visualX)*10,Number(cell.dataset.visualY)*5]:undefined;
-      const field=anchor.current?.parentElement,dead=c.monsters.find(m=>m.cell===e.cell&&m.life<=0);
-      const unit=dead&&field?.querySelector<HTMLElement>(`[data-fighter="${dead.uid}"][data-positioned]`),layer=fallen.current;
+      const field=anchor.current?.parentElement;
+      const unit=field?.querySelector<HTMLElement>(`[data-fighter="${e.monsterUid}"][data-positioned]`),layer=fallen.current;
       if(unit&&layer&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!game.state.settings.reducedMotion){
         const away=Number(unit.dataset.worldX)<Number(field?.querySelector<HTMLElement>('.field-player')?.dataset.worldX)?-1:1;
-        fall(unit,layer,away,Math.max(0,contactAt.current-performance.now()));
+        fall(unit,layer,away,Math.max(0,Number(unit.dataset.contactAt??contactAt.current)-performance.now()));
       }
     }
     if (e.t === 'loot' && e.item && !e.hidden && !e.salvaged) {
       show({ cell:last.current ?? -1, label:itemName(e.item), rarity:e.item.rarity,targetPoint:lastPoint.current });
+    }
+    if(e.t==='hit'&&!e.dot&&e.target!=='monster'){
+      const source=e.target==='player'?e.monsterUid:e.attackerUid;
+      const actor=source==null?null:anchor.current?.parentElement?.querySelector<HTMLElement>(`[data-fighter="${source}"],[data-incoming="${source}"]`);
+      if(actor)actor.dataset.strikeTime=String(performance.now());
+    }
+    const field=anchor.current?.parentElement;
+    const arena=field?.closest<HTMLElement>('.field-scene');
+    const unitSize=parseFloat(arena?.style.getPropertyValue('--wu')??'')||1;
+    const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||!!game.state.settings.reducedMotion;
+    function point(selector:string){
+      const rect=field?.getBoundingClientRect(),box=field?.querySelector(selector)?.getBoundingClientRect();
+      if(rect?.width&&rect.height&&box?.width)return [(box.left+box.width/2-rect.left)*1000/rect.width,(box.top+box.height/2-rect.top)*500/rect.height];
+    }
+    if((e.t==='skill'||e.t==='area')&&!reduced()){
+      const gem=effectGems.get(e.gemId),family=skillFamily.get(e.gemId);
+      if(!gem||!family)return;
+      if(e.t==='area'&&family==='curse'){
+        for(const m of c.monsters)if(e.cells.includes(m.cell)){
+          const to=point('[data-fighter="'+m.uid+'"]');
+          if(to)layer.current?.play({id:gem.id,family,color:gem.color,to,from:to,unit:unitSize,delay:100});
+        }
+      }else if(e.t==='skill'&&family!=='curse'&&(!gem.tags.includes('hit')||gem.role==='summon'||gem.role==='guard')){
+        const to=point('.field-hero');
+        if(to)layer.current?.play({id:gem.id,family:gem.role==='summon'?'summon':gem.id==='eye_of_the_storm'?'ward':family,
+          color:gem.color,to,from:to,unit:unitSize,delay:90});
+      }
+    }
+    if(e.t==='hit'&&!e.dot&&e.target==='minion'&&e.attackerUid!=null&&!reduced()){
+      const m=c.monsters.find(x=>x.uid===e.attackerUid);
+      const from=point('[data-fighter="'+e.attackerUid+'"]'),to=point('[data-ally="'+e.monsterUid+'"]');
+      if(m&&from&&to)layer.current?.play({...enemyEffect(m,e.dmgType),from,to,unit:unitSize,hostile:true,delay:m.attackKind==='spell'?210:90});
     }
     if (e.t === 'hit' && !e.dot && e.target !== 'minion') {
       const unit = c.monsters.find(m => m.uid === e.monsterUid);
       const cell=e.hitCell??unit?.cell;
       if(cell===undefined)return;
       const incoming=e.target==='player';
-      const kind=incoming?(unit?.attackKind==='spell'?'spell':'claw'):e.strike??'impact';
+      const gem=e.gemId?effectGems.get(e.gemId):undefined;
+      const family=gem&&skillFamily.get(gem.id);
+      const enemy=incoming&&unit?enemyEffect(unit,e.dmgType,e.enemyCast):undefined;
+      const rangedEnemy=enemy&&(unit?.attackKind==='spell'||!!e.enemyCast||['arrow','dart','rain','wave','lightning'].includes(enemy.family));
+      const kind=incoming?(rangedEnemy?'spell':'claw'):e.riposte?'riposte':e.strike??(gem?.tags.includes('spell')?'spell':gem?.tags.includes('projectile')?'bow':'impact');
 
       const heavy=!incoming && !!(e.heavyHit || e.crit || e.mega);
       const element=e.element??e.dmgType;
-      const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches||!!game.state.settings.reducedMotion;
-      const field=anchor.current?.parentElement;
+      const quiet=reduced();
       const target=field?.querySelector(incoming?'.class-model':`[data-fighter="${e.monsterUid}"] .enemy-icon`);
       const raw=position(cell),cellNode=field?.querySelector<HTMLElement>(`[data-field-cell="${cell}"]`);
       const p=cellNode?.dataset.visualX?{left:cellNode.dataset.visualX+'%',top:cellNode.dataset.visualY+'%'}:raw;
@@ -224,11 +268,11 @@ export function FieldEffects() {
       const fighter=field?.querySelector<HTMLElement>('[data-fighter="'+e.monsterUid+'"]');
       // Combat remains engine-authoritative; suppress impossible visual strikes
       // while a real actor is still offscreen or traversing obstructed terrain.
-      const arena=field?.closest<HTMLElement>('.field-scene'),player=field?.querySelector<HTMLElement>('.field-player');
+      const player=field?.querySelector<HTMLElement>('.field-player');
       if(arena?.dataset.navigation==='true'){
         if(!player?.dataset.positioned||!fighter?.dataset.positioned)return;
         const from={x:Number(player.dataset.worldX),y:Number(player.dataset.worldY)},to={x:Number(fighter.dataset.worldX),y:Number(fighter.dataset.worldY)};
-        const ranged=['staff','bow','wand','spell'].includes(kind);
+        const ranged=e.allyUid!=null||gem?.tags.includes('area')||gem?.tags.includes('projectile')||['staff','bow','wand','spell','riposte'].includes(kind);
         const nav=landscapeNavigation.get(arena);
         if(!ranged&&(!nav?.segmentWalkable(from,to)||Math.hypot(to.x-from.x,to.y-from.y)>160))return;
       }
@@ -238,7 +282,7 @@ export function FieldEffects() {
       const dx=(targetPoint[0]-heroPoint[0])/10,dy=(targetPoint[1]-heroPoint[1])/5;
       const now=performance.now();
       // One swing at a time: never spin round for a second victim mid-blow.
-      const primary=!incoming&&(!!e.strike||!!e.evaded||!!e.blocked)&&(c.targetUid==null||c.targetUid===e.monsterUid)&&now>Math.max(gesture.current+140,contactAt.current+90);
+      const primary=!incoming&&!e.riposte&&e.allyUid==null&&(!!e.strike||!!e.evaded||!!e.blocked)&&(c.targetUid==null||c.targetUid===e.monsterUid)&&now>Math.max(gesture.current+140,contactAt.current+90);
       const direction=facingDirection(heroPoint[0],targetPoint[0],hero?.dataset.facing==='-1'?-1:1);
       if(primary&&hero)faceHero(hero,direction);
       // A miss is still a swing; only the impact is left out.
@@ -246,7 +290,7 @@ export function FieldEffects() {
       const melee=!['bow','staff','wand','spell'].includes(kind)&&!['ranger','mage'].includes(hero?.dataset.rig??'');
       if(primary&&hero){
         gesture.current=now;timing=poseAttack(hero,direction,heavy,kind,c.actionTotal);contactAt.current=now+timing.contact;
-        if(!reduced&&field){
+        if(!quiet&&field){
           // Put the body behind it: step into a melee blow, rock back from a shot.
           const vx=dx/100*field.clientWidth,vy=dy/100*field.clientHeight,gap=Math.hypot(vx,vy)||1,push=melee?Math.min(gap*.24,hero.offsetWidth*(heavy?.3:.22)):-hero.offsetWidth*.05;
           const at=`${(vx/gap*push).toFixed(1)}px ${(vy/gap*push).toFixed(1)}px`,length=timing.contact+(heavy?330:260);
@@ -257,10 +301,10 @@ export function FieldEffects() {
           ],{id:'lunge',duration:length});
         }
       }
-      if(e.blocked || e.evaded || e.amount<=0)return;
-      if(reduced)return; // Keep actual locomotion and attacks; suppress decorative recoil, flashes and particles.
+      if(quiet)return;
       // Anyone else caught by the same swing reacts in the same instant.
-      const delay=timing?.contact??(!incoming&&e.strike&&contactAt.current>=now?contactAt.current-now:contactMs(kind,element,heavy,incoming));
+      const delay=e.allyUid!=null?150:timing?.contact??(!incoming&&!e.riposte&&e.strike&&contactAt.current>=now?contactAt.current-now:contactMs(kind,element,heavy,incoming));
+      const skill=enemy??(gem&&family&&family!=='weapon'&&!e.riposte?{family,id:gem.id,color:gem.color}:weaponEffect(kind,element,hero?.dataset.rig));
       // Project the original class release point to the effect viewBox.
       let source:number[]|undefined;
       if(!incoming && hero && field?.clientWidth && field.clientHeight && ['bow','staff','wand','spell'].includes(kind)){
@@ -273,9 +317,23 @@ export function FieldEffects() {
             heroPoint[1]-width*y*500/field.clientHeight];
         }
       }
-      const frame=field?.clientWidth&&field.clientHeight?{width:field.clientWidth,height:field.clientHeight,unit:(parseFloat(arena?.style.getPropertyValue('--wu')??'')||1)*.9}:undefined;
-      show({cell,kind,incoming,element,heavy,source,targetPoint,heroPoint,field:frame,timing:timing??(incoming?undefined:{release:0,contact:delay})});
-      if(timing?.first!==undefined&&timing.first!==timing.contact)show({cell,field:frame,kind:'impact',incoming:false,element,heavy:false,targetPoint,heroPoint,timing:{release:timing.first,contact:timing.first}});
+      const ally=e.allyUid!=null?point('[data-ally="'+e.allyUid+'"]'):undefined;
+      const launch=['arrow','dart','spear','flame','lightning','void'].includes(skill.family)?source:undefined;
+      const from=incoming?targetPoint:ally??launch??heroPoint,to=incoming?heroPoint:targetPoint;
+      const body=incoming?hr:fr,feet=body?body.height*.37/unitSize:undefined;
+      layer.current?.play({...skill,from,to,unit:unitSize,delay,heavy:heavy||!!e.enemyCast,hostile:incoming,
+        missed:e.evaded,blocked:e.blocked,floor:feet});
+      if(e.blocked || e.evaded || e.amount<=0)return;
+      if(fighter&&!incoming)fighter.dataset.contactAt=String(now+delay);
+      if(kind==='claw'&&fr&&hr){
+        const x=hr.left+hr.width/2-fr.left-fr.width/2,y=hr.top+hr.height/2-fr.top-fr.height/2;
+        const amount=Math.min(.16,fr.width*.2/Math.max(1,Math.hypot(x,y)));
+        fighter?.querySelector('.motion-enemy')?.animate([
+          {translate:'0 0'},{translate:`${x*amount}px ${y*amount}px`,offset:.24},{translate:'0 0'}
+        ],{duration:250});
+      }
+      if(timing?.first!==undefined&&timing.first!==timing.contact)
+        layer.current?.play({...weaponEffect('impact',element),from:heroPoint,to:targetPoint,unit:unitSize,delay:timing.first,floor:feet});
       const force=(incoming?-1:1)*(heavy?7:3)/Math.max(1,Math.hypot(dx,dy));
       // Keep the contact pose for a few frames. Only the struck sprite moves.
       if(target && !target.getAnimations().some(a=>a.id==='hit-reaction')){
@@ -296,10 +354,8 @@ export function FieldEffects() {
       ],{duration:145,delay});
     }
   });
-  return <><span hidden ref={anchor}/><span className="field-fallen" ref={fallen}/>{effects.map(e => {
+  return <><span hidden ref={anchor}/><canvas ref={floor} className="skill-effects on-ground" aria-hidden/><canvas ref={canvas} className="skill-effects" aria-hidden/><span className="field-fallen" ref={fallen}/>{effects.map(e => {
     const end = e.targetPoint?{left:e.targetPoint[0]/10+'%',top:e.targetPoint[1]/5+'%'}:position(e.cell);
-    return e.label ? <span key={e.id} className={'field-drop rarity-' + e.rarity} style={end}>{e.rarity} · {e.label}</span> :
-      <Strike key={e.id} rig={game.state.character.classId} field={e.field} kind={e.kind??'impact'} element={e.element??'phys'} incoming={e.incoming} heavy={e.heavy}
-        source={e.source} origin={e.heroPoint} approvedTiming={e.timing} x={e.targetPoint?.[0]??parseFloat(end.left)*10} y={e.targetPoint?.[1]??parseFloat(end.top)*5}/>;
+    return <span key={e.id} className={'field-drop rarity-' + e.rarity} style={end}>{e.rarity} · {e.label}</span>;
   })}</>;
 }

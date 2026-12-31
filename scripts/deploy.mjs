@@ -1,5 +1,5 @@
 /**
- * Guarded deploy to dabfellow.party/path-of-idle.
+ * Guarded deploy to dabfellow.party/thefinalexile.
  *   npm run deploy               check, build, deploy, then confirm the live site
  *   npm run deploy -- --dry-run  everything except the deploy and the live check
  *
@@ -11,7 +11,7 @@ import { execFileSync, execSync } from 'node:child_process';
 import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-const LIVE_URL = 'https://dabfellow.party/path-of-idle/';
+const LIVE_URL = 'https://dabfellow.party/thefinalexile/';
 const REQUIRED_ENV = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_SENTRY_DSN'];
 const BUILD_DIR = '.cloudflare/output';
 const LIVE_TRIES = 12;
@@ -70,7 +70,7 @@ function checkBundle(loginUrl) {
 
 async function liveCheck(loginUrl) {
   const fetchText = async (url) => (await fetch(url, { cache: 'no-store' })).text();
-  const scripts = [...new Set((await fetchText(LIVE_URL)).match(/\/path-of-idle\/assets\/[^"']+\.js/g) ?? [])];
+  const scripts = [...new Set((await fetchText(LIVE_URL)).match(/\/thefinalexile\/assets\/[^"']+\.js/g) ?? [])];
   const code = await Promise.all(scripts.map((path) => fetchText(new URL(path, LIVE_URL))));
   return { login: code.some((text) => text.includes(loginUrl)), version: code.some((text) => text.includes(version)) };
 }

@@ -8,6 +8,11 @@ const BOSS_LINGER_MS = 8000;
 
 export const music = new MusicPlayer<MusicCue>(MUSIC_TRACKS, (url) => new Audio(url), loadMusicPrefs(localStorage));
 
+/** Holds background music off while the intro bumper plays, then lets it fade in naturally. */
+export function setIntroPlaying(playing: boolean) {
+  music.setSuspended(playing);
+}
+
 /** The loot-filter chime follows the same volume and mute settings as the rest of the game. */
 function playLootFilterSound() {
   const { volume, muted } = music.prefs;

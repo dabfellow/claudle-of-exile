@@ -231,7 +231,7 @@ export function Sidebar({ page, go, openJournal }: { page: Page; go: (p: Page) =
   return (
     <nav className={`sidebar ${season ? `season season-${season}` : ''}`} style={season ? { ['--season' as string]: `url(${placeArt(SEASON_ART[season])})` } : undefined}>
       <div className="brand">
-        <span className="brand-title">Path of Idle</span>
+        <span className="brand-title">The Final Exile</span>
         <span className="brand-sub">an idle exile's tale</span>
         <span className="brand-version">v{APP_VERSION}</span>
       </div>
@@ -302,7 +302,7 @@ export function Sidebar({ page, go, openJournal }: { page: Page; go: (p: Page) =
           <span className="nav-name">Switch character</span>
         </button>
         {openJournal&&<button className="nav-item" onClick={openJournal} aria-haspopup="dialog"><span className="nav-icon"><GameIcon name="book" size={16}/></span><span className="nav-name">Journal</span></button>}
-        <a className="nav-item" href="/path-of-idle/wiki/" target="_blank" rel="noopener" style={{ textDecoration: 'none' }}>
+        <a className="nav-item" href="/thefinalexile/wiki/" target="_blank" rel="noopener" style={{ textDecoration: 'none' }}>
           <span className="nav-icon">
             <GameIcon name="book" size={16} />
           </span>

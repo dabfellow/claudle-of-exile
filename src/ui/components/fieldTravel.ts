@@ -4,8 +4,8 @@ const WORLD_HEIGHT=640;
 /** Pixels per world unit. One scale for both axes, close enough that the hero
  * reads clearly and the view is smaller than the map, so there is ground to
  * walk over in every direction. */
-export function fieldScale(width:number,height:number):number{
-  return Math.max(height/WORLD_HEIGHT,Math.min(height/390,width/430,2.1));
+export function fieldScale(width:number,height:number,span=1):number{
+  return Math.max(height/WORLD_HEIGHT,Math.min(height/390,width/430,2.1)/span);
 }
 
 /** One axis of the follow camera: a critically damped spring, so it eases in,

@@ -50,11 +50,11 @@ export const MONSTER_RANGE = 3;
 /** how long a melee monster takes to walk one hex */
 export const MONSTER_STEP_MS = 1100;
 
-/** How the player moves through an area: how fast the gates send monsters, and how crowded the field may get before they stop. */
+/** Controls enemy arrivals and field capacity. The hero's stride is independent. */
 export const MOVEMENT: Record<Movement, { name: string; spawnRate: number; maxField: number; desc: string }> = {
-  flee: { name: 'Fleeing', spawnRate: 0.5, maxField: 3, desc: 'Keep encounters sparse; up to 3 ordinary enemies on the field.' },
-  walk: { name: 'Walking', spawnRate: 1, maxField: Math.floor(CELLS.length / 2), desc: 'Walk toward encounters. Up to half the field occupied.' },
-  run: { name: 'Sprinting', spawnRate: 1.5, maxField: CELLS.length, desc: '50% faster approach. More enemies can enter from all sides.' },
+  flee: { name: 'Fleeing', spawnRate: 0.5, maxField: 3, desc: 'Up to 3 ordinary enemies. Enemies arrive at half speed.' },
+  walk: { name: 'Walking', spawnRate: 1, maxField: Math.floor(CELLS.length / 2), desc: 'Up to half the field. Enemies arrive at normal speed.' },
+  run: { name: 'Sprinting', spawnRate: 1.5, maxField: CELLS.length, desc: 'Up to the full field. Enemies arrive 50% faster.' },
 };
 /** A pre-existing distant encounter closes faster once the last active enemy
  * falls: the hero walks toward it instead of waiting in an empty field. Fresh
@@ -88,7 +88,7 @@ export const AUTO_FLEE_AT = 0.35;
 export const AUTO_FLEE_RESUME = 0.9;
 /** fraction of max life and mana recovered per second once fleeing has shaken off every monster */
 export const FLEE_BREATHER_REGEN = 0.1;
-export const MOVEMENT_ORDER: Movement[] = ['walk', 'run', 'flee'];
+export const MOVEMENT_ORDER: Movement[] = ['flee', 'walk', 'run'];
 
 export const cellRing = (i: number): number => CELLS[i]?.ring ?? 1;
 

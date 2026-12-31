@@ -490,6 +490,8 @@ export function manaLabel(nums: SkillNumbers): string {
 }
 
 export interface SkillNumbers {
+  /** Battlefield origin for a summoned ally's attack. */
+  allyUid?: number;
   manaMode?: ReturnType<typeof manaMode>;
   def: ActiveGemDef;
   level: number;

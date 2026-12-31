@@ -84,6 +84,18 @@ describe('music player', () => {
     expect(audio('loud.ogg')!.paused).toBe(false);
   });
 
+  it('holds music off while suspended (e.g. during the intro bumper) and resumes afterwards', () => {
+    const { player, made, audio } = setup();
+    player.play('calm');
+    player.setSuspended(true);
+    player.unlock();
+    expect(made).toEqual([]);
+    player.setSuspended(false);
+    expect(audio('calm.ogg')!.paused).toBe(false);
+    player.setSuspended(true);
+    expect(audio('calm.ogg')!.paused).toBe(true);
+  });
+
   it('mute and zero volume stop playback, and changes apply at once', () => {
     const { player, audio } = setup();
     player.play('calm');

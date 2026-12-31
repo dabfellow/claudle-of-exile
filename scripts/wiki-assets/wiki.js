@@ -3,7 +3,7 @@
   var q = document.getElementById('q'), box = document.getElementById('results'), idx = null, picked = -1;
   function load(cb) {
     if (idx) return cb();
-    fetch('/path-of-idle/wiki/search-index.json').then(function (r) { return r.json(); }).then(function (d) {
+    fetch('/thefinalexile/wiki/search-index.json').then(function (r) { return r.json(); }).then(function (d) {
       idx = d;
       idx.forEach(function (e) { e.tl = e.t.toLowerCase(); e.hay = (e.t + ' ' + e.k + ' ' + (e.s || '')).toLowerCase(); });
       cb();
@@ -52,7 +52,7 @@
           return '<a class="hit" href="' + e.u + '">' + (e.i ? '<img class="pic" src="' + e.i + '" alt="">' : '<span class="pic"></span>') +
             '<span class="label"><b>' + esc(e.t) + '</b><span class="kind">' + esc(e.c) + '</span></span>' + (e.s ? '<span class="snip">' + esc(e.s.slice(0, 90)) + '</span>' : '') + '</a>';
         }).join('')
-        : '<p>Nothing found for "' + esc(q.value.trim()) + '". Try a skill, item, boss or ailment name, or browse <a href="/path-of-idle/wiki/skills/">Skill gems</a> and <a href="/path-of-idle/wiki/uniques/">Unique items</a>.</p>';
+        : '<p>Nothing found for "' + esc(q.value.trim()) + '". Try a skill, item, boss or ailment name, or browse <a href="/thefinalexile/wiki/skills/">Skill gems</a> and <a href="/thefinalexile/wiki/uniques/">Unique items</a>.</p>';
       picked = -1;
       box.hidden = false;
     });
@@ -256,7 +256,7 @@
   document.body.appendChild(tip);
   function tipData(cb) {
     if (cards_) return cb();
-    fetch('/path-of-idle/wiki/hover-cards.json').then(function (r) { return r.json(); }).then(function (d) { cards_ = d; cb(); });
+    fetch('/thefinalexile/wiki/hover-cards.json').then(function (r) { return r.json(); }).then(function (d) { cards_ = d; cb(); });
   }
   function hideTip() { tip.hidden = true; tipFor = null; }
   function showTip(a, withLink) {

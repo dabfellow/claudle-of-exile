@@ -1636,6 +1636,8 @@ export type GameEvent =
   | {
       t: 'hit';
       target: 'player' | 'monster' | 'minion';
+      /** On minion hits monsterUid identifies the victim, not the attacker. */
+      attackerUid?: number;
       amount: number;
       crit?: boolean;
       /** a Mega Crit: flat 400%, ignores crit multiplier */
@@ -1649,6 +1651,9 @@ export type GameEvent =
       /** taken by energy shield instead of life */
       es?: number;
       monsterUid?: number;
+      gemId?: string;
+      allyUid?: number;
+      enemyCast?: 'slam' | 'nova' | 'channel';
       strike?: import('../data/bases').WeaponFamily | 'spell' | 'unarmed';
       element?: DamageType;
       hitCell?: number;
@@ -1661,7 +1666,7 @@ export type GameEvent =
   | { t: 'closeIn'; monsterUid: number }
   | { t: 'gemLevel'; gemId: string; level: number }
   | { t: 'gemReady'; gemId: string; level: number }
-  | { t: 'kill'; name: string; boss: boolean; cell?: number }
+  | { t: 'kill'; name: string; boss: boolean; cell?: number; monsterUid?: number }
   | { t: 'spawn'; name: string; boss: boolean }
   | { t: 'death'; xpLost: number }
   | { t: 'loot'; item?: Item; currencyId?: string; qty?: number; salvaged?: boolean; gemId?: string; supportId?: string; flask?: FlaskInstance; filterSound?: boolean; /** the loot filter hid it: discarded, never placed */ hidden?: boolean }

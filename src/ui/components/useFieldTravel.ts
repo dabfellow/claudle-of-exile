@@ -5,7 +5,7 @@ import type { MonsterInstance } from '../../engine/types';
 import { zoneDef } from '../../data/zones';
 import { position, landscapeNavigation } from './FieldScene';
 import { boundCamera, createTravelClock, facingDirection, fieldScale, followCamera, sampleTravelClock, type CameraAxis } from './fieldTravel';
-import { advanceHeroPose, faceHero, heroBusy, releaseHeroAttack } from './HeroPose';
+import { advanceHeroPose, faceHero, heroBusy, HERO_STRIDE_SPEED, releaseHeroAttack } from './HeroPose';
 import { advanceRoute, nextRouteStep, routeLength, NAV_CHUNK_WIDTH as W, NAV_HEIGHT as H, type NavPoint, type FieldNavigation } from './fieldNavigation';
 import { chooseIncoming, contactSlot, segmentApproachesCenter } from './fieldPursuit';
 import { isGiant } from './EnemyMotion';
@@ -15,7 +15,6 @@ const dist=(a:NavPoint,b:NavPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
 const same=(a:NavPoint,b:NavPoint)=>dist(a,b)<.05;
 const limit=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 // World units per second. Sprite strides are authored for these ground speeds.
-const HERO_SPEED={walk:176,run:418,flee:418} as const;
 const FOE_SPEED=180,STROLL_SPEED=38;
 // World-unit distances between feet.
 const CONTACT_CLEARANCE=52,MELEE_REACH=68,BOSS_REACH=94,CAST_REACH=174;
@@ -113,7 +112,7 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
   const plateOffsets=new WeakMap<HTMLElement,{x:number;y:number}>();
   const measure=()=>{
    width=arena.clientWidth;height=arena.clientHeight;if(!width||!height)return;
-   unit=fieldScale(width,height);viewWidth=width/unit;viewHeight=height/unit;
+   unit=fieldScale(width,height,width<600?1.2:1.55);viewWidth=width/unit;viewHeight=height/unit;
    arena.style.setProperty('--wu',unit+'px');sizeDirty=true;
   };
   measure();
@@ -142,7 +141,7 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
    const s=game.state,c=s.combat,nav=landscapeNavigation.get(arena);
    if(!c||c.zoneId!==zoneId||!nav||!player||!hero||!width||!height)return;
    const less=reduced.matches||!!s.settings.reducedMotion;
-   const movement=s.settings.movement??'walk',pace=MOVEMENT[movement],heroSpeed=HERO_SPEED[movement];
+   const pace=MOVEMENT[s.settings.movement??'walk'];
    const incoming=c.incomingPack,alive=c.monsters.filter(m=>m.life>0&&!m.dead);
    const key=incoming?.members.map(m=>m.uid).join(',')??'';
    if(key!==packKey){clock.sample=-1;packKey=key;}
@@ -178,7 +177,7 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
     if(pack.placement||!cameraSet||time-pack.lastTry<160&&pack.revision===nav.revision)continue;
     pack.lastTry=time;pack.revision=nav.revision;
     // As far off as the hero can comfortably walk before the fight is due.
-    const walk=alive.length?heroSpeed*1.5+reach:heroSpeed*arrival+reach+Math.min(120,FOE_SPEED*arrival*.4);
+    const walk=alive.length?HERO_STRIDE_SPEED*1.5+reach:HERO_STRIDE_SPEED*arrival+reach+Math.min(120,FOE_SPEED*arrival*.4);
     pack.placement=placeWorldPack(nav,h.point,view,pack.key,pack.members,pack.side,walk,70)??undefined;
    }
    const pack=key?packs.get(key):undefined;
@@ -292,17 +291,11 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
    let moving=false,strode=0;
    if(!busy){
     plan(nav,h,goal);
-    let speed:number=c.fleeing?HERO_SPEED.flee:heroSpeed;
-    if(kind==='incoming'&&foe){
-     // Pace the walk so the hero reaches the pack as the fight begins.
-     const left=Math.max(0,h.length-h.travel-stop)-Math.min(90,FOE_SPEED*arrival*.3);
-     speed=limit(left/arrival,heroSpeed*.45,Math.min(600,heroSpeed*1.7));
-    }
     const from=h.point;
     // Once squared up, hold the stance: only a foe who really leaves is chased.
     const engaged=!!foe&&kind==='active'&&!c.fleeing;
     if(engaged&&planted&&dist(h.point,foe!.point)<stop+26&&nav.segmentWalkable(h.point,foe!.point))moving=false;
-    else moving=step(nav,h,speed*dt,stop,[...actors.values()].filter(hostile).map(a=>({point:a.point,radius:CONTACT_CLEARANCE})));
+    else moving=step(nav,h,HERO_STRIDE_SPEED*dt,stop,[...actors.values()].filter(hostile).map(a=>({point:a.point,radius:CONTACT_CLEARANCE})));
     planted=engaged&&!moving;
     strode=dist(from,h.point);
     if(moving&&Math.abs(h.point.x-from.x)>strode*.3)heading=h.facing;
@@ -332,7 +325,7 @@ export function useFieldTravel(field:{current:HTMLDivElement|null},zoneId:string
    // The engine's countdown to its next blow drives the hero's wind-up.
    const inReach=c.using!==null||alive.some(m=>String(m.uid)===chaseId&&cellRing(m.cell)<=1);
    const next=planted&&foe&&inReach?{remaining:c.actionMs,total:c.actionTotal}:undefined;
-   advanceHeroPose(hero,time,moving,movement==='walk',!!foe,false,strode,next);
+   advanceHeroPose(hero,time,moving,false,!!foe,false,strode,next);
    if(time-plateAt>=125){plateAt=time;arrangePlates(arena,actors.values(),view,plateOffsets);}
 
    // Ground hazards and storms stay where they were laid while they burn.
@@ -365,14 +358,22 @@ function arrangePlates(arena:HTMLElement,actors:Iterable<Walker>,view:{left:numb
  const plates=[...actors].flatMap(a=>{
   const token=a.node.querySelector<HTMLElement>('.bf-token:not(.minion)'),head=token?.querySelector<HTMLElement>('.bf-token-head'),bar=token?.querySelector<HTMLElement>(':scope > .bar:not(.thin)');
   if(!token||!head||!bar||!a.node.isConnected||a.point.x<view.left-100||a.point.x>view.right+100)return [];
-  const previous=offsets.get(token)??{x:0,y:0},hr=head.getBoundingClientRect(),br=bar.getBoundingClientRect();
-  return [{token,left:Math.min(hr.left,br.left)-previous.x,right:Math.max(hr.right,br.right)-previous.x,top:Math.min(hr.top,br.top)+previous.y,bottom:Math.max(hr.bottom,br.bottom)+previous.y}];
+  if(!a.node.hasAttribute('data-hurt')&&!head.offsetWidth)return [];
+  const previous=offsets.get(token)??{x:0,y:0},br=bar.getBoundingClientRect(),hr=head.offsetWidth?head.getBoundingClientRect():br;
+  return [{token,feet:a.node.getBoundingClientRect().bottom,left:Math.min(hr.left,br.left)-previous.x,right:Math.max(hr.right,br.right)-previous.x,top:Math.min(hr.top,br.top)+previous.y,bottom:Math.max(hr.bottom,br.bottom)+previous.y}];
  }).sort((a,b)=>b.bottom-a.bottom);
- const placed:typeof plates=[],bounds=arena.getBoundingClientRect();
+ const placed:Pick<DOMRect,'left'|'right'|'top'|'bottom'>[]=[],bounds=arena.getBoundingClientRect();
+ const player=arena.querySelector('.field-player');
+ if(player)placed.push(player.getBoundingClientRect());
  for(const plate of plates){
   const maxLift=plate.top-bounds.top-3,center=(plate.left+plate.right)/2;
   // Labels already above the field move inward; crowded ones may stagger sideways.
   let best:{x:number;y:number;score:number}|undefined;
+  const below=plate.feet+11;
+  if(below+plate.bottom-plate.top<bounds.bottom-8&&plate.left>bounds.left&&plate.right<bounds.right&&
+     !placed.some(p=>plate.left<p.right+4&&plate.right>p.left-4&&below<p.bottom+3&&below+plate.bottom-plate.top>p.top-3)){
+   best={x:0,y:plate.top-below,score:32};
+  }
   for(const raw of [0,-40,40,-80,80,-120,120]){
    const x=center>=bounds.left&&center<=bounds.right?limit(raw,bounds.left+3-plate.left,bounds.right-3-plate.right):raw;
    let y=Math.min(0,maxLift);

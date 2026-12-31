@@ -1509,18 +1509,19 @@ h3 {
 
 /* offline return ("While You Were Away") */
 .modal.away {
-  width: min(600px, 100%);
+  width: min(820px, 100%);
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: var(--s-4);
+  gap: 10px;
 }
 .away-head {
   text-align: center;
   background: var(--bg-2);
   border-radius: var(--r);
-  padding: var(--s-4);
+  padding: 10px 16px;
 }
-.away-head h2 { margin: 6px 0 4px; font-size: 22px; }
+.away-head h2 { margin: 2px 0; font-size: 20px; }
 .away-head .muted { font-size: var(--fs-xs); }
 .away-kicker {
   color: var(--accent);
@@ -1529,9 +1530,9 @@ h3 {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.away-xp { display: grid; gap: 8px; }
+.away-xp { display: grid; gap: 4px; }
 .away-track {
-  height: 8px;
+  height: 6px;
   border-radius: var(--r-pill);
   background: var(--bg-2);
   border: 1px solid var(--line);
@@ -1544,35 +1545,43 @@ h3 {
   transition: width 0.6s var(--ease);
 }
 .away-sub { font-size: var(--fs-xs); color: var(--muted); }
-.away-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.away-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .away-stat, .away-spoil {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: var(--s-3);
+  gap: 2px;
+  padding: 8px 10px;
   background: var(--panel-2);
   border-radius: var(--r);
   text-align: center;
 }
-.away-stat b { font-size: var(--fs-lg); }
+.away-stat {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+}
+.away-stat b { font-size: var(--fs-md); }
 .away-stat span { font-size: var(--fs-sm); color: var(--muted); }
 .away-divider { height: 1px; background: var(--line-2); }
-.away-section { color: var(--accent); font-size: var(--fs-sm); font-weight: 600; margin-bottom: calc(-1 * var(--s-2)); }
-.away-spoils { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--s-2); }
-.away-spoil { border: 1px solid var(--accent-line); }
-.away-spoil b { font-size: 15px; }
+.away-section { color: var(--accent); font-size: var(--fs-sm); font-weight: 600; margin-bottom: -4px; }
+.away-spoils { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.away-spoil { border: 1px solid var(--accent-line); padding: 8px; }
+.away-spoil b { font-size: 14px; }
 .away-spoil span { font-size: var(--fs-xs); color: var(--accent-2); }
+.away-spoil .small { font-size: 11px; line-height: 1.25; }
 .away-alert {
   border-radius: var(--r);
-  padding: var(--s-3) var(--s-4);
+  padding: 8px 12px;
   border: 1px solid;
 }
-.away-alert p { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--text); }
+.away-alert p { margin: 2px 0 0; font-size: var(--fs-xs); line-height: 1.4; color: var(--text); }
 .away-alert.bad { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 60%, transparent); color: var(--bad); }
 .away-alert.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 50%, transparent); color: var(--warn); }
-.away-continue { width: 100%; padding: 12px; font-size: 15px; }
-@media (max-width: 480px) {
+.away-continue { width: 100%; padding: 10px 14px; font-size: 14px; }
+@media (max-width: 560px) {
+  .modal.away { padding: var(--s-3); gap: var(--s-3); }
+  .away-stat { flex-direction: column; gap: 2px; }
   .away-spoils { grid-template-columns: 1fr 1fr; }
 }
 
@@ -6344,15 +6353,15 @@ img.art.mat-art {
 .monster-rarity-rare { border-color: color-mix(in srgb, var(--rare) 75%, var(--line)) !important; }
 .monster-rarity-unique { border-color: color-mix(in srgb, var(--unique) 80%, var(--line)) !important; }
 /* a rarity glow on the battlefield token too, so magic, rare and unique stand out at a glance */
-.bf-token.monster-rarity-magic:not(.targeted):not(.martyr):not(.chained) {
+.bf-token.monster-rarity-magic:not(.targeted,.martyr,.chained,.field-scene *) {
   border-color: color-mix(in srgb, var(--magic) 65%, var(--line));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--magic) 45%, transparent), 0 0 8px color-mix(in srgb, var(--magic) 30%, transparent);
 }
-.bf-token.monster-rarity-rare:not(.targeted):not(.martyr):not(.chained) {
+.bf-token.monster-rarity-rare:not(.targeted,.martyr,.chained,.field-scene *) {
   border-color: color-mix(in srgb, var(--rare) 75%, var(--line));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rare) 50%, transparent), 0 0 10px color-mix(in srgb, var(--rare) 35%, transparent);
 }
-.bf-token.monster-rarity-unique:not(.targeted):not(.martyr):not(.chained) {
+.bf-token.monster-rarity-unique:not(.targeted,.martyr,.chained,.field-scene *) {
   border-color: color-mix(in srgb, var(--unique) 80%, var(--line));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--unique) 55%, transparent), 0 0 12px color-mix(in srgb, var(--unique) 40%, transparent);
 }

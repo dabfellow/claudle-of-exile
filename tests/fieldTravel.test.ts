@@ -19,6 +19,8 @@ describe('roaming battlefield presentation',()=>{
   it('never shows past the top or bottom of the map at any screen size',()=>{
     for(const [w,h] of [[1303,510],[360,330],[390,560],[2200,1050],[3400,1200]])expect(h/fieldScale(w,h)).toBeLessThanOrEqual(640);
     expect(510/fieldScale(1303,510)).toBeLessThan(450);
+    expect(fieldScale(1303,510,1.55)).toBeCloseTo(fieldScale(1303,510)/1.55);
+    expect(560/fieldScale(390,560,1.2)).toBeLessThanOrEqual(640);
   });
   it('interpolates every display frame between 50 ms simulation samples without changing the timer',()=>{
     const clock=createTravelClock();

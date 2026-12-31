@@ -4,6 +4,10 @@ Last updated 2026-12-31. Current implementation: [GAME.md](GAME.md). Engineering
 
 ## Next steps
 
+**0.8.3 - The Final Exile** (2026-12-31): the owner asked for the new name, the new address and all finished work to go live. The game is now *The Final Exile* at `/thefinalexile/`; `public/_redirects` forwards the old `/path-of-idle/` address, and saves carry over because the site is the same. It includes the intro video (once per visitor, `?intro=1` to replay) and the redrawn battlefield: a wider view, attack effects on the ground, target and threat markers, and one hero stride. Guest save key, `POI-LF1:` filter codes, the Cloudflare Worker name, the Sentry release tag and package names keep the old name on purpose. The Fishing rebuild (branch `claude/vibrant-williams-a4ea88`), Legacy and ascendancy drafts are not in it.
+- [ ] Known in the new battlefield: damage numbers cover the target's name and health bar; big Sprinting fights get cluttered; names overlap when fighters stand close.
+- [ ] The installed Windows Balance Lab reads the old address and needs rebuilding (`npm run simulator:package`).
+
 **0.8.2 - Compass in the Corner** went live 2026-12-31 (Cloudflare version e12af497-5ed6-4321-9f7e-e48d4163b92e; all 2,357 tests passed). The browser tab has the compass icon (`icons/favicon.png`), and World Map boss spoils and rare finds have names under their pictures. The Ko-fi news line stays in `UPCOMING`.
 
 **0.8.1 - A Place of Its Own** went live 2026-12-26 (Cloudflare version abbaa8aa-88ca-4852-a45a-f22aec211ced; all 2,357 tests passed). Every screen rebuilt around its own painted place, a new title screen, a seasonal sidebar, crafting previews, new shopkeepers, new item, map and gem art, and a straightened passive tree with no refunds. The Ko-fi news line stays in `UPCOMING` until the Support card opens to players.
@@ -188,6 +192,10 @@ Ashen Codex world-map illustration and general campaign route integrated 2026-11
 | 1.0 | Launch designation | Fresh wipe decided 2026-11-08; old saves move to a Legacy area (see Decisions); needs a clear announcement |
 
 ## Decisions
+
+- 2026-12-29 — The name is final: The Final Exile (owner). Steam is waiting on tax details.
+
+- 2026-12-26 — Keep the existing enemy and boss arrival rates. Only the hero's speed is unified, using the original Sprinting stride.
 
 - 2026-12-26 — The passive tree's roads are straight and mirrored; the pockets hanging off them stay organic. A layout change may move nodes on screen but never change ids, links, stats or costs, because players must not be refunded again.
 - 2026-12-26 — Shopkeepers are made from the same models as the player classes.
@@ -892,6 +900,10 @@ The consolidated batch specification is retained below as a proposal. Its initia
 
 ## Other open items
 
+- [x] Order the combat controls by capacity and keep the hero moving at a single speed — done 2026-12-26.
+
+- [x] Update the combat preview to the live 0.8.1 source and carry forward the local presentation changes — done 2026-12-26.
+
 - [x] Tutorials replayed at desktop and phone size after the start bar: guided tour, page tips and combat hints, with wrong targets fixed (0.8.1) — done 2026-12-25
 - [x] One consistent theme across every page, with before and after screenshots (0.8.1) — done 2026-12-25
 - [x] Every skill opens on a screen where one click starts it (0.8.1) — done 2026-12-25
@@ -1331,6 +1343,10 @@ The consolidated batch specification is retained below as a proposal. Its initia
   - The other salvage commits are superseded (old trash-monster damage tuning, the gem shelf already on main) or are early-November playtest notes.
 
 ## Done
+
+- [x] Verified 418 world units per second in all three modes during open travel, checked desktop and phone controls and passed 137 targeted tests — done 2026-12-26.
+
+- [x] Rebuilt the combat demo on 0.8.1 and checked Brinewick Lookout at desktop and phone widths. 136 targeted tests passed — done 2026-12-26.
 
 - [x] Every screen rebuilt around its own painted place, start bars and top banners removed, seasonal sidebar (0.8.1) — done 2026-12-25
 

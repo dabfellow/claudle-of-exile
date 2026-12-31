@@ -273,7 +273,7 @@ function AccountTab() {
       <div className="card">
         <div className="card-title">About</div>
         <p className="muted" style={{ marginTop: 0 }}>
-          <b>Path of Idle</b> has seven acts across Veyrath, ten map tiers, doomed maps and twelve ascendancies. Progress continues while you are away.
+          <b>The Final Exile</b> has seven acts across Veyrath, ten map tiers, doomed maps and twelve ascendancies. Progress continues while you are away.
         </p>
         <details className="small">
           <summary>Privacy: what we store</summary>

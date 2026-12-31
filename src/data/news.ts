@@ -11,10 +11,24 @@ export interface NewsEntry {
  * Each change that players will notice adds a line here. A release moves them into a new NEWS entry and empties this.
  */
 export const UPCOMING: string[] = [
-  'You can now support Path of Idle on Ko-fi from Settings → Account. Torchbearers get a torch by their name, a gold name and glowing portrait frame while supporting monthly, and a spot on the thanks list. Perks are cosmetic only.',
+  'You can now support The Final Exile on Ko-fi from Settings → Account. Torchbearers get a torch by their name, a gold name and glowing portrait frame while supporting monthly, and a spot on the thanks list. Perks are cosmetic only.',
 ];
 
 export const NEWS: NewsEntry[] = [
+  {
+    version: '0.8.3',
+    date: '31 Dec 2026',
+    title: 'The Final Exile',
+    items: [
+      'The game has a new name: The Final Exile. It lives at dabfellow.party/thefinalexile now, your characters come with it, and the old address still works.',
+      'A short intro video plays the first time you open the game. You can skip it.',
+      'Fleeing, Walking and Sprinting now show their enemy limits and keep your hero moving at the same speed. Enemy arrival times are unchanged.',
+      'Skills light up the battlefield on both sides. Rain of Arrows falls from above, Ground Slam splits the earth, and enemies show their bites, volleys and spells.',
+      'Combat shows more of the world. Gold marks your target, red marks enemies aiming at you, and enemy swings follow their actual attacks.',
+      'Ripostes trace back to the attacker and full-health enemies have fewer labels.',
+      'The While You Were Away summary is now wider and more compact on desktop so it fits on one screen without scrolling.',
+    ],
+  },
   {
     version: '0.8.2',
     date: '31 Dec 2026',

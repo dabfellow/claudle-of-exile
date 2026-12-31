@@ -4,7 +4,7 @@ Last checked 2026-11-06 against the repository. Released baseline: 0.4.2. Local 
 
 ## Character and progression
 
-Path of Idle combines automatic ARPG combat, equipment and passive builds with gathering and production. Combat and skilling use one activity slot; greenhouse growth, Expedition orders and other passive updates can continue alongside it. Manual play improves control without replacing the idle loop.
+The Final Exile combines automatic ARPG combat, equipment and passive builds with gathering and production. Combat and skilling use one activity slot; greenhouse growth, Expedition orders and other passive updates can continue alongside it. Manual play improves control without replacing the idle loop.
 
 Six main classes have different starts, bonuses, starter skills and base mechanics. Their mechanics exist before ascendancy; the specialised mechanic nodes moved out of the character tree into ascendancies.
 

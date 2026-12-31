@@ -260,6 +260,8 @@
 
 
 .travel-mode {display:flex;gap:2px}
+.app .battle-options .travel-mode button {flex-direction:column;gap:1px;min-width:78px;line-height:1.15}
+.travel-mode small {font-size:11px;opacity:.85}
 .app .travel-mode button {display:flex;gap:4px;align-items:center;justify-content:center;background:#111217;color:#aeb2bc;border:1px solid #393533;padding:7px 9px;cursor:pointer;font-size:13px}
 .travel-mode button:first-child {border-radius:5px 0 0 5px}
 .travel-mode button:last-child {border-radius:0 5px 5px 0}
@@ -499,6 +501,8 @@
 .field-scene[data-navigation="true"] .bf-cell::after {background:radial-gradient(closest-side,color-mix(in srgb,var(--accent-2) 34%,transparent),transparent)}
 .field-scene .battle-actors {transform-origin:0 0}
 .field-scene .strike-fx {overflow:visible;z-index:900}
+.field-scene .skill-effects {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:900}
+.field-scene .skill-effects.on-ground {z-index:0}
 .field-scene .field-drop {z-index:910;white-space:nowrap}
 /* Supers: a floor layer under the fighters, the set piece and its light over them. */
 .field-scene :is(.super-floor,.super-sky) {position:absolute;left:0;top:0;max-width:none;pointer-events:none}
@@ -507,6 +511,38 @@
 .field-scene .super-sky {z-index:890}
 .field-scene .boss-super {position:absolute;left:0;top:0;opacity:0;background-size:600% 400%;background-repeat:no-repeat;will-change:transform}
 .field-scene .bf-unit .bf-pips {position:absolute;top:calc(100% + 4px);left:50%;translate:-50% 0}
+.field-scene .strike-riposte .trace {animation-duration:.22s;stroke-width:2}
+.field-scene .field-player>.bar {height:5px}
+.field-scene .hero-facing {filter:drop-shadow(0 0 3px #77dfff)}
+.field-scene .bf-token.locked .bf-token-head {outline:none}
+.field-scene .bf-cell:is(.flash-a,.flash-b)::after {clip-path:none;background:radial-gradient(ellipse,#e6c89a2e,transparent 72%)}
+.field-scene .bf-unit .bf-token:not(.boss) {--plate:78px}
+.field-scene .bf-unit:not(:hover) .bf-token:not(.targeted,.boss,.minion,.casting) {--plate:70%}
+.app .field-scene .bf-unit:not(:hover) .bf-token:not(.targeted,.boss,.minion,.casting) .bf-token-head {display:none}
+.app .field-scene .bf-unit:not(:hover) .bf-token:not(.targeted,.boss,.minion,.casting)>.bar:not(.thin) {height:5px}
+.app .field-scene .bf-unit .bf-token.targeted .bf-token-name {color:#ffe093}
+.field-scene .bf-unit .bf-token.targeted .creature:before {
+ inset:auto -14% -8%;height:31%;border:2px solid #ffdd79;opacity:1;
+ background:#fdb42b30;box-shadow:0 0 0 1px #422609,0 0 9px #ffb536,inset 0 0 5px #ffb536;
+}
+.field-scene .bf-unit[data-focus] .bf-token-head:before {
+ content:"";width:12px;height:10px;background:#ffda6a;clip-path:polygon(0 0,50% 29%,100% 0,50% 100%);
+}
+.field-scene .bf-unit[data-aim="player"]:not([data-focus]) .creature:after {
+ background:radial-gradient(ellipse,#150e0cd9 23%,#b9201970 52%,transparent 72%);inset:81% 0 -5%;
+}
+.app .field-scene .bf-unit:not([data-hurt],:hover,[data-focus],.boss,.ally) .bf-token:not(.casting)>.bar {visibility:hidden}
+.field-scene .floater {top:0;font-size:13px}
+.field-scene .field-player .floater {top:55%;margin-left:65%}
+.field-scene .bf-unit[data-focus] .floater {top:-65%}
+.field-scene .floater.crit {font-size:17px}
+.field-scene .bf-unit[data-aim="player"] .bf-token:after {
+ content:"";position:absolute;bottom:-8px;left:50%;translate:-50% 0;
+ width:12px;height:7px;background:#ff6045;clip-path:polygon(0 0,50% 34%,100% 0,50% 100%);pointer-events:none;
+}
+.field-scene .bf-unit[data-aim="player"]:is([data-pose="windup"],[data-pose="strike"]) .motion-enemy {
+ filter:drop-shadow(0 0 2px #ffac69) drop-shadow(0 0 3px #db3416);
+}
 
 /* Shadows: the fighter's own pose laid along the ground, away from the light,
    plus a dark contact patch under the feet. */

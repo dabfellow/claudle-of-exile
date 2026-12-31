@@ -2200,7 +2200,7 @@ function hitMonster(
   const path = s.combat?.arrowPath;
   if (path && !s.combat?.returningArrow && !path.includes(mon.uid)) path.push(mon.uid);
   if (mon.chained || (mon.immuneMs ?? 0) > 0) {
-    ctx.emit({ t: 'hit', target: 'monster', amount: 0, dmgType: 'phys', blocked: true, monsterUid: mon.uid });
+    ctx.emit({ t: 'hit', target: 'monster', gemId: nums.def.id, allyUid: nums.allyUid, amount: 0, dmgType: 'phys', blocked: true, monsterUid: mon.uid });
     return 0;
   }
   const poisons = crit && d.raw.poisonCrit ? new Set(mon.dots) : undefined;
@@ -2290,7 +2290,7 @@ function landHit(
   const e = def.effect;
   const block = def.tags.includes('attack') ? mon.blockChance : mon.spellBlockChance;
   if (block && chance(ctx.rng, Math.min(75, block) / 100)) {
-    ctx.emit({ t: 'hit', target: 'monster', amount: 0, dmgType: mainType(byType), blocked: true, monsterUid: mon.uid });
+    ctx.emit({ t: 'hit', target: 'monster', gemId: nums.def.id, allyUid: nums.allyUid, amount: 0, dmgType: mainType(byType), blocked: true, monsterUid: mon.uid });
     return 0;
   }
   let dealt = 0;
@@ -2340,7 +2340,7 @@ function landHit(
   const bleedSeed = r.woundmaker ? physPart * (beforeMore > 0 ? dealt / beforeMore : 0) : dealt;
   if (r.woundmaker) dealt *= .4;
   if (r.handsForgottenChoir > 0) {
-    ctx.emit({ t: 'hit', target: 'monster', amount: 0, dmgType: mainType(byType), monsterUid: mon.uid });
+    ctx.emit({ t: 'hit', target: 'monster', gemId: nums.def.id, allyUid: nums.allyUid, amount: 0, dmgType: mainType(byType), monsterUid: mon.uid });
     return 0;
   }
   if (mon.archetype) {
@@ -2442,7 +2442,7 @@ function landHit(
   }
   // A physical hit can carry an element even when physical damage dominates.
   const element = DAMAGE_TYPES.slice(1).reduce((best,t) => byType[t] > byType[best] ? t : best, 'fire' as DamageType);
-  ctx.emit({ t: 'hit', target: 'monster', amount: Math.round(dealt * sumOfAllMultiplier(s)), crit, mega: mega || undefined, riposte: c.riposting || undefined, dmgType: mainType(byType), monsterUid: mon.uid,
+  ctx.emit({ t: 'hit', target: 'monster', gemId: nums.def.id, allyUid: nums.allyUid, amount: Math.round(dealt * sumOfAllMultiplier(s)), crit, mega: mega || undefined, riposte: c.riposting || undefined, dmgType: mainType(byType), monsterUid: mon.uid,
     strike: nums.def.tags.includes('spell') ? 'spell' : d.weaponFamily ?? 'unarmed',
     heavyHit: crit || mega || nums.def.tags.includes('heavy') || isSlamSkill(nums.def.id) || nums.def.id === 'heavy_strike',
     element: byType[element] > 0 ? element : undefined, hitCell: mon.cell });
@@ -2899,7 +2899,7 @@ function totemStep(s: GameState, ctx: Ctx, d: Derived, dt: number): void {
       const full = totemHit(ctx, d, nums, m, tBase, type, totemEff * resounding);
       const tDmg = secondaryHitDamage(d, Math.max(1, Math.round(full.amount)));
       damageMonster(s, m, tDmg, false, full.chaosShare);
-      ctx.emit({ t: 'hit', target: 'monster', amount: tDmg, crit: full.crit || undefined, dmgType: type, monsterUid: m.uid });
+      ctx.emit({ t: 'hit', target: 'monster', gemId: totem.gemId, amount: tDmg, crit: full.crit || undefined, dmgType: type, monsterUid: m.uid });
       if (mechanicOf(s) === 'martyr' && (type === 'fire' || type === 'cold' || type === 'light')) martyrFill(s, ctx, d, fervorThreshold(d) * ELEMENT_FERVOR);
       // Void Totem: some hits drain the target, and feed you
       if (totem.gemId === 'void_totem' && m.life > 0 && chance(ctx.rng, VOID_DRAIN_CHANCE)) {
@@ -3390,7 +3390,7 @@ function performSkill(s: GameState, ctx: Ctx, d: Derived, slot: number, nums: Sk
       // a blow you waited for doesn't miss
       const roll = rollHit(s, ctx, d, nums, target, c.asc.sureCrit || def.tags.includes('heavy') || (volley && h === hitsPerPass - 1), surge);
       if (!roll) {
-        ctx.emit({ t: 'hit', target: 'monster', amount: 0, dmgType: 'phys', evaded: true, monsterUid: target.uid });
+        ctx.emit({ t: 'hit', target: 'monster', gemId: nums.def.id, allyUid: nums.allyUid, amount: 0, dmgType: 'phys', evaded: true, monsterUid: target.uid });
         continue;
       }
       const aim = target;
@@ -3475,7 +3475,7 @@ function returnArrows(s: GameState, ctx: Ctx, dt: number): void {
       const mon = c.monsters.find((m) => m.uid === uid && m.life > 0 && !m.dead);
       if (!mon) continue;
       const roll = rollHit(actor, ctx, arrow.derived, nums, mon);
-      if (!roll) ctx.emit({ t: 'hit', target: 'monster', amount: 0, dmgType: 'phys', evaded: true, monsterUid: mon.uid });
+      if (!roll) ctx.emit({ t: 'hit', target: 'monster', gemId: nums.def.id, allyUid: nums.allyUid, amount: 0, dmgType: 'phys', evaded: true, monsterUid: mon.uid });
       else hitMonster(s, ctx, arrow.derived, nums, mon, roll.byType, roll.crit, 1, roll.mega, roll.coup);
     }
   }
@@ -3638,7 +3638,7 @@ function onMonsterDeath(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance
   if (mon.weakPoint) return onWeakPointDeath(c, ctx, mon);
   if (mon.choir) return onChoirDeath(c, ctx, mon);
   if (mon.isTwin) return;
-  ctx.emit({ t: 'kill', name: mon.name, boss: mon.isBoss, cell: mon.cell });
+  ctx.emit({ t: 'kill', name: mon.name, boss: mon.isBoss, cell: mon.cell, monsterUid: mon.uid });
   c.hungerMs = HUNGER_MS;
   // Candle Between Breaths: at 1 Life every kill thickens your guard
   if (d.raw.candleKills > 0 && s.life <= 1) {
@@ -4189,7 +4189,7 @@ function onEvade(s: GameState, d: Derived): void {
 }
 
 /** 'slam' and 'nova' are telegraphed boss casts: Evasion Rating can't dodge either, and blocks don't stop a nova. */
-function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: number, type: DamageType, kind: 'hit' | 'slam' | 'nova', critical = false): void {
+function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: number, type: DamageType, kind: 'hit' | 'slam' | 'nova', critical = false, enemyCast: MonsterInstance['castKind'] = kind === 'hit' ? null : kind): void {
   const c = s.combat!;
   const r = d.raw;
   const isCast = kind !== 'hit';
@@ -4210,7 +4210,7 @@ function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
   const taunting = kind === 'hit' ? c.totems?.find((t) => (t.tauntMs ?? 0) > 0 && t.life > 0) : undefined;
   if (taunting) {
     taunting.life -= Math.max(1, Math.round(mitigate(d, raw, type)));
-    ctx.emit({ t: 'hit', target: 'player', amount: 0, dmgType: type, blocked: true, monsterUid: mon.uid });
+    ctx.emit({ t: 'hit', target: 'player', amount: 0, dmgType: type, blocked: true, monsterUid: mon.uid, enemyCast: enemyCast ?? undefined });
     return;
   }
   if (mon.dots.some((x) => x.kind === 'poison')) raw *= 1 - r.poisonWeaken / 100;
@@ -4227,12 +4227,12 @@ function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
   // Dawn: the light takes the next wind-up in your place
   if (isCast && c.asc.dawn) {
     c.asc.dawn = false;
-    ctx.emit({ t: 'hit', target: 'player', amount: 0, dmgType: type, blocked: true, monsterUid: mon.uid });
+    ctx.emit({ t: 'hit', target: 'player', amount: 0, dmgType: type, blocked: true, monsterUid: mon.uid, enemyCast: enemyCast ?? undefined });
     return;
   }
   if (c.evadeMs > 0 || (c.evadeNext && kind === 'hit')) {
     if (c.evadeMs <= 0) c.evadeNext = undefined;
-    ctx.emit({ t: 'hit', target: 'player', amount: 0, dmgType: type, evaded: true, monsterUid: mon.uid });
+    ctx.emit({ t: 'hit', target: 'player', amount: 0, dmgType: type, evaded: true, monsterUid: mon.uid, enemyCast: enemyCast ?? undefined });
     onEvade(s, d);
     riposte(s, ctx, d, mon, 'evade');
     return;
@@ -4241,23 +4241,23 @@ function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
     c.blocks -= 1;
     if (c.counterweight) c.counterweightMore = Math.min(30, (c.counterweightMore ?? 0) + 15);
     if (c.retaliate) counterAttack(s, ctx, d, mon);
-    onBlock(s, ctx, d, mon, raw, type, isCast);
+    onBlock(s, ctx, d, mon, raw, type, enemyCast);
     return;
   }
   const blockCap = r.glancingBlows > 0 ? 90 : 75;
   // staves: a flat chance to block, capped at 75% (or 90% with Glancing Blows)
   if (r.blockChance > 0 && kind !== 'nova' && chance(ctx.rng, Math.min(blockCap, r.blockChance) / 100)) {
-    onBlock(s, ctx, d, mon, raw, type, isCast);
+    onBlock(s, ctx, d, mon, raw, type, enemyCast);
     return;
   }
   // spell block: any monster spell, telegraphed novas included
   if (r.spellBlock > 0 && (kind === 'nova' || (kind === 'hit' && mon.attackKind === 'spell')) && chance(ctx.rng, Math.min(blockCap, r.spellBlock) / 100)) {
-    onBlock(s, ctx, d, mon, raw, type, isCast);
+    onBlock(s, ctx, d, mon, raw, type, enemyCast);
     return;
   }
   // heavy wind-ups can't be evaded by Evasion Rating (unless Wind Dancer) — guard, interrupt or drink
   if ((!isCast || r.windDancer) && chance(ctx.rng, evadeChance(d.evasion * (1 - (mon.evasionPen ?? 0) / 100), mon.level))) {
-    ctx.emit({ t: 'hit', target: 'player', amount: 0, dmgType: type, evaded: true, monsterUid: mon.uid });
+    ctx.emit({ t: 'hit', target: 'player', amount: 0, dmgType: type, evaded: true, monsterUid: mon.uid, enemyCast: enemyCast ?? undefined });
     onEvade(s, d);
     riposte(s, ctx, d, mon, 'evade');
     return;
@@ -4380,7 +4380,7 @@ function takeHit(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
   if (s.life <= 0) deathWard(s, ctx, d);
   mon.dealtToPlayer = (mon.dealtToPlayer ?? 0) + dmg + toEs + absorbed;
   if ((mon.leechPct ?? 0) > 0 && dmg > 0) mon.life = Math.min(mon.maxLife, mon.life + (dmg * mon.leechPct) / 100);
-  ctx.emit({ t: 'hit', target: 'player', amount: dmg, dmgType: type, crit: critical || undefined, absorbed: absorbed || undefined, es: Math.round(toEs) || undefined, monsterUid: mon.uid });
+  ctx.emit({ t: 'hit', target: 'player', amount: dmg, dmgType: type, crit: critical || undefined, absorbed: absorbed || undefined, es: Math.round(toEs) || undefined, monsterUid: mon.uid, enemyCast: enemyCast ?? undefined });
   const totalTaken = dmg + Math.round(toEs) + absorbed;
   if (r.soulTether > 0 && totalTaken > 0 && mon.life > 0 && r.handsForgottenChoir <= 0) {
     thornsHit(s, ctx, d, mon, totalTaken * 0.5 * thornsPhys(d), null);
@@ -4407,7 +4407,8 @@ function standFast(c: CombatRuntime): void {
 }
 
 /** Any block, however it came about. */
-function onBlock(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: number, type: DamageType, isCast: boolean): void {
+function onBlock(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: number, type: DamageType, enemyCast: MonsterInstance['castKind']): void {
+  const isCast = !!enemyCast;
   const c = s.combat!;
   const r = d.raw;
   // Holy Retort: the blocked blow comes back as fire on your next attack
@@ -4469,7 +4470,7 @@ function onBlock(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, raw: 
       thornsHit(s, ctx, d, mon, totalTaken * 0.5 * thornsPhys(d), null);
     }
   }
-  ctx.emit({ t: 'hit', target: 'player', amount: blockedDmg, dmgType: type, blocked: true, monsterUid: mon.uid });
+  ctx.emit({ t: 'hit', target: 'player', amount: blockedDmg, dmgType: type, blocked: true, monsterUid: mon.uid, enemyCast: enemyCast ?? undefined });
   if (r.blockHeal) s.life = Math.min(d.maxLife, s.life + (d.maxLife * r.blockHeal) / 100);
   if (r.aegisWard > 0 && d.maxEs > 0) s.es = Math.min(d.maxEs, s.es + Math.max(1, Math.round(d.armour * 0.02)));
   if (r.thornsBlock) thornsAnswer(s, ctx, d, mon, raw, type);
@@ -4687,7 +4688,7 @@ function proxyStrike(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers, tar
     const passMult = pass === 0 ? 1 : (mods.repeatDamage / 100) * (1 + d.raw.repeatMore / 100);
     const roll = proxyRoll(s, ctx, d, nums, targets[0], sure);
     if (!roll) {
-      ctx.emit({ t: 'hit', target: 'monster', amount: 0, dmgType: 'phys', evaded: true, monsterUid: targets[0].uid });
+      ctx.emit({ t: 'hit', target: 'monster', gemId: nums.def.id, allyUid: nums.allyUid, amount: 0, dmgType: 'phys', evaded: true, monsterUid: targets[0].uid });
       continue;
     }
     for (const m of targets) if (m.life > 0) hitMonster(s, ctx, d, nums, m, roll.byType, roll.crit, factor * passMult, roll.mega, roll.coup);
@@ -4706,7 +4707,7 @@ function minionStrike(s: GameState, ctx: Ctx, d: Derived, nums: SkillNumbers, x:
     ctx.emit({ t: 'area', gemId: nums.def.id, cells: [...cells] });
   } else if (nums.mods.chains) targets = chainFrom(target, alive, nums.mods.chains);
   const before = targets.filter((m) => m.life > 0).length;
-  proxyStrike(s, ctx, d, nums, targets, (1 + (d.raw.minionPct + (nums.facets?.minionDamage ?? 0)) / 100) * (1 + d.raw.moreMinion / 100) * (1 + (d.raw.minionKinds * Math.max(0, new Set(army(c).map((y) => y.gemId)).size - 1)) / 100), false);
+  proxyStrike(s, ctx, d, { ...nums, allyUid: x.uid }, targets, (1 + (d.raw.minionPct + (nums.facets?.minionDamage ?? 0)) / 100) * (1 + d.raw.moreMinion / 100) * (1 + (d.raw.minionKinds * Math.max(0, new Set(army(c).map((y) => y.gemId)).size - 1)) / 100), false);
   const kills = before - targets.filter((m) => m.life > 0).length;
   if (!kills) return;
   if (nums.mods.specials.has('pressgang')) for (const y of army(c)) if (y.gemId === x.gemId) y.life = Math.min(y.maxLife, y.life + y.maxLife * PRESS_GANG_HEAL * kills);
@@ -4722,7 +4723,7 @@ function hurtMinion(ctx: Ctx, d: Derived, mon: MonsterInstance, x: Minion, raw: 
   if ((mon.weakenMs ?? 0) > 0) raw *= 0.8;
   const amount = Math.max(1, Math.round(mitigate(d, raw, type) * (1 - (x.tough ?? 0) / 100) * (1 - Math.min(75, d.raw.minionTaken) / 100)));
   x.life -= amount;
-  ctx.emit({ t: 'hit', target: 'minion', amount, dmgType: type, monsterUid: x.uid });
+  ctx.emit({ t: 'hit', target: 'minion', amount, dmgType: type, monsterUid: x.uid, attackerUid: mon.uid });
 }
 
 /**
@@ -5436,7 +5437,7 @@ function channelPulses(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance,
   mon.channelMs = (mon.channelMs ?? 0) + step;
   while ((mon.pulses ?? 0) < Math.floor(mon.channelMs / BOSS_CHANNEL_PULSE_MS) && s.life > 0) {
     mon.pulses = (mon.pulses ?? 0) + 1;
-    takeHit(s, ctx, d, mon, bossDamage(mon, s.combat ?? undefined) * channelPulse(Math.min(1, (mon.pulses * BOSS_CHANNEL_PULSE_MS) / mon.castTotal)), mon.dmgType, 'nova');
+    takeHit(s, ctx, d, mon, bossDamage(mon, s.combat ?? undefined) * channelPulse(Math.min(1, (mon.pulses * BOSS_CHANNEL_PULSE_MS) / mon.castTotal)), mon.dmgType, 'nova', false, 'channel');
   }
 }
 
@@ -5452,7 +5453,7 @@ function bossCasts(s: GameState, ctx: Ctx, d: Derived, mon: MonsterInstance, dt:
       mon.castKind = null;
       if (kind === 'channel') {
         mon.timers.channel = BOSS_CHANNEL_EVERY_MS;
-        takeHit(s, ctx, d, mon, bossDamage(mon, s.combat ?? undefined) * BOSS_CHANNEL_LAND_MULT, mon.dmgType, 'nova');
+        takeHit(s, ctx, d, mon, bossDamage(mon, s.combat ?? undefined) * BOSS_CHANNEL_LAND_MULT, mon.dmgType, 'nova', false, 'channel');
         mon.surges = (mon.surges ?? 0) + 1;
         if (s.combat && (mon.mechanics.includes('tide') || mon.mechanics.includes('crownless'))) {
           s.combat.tideStacks = Math.min(10, (s.combat.tideStacks ?? 0) + 3);

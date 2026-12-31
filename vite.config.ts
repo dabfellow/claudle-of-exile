@@ -15,9 +15,9 @@ export default defineConfig(({ mode }) => {
   // shown on feedback notes and crash reports, so you know which build a player was on
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   build: {
-    // the game lives at dabfellow.party/path-of-idle/ (the site root is the project hub), so its
-    // files sit in that folder; unknown paths like /path-of-idle/ fall back to index.html
-    assetsDir: 'path-of-idle/assets',
+    // the game lives at dabfellow.party/thefinalexile/ (the site root is the project hub), so its
+    // files sit in that folder; unknown paths like /thefinalexile/ fall back to index.html
+    assetsDir: 'thefinalexile/assets',
     // asset-pack images stay separate files fetched on first use, never base64 inside the JS
     // the game code is one ~500 kB chunk (~180 kB gzipped) by design; warn only if it grows well past that
     chunkSizeWarningLimit: 600,

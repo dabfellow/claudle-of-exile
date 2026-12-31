@@ -76,9 +76,9 @@ function Vista({ children, className = '' }: { children: React.ReactNode; classN
 
 function Logo({ small }: { small?: boolean }) {
   return (
-    <h1 className={`logo ${small ? 'small' : ''}`} aria-label="Path of Idle">
-      <span className="logo-top" aria-hidden><i /><span>Path of</span><i /></span>
-      <span className="logo-main" aria-hidden>Idle</span>
+    <h1 className={`logo ${small ? 'small' : ''}`} aria-label="The Final Exile">
+      <span className="logo-top" aria-hidden><i /><span>The Final</span><i /></span>
+      <span className="logo-main" aria-hidden>Exile</span>
     </h1>
   );
 }

@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import type { AttackPoseTiming } from './HeroPose';
 import type { DamageType, GameEvent } from '../../engine/types';
 
-export type StrikeKind = NonNullable<Extract<GameEvent,{t:'hit'}>['strike']> | 'claw' | 'impact';
+export type StrikeKind = NonNullable<Extract<GameEvent,{t:'hit'}>['strike']> | 'claw' | 'impact' | 'riposte';
 const hue:Record<DamageType,string> = {
   phys:'#ffe1ac', fire:'#ff681c', cold:'#61e8ff', light:'#a7a2ff', chaos:'#cd72ff',
 };
@@ -10,6 +10,7 @@ const hue:Record<DamageType,string> = {
 // Local visual time only. Feet, projectile launch and melee contact share frame 10.
 export const releaseMs = (heavy:boolean) => heavy ? 295 : 200;
 function motion(kind:StrikeKind, element:DamageType, heavy:boolean, incoming:boolean) {
+  if(kind==='riposte')return {windup:0,contact:170};
   const flight = kind==='staff'||kind==='bow'||((kind==='wand'||kind==='spell') && element!=='light');
   const lead = flight ? 210 : kind==='axe' ? 155 : kind==='sword' ? 105 : kind==='sceptre' ? 120 : 60;
   const windup = incoming ? 0 : releaseMs(heavy) - (flight ? 0 : lead);
@@ -51,6 +52,8 @@ export function Strike({kind,element,x,y,incoming,heavy,source,origin,approvedTi
   return <svg className={'strike-fx strike-'+kind+' element-'+element+(heavy?' heavy-hit':'')} viewBox={`0 0 ${width/unit} ${height/unit}`} preserveAspectRatio="none"
     aria-hidden style={{color:hue[element],'--windup':windup,'--impact-delay':delay} as CSSProperties}>
     <g transform={`translate(${sx} ${sy}) rotate(${angle})`}>
+      {kind==='riposte'&&<path className="trace" stroke="#ffce79" pathLength="1"
+        d={`M0 0 Q${length*.55} -18 ${length} 0`}/>}
       {projectile && <g className="flight">
         {kind==='staff' && <>
           <circle r="16" strokeWidth="3"/>

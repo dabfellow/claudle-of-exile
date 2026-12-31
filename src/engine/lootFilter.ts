@@ -51,7 +51,7 @@ export interface LootFilterRule {
   minMods?: number;
   maxMods?: number;
   flags?: Partial<Record<LootItemFlag, boolean>>;
-  /** Path of Idle gear has one rune socket; these count filled rune sockets. */
+  /** Gear has one rune socket; these count filled rune sockets. */
   minSockets?: number;
   maxSockets?: number;
   /** Arcane Dust salvage value. */
@@ -568,7 +568,7 @@ const RANGES: [keyof LootFilterRule, keyof LootFilterRule, string][] = [
 export function importLootFilterCode(code: string): { ok: true; rules: LootFilterRule[] } | { ok: false; error: string } {
   try {
     const text = code.trim();
-    if (!text.startsWith(SHARE_PREFIX)) throw new Error('This is not a Path of Idle loot-filter code.');
+    if (!text.startsWith(SHARE_PREFIX)) throw new Error('This is not a loot-filter code from The Final Exile.');
     if (text.length > 50_000) throw new Error('This loot-filter code is too large.');
     const decoded = decodeBase64(text.slice(SHARE_PREFIX.length));
     if (decoded.length > 25_000) throw new Error('This loot-filter code expands past the safe size limit.');

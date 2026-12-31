@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { assertPublicEnv } from './publicEnv';
 
 const sha256 = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
-export const SIM_API = 'path-of-idle/api/simulator/v1';
+export const SIM_API = 'thefinalexile/api/simulator/v1';
 
 /** Generate an immutable runtime/catalog/app release and a small current-release pointer. */
 export async function generateSimulatorApi(version: string, game: { entry: string; sha256: string }, mode = 'production') {

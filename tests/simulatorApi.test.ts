@@ -8,9 +8,9 @@ const { validateManifest, liveManifest, downloadRelease, hash, MANIFEST_URL, LIV
 function fixture() {
   const game = Buffer.from('published game 0.4.33');
   const files = { 'simulator.html': Buffer.from('<html>Live simulator</html>'), 'runtime.js': Buffer.from('export const gameVersion="0.4.33";'), 'catalog.json': Buffer.from('{"gameVersion":"0.4.33"}') };
-  const manifest = { schemaVersion: 1, gameVersion: '0.4.33', releaseId: '0.4.33-test', basePath: '/path-of-idle/api/simulator/v1/releases/0.4.33-test/', entry: 'simulator.html', runtime: 'runtime.js', catalog: 'catalog.json', game: { entry: '/path-of-idle/assets/index-test.js', sha256: hash(game) }, artifacts: Object.entries(files).map(([path, bytes]) => ({ path, bytes: bytes.length, sha256: hash(bytes) })), eventFeed: { url: 'https://example.supabase.co/rest/v1/live_events?select=*', publicKey: 'public-test-key' } };
+  const manifest = { schemaVersion: 1, gameVersion: '0.4.33', releaseId: '0.4.33-test', basePath: '/thefinalexile/api/simulator/v1/releases/0.4.33-test/', entry: 'simulator.html', runtime: 'runtime.js', catalog: 'catalog.json', game: { entry: '/thefinalexile/assets/index-test.js', sha256: hash(game) }, artifacts: Object.entries(files).map(([path, bytes]) => ({ path, bytes: bytes.length, sha256: hash(bytes) })), eventFeed: { url: 'https://example.supabase.co/rest/v1/live_events?select=*', publicKey: 'public-test-key' } };
   const responses = new Map<string, string | Buffer>([
-    [MANIFEST_URL, JSON.stringify(manifest)], [`${LIVE_ORIGIN}/path-of-idle/`, `<script type="module" src="${manifest.game.entry}"></script>`],
+    [MANIFEST_URL, JSON.stringify(manifest)], [`${LIVE_ORIGIN}/thefinalexile/`, `<script type="module" src="${manifest.game.entry}"></script>`],
     [`${LIVE_ORIGIN}${manifest.game.entry}`, game], [manifest.eventFeed.url, '[{"id":"double_xp","enabled":true,"starts_at":null,"ends_at":null}]'],
     ...Object.entries(files).map(([path, bytes]): [string, Buffer] => [`${LIVE_ORIGIN}${manifest.basePath}${path}`, bytes]),
   ]);
@@ -33,7 +33,7 @@ describe('live simulator API client', () => {
     await expect(liveManifest(f.fetcher)).rejects.toThrow('does not match');
   });
   it('rejects a stale API when the live HTML points to a newer game', async () => {
-    const f = fixture(); f.responses.set(`${LIVE_ORIGIN}/path-of-idle/`, '<script src="/path-of-idle/assets/newer.js"></script>');
+    const f = fixture(); f.responses.set(`${LIVE_ORIGIN}/thefinalexile/`, '<script src="/thefinalexile/assets/newer.js"></script>');
     await expect(liveManifest(f.fetcher)).rejects.toThrow('different releases');
   });
   it('blocks a missing API without loading a local fallback', async () => {

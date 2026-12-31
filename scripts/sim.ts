@@ -821,7 +821,7 @@ else {
   const mode = NONSTOP ? 'nonstop' : 'dedicated schedule';
   const gearing = WEAPON_ONLY ? 'weapon upgrades only' : CASUAL_GEAR ? 'casual damage-first gear' : 'defensive gear maintained';
   const attention = IDLE ? 'no hands' : HANDS_EVERY === 1 ? 'hands on while playing' : `checks every ${HANDS_EVERY}s`;
-  console.log(`\nPath of Idle balance sim — ${DAYS} days, ${mode}, ${attention}, ${gearing}, auto-flee ${FLEE ? 'on' : 'off'}, instilling ${INSTILL ? 'on' : 'off'}, seeds ${SEEDS.join(',')}`);
+  console.log(`\nThe Final Exile balance sim — ${DAYS} days, ${mode}, ${attention}, ${gearing}, auto-flee ${FLEE ? 'on' : 'off'}, instilling ${INSTILL ? 'on' : 'off'}, seeds ${SEEDS.join(',')}`);
   report(results);
 
   console.log = origLog;
